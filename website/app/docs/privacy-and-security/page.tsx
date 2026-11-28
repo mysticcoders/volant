@@ -322,6 +322,66 @@ export default function PrivacyAndSecurity() {
         it.
       </p>
 
+      <h2>Volant for iPhone and iPad</h2>
+      <p>
+        Volant for iPhone and iPad has no account and no telemetry either, and
+        Volant has no server of its own. It asks for the microphone when you
+        first dictate, and for notifications only if you turn on break alerts.
+      </p>
+      <ul>
+        <li>
+          <strong>Notes</strong> are Markdown files in iCloud Drive › Volant ›
+          Notes in your own iCloud account, or on the device when iCloud is
+          off. Snippets and quicklinks come from Volant on your Mac through
+          the same iCloud settings sync, and edits go back the same way.
+        </li>
+        <li>
+          <strong>Widgets, Shortcuts and the share sheet</strong> read a list
+          of note titles and short previews that the app keeps on the device.
+          It is never sent anywhere.
+        </li>
+        <li>
+          <strong>The dictation keyboard</strong> is optional. It is not a
+          typing keyboard: you switch to it to dictate or to insert a snippet.
+          Speech is transcribed on the device with Apple&rsquo;s speech
+          framework. No audio and no transcript leaves the device, and no
+          audio is saved. The keyboard makes no network requests.
+        </li>
+        <li>
+          <strong>Allow Full Access</strong> is needed to dictate, because iOS
+          gives a keyboard no microphone of its own. With it, the keyboard can
+          record in place, or hand a dictation to the Volant app, and read
+          your snippets from storage it shares with the app. Volant does not
+          use Full Access to send anything: the keyboard looks at the few
+          characters before the cursor only to decide whether a space is
+          needed, and keeps none of it. Without Full Access the keyboard still
+          types the date and time, and space, delete and return.
+        </li>
+        <li>
+          <strong>While a dictation is handed to the app</strong>, the
+          transcript passes through a file both share on the device and is
+          cleared once it has been typed. If you choose Keep Microphone Open,
+          the app holds the microphone for the time you set, with the orange
+          indicator on, and ignores what it hears between dictations.
+          Settings › Dictation Keyboard shows how the last dictation went,
+          from counts and times only, never what was said.
+        </li>
+        <li>
+          <strong>Parakeet</strong>, an optional speech model, is off by
+          default. Turning it on downloads the model from Hugging Face, which
+          sees the request as any website would. After that it runs on the
+          device.
+        </li>
+        <li>
+          <strong>Apple Intelligence Cleanup</strong>, off by default,
+          runs Apple&rsquo;s on-device model over a finished transcript.
+        </li>
+        <li>
+          <strong>Break alerts</strong> from your Mac arrive through your own
+          iCloud, as described above.
+        </li>
+      </ul>
+
       <h2>Your data at rest</h2>
       <ul>
         <li>

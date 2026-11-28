@@ -99,7 +99,7 @@ func save(_ ctx: CGContext, _ name: String) {
     print("wrote \(name)")
 }
 
-let home = screenshot("01-home.png"), note = screenshot("03-note.png"), search = screenshot("04-search.png")
+let home = screenshot("01-home.png"), note = screenshot("04-note.png"), search = screenshot("05-search.png")
 try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 
 do {
