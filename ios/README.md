@@ -77,7 +77,7 @@ timestamp (C617.1) access for its own and its iCloud container's files.
 `AppStore/` holds the listing for "Volant Mobile" as code:
 
 - `metadata.json`: subtitle, description, keywords, promotional text, URLs, categories, copyright.
-- `screenshots.sh [iphone|ipad|all]`: captures seven screens in the iPhone 17 Pro Max and iPad Pro
+- `screenshots.sh [iphone|ipad|all]`: captures eight screens in the iPhone 17 Pro Max and iPad Pro
   13" simulators from the fictional notes and settings in `fixtures/`, with dates set relative to
   now, a 9:41 status bar and dark appearance, then frames each with a headline (`frame.swift`) at
   1320x2868 and 2064x2752 into `build/appstore/`.
