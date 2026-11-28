@@ -3,7 +3,9 @@ import UIKit
 import VolantCore
 
 /// The Volant keyboard: a large dictation button, snippets from the Mac, and space, delete, return
-/// and the globe key. Regular typing stays on the Apple keyboard. The keyboard cannot use the
+/// and the globe key. Regular typing stays on the Apple keyboard. Without Full Access it still
+/// types snippets, or the date and time when it can read none, and explains what dictation needs
+/// when Dictate is tapped. The keyboard cannot use the
 /// microphone, so dictation runs in the Volant app (see `DictationBridge`), and this controller
 /// only asks for it, follows its state, and types the result.
 final class KeyboardViewController: UIInputViewController {
@@ -174,9 +176,10 @@ final class KeyboardModel: ObservableObject {
         hasFullAccess = controller?.hasFullAccess ?? false
         returnTitle = KeyboardViewController.returnTitle(for: controller?.textDocumentProxy.returnKeyType)
         notice = nil
+        let stored = KeyboardSnippet.readAll().filter { hasFullAccess || !$0.needsClipboard }
+        snippets = stored.isEmpty ? KeyboardSnippet.builtIn : stored
         guard hasFullAccess else { return }
         KeyboardPresence.markSeen()
-        snippets = KeyboardSnippet.readAll()
         reload()
     }
 
@@ -243,9 +246,14 @@ final class KeyboardModel: ObservableObject {
         }
     }
 
-    /// Starts a dictation, unless one this keyboard asked for is already running.
+    /// Starts a dictation, unless one this keyboard asked for is already running. Without Full
+    /// Access it says how to turn that on instead.
     func dictate() {
-        guard hasFullAccess, !isListening, local == nil else { return }
+        guard hasFullAccess else {
+            notice = String(localized: "To dictate, turn on Allow Full Access for Volant in Settings › Apps › Volant › Keyboards. Tap to go back to your snippets.")
+            return
+        }
+        guard !isListening, local == nil else { return }
         if KeyboardDictationSettings.recordsInKeyboard {
             Task { await startLocal() }
         } else {

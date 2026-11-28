@@ -11,6 +11,7 @@ struct KeyboardView: View {
         KeyboardPanel(
             bar: bar,
             message: message,
+            needsFullAccess: !model.hasFullAccess,
             snippets: model.snippets,
             style: model.style,
             returnTitle: model.returnTitle,
@@ -18,6 +19,7 @@ struct KeyboardView: View {
             listeningSince: model.local != nil ? model.localSince : (model.isMine ? model.state.listeningSince : nil),
             globe: model.needsGlobe ? AnyView(GlobeKey(controller: inputController)) : nil,
             onDictate: { model.dictate() },
+            onDismissMessage: { model.notice = nil },
             onFinish: { model.finish() },
             onCancel: { model.cancel() },
             onStyle: { model.style = $0 },
@@ -47,9 +49,6 @@ struct KeyboardView: View {
     }
 
     private var message: String? {
-        if !model.hasFullAccess {
-            return String(localized: "To dictate, turn on Allow Full Access for Volant in Settings › Apps › Volant › Keyboards.")
-        }
         if let notice = model.notice { return notice }
         if model.isMine, model.state.phase == .failed { return model.state.message ?? String(localized: "Dictation stopped.") }
         return nil

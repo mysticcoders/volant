@@ -151,9 +151,11 @@ struct KeyboardSetupFlow: View {
 }
 
 /// The real keyboard layout with sample snippets, drawn on a keyboard-colored panel.
-/// `-fixtureKeyboardListening YES` draws it listening, with a sample waveform and transcript.
+/// `-fixtureKeyboardListening YES` draws it listening, with a sample waveform and transcript, and
+/// `-fixtureKeyboardLimited YES` draws it as it is without Full Access, with the date and time tiles.
 struct KeyboardPreview: View {
     private static let listening = UserDefaults.standard.bool(forKey: "fixtureKeyboardListening")
+    private static let limited = UserDefaults.standard.bool(forKey: "fixtureKeyboardLimited")
     private static let sampleLevels: [Double] = (0..<KeyboardPanel.levelCount).map { index in
         let x = Double(index)
         return max(0.08, min(1, 0.45 + 0.35 * sin(x * 0.7) * cos(x * 0.23) + 0.15 * sin(x * 2.1)))
@@ -168,7 +170,7 @@ struct KeyboardPreview: View {
 
     var body: some View {
         KeyboardPanel(bar: Self.listening ? .listening(String(localized: "Hi Sam, I looked at the draft and it reads well")) : .idle,
-                      message: nil, snippets: Self.samples, style: .email, returnTitle: nil,
+                      message: nil, needsFullAccess: Self.limited, snippets: Self.limited ? KeyboardSnippet.builtIn : Self.samples, style: .email, returnTitle: nil,
                       levels: Self.listening ? Self.sampleLevels : [], listeningSince: Self.listening ? Date().addingTimeInterval(-7) : nil,
                       globe: AnyView(Image(systemName: "globe").font(.system(size: 19)).frame(maxHeight: .infinity)))
             .frame(height: KeyboardPanel.height)
