@@ -125,7 +125,7 @@ struct KeyboardAdvancedView: View {
             if let entry = KeyboardDictationLog.read() {
                 Section("Last Dictation") {
                     LabeledContent("When", value: entry.started.formatted(.relative(presentation: .named)))
-                    LabeledContent("Length", value: Self.length(entry.duration))
+                    LabeledContent("Length", value: KeyboardPanel.clock(Int(entry.duration.rounded())))
                     if let outcome = entry.outcome {
                         Text(outcome).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -148,11 +148,6 @@ struct KeyboardAdvancedView: View {
 
     private func label(for minutes: Int) -> String {
         minutes == 0 ? String(localized: "Off") : String(localized: "\(minutes) min")
-    }
-
-    private static func length(_ duration: TimeInterval) -> String {
-        let seconds = Int(duration.rounded())
-        return String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 }
 

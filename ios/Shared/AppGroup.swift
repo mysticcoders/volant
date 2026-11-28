@@ -6,24 +6,35 @@ import Foundation
 enum AppGroup {
     static let id = "group.com.mysticcoders.volant"
 
+    /// The settings the app and its extensions share, as one suite.
+    static let defaults = UserDefaults(suiteName: id)
+    static let snapshotFile = "notes-snapshot.json"
+
     static var container: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id) }
-    static var snapshotURL: URL? { container?.appendingPathComponent("notes-snapshot.json") }
     static var inbox: URL? { container?.appendingPathComponent("Inbox", isDirectory: true) }
 
-    /// The last snapshot the app wrote, or an empty one before the app has run.
-    static func readSnapshot() -> NotesSnapshot {
-        guard let url = snapshotURL, let data = try? Data(contentsOf: url),
-              let snapshot = try? JSONDecoder().decode(NotesSnapshot.self, from: data) else { return .empty }
-        return snapshot
+    /// A file in the container, by name.
+    static func url(_ name: String) -> URL? { container?.appendingPathComponent(name) }
+
+    /// The JSON file's value, or nil when the file is missing, unreadable or of another shape.
+    static func read<T: Decodable>(_ type: T.Type = T.self, from name: String) -> T? {
+        guard let url = url(name), let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
     }
 
-    /// Writes the snapshot when it differs from the stored one. Returns whether anything changed.
+    /// Writes the value as a JSON file, readable once the device has been unlocked after a restart.
+    /// With `onlyIfChanged`, a value equal to the stored one is not written again. Returns whether
+    /// the file was written.
     @discardableResult
-    static func writeSnapshot(_ snapshot: NotesSnapshot) -> Bool {
-        guard let url = snapshotURL, snapshot != readSnapshot(),
-              let data = try? JSONEncoder().encode(snapshot) else { return false }
-        return (try? data.write(to: url, options: .atomic)) != nil
+    static func write<T: Codable & Equatable>(_ value: T, to name: String, onlyIfChanged: Bool = false) -> Bool {
+        guard let url = url(name) else { return false }
+        if onlyIfChanged, read(T.self, from: name) == value { return false }
+        guard let data = try? JSONEncoder().encode(value) else { return false }
+        return (try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil
     }
+
+    /// The last snapshot the app wrote, or an empty one before the app has run.
+    static func readSnapshot() -> NotesSnapshot { read(from: snapshotFile) ?? .empty }
 }
 
 /// The notes list as widgets and Shortcuts see it: titles and dates for every note, with previews
@@ -39,10 +50,16 @@ struct NotesSnapshot: Codable, Equatable {
 
     var recent: [Item]
     var all: [Item]
-    var inICloud: Bool
 
-    static let empty = NotesSnapshot(recent: [], all: [], inICloud: false)
+    static let empty = NotesSnapshot(recent: [], all: [])
     static let recentLimit = 8
+
+    /// Whether both snapshots list the same notes in the same order with the same titles, previews
+    /// and pins, whatever their dates.
+    func sameContent(as other: NotesSnapshot) -> Bool {
+        func content(_ items: [Item]) -> [[String]] { items.map { [$0.id, $0.title, $0.preview, $0.pinned ? "pinned" : ""] } }
+        return content(recent) == content(other.recent) && content(all) == content(other.all)
+    }
 }
 
 /// Writes a new note from outside the app. The note goes straight into the iCloud notes folder
@@ -64,14 +81,19 @@ enum NoteWriter {
         return body.isEmpty ? "# \(title)\n" : "# \(title)\n\n\(body)\n"
     }
 
+    /// The notes folder inside the iCloud container, which Files and Finder show as Volant > Notes.
+    static func cloudNotesFolder(in container: URL) -> URL {
+        container.appendingPathComponent("Documents/Notes", isDirectory: true)
+    }
+
     /// Saves the text as a new note and returns its file name. Call off the main thread: finding the
     /// iCloud container can block.
     static func save(_ text: String) throws -> (id: String, inICloud: Bool) {
         let name = fileName()
         if let container = FileManager.default.url(forUbiquityContainerIdentifier: containerID) {
-            let folder = container.appendingPathComponent("Documents/Notes", isDirectory: true)
+            let folder = cloudNotesFolder(in: container)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try coordinatedWrite(text, to: folder.appendingPathComponent(name))
+            try write(text, to: folder.appendingPathComponent(name))
             return (name, true)
         }
         guard let inbox = AppGroup.inbox else { throw CocoaError(.fileNoSuchFile) }
@@ -80,13 +102,35 @@ enum NoteWriter {
         return (name, false)
     }
 
-    private static func coordinatedWrite(_ text: String, to url: URL) throws {
+    /// Writes a note through a file coordinator, so iCloud never uploads or replaces a half-written one.
+    static func write(_ text: String, to url: URL) throws {
         var coordinationError: NSError?
         var writeError: Error?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordinationError) { target in
             do { try text.write(to: target, atomically: true, encoding: .utf8) } catch { writeError = error }
         }
         if let error = writeError ?? coordinationError { throw error }
+    }
+
+    /// Moves every Markdown note in `source` into `folder`, handing each to iCloud with
+    /// `setUbiquitous` when `ubiquitous`, which moves the file and starts its upload. A note whose
+    /// name is already taken stays where it is for the next try. Returns how many moved.
+    @discardableResult
+    static func moveNotes(from source: URL, to folder: URL, ubiquitous: Bool) -> Int {
+        let fm = FileManager.default
+        guard let urls = try? fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { return 0 }
+        var moved = 0
+        for url in urls where url.pathExtension == "md" {
+            let target = folder.appendingPathComponent(url.lastPathComponent)
+            guard !fm.fileExists(atPath: target.path) else { continue }
+            do {
+                if ubiquitous { try fm.setUbiquitous(true, itemAt: url, destinationURL: target) } else { try fm.moveItem(at: url, to: target) }
+                moved += 1
+            } catch {
+                continue
+            }
+        }
+        return moved
     }
 }
 

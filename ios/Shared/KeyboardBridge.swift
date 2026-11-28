@@ -9,7 +9,7 @@ import UIKit
 /// small files in the App Group container. A transcript is cleared once the keyboard has inserted it.
 enum DictationBridge {
     /// A signal between the two processes.
-    enum Signal: String, CaseIterable {
+    enum Signal: String {
         /// Keyboard to app: a new request is waiting; start listening if the microphone is open.
         case start
         /// Keyboard to app: stop listening and finish the transcript.
@@ -29,8 +29,8 @@ enum DictationBridge {
         var name: String { "com.mysticcoders.volant.dictation.\(rawValue)" }
     }
 
-    static var stateURL: URL? { AppGroup.container?.appendingPathComponent("dictation-state.json") }
-    static var requestURL: URL? { AppGroup.container?.appendingPathComponent("dictation-request.json") }
+    private static let stateFile = "dictation-state.json"
+    private static let requestFile = "dictation-request.json"
 
     /// Posts a signal to the other process.
     static func post(_ signal: Signal) {
@@ -40,32 +40,22 @@ enum DictationBridge {
 
     /// The state the app last wrote, or idle when there is none.
     static func readState() -> DictationState {
-        read(DictationState.self, from: stateURL) ?? .idle
+        AppGroup.read(from: stateFile) ?? .idle
     }
 
     /// Replaces the state and tells the keyboard.
     static func writeState(_ state: DictationState) {
-        write(state, to: stateURL)
+        AppGroup.write(state, to: stateFile)
         post(.changed)
     }
 
     /// The request the keyboard last made.
     static func readRequest() -> DictationRequest? {
-        read(DictationRequest.self, from: requestURL)
+        AppGroup.read(from: requestFile)
     }
 
     static func writeRequest(_ request: DictationRequest) {
-        write(request, to: requestURL)
-    }
-
-    private static func read<T: Decodable>(_ type: T.Type, from url: URL?) -> T? {
-        guard let url, let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
-    }
-
-    private static func write<T: Encodable>(_ value: T, to url: URL?) {
-        guard let url, let data = try? JSONEncoder().encode(value) else { return }
-        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        AppGroup.write(request, to: requestFile)
     }
 }
 
@@ -73,7 +63,7 @@ enum DictationBridge {
 /// time it was written, rewritten in place several times a second. Torn or stale reads are harmless,
 /// so there is no locking; a level older than `freshness` reads as silence.
 enum DictationLevelFile {
-    static var url: URL? { AppGroup.container?.appendingPathComponent("dictation-level") }
+    static var url: URL? { AppGroup.url("dictation-level") }
     static let freshness: TimeInterval = 0.5
     private static var handle: FileHandle?
 
@@ -188,17 +178,13 @@ struct KeyboardSnippet: Codable, Equatable, Identifiable {
     var body: String
     var id: String { name + "\u{1F}" + body }
 
-    static var fileURL: URL? { AppGroup.container?.appendingPathComponent("keyboard-snippets.json") }
+    private static let file = "keyboard-snippets.json"
 
-    static func readAll() -> [KeyboardSnippet] {
-        guard let url = fileURL, let data = try? Data(contentsOf: url) else { return [] }
-        return (try? JSONDecoder().decode([KeyboardSnippet].self, from: data)) ?? []
-    }
+    static func readAll() -> [KeyboardSnippet] { AppGroup.read(from: file) ?? [] }
 
     /// Writes the list when it differs from the stored one.
     static func writeAll(_ snippets: [KeyboardSnippet]) {
-        guard let url = fileURL, snippets != readAll(), let data = try? JSONEncoder().encode(snippets) else { return }
-        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        AppGroup.write(snippets, to: file, onlyIfChanged: true)
     }
 }
 
@@ -209,17 +195,17 @@ enum KeyboardPresence {
     private static let key = "keyboardLastSeen"
 
     static var lastSeen: Date? {
-        UserDefaults(suiteName: AppGroup.id)?.object(forKey: key) as? Date
+        AppGroup.defaults?.object(forKey: key) as? Date
     }
 
     static func markSeen(now: Date = Date()) {
-        UserDefaults(suiteName: AppGroup.id)?.set(now, forKey: key)
+        AppGroup.defaults?.set(now, forKey: key)
     }
 
     /// Forgets the report, once the keyboard is gone from the enabled keyboards, so adding it
     /// again has to show Full Access again.
     static func clear() {
-        UserDefaults(suiteName: AppGroup.id)?.removeObject(forKey: key)
+        AppGroup.defaults?.removeObject(forKey: key)
     }
 }
 

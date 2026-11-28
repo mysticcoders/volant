@@ -68,7 +68,7 @@ final class ParakeetTranscriber {
                 let manager = AsrManager(config: .default)
                 try await manager.loadModels(models)
                 self?.manager = manager
-                self?.loadNote = String(localized: "loaded in \(Self.milliseconds(since: started)) ms")
+                self?.loadNote = String(localized: "loaded in \(started.millisecondsElapsed) ms")
             } catch {
                 self?.loadNote = String(localized: "could not load: \(error.localizedDescription)")
             }
@@ -83,7 +83,7 @@ final class ParakeetTranscriber {
             return Result(text: nil, note: loading != nil ? String(localized: "still loading") : (loadNote ?? String(localized: "not loaded")))
         }
         guard seconds <= ParakeetBudget.longestAudio else {
-            return Result(text: nil, note: String(localized: "longer than \(Int(ParakeetBudget.longestAudio)) s"))
+            return Result(text: nil, note: ParakeetBudget.tooLongNote)
         }
         if inKeyboard, !ParakeetBudget.allowsTranscription(seconds: seconds) {
             return Result(text: nil, note: String(localized: "not enough memory in the keyboard to transcribe"))
@@ -93,18 +93,13 @@ final class ParakeetTranscriber {
             var state = TdtDecoderState.make(decoderLayers: await manager.decoderLayerCount)
             let text = try await manager.transcribe(samples, decoderState: &state).text
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            let elapsed = Self.milliseconds(since: started)
+            let elapsed = started.millisecondsElapsed
             return text.isEmpty
                 ? Result(text: nil, note: String(localized: "heard nothing (\(elapsed) ms)"))
                 : Result(text: text, note: String(localized: "transcribed in \(elapsed) ms"))
         } catch {
             return Result(text: nil, note: String(localized: "failed: \(error.localizedDescription)"))
         }
-    }
-
-    private static func milliseconds(since start: ContinuousClock.Instant) -> Int {
-        let elapsed = (ContinuousClock.now - start).components
-        return Int(elapsed.seconds) * 1000 + Int(elapsed.attoseconds / 1_000_000_000_000_000)
     }
 }
 
@@ -118,6 +113,8 @@ enum ParakeetBudget {
     static let transcribeHeadroom = 24 * megabyte
     static let audioCostPerSecond = megabyte / 2
     static let longestAudio: TimeInterval = 90
+    /// Why Parakeet did not write a dictation longer than `longestAudio`, for the dictation log.
+    static var tooLongNote: String { String(localized: "longer than \(Int(longestAudio)) s") }
 
     /// Memory iOS still allows this process; 0 where it sets no limit, such as the simulator.
     static var available: Int { os_proc_available_memory() }

@@ -8,9 +8,6 @@ import VolantCore
 /// only asks for it, follows its state, and types the result.
 final class KeyboardViewController: UIInputViewController {
     private let model = KeyboardModel()
-    private var heightConstraint: NSLayoutConstraint?
-
-    static let height: CGFloat = 262
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -27,10 +24,9 @@ final class KeyboardViewController: UIInputViewController {
             host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         host.didMove(toParent: self)
-        let height = view.heightAnchor.constraint(equalToConstant: Self.height)
+        let height = view.heightAnchor.constraint(equalToConstant: KeyboardPanel.height)
         height.priority = .defaultHigh
         height.isActive = true
-        heightConstraint = height
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -127,7 +123,7 @@ final class KeyboardModel: ObservableObject {
     @Published var notice: String?
     /// The style the next dictation is laid out in, remembered across keyboards and apps.
     @Published var style: DictationStyle = KeyboardModel.savedStyle {
-        didSet { UserDefaults(suiteName: AppGroup.id)?.set(style.rawValue, forKey: Self.styleKey) }
+        didSet { AppGroup.defaults?.set(style.rawValue, forKey: Self.styleKey) }
     }
 
     /// Recent microphone levels from 0 to 1, oldest first, for the waveform while listening.
@@ -153,12 +149,12 @@ final class KeyboardModel: ObservableObject {
     private var fallback: Task<Void, Never>?
     private var visible = false
 
-    static let levelCount = 40
+    static let levelCount = KeyboardPanel.levelCount
     private static let insertedKey = "keyboardInsertedSession"
     private static let styleKey = "keyboardDictationStyle"
 
     private static var savedStyle: DictationStyle {
-        UserDefaults(suiteName: AppGroup.id)?.string(forKey: styleKey).flatMap(DictationStyle.init(rawValue:)) ?? .plain
+        AppGroup.defaults?.string(forKey: styleKey).flatMap(DictationStyle.init(rawValue:)) ?? .plain
     }
     /// How long a signal to an app that said its microphone was open waits for an answer before
     /// the keyboard opens the app instead.
@@ -237,8 +233,10 @@ final class KeyboardModel: ObservableObject {
                 let level = self.local != nil
                     ? DictationLevelFile.fraction(decibels: self.transcription.gate.currentLevel)
                     : DictationLevelFile.readFraction()
-                self.levels.removeFirst()
-                self.levels.append(level)
+                var levels = self.levels
+                levels.removeFirst()
+                levels.append(level)
+                self.levels = levels
                 self.saveLog(every: 2)
                 try? await Task.sleep(for: .milliseconds(60))
             }
@@ -281,13 +279,7 @@ final class KeyboardModel: ObservableObject {
     private func startLocal() async {
         local = .starting
         notice = nil
-        transcription.vocabulary = KeyboardDictationSettings.readVocabulary()
-        transcription.removesFillers = KeyboardDictationSettings.removesFillers
-        transcription.formatsSpokenText = KeyboardDictationSettings.formatsSpokenText
-        transcription.cleansUpWithAppleIntelligence = KeyboardDictationSettings.cleansUpWithAppleIntelligence
-        transcription.usesParakeet = ParakeetModel.isEnabled
-        transcription.inKeyboard = true
-        transcription.downloadsModel = false
+        transcription.applySharedSettings(inKeyboard: true)
         let gate = transcription.gate
         microphone.onBuffer = { [weak self] buffer in
             gate.receive(buffer)
@@ -409,7 +401,7 @@ final class KeyboardModel: ObservableObject {
 
     private func deliverIfReady() {
         guard visible, controller?.view.window != nil, isMine, state.phase == .done, !state.text.isEmpty, let session = state.session else { return }
-        let defaults = UserDefaults(suiteName: AppGroup.id)
+        let defaults = AppGroup.defaults
         guard defaults?.string(forKey: Self.insertedKey) != session else { return }
         defaults?.set(session, forKey: Self.insertedKey)
         controller?.insertDictation(state.text)

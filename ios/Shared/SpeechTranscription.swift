@@ -69,8 +69,6 @@ final class SpeechTranscription {
     /// Buffers kept while the analyzer is being set up, about a minute of audio.
     static let bufferedInputs = 256
 
-    var isActive: Bool { session != nil }
-
     /// Starts transcribing audio in `inputFormat` that is fed to `gate`. `onText` receives the
     /// transcript so far each time it changes; `onPreparing` is told when the speech model has to be
     /// downloaded first.
@@ -175,7 +173,9 @@ final class SpeechTranscription {
         _ = await session.collector?.result
         if self.session === session { self.session = nil }
         var text = session.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let recording, let samples = Self.sixteenKilohertz(recording) {
+        if let recording, recording.overLength {
+            lastEngine = String(localized: "Apple; Parakeet \(ParakeetBudget.tooLongNote)")
+        } else if let recording, let samples = Self.sixteenKilohertz(recording) {
             let parakeet = await ParakeetTranscriber.shared.transcribe(samples, inKeyboard: inKeyboard)
             if let heard = parakeet.text {
                 text = (session.clean?(heard) ?? heard).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -250,10 +250,16 @@ final class InputGate: Sendable {
         let format: AVAudioFormat
     }
 
-    /// A dictation's audio in the analyzer's format, as mono floats.
+    /// A dictation's audio in the analyzer's format, as mono floats, up to the longest dictation
+    /// Parakeet transcribes. Audio past that is not kept, since Parakeet would refuse the recording
+    /// anyway, and holding it would only use the keyboard's memory.
     struct Recording {
         var samples: [Float]
         var sampleRate: Double
+        /// The most samples kept, which is also the room reserved up front.
+        var limit: Int
+        /// Whether more audio arrived than `limit`.
+        var overLength = false
     }
 
     private struct State {
@@ -262,10 +268,6 @@ final class InputGate: Sendable {
         var latest = DictationLevel.floor
         var recording: Recording?
     }
-
-    /// Room reserved for a recording, so the audio thread does not grow the array: Parakeet's
-    /// longest keyboard dictation and some to spare.
-    static let reservedSeconds = 120.0
 
     private let state = Mutex(State())
 
@@ -280,9 +282,10 @@ final class InputGate: Sendable {
     func route(to route: Route?, recording: Bool = false) -> Float {
         var kept: Recording?
         if let route, recording {
+            let limit = Int(route.format.sampleRate * ParakeetBudget.longestAudio)
             var samples: [Float] = []
-            samples.reserveCapacity(Int(route.format.sampleRate * Self.reservedSeconds))
-            kept = Recording(samples: samples, sampleRate: route.format.sampleRate)
+            samples.reserveCapacity(limit)
+            kept = Recording(samples: samples, sampleRate: route.format.sampleRate, limit: limit)
         }
         return state.withLock { state in
             let heard = state.loudest
@@ -316,8 +319,12 @@ final class InputGate: Sendable {
         guard let route, let converted = Self.convert(buffer, using: route.converter, to: route.format) else { return }
         route.continuation.yield(AnalyzerInput(buffer: converted))
         state.withLock { state in
-            guard state.recording != nil else { return }
+            guard let kept = state.recording, !kept.overLength else { return }
             let count = Int(converted.frameLength)
+            guard kept.samples.count + count <= kept.limit else {
+                state.recording?.overLength = true
+                return
+            }
             if let floats = converted.floatChannelData {
                 state.recording?.samples.append(contentsOf: UnsafeBufferPointer(start: floats[0], count: count))
             } else if let ints = converted.int16ChannelData {
@@ -357,8 +364,8 @@ enum KeyboardDictationSettings {
     /// How the keyboard's last in-keyboard recording went: its date, whether it started, and why not.
     static let recordResultKey = "keyboardRecordResult"
 
-    static var defaults: UserDefaults? { UserDefaults(suiteName: AppGroup.id) }
-    private static var vocabularyURL: URL? { AppGroup.container?.appendingPathComponent("keyboard-vocabulary.json") }
+    static var defaults: UserDefaults? { AppGroup.defaults }
+    private static let vocabularyFile = "keyboard-vocabulary.json"
 
     static var removesFillers: Bool { defaults?.object(forKey: removesFillersKey) as? Bool ?? true }
     static var formatsSpokenText: Bool { defaults?.object(forKey: formatsSpokenTextKey) as? Bool ?? true }
@@ -367,15 +374,34 @@ enum KeyboardDictationSettings {
     /// On by default; the app switch stays as the fallback either way.
     static var recordsInKeyboard: Bool { defaults?.object(forKey: recordsInKeyboardKey) as? Bool ?? true }
 
-    static func readVocabulary() -> [DictationVocabularyEntry] {
-        guard let url = vocabularyURL, let data = try? Data(contentsOf: url) else { return [] }
-        return (try? JSONDecoder().decode([DictationVocabularyEntry].self, from: data)) ?? []
-    }
+    static func readVocabulary() -> [DictationVocabularyEntry] { AppGroup.read(from: vocabularyFile) ?? [] }
 
     /// Writes the vocabulary when it differs from the stored copy.
     static func writeVocabulary(_ entries: [DictationVocabularyEntry]) {
-        guard let url = vocabularyURL, entries != readVocabulary(), let data = try? JSONEncoder().encode(entries) else { return }
-        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        AppGroup.write(entries, to: vocabularyFile, onlyIfChanged: true)
+    }
+}
+
+extension SpeechTranscription {
+    /// Takes the dictation settings the app and the keyboard share from the App Group, so both
+    /// dictate the same way and a new setting is added in one place. The keyboard must stay within
+    /// its memory limit and leaves downloading a speech model to the app.
+    func applySharedSettings(inKeyboard: Bool) {
+        vocabulary = KeyboardDictationSettings.readVocabulary()
+        removesFillers = KeyboardDictationSettings.removesFillers
+        formatsSpokenText = KeyboardDictationSettings.formatsSpokenText
+        cleansUpWithAppleIntelligence = KeyboardDictationSettings.cleansUpWithAppleIntelligence
+        usesParakeet = ParakeetModel.isEnabled
+        self.inKeyboard = inKeyboard
+        downloadsModel = !inKeyboard
+    }
+}
+
+extension ContinuousClock.Instant {
+    /// Whole milliseconds from this instant to now.
+    var millisecondsElapsed: Int {
+        let elapsed = (ContinuousClock.now - self).components
+        return Int(elapsed.seconds) * 1000 + Int(elapsed.attoseconds / 1_000_000_000_000_000)
     }
 }
 

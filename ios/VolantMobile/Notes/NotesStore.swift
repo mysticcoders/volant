@@ -245,10 +245,9 @@ final class NotesStore: ObservableObject {
     /// Filenames are unique by construction: a date prefix for humans, a UUID suffix for safety.
     @discardableResult
     func create(initialText: String = "") -> Note {
-        let day = Date().formatted(.iso8601.year().month().day())
-        var url = directory.appendingPathComponent("\(day)-\(UUID().uuidString.prefix(8)).md")
+        var url = directory.appendingPathComponent(NoteWriter.fileName())
         while FileManager.default.fileExists(atPath: url.path) {
-            url = directory.appendingPathComponent("\(day)-\(UUID().uuidString.prefix(8)).md")
+            url = directory.appendingPathComponent(NoteWriter.fileName())
         }
         do {
             try initialText.write(to: url, atomically: true, encoding: .utf8)
@@ -263,11 +262,13 @@ final class NotesStore: ObservableObject {
 
     func update(_ id: String, text: String) {
         guard let i = notes.firstIndex(where: { $0.id == id }), notes[i].readError == nil, !notes[i].downloading else { return }
-        notes[i].load(text)
-        notes[i].modified = Date()
-        notes[i].stamp = nil
+        var note = notes[i]
+        note.load(text)
+        note.modified = Date()
+        note.stamp = nil
+        notes[i] = note
         dirtyText[id] = text
-        let url = notes[i].url
+        let url = note.url
         pendingSave[id]?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
@@ -280,13 +281,12 @@ final class NotesStore: ObservableObject {
 
     /// Writes through a file coordinator so iCloud never uploads or replaces a half-written note.
     private func write(_ text: String, to url: URL) -> String? {
-        var coordinationError: NSError?
-        var writeError: Error?
-        NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordinationError) { target in
-            do { try text.write(to: target, atomically: true, encoding: .utf8) } catch { writeError = error }
+        do {
+            try NoteWriter.write(text, to: url)
+            return nil
+        } catch {
+            return String(localized: "Could not save note: \(error.localizedDescription)")
         }
-        guard let error = writeError ?? coordinationError else { return nil }
-        return String(localized: "Could not save note: \(error.localizedDescription)")
     }
 
     /// Clears dirty state once the latest text reached disk; a saved note that is not open releases its text.

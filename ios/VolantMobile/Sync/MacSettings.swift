@@ -37,11 +37,10 @@ final class MacSettings: ObservableObject {
     /// Reads both keys. An account without iCloud reads as unavailable; a store the Mac never wrote reads as empty.
     func load() {
         guard FileManager.default.ubiquityIdentityToken != nil else { state = .unavailable; return }
-        let snippetEntry = SettingsSync.Entry(propertyList: store.object(forKey: "settings.snippets"))
-        let linkEntry = SettingsSync.Entry(propertyList: store.object(forKey: "settings.quicklinks"))
-        let decoder = JSONDecoder()
-        snippets = snippetEntry.flatMap { try? decoder.decode([Snippet].self, from: $0.value) } ?? []
-        quicklinks = linkEntry.flatMap { try? decoder.decode([Quicklink].self, from: $0.value) } ?? []
+        let snippetEntry = Self.entry(Self.snippetsKey, in: store)
+        let linkEntry = Self.entry(Self.quicklinksKey, in: store)
+        snippets = Self.read(Self.snippetsKey, in: store) ?? []
+        quicklinks = Self.read(Self.quicklinksKey, in: store) ?? []
         rawSnippets = snippetEntry.flatMap { try? JSONSerialization.jsonObject(with: $0.value) as? [[String: Any]] } ?? snippets.map(Self.object)
         rawLinks = linkEntry.flatMap { try? JSONSerialization.jsonObject(with: $0.value) as? [[String: Any]] } ?? quicklinks.map(Self.object)
         if rawSnippets.count != snippets.count { rawSnippets = snippets.map(Self.object) }
@@ -54,12 +53,26 @@ final class MacSettings: ObservableObject {
         KeyboardSnippet.writeAll(snippets.map { KeyboardSnippet(name: $0.name, body: $0.body) })
     }
 
+    static let snippetsKey = "snippets"
+    static let quicklinksKey = "quicklinks"
+
+    /// The settings sync envelope the Mac stored for one setting (`settings.<key>`), or nil when it never wrote one.
+    nonisolated static func entry(_ key: String, in store: NSUbiquitousKeyValueStore = .default) -> SettingsSync.Entry? {
+        SettingsSync.Entry(propertyList: store.object(forKey: "settings." + key))
+    }
+
+    /// One synced setting decoded from its envelope, for the app's views and for intents that run
+    /// without them. `synchronizing` asks iCloud for the latest values first, for a process that
+    /// has only just started.
+    nonisolated static func read<T: Decodable>(_ key: String, in store: NSUbiquitousKeyValueStore = .default, synchronizing: Bool = false) -> T? {
+        if synchronizing { store.synchronize() }
+        return entry(key, in: store).flatMap { try? JSONDecoder().decode(T.self, from: $0.value) }
+    }
+
     /// The dictation vocabulary the Mac shares through settings sync (`settings.dictationVocabulary`),
     /// read only, so phone dictation writes the owner's words the way the Mac does.
     static func dictationVocabulary(in store: NSUbiquitousKeyValueStore = .default) -> [DictationVocabularyEntry] {
-        guard let entry = SettingsSync.Entry(propertyList: store.object(forKey: "settings.dictationVocabulary")),
-              let entries = try? JSONDecoder().decode([DictationVocabularyEntry].self, from: entry.value) else { return [] }
-        return DictationVocabulary.normalized(entries)
+        DictationVocabulary.normalized(read("dictationVocabulary", in: store) ?? [])
     }
 
     /// Fictional snippets and quicklinks from a JSON file, for simulator screenshots (`-fixtureMacSettings <path>`).
@@ -78,44 +91,52 @@ final class MacSettings: ObservableObject {
     /// Whether edits can be sent: iCloud is signed in and the store has been read.
     var canEdit: Bool { state == .ready || state == .empty }
 
-    /// Adds or replaces a snippet. `index` is its position in `snippets`, or nil for a new one.
-    func save(_ snippet: Snippet, at index: Int?) {
+    /// Adds a snippet, or replaces `original`. The original is found again in the list as it is now,
+    /// never by a remembered position, since a sync from the Mac can reorder the list between drawing
+    /// a row and acting on it. An original that is gone is added as new, so the edit is not lost.
+    func save(_ snippet: Snippet, replacing original: Snippet?) {
         var list = rawSnippets
+        let index = original.flatMap { snippets.firstIndex(of: $0) }
         var object = index.map { list[$0] } ?? [:]
         object["name"] = snippet.name
         object["keyword"] = snippet.keyword
         object["body"] = snippet.body
         if let index { list[index] = object } else { list.append(object) }
-        write("snippets", list)
+        write(Self.snippetsKey, list)
     }
 
-    func deleteSnippet(at index: Int) {
+    /// Deletes the snippet, or does nothing when it is no longer in the list.
+    func delete(_ snippet: Snippet) {
+        guard let index = snippets.firstIndex(of: snippet) else { return }
         var list = rawSnippets
         list.remove(at: index)
-        write("snippets", list)
+        write(Self.snippetsKey, list)
     }
 
-    /// Adds or replaces a quicklink. `index` is its position in `quicklinks`, or nil for a new one.
-    func save(_ link: Quicklink, at index: Int?) {
+    /// Adds a quicklink, or replaces `original`, found again by value as for snippets.
+    func save(_ link: Quicklink, replacing original: Quicklink?) {
         var list = rawLinks
+        let index = original.flatMap { quicklinks.firstIndex(of: $0) }
         var object = index.map { list[$0] } ?? [:]
         object["name"] = link.name
         object["url"] = link.url
         if let index { list[index] = object } else { list.append(object) }
-        write("quicklinks", list)
+        write(Self.quicklinksKey, list)
     }
 
-    func deleteQuicklink(at index: Int) {
+    /// Deletes the quicklink, or does nothing when it is no longer in the list.
+    func delete(_ link: Quicklink) {
+        guard let index = quicklinks.firstIndex(of: link) else { return }
         var list = rawLinks
         list.remove(at: index)
-        write("quicklinks", list)
+        write(Self.quicklinksKey, list)
     }
 
     /// Stores the list as a canonical, newer envelope, then reads it back. A list that would not
     /// decode as the Mac expects is never sent.
     private func write(_ key: String, _ list: [[String: Any]]) {
         guard let value = try? SettingsSync.canonical(list),
-              (key == "snippets" ? (try? JSONDecoder().decode([Snippet].self, from: value)) != nil
+              (key == Self.snippetsKey ? (try? JSONDecoder().decode([Snippet].self, from: value)) != nil
                                  : (try? JSONDecoder().decode([Quicklink].self, from: value)) != nil) else { return }
         store.set(SettingsSync.Entry(value: value, modified: Date()).propertyList, forKey: "settings." + key)
         store.synchronize()

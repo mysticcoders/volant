@@ -154,7 +154,7 @@ struct KeyboardSetupFlow: View {
 /// `-fixtureKeyboardListening YES` draws it listening, with a sample waveform and transcript.
 struct KeyboardPreview: View {
     private static let listening = UserDefaults.standard.bool(forKey: "fixtureKeyboardListening")
-    private static let sampleLevels: [Double] = (0..<40).map { index in
+    private static let sampleLevels: [Double] = (0..<KeyboardPanel.levelCount).map { index in
         let x = Double(index)
         return max(0.08, min(1, 0.45 + 0.35 * sin(x * 0.7) * cos(x * 0.23) + 0.15 * sin(x * 2.1)))
     }

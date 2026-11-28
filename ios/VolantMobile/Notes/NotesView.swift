@@ -10,8 +10,6 @@ enum NotesStyle {
 /// the list pushes the note; on iPad both columns show and the last note is restored.
 struct NotesView: View {
     @ObservedObject var model: NotesModel
-    @ObservedObject var themes: ThemeStore
-    @Environment(\.volantTheme) private var theme
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
@@ -51,6 +49,13 @@ struct NotesList: View {
         List(selection: $model.selectedID) {
             if let message = model.store.loadMessage {
                 Label(message, systemImage: "exclamationmark.triangle").font(.callout)
+            }
+            if let error = model.store.lastError {
+                HStack {
+                    Label(error, systemImage: "exclamationmark.triangle").font(.callout)
+                    Spacer()
+                    Button("Dismiss") { model.store.lastError = nil }.buttonStyle(.borderless)
+                }
             }
             ForEach(NoteGroup.group(notes, pinned: model.pinned)) { group in
                 Section(group.title) {
@@ -167,11 +172,32 @@ struct NoteActions: View {
         Button { model.togglePin(id) } label: { Label(pinned ? "Unpin Note" : "Pin Note", systemImage: pinned ? "pin.slash" : "pin") }
         Button { model.copyMarkdown(id) } label: { Label("Copy Markdown", systemImage: "doc.on.doc") }
         Button { model.duplicate(id) } label: { Label("Duplicate", systemImage: "plus.square.on.square") }
-        if let text = model.store.text(of: id) {
-            ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
+        if let share = NoteShare(id, in: model.store) {
+            ShareLink(item: share, preview: SharePreview(share.title)) { Label("Share", systemImage: "square.and.arrow.up") }
         }
         Divider()
         Button(role: .destructive) { model.delete(id) } label: { Label("Move to Trash", systemImage: "trash") }
+    }
+}
+
+/// A note's Markdown for the share sheet. Building one reads no file: it takes the text when the
+/// note is already in memory and otherwise remembers the file, which is read when sharing starts.
+struct NoteShare: Transferable {
+    let title: String
+    let text: String?
+    let url: URL
+
+    /// Nil for a note that cannot be shared: missing, unreadable, or not downloaded yet.
+    init?(_ id: String, in store: NotesStore) {
+        let unsaved = store.dirtyText[id]
+        guard let note = store.notes.first(where: { $0.id == id }), note.readError == nil, !note.downloading || unsaved != nil else { return nil }
+        title = note.title
+        text = unsaved ?? note.text
+        url = note.url
+    }
+
+    static var transferRepresentation: some TransferRepresentation {
+        ProxyRepresentation(exporting: { (share: NoteShare) in try share.text ?? String(contentsOf: share.url, encoding: .utf8) })
     }
 }
 

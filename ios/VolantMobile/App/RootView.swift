@@ -62,7 +62,7 @@ struct RootView: View {
                 HomeView()
             }
             Tab("Notes", systemImage: "note.text", value: AppRouter.TabID.notes) {
-                NotesView(model: model, themes: themes)
+                NotesView(model: model)
             }
             Tab("More", systemImage: "square.grid.2x2", value: AppRouter.TabID.more) {
                 MoreView()

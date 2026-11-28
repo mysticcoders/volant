@@ -11,8 +11,9 @@ sync key-value store, so a Mac with "Sync settings and notes with iCloud" on sha
 - `VolantWidgets/`: Recent Notes and Quick Actions widgets, and the New Note control.
 - `VolantShare/`: the "Save to Volant" share extension.
 - `VolantKeyboard/`: the optional dictation keyboard (see below).
-- `Shared/`: brand, App Group snapshot, note writer, deep links and the keyboard bridge, compiled
-  into the app and every extension (the share extension and keyboard leave out the widget views).
+- `Shared/`: brand, App Group snapshot and files, note writer and deep links, compiled into the app
+  and every extension (the share extension and keyboard leave out the widget views), and the
+  keyboard bridge, panel and transcription, compiled into the app and the keyboard only.
 - The app links `../Core` (VolantCore) for themes, the calculator, and the snippet, quicklink and
   settings sync types. Core stays Foundation-only; Mac-only files are wrapped in `#if os(macOS)`.
 

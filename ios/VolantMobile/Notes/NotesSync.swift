@@ -4,8 +4,6 @@ import Foundation
 /// otherwise the local Documents folder. The container is public, so the same folder shows up as
 /// iCloud Drive > Volant > Notes in Finder on the Mac and in the Files app.
 enum NotesLocation {
-    static let containerID = "iCloud.com.mysticcoders.volant"
-
     struct Resolved {
         let directory: URL
         let isICloud: Bool
@@ -16,25 +14,14 @@ enum NotesLocation {
     static func resolve() async -> Resolved {
         await Task.detached(priority: .userInitiated) {
             let local = NotesStore.defaultDirectory
-            guard let container = FileManager.default.url(forUbiquityContainerIdentifier: containerID) else {
+            guard let container = FileManager.default.url(forUbiquityContainerIdentifier: NoteWriter.containerID) else {
                 return Resolved(directory: local, isICloud: false)
             }
-            let cloud = container.appendingPathComponent("Documents/Notes", isDirectory: true)
+            let cloud = NoteWriter.cloudNotesFolder(in: container)
             try? FileManager.default.createDirectory(at: cloud, withIntermediateDirectories: true)
-            migrate(from: local, to: cloud)
+            NoteWriter.moveNotes(from: local, to: cloud, ubiquitous: true)
             return Resolved(directory: cloud, isICloud: true)
         }.value
-    }
-
-    /// Hands each local Markdown note to iCloud with setUbiquitous, which moves the file and starts its upload.
-    private static func migrate(from local: URL, to cloud: URL) {
-        let fm = FileManager.default
-        guard let urls = try? fm.contentsOfDirectory(at: local, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { return }
-        for url in urls where url.pathExtension == "md" {
-            let target = cloud.appendingPathComponent(url.lastPathComponent)
-            guard !fm.fileExists(atPath: target.path) else { continue }
-            try? fm.setUbiquitous(true, itemAt: url, destinationURL: target)
-        }
     }
 }
 

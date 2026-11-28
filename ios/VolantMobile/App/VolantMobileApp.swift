@@ -43,7 +43,9 @@ struct VolantMobileApp: App {
                     model?.store.reload()
                     mac.refresh()
                     bridge?.importInbox()
-                case .inactive: model?.store.flush()
+                case .inactive:
+                    model?.store.flush()
+                    bridge?.publishNow()
                 case .background:
                     model?.store.flush()
                     if !dictation.state.isActive { dictation.showingScreen = false }
