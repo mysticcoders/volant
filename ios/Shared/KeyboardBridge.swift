@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import VolantCore
 
 /// What the Volant keyboard and the app exchange to dictate. A keyboard cannot use the microphone,
 /// so the app listens for it: the keyboard writes a request, then either signals an app that still
@@ -221,16 +222,10 @@ enum KeyboardPresence {
     }
 }
 
-/// Snippet text with the Mac's placeholders filled in the same way the Mac expands them.
+/// Snippet text with its placeholders filled in by VolantCore's rules, the same as on the Mac, with
+/// this device's clipboard.
 enum SnippetText {
     static func expand(_ body: String, now: Date = Date()) -> String {
-        var s = body
-        s = s.replacingOccurrences(of: "{date}", with: now.formatted(date: .abbreviated, time: .omitted))
-        s = s.replacingOccurrences(of: "{isodate}", with: now.formatted(.iso8601.year().month().day()))
-        s = s.replacingOccurrences(of: "{time}", with: now.formatted(date: .omitted, time: .shortened))
-        s = s.replacingOccurrences(of: "{datetime}", with: now.formatted(date: .abbreviated, time: .shortened))
-        s = s.replacingOccurrences(of: "{uuid}", with: UUID().uuidString)
-        if s.contains("{clipboard}") { s = s.replacingOccurrences(of: "{clipboard}", with: UIPasteboard.general.string ?? "") }
-        return s
+        Snippet.expand(body, now: now) { UIPasteboard.general.string }
     }
 }
