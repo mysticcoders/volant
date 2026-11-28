@@ -3,8 +3,9 @@ import Combine
 
 // Adapted from Volant/Notes/NotesStore.swift in the Mac app. iOS differences: the folder is the
 // iCloud container's Notes folder (see NotesLocation) or the local Documents folder, writes are
-// coordinated for iCloud, and trashing moves a note into a hidden .Trash folder, since iOS has no
-// system Trash for app files. Everything else is
+// coordinated for iCloud, trashing moves a note into a hidden .Trash folder, since iOS has no
+// system Trash for app files, and the folder can be re-read off the main thread
+// (reloadInBackground). Everything else is
 // kept identical so the store can later move into VolantCore and be shared by both apps.
 
 /// A file's modification date and byte size when it was last read, used to reuse unchanged notes.
@@ -110,6 +111,10 @@ final class NotesStore: ObservableObject {
     private var pendingSave: [String: DispatchWorkItem] = [:]
     @Published private(set) var dirtyText: [String: String] = [:]
     private(set) var openID: String?
+    /// Counts the changes a folder read in progress cannot merge: a note created, deleted or opened, or a reload.
+    private var structure = 0
+    private var reloading = false
+    private var reloadAgain = false
     private let searchQueue = DispatchQueue(label: "com.mysticcoders.volant.notes.search", qos: .userInitiated)
     private let searchReader: (URL) -> String?
     private var scanned: [String: [String: (stamp: NoteStamp, matched: Bool)]] = [:]
@@ -135,29 +140,68 @@ final class NotesStore: ObservableObject {
         reload()
     }
 
-    /// Re-reads the folder. Notes with unsaved edits keep their in-memory text; the disk copy never wins over a pending edit.
-    /// Clean notes whose modification date and size match the last read are reused without reading the file; unreadable
-    /// notes are always read again so Retry can restore them.
+    /// Re-reads the folder before returning, for callers that need the list at once. Notes with unsaved edits keep
+    /// their in-memory text; the disk copy never wins over a pending edit. Clean notes whose modification date and
+    /// size match the last read are reused without reading the file; unreadable notes are always read again so Retry
+    /// can restore them. Routine refreshes use `reloadInBackground`, which keeps this work off the main thread.
     func reload() {
-        let fm = FileManager.default
-        let urls: [URL]
-        do {
-            urls = try fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: Self.listingKeys, options: [])
-            loadError = nil
-        } catch {
-            loadError = String(localized: "The notes folder couldn’t be read. Existing notes and unsaved edits have been kept. Check folder access, then retry.")
-            return
+        structure += 1
+        let request = reloadRequest()
+        apply(Self.list(request), dirtyAtRead: request.dirty)
+    }
+
+    /// Re-reads the folder on the store's file queue and applies the result on the main thread, with `reload`'s
+    /// guarantees. The read shares the queue with saves, so it never sees a half-written note. A note created,
+    /// deleted or opened while the folder was being read makes that read stale, and it is done again; so is a
+    /// request that arrives while one is running. Edits typed meanwhile are merged when the result is applied.
+    func reloadInBackground() {
+        guard !reloading else { reloadAgain = true; return }
+        reloading = true
+        let request = reloadRequest(), structure = structure
+        io.async { [weak self] in
+            let listed = Self.list(request)
+            Task { @MainActor in
+                guard let self else { return }
+                self.reloading = false
+                if self.structure != structure || self.reloadAgain {
+                    self.reloadAgain = false
+                    self.reloadInBackground()
+                    return
+                }
+                self.apply(listed, dirtyAtRead: request.dirty)
+            }
         }
-        let previous = Dictionary(notes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// What reading the folder needs from the store, taken on the main thread.
+    private struct ReloadRequest {
+        let directory: URL
+        let previous: [String: Note]
+        let dirty: Set<String>
+        let openID: String?
+    }
+
+    private func reloadRequest() -> ReloadRequest {
+        ReloadRequest(directory: directory, previous: Dictionary(notes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+                      dirty: Set(dirtyText.keys), openID: openID)
+    }
+
+    /// Lists the folder and reads the notes that changed, touching no store state, so it can run on any queue.
+    /// Returns nil when the folder cannot be listed. A note with unsaved edits is listed without being read;
+    /// `apply` gives it its in-memory text.
+    private static func list(_ request: ReloadRequest) -> [Note]? {
+        let fm = FileManager.default
+        guard let urls = try? fm.contentsOfDirectory(at: request.directory, includingPropertiesForKeys: listingKeys, options: []) else { return nil }
+        let previous = request.previous
         var seen = Set<String>()
-        var fresh = urls
-            .compactMap { Self.listing(of: $0, in: directory) }
+        return urls
+            .compactMap { Self.listing(of: $0, in: request.directory) }
             .filter { seen.insert($0.url.lastPathComponent).inserted }
             .map { listed -> Note in
                 let url = listed.url
                 let id = url.lastPathComponent
-                if let dirty = dirtyText[id] {
-                    return Note(id: id, url: url, text: dirty, modified: Date())
+                if request.dirty.contains(id) {
+                    return Note(id: id, url: url, text: nil, modified: previous[id]?.modified ?? .distantPast)
                 }
                 if listed.pending {
                     try? fm.startDownloadingUbiquitousItem(at: url)
@@ -174,16 +218,34 @@ final class NotesStore: ObservableObject {
                 if var known = previous[id], known.readError == nil, let stamp, known.stamp == stamp {
                     known.url = url
                     known.downloading = false
-                    if id != openID { known.unload() }
+                    if id != request.openID { known.unload() }
                     return known
                 }
                 guard let text = try? String(contentsOf: url, encoding: .utf8) else {
                     return Note(id: id, url: url, text: nil, modified: previous[id]?.modified ?? .distantPast, readError: Self.unreadableMessage)
                 }
                 var note = Note(id: id, url: url, text: text, modified: stamp?.modified ?? .distantPast, stamp: stamp)
-                if id != openID { note.unload() }
+                if id != request.openID { note.unload() }
                 return note
             }
+    }
+
+    /// Makes a folder read the list, on the main thread. A note with unsaved edits now takes its in-memory text,
+    /// whatever the disk holds; one whose edits were saved while the folder was being read keeps the note already
+    /// in memory, since the read skipped its file; and a note with unsaved edits that is missing from the folder
+    /// stays listed.
+    private func apply(_ listed: [Note]?, dirtyAtRead: Set<String>) {
+        guard let listed else {
+            loadError = String(localized: "The notes folder couldn’t be read. Existing notes and unsaved edits have been kept. Check folder access, then retry.")
+            return
+        }
+        loadError = nil
+        let current = Dictionary(notes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var fresh = listed.map { note -> Note in
+            if let dirty = dirtyText[note.id] { return Note(id: note.id, url: note.url, text: dirty, modified: Date()) }
+            if dirtyAtRead.contains(note.id) { return current[note.id] ?? note }
+            return note
+        }
         let known = Set(fresh.map(\.id))
         for note in notes where dirtyText[note.id] != nil && !known.contains(note.id) { fresh.append(note) }
         notes = fresh.sorted { $0.modified > $1.modified }
@@ -215,6 +277,7 @@ final class NotesStore: ObservableObject {
     /// no longer be read becomes the read-only placeholder instead of an empty editor.
     func open(_ id: String?) {
         openID = id
+        structure += 1
         var updated = notes
         var changed = false
         for index in updated.indices where updated[index].text != nil && updated[index].id != id && dirtyText[updated[index].id] == nil {
@@ -256,6 +319,7 @@ final class NotesStore: ObservableObject {
             saveErrors[url.lastPathComponent] = String(localized: "Could not create note: \(error.localizedDescription)")
         }
         let note = Note(id: url.lastPathComponent, url: url, text: initialText, modified: Date())
+        structure += 1
         notes.insert(note, at: 0)
         return note
     }
@@ -324,6 +388,7 @@ final class NotesStore: ObservableObject {
                 target = trashDirectory.appendingPathComponent("\(UUID().uuidString.prefix(8))-\(url.lastPathComponent)")
             }
             try fm.moveItem(at: url, to: target)
+            structure += 1
             notes.remove(at: i)
             lastError = nil
         } catch {

@@ -75,7 +75,7 @@ struct NotesList: View {
         .scrollContentBackground(theme.hasPalette ? .hidden : .automatic)
         .background(theme.hasPalette ? theme.background : nil)
         .searchable(text: $model.filter, prompt: "Search Notes")
-        .refreshable { model.store.reload() }
+        .refreshable { model.store.reloadInBackground() }
     }
 
     /// Rows for one date group, with pin and trash swipes and the note actions menu.
