@@ -5,7 +5,7 @@ import VolantCore
 final class CheapFeaturesTests: XCTestCase {
     func testSnippetPlaceholders() {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
-        let out = SnippetExpander.expand("Date {isodate} clip:{clipboard} id:{uuid}", now: now, clipboard: "X")
+        let out = Snippet.expand("Date {isodate} clip:{clipboard} id:{uuid}", now: now) { "X" }
         XCTAssertTrue(out.hasPrefix("Date 2023-11-14 clip:X id:"))
         XCTAssertEqual(out.count, "Date 2023-11-14 clip:X id:".count + 36)
     }

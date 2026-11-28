@@ -2,17 +2,11 @@ import AppKit
 import VolantCore
 
 
-/// Expands placeholders at copy time. No paste; the result lands on the clipboard.
+/// Expands placeholders at copy time, with VolantCore's rules and the Mac's clipboard. No paste;
+/// the result lands on the clipboard.
 enum SnippetExpander {
-    static func expand(_ body: String, now: Date = Date(), clipboard: String? = nil) -> String {
-        var s = body
-        s = s.replacingOccurrences(of: "{date}", with: now.formatted(date: .abbreviated, time: .omitted))
-        s = s.replacingOccurrences(of: "{isodate}", with: now.formatted(.iso8601.year().month().day()))
-        s = s.replacingOccurrences(of: "{time}", with: now.formatted(date: .omitted, time: .shortened))
-        s = s.replacingOccurrences(of: "{datetime}", with: now.formatted(date: .abbreviated, time: .shortened))
-        s = s.replacingOccurrences(of: "{uuid}", with: UUID().uuidString)
-        s = s.replacingOccurrences(of: "{clipboard}", with: clipboard ?? NSPasteboard.general.string(forType: .string) ?? "")
-        return s
+    static func expand(_ body: String, now: Date = Date()) -> String {
+        Snippet.expand(body, now: now) { NSPasteboard.general.string(forType: .string) }
     }
 
     static func search(_ snippets: [Snippet], _ term: String, limit: Int = 6) -> [Snippet] {
