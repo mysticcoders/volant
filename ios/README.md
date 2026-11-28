@@ -2,7 +2,8 @@
 
 Notes, snippets, quicklinks and the calculator from Volant, on iOS 26. Notes are the same plain
 Markdown files as on the Mac, in the iCloud Drive container `iCloud.com.mysticcoders.volant`
-(Finder: iCloud Drive › Volant › Notes). Snippets and quicklinks travel through the Mac's settings
+(Finder: iCloud Drive › Volant › Notes). The store is VolantCore's `NotesFileStore`, the same one the
+Mac uses; `VolantMobile/Notes/NotesStore.swift` only publishes it to SwiftUI and supplies its words. Snippets and quicklinks travel through the Mac's settings
 sync key-value store, so a Mac with "Sync settings and notes with iCloud" on shares them both ways.
 
 ## Layout

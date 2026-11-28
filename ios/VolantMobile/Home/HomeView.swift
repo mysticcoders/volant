@@ -1,4 +1,5 @@
 import SwiftUI
+import VolantCore
 
 /// The first tab: Volant's wordmark, quick actions, recent and pinned notes, and the privacy line.
 struct HomeView: View {

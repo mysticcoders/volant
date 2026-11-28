@@ -2,8 +2,9 @@
   "about": "Counts for tools/ratchets.py. They may only go down; see that file before editing.",
   "patterns": {
     "dispatch_main_async": {
-      "total": 118,
+      "total": 116,
       "files": {
+        "Core/Sources/VolantCore/Notes/NotesFileStore.swift": 2,
         "Volant/Agents/ACPConversationView.swift": 1,
         "Volant/Agents/ACPModel.swift": 10,
         "Volant/Agents/ACPPromptView.swift": 2,
@@ -38,7 +39,6 @@
         "Volant/MCP/MCPToolbox.swift": 1,
         "Volant/Notes/LiveMarkdownEditor.swift": 2,
         "Volant/Notes/NotesICloud.swift": 3,
-        "Volant/Notes/NotesStore.swift": 2,
         "Volant/Onboarding/WelcomeModel.swift": 1,
         "Volant/Panel/LauncherModel.swift": 9,
         "Volant/Panel/LauncherPanel.swift": 3,
@@ -56,8 +56,7 @@
         "Volant/SystemControl/ColorSampling.swift": 1,
         "Volant/SystemControl/Connectivity.swift": 2,
         "Volant/SystemControl/SystemEvents.swift": 1,
-        "VolantInputHost/main.swift": 2,
-        "ios/VolantMobile/Notes/NotesStore.swift": 2
+        "VolantInputHost/main.swift": 2
       }
     },
     "try_bang": {
