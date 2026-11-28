@@ -60,7 +60,7 @@ struct SnippetEntity: AppEntity {
 }
 
 struct SnippetEntityQuery: EntityStringQuery {
-    @MainActor private var snippets: [SnippetEntity] { MacSettingsReader.snippets().map(SnippetEntity.init) }
+    @MainActor private var snippets: [SnippetEntity] { (MacSettings.read(MacSettings.snippetsKey, synchronizing: true) ?? [Snippet]()).map(SnippetEntity.init) }
 
     func entities(for identifiers: [String]) async throws -> [SnippetEntity] {
         await MainActor.run { snippets.filter { identifiers.contains($0.id) } }
@@ -96,7 +96,7 @@ struct QuicklinkEntity: AppEntity {
 }
 
 struct QuicklinkEntityQuery: EntityStringQuery {
-    @MainActor private var links: [QuicklinkEntity] { MacSettingsReader.quicklinks().map(QuicklinkEntity.init) }
+    @MainActor private var links: [QuicklinkEntity] { (MacSettings.read(MacSettings.quicklinksKey, synchronizing: true) ?? [Quicklink]()).map(QuicklinkEntity.init) }
 
     func entities(for identifiers: [String]) async throws -> [QuicklinkEntity] {
         await MainActor.run { links.filter { identifiers.contains($0.id) } }
@@ -113,20 +113,6 @@ struct QuicklinkEntityQuery: EntityStringQuery {
     }
 
     static let suggestionLimit = 10
-}
-
-/// Reads the Mac's synced snippets and quicklinks without the app's views, for intents run in the background.
-@MainActor
-enum MacSettingsReader {
-    static func snippets() -> [Snippet] { decode("settings.snippets") ?? [] }
-    static func quicklinks() -> [Quicklink] { decode("settings.quicklinks") ?? [] }
-
-    private static func decode<T: Decodable>(_ key: String) -> T? {
-        let store = NSUbiquitousKeyValueStore.default
-        store.synchronize()
-        guard let entry = SettingsSync.Entry(propertyList: store.object(forKey: key)) else { return nil }
-        return try? JSONDecoder().decode(T.self, from: entry.value)
-    }
 }
 
 /// Saves a note without opening Volant: the text becomes the body, with an optional title heading.

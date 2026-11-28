@@ -40,6 +40,8 @@ struct KeyboardPanel: View {
     @State private var choosingStyle = false
 
     static let height: CGFloat = 262
+    /// How many bars the waveform draws, one per microphone level kept.
+    static let levelCount = 40
 
     var body: some View {
         VStack(spacing: 10) {
@@ -154,7 +156,7 @@ struct KeyboardPanel: View {
                 Text("Listening").font(.system(size: 17, weight: .semibold))
                 if let listeningSince {
                     TimelineView(.periodic(from: listeningSince, by: 1)) { context in
-                        Text(Self.elapsed(from: listeningSince, to: context.date))
+                        Text(Self.clock(Int(context.date.timeIntervalSince(listeningSince))))
                             .font(.system(size: 17).monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -174,9 +176,9 @@ struct KeyboardPanel: View {
         return ""
     }
 
-    /// Minutes and seconds, such as 0:07.
-    static func elapsed(from start: Date, to now: Date) -> String {
-        let seconds = max(0, Int(now.timeIntervalSince(start)))
+    /// A length of time as minutes and seconds, such as 0:07.
+    static func clock(_ seconds: Int) -> String {
+        let seconds = max(0, seconds)
         return String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 

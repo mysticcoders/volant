@@ -62,9 +62,7 @@ enum DictationAppleIntelligenceCleanup {
     static func clean(_ text: String, locale: Locale, vocabulary: [String] = []) async -> Result {
         let started = ContinuousClock.now
         func result(_ text: String?, _ outcome: Result.Outcome) -> Result {
-            let elapsed = (ContinuousClock.now - started).components
-            return Result(text: text, outcome: outcome,
-                          milliseconds: Int(elapsed.seconds) * 1000 + Int(elapsed.attoseconds / 1_000_000_000_000_000))
+            return Result(text: text, outcome: outcome, milliseconds: started.millisecondsElapsed)
         }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard unavailableReason == nil else { return result(nil, .unavailable) }

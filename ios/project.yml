@@ -71,6 +71,7 @@ targets:
           - VolantWidgets.entitlements
       - path: Shared
         excludes:
+          - KeyboardBridge.swift
           - KeyboardPanel.swift
           - SpeechTranscription.swift
           - DictationAppleIntelligenceCleanup.swift
@@ -97,6 +98,7 @@ targets:
       - path: Shared
         excludes:
           - WidgetViews.swift
+          - KeyboardBridge.swift
           - KeyboardPanel.swift
           - SpeechTranscription.swift
           - DictationAppleIntelligenceCleanup.swift

@@ -12,8 +12,40 @@ struct SearchView: View {
     @State private var query = UserDefaults.standard.string(forKey: "fixtureQuery") ?? ""
     @State private var toast: String?
     @State private var asking: Quicklink?
+    @State private var answers: [CalculationAnswer] = []
+    @State private var fileMatches: FileMatches?
+    @State private var fileSearch: NotesSearchTask?
+
+    private static let noteLimit = 6
+
+    /// Notes found by reading the files for one term, valid while the store's list is unchanged.
+    private struct FileMatches {
+        let term: String
+        let generation: Int
+        let notes: [Note]
+    }
 
     private var term: String { query.trimmingCharacters(in: .whitespaces) }
+
+    /// Notes for the term: the full-text result once the files have been read, and until then the
+    /// matches known from titles, previews and text already in memory.
+    private var notes: [Note] {
+        if let matches = fileMatches, matches.term == term, matches.generation == model.store.generation { return matches.notes }
+        return model.store.search(term, limit: Self.noteLimit)
+    }
+
+    /// Answers the calculation once per term and starts reading note files for it, dropping the
+    /// previous term's read.
+    private func search() {
+        let term = term
+        answers = term.isEmpty ? [] : CalculationAnswer.answers(for: term)
+        fileSearch?.cancel()
+        fileMatches = nil
+        fileSearch = model.store.searchFiles(term, limit: Self.noteLimit) { notes in
+            guard self.term == term else { return }
+            fileMatches = FileMatches(term: term, generation: model.store.generation, notes: notes)
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -43,15 +75,16 @@ struct SearchView: View {
             .navigationDestination(for: Tool.self) { ToolDestination(tool: $0) }
             .sheet(item: $asking) { QuicklinkQuerySheet(link: $0) }
             .toast($toast)
+            .onChange(of: term, initial: true) { search() }
+            .onDisappear { fileSearch?.cancel() }
         }
     }
 
     @ViewBuilder
     private var results: some View {
-        let answers = CalculationAnswer.answers(for: term)
-        let notes = model.store.search(term, limit: 6)
-        let snippets = mac.snippets.filter { $0.name.localizedCaseInsensitiveContains(term) || $0.keyword.localizedCaseInsensitiveContains(term) }.prefix(5)
-        let links = mac.quicklinks.filter { $0.name.localizedCaseInsensitiveContains(term) }.prefix(5)
+        let notes = notes
+        let snippets = mac.snippets.filter { $0.matches(term) }.prefix(5)
+        let links = mac.quicklinks.filter { $0.matches(term) }.prefix(5)
         let searchable = mac.quicklinks.filter(\.takesQuery).prefix(3)
 
         if let answer = answers.first {
@@ -90,10 +123,7 @@ struct SearchView: View {
         if !snippets.isEmpty {
             Section("Snippets") {
                 ForEach(Array(snippets), id: \.self) { snippet in
-                    Button {
-                        UIPasteboard.general.string = SnippetText.expand(snippet.body)
-                        toast = String(localized: "Copied \(snippet.name)")
-                    } label: { SnippetRow(snippet: snippet) }
+                    Button { toast = snippet.copy() } label: { SnippetRow(snippet: snippet) }
                 .buttonStyle(.row)
                 }
             }

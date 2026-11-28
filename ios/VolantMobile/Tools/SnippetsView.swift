@@ -10,34 +10,35 @@ struct SnippetsView: View {
     @State private var toast: String?
     @State private var adding = false
 
+    /// The snippets to list. `index` only tells rows apart; every action names the snippet itself.
     private var filtered: [(index: Int, snippet: Snippet)] {
         let all = Array(mac.snippets.enumerated()).map { (index: $0.offset, snippet: $0.element) }
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return all }
-        return all.filter { $0.snippet.name.localizedCaseInsensitiveContains(q) || $0.snippet.keyword.localizedCaseInsensitiveContains(q) || $0.snippet.body.localizedCaseInsensitiveContains(q) }
+        return all.filter { $0.snippet.matches(q, inText: true) }
     }
 
     var body: some View {
         List {
             ForEach(filtered, id: \.index) { item in
                 NavigationLink {
-                    SnippetDetailView(index: item.index)
+                    SnippetDetailView(snippet: item.snippet)
                 } label: {
                     SnippetRow(snippet: item.snippet)
                 }
                 .listRowBackground(theme.hasPalette ? theme.raisedSurface : nil)
                 .swipeActions(edge: .leading) {
-                    Button { copy(item.snippet) } label: { Label("Copy", systemImage: "doc.on.doc") }
+                    Button { toast = item.snippet.copy() } label: { Label("Copy", systemImage: "doc.on.doc") }
                         .tint(Tool.snippets.colors[1])
                 }
                 .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) { mac.deleteSnippet(at: item.index) } label: { Label("Delete", systemImage: "trash") }
+                    Button(role: .destructive) { mac.delete(item.snippet) } label: { Label("Delete", systemImage: "trash") }
                 }
                 .contextMenu {
-                    Button("Copy", systemImage: "doc.on.doc") { copy(item.snippet) }
-                    ShareLink(item: SnippetText.expand(item.snippet.body)) { Label("Share", systemImage: "square.and.arrow.up") }
+                    Button("Copy", systemImage: "doc.on.doc") { toast = item.snippet.copy() }
+                    ShareLink(item: SnippetShare(text: item.snippet.body), preview: SharePreview(item.snippet.name)) { Label("Share", systemImage: "square.and.arrow.up") }
                     Divider()
-                    Button("Delete", systemImage: "trash", role: .destructive) { mac.deleteSnippet(at: item.index) }
+                    Button("Delete", systemImage: "trash", role: .destructive) { mac.delete(item.snippet) }
                 }
             }
         }
@@ -54,26 +55,49 @@ struct SnippetsView: View {
                     .disabled(!mac.canEdit)
             }
         }
-        .sheet(isPresented: $adding) { SnippetEditor(index: nil) }
+        .sheet(isPresented: $adding) { SnippetEditor(original: nil) }
         .toast($toast)
-    }
-
-    private func copy(_ snippet: Snippet) {
-        UIPasteboard.general.string = SnippetText.expand(snippet.body)
-        toast = String(localized: "Copied \(snippet.name)")
     }
 }
 
-/// One snippet: its name and keyword, the text as it will be copied, and Copy and Edit.
+extension Snippet {
+    /// Whether the name or keyword contains the term, or the text as well with `inText`.
+    func matches(_ term: String, inText: Bool = false) -> Bool {
+        name.localizedCaseInsensitiveContains(term) || keyword.localizedCaseInsensitiveContains(term)
+            || (inText && body.localizedCaseInsensitiveContains(term))
+    }
+
+    /// Copies the snippet with its placeholders filled in, and returns the words for the toast.
+    /// Placeholders are filled here, when the owner acts, never while a row is drawn: `{clipboard}`
+    /// reads the pasteboard, which iOS asks about when no tap caused it.
+    @MainActor
+    func copy() -> String {
+        UIPasteboard.general.string = SnippetText.expand(body)
+        return String(localized: "Copied \(name)")
+    }
+}
+
+/// A snippet's text for the share sheet, with placeholders filled in when sharing starts.
+struct SnippetShare: Transferable {
+    let text: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        ProxyRepresentation(exporting: { (share: SnippetShare) in SnippetText.expand(share.text) })
+    }
+}
+
+/// One snippet: its name and keyword, its text with placeholders as written, and Copy and Edit.
+/// It follows the snippet through an edit made here, and shows it as removed once the list no
+/// longer holds it.
 struct SnippetDetailView: View {
-    let index: Int
+    @State var snippet: Snippet
     @EnvironmentObject private var mac: MacSettings
     @Environment(\.volantTheme) private var theme
     @State private var editing = false
     @State private var toast: String?
 
     var body: some View {
-        if let snippet = mac.snippets[safe: index] {
+        if mac.snippets.contains(snippet) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(spacing: 14) {
@@ -85,15 +109,14 @@ struct SnippetDetailView: View {
                             }
                         }
                     }
-                    Text(SnippetText.expand(snippet.body))
+                    Text(snippet.body)
                         .font(.body)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
                         .background(theme.raisedSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     Button {
-                        UIPasteboard.general.string = SnippetText.expand(snippet.body)
-                        toast = String(localized: "Copied \(snippet.name)")
+                        toast = snippet.copy()
                     } label: {
                         Label("Copy", systemImage: "doc.on.doc").frame(maxWidth: .infinity, minHeight: 34)
                     }
@@ -113,7 +136,7 @@ struct SnippetDetailView: View {
                     Button("Edit") { editing = true }.disabled(!mac.canEdit)
                 }
             }
-            .sheet(isPresented: $editing) { SnippetEditor(index: index) }
+            .sheet(isPresented: $editing) { SnippetEditor(original: snippet) { snippet = $0 } }
             .toast($toast)
         } else {
             ContentUnavailableView("Snippet Removed", systemImage: "text.quote")
@@ -123,7 +146,10 @@ struct SnippetDetailView: View {
 
 /// Adds or edits a snippet: name, keyword and text, with buttons that insert the Mac's placeholders.
 struct SnippetEditor: View {
-    let index: Int?
+    /// The snippet being edited, or nil for a new one.
+    let original: Snippet?
+    /// Called with the snippet as saved.
+    var onSave: (Snippet) -> Void = { _ in }
     @EnvironmentObject private var mac: MacSettings
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -131,11 +157,9 @@ struct SnippetEditor: View {
     @State private var text = ""
     @State private var loaded = false
 
-    private static let placeholders = ["{date}", "{time}", "{datetime}", "{isodate}", "{clipboard}", "{uuid}"]
-
     private var duplicateKeyword: Bool {
         let k = keyword.trimmingCharacters(in: .whitespaces)
-        return !k.isEmpty && mac.snippets.enumerated().contains { $0.offset != index && $0.element.keyword == k }
+        return !k.isEmpty && mac.snippets.contains { $0 != original && $0.keyword == k }
     }
 
     private var valid: Bool {
@@ -162,7 +186,7 @@ struct SnippetEditor: View {
                     TextEditor(text: $text).frame(minHeight: 160)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
-                            ForEach(Self.placeholders, id: \.self) { token in
+                            ForEach(LauncherEntries.snippetPlaceholders, id: \.self) { token in
                                 Button(token) { text += token }
                                     .font(.caption.monospaced())
                                     .buttonStyle(.bordered)
@@ -172,13 +196,15 @@ struct SnippetEditor: View {
                     }
                 }
             }
-            .navigationTitle(index == nil ? "New Snippet" : "Edit Snippet")
+            .navigationTitle(original == nil ? "New Snippet" : "Edit Snippet")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        mac.save(Snippet(name: name.trimmingCharacters(in: .whitespaces), keyword: keyword.trimmingCharacters(in: .whitespaces), body: text), at: index)
+                        let saved = Snippet(name: name.trimmingCharacters(in: .whitespaces), keyword: keyword.trimmingCharacters(in: .whitespaces), body: text)
+                        mac.save(saved, replacing: original)
+                        onSave(saved)
                         dismiss()
                     }
                     .disabled(!valid)
@@ -187,10 +213,10 @@ struct SnippetEditor: View {
             .onAppear {
                 guard !loaded else { return }
                 loaded = true
-                if let index, let snippet = mac.snippets[safe: index] {
-                    name = snippet.name
-                    keyword = snippet.keyword
-                    text = snippet.body
+                if let original {
+                    name = original.name
+                    keyword = original.keyword
+                    text = original.body
                 }
             }
         }
@@ -249,8 +275,4 @@ struct MacSyncEmptyState: View {
             ContentUnavailableView.search(text: query)
         }
     }
-}
-
-extension Array {
-    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }

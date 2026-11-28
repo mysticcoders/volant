@@ -71,15 +71,13 @@ final class PhoneDictation {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    /// Starts transcribing the open microphone.
-    func begin(vocabulary: [DictationVocabularyEntry], removesFillers: Bool, formatsSpokenText: Bool,
-               onPreparing: @escaping (String) -> Void, onText: @escaping (String) -> Void) async throws {
+    /// Starts transcribing the open microphone with the settings shared with the keyboard.
+    /// `vocabulary` is the app's own reading of the Mac's vocabulary, which can be newer than the
+    /// copy kept for the keyboard.
+    func begin(vocabulary: [DictationVocabularyEntry], onPreparing: @escaping (String) -> Void, onText: @escaping (String) -> Void) async throws {
         guard isMicrophoneOpen, let tapFormat else { throw Failure.microphoneClosed }
+        transcription.applySharedSettings(inKeyboard: false)
         transcription.vocabulary = vocabulary
-        transcription.removesFillers = removesFillers
-        transcription.formatsSpokenText = formatsSpokenText
-        transcription.cleansUpWithAppleIntelligence = KeyboardDictationSettings.cleansUpWithAppleIntelligence
-        transcription.usesParakeet = ParakeetModel.isEnabled
         try await transcription.begin(inputFormat: tapFormat, onPreparing: onPreparing, onText: onText)
     }
 

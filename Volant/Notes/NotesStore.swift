@@ -257,11 +257,13 @@ final class NotesStore: ObservableObject {
 
     func update(_ id: String, text: String) {
         guard let i = notes.firstIndex(where: { $0.id == id }), notes[i].readError == nil, !notes[i].downloading else { return }
-        notes[i].load(text)
-        notes[i].modified = Date()
-        notes[i].stamp = nil
+        var note = notes[i]
+        note.load(text)
+        note.modified = Date()
+        note.stamp = nil
+        notes[i] = note
         dirtyText[id] = text
-        let url = notes[i].url
+        let url = note.url
         pendingSave[id]?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }

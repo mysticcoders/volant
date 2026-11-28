@@ -46,14 +46,6 @@ struct ResolvedTheme: Equatable {
         palette.flatMap { Color(hex: $0.secondaryBackground) } ?? Color(uiColor: .secondarySystemBackground)
     }
 
-    /// Primary and secondary text on palette surfaces, or the semantic styles.
-    var textStyles: (AnyShapeStyle, AnyShapeStyle) {
-        if let palette, let text = Color(hex: palette.text), let secondary = Color(hex: palette.secondaryText) {
-            return (AnyShapeStyle(text), AnyShapeStyle(secondary))
-        }
-        return (AnyShapeStyle(.primary), AnyShapeStyle(.secondary))
-    }
-
     var hasPalette: Bool { palette != nil }
 }
 
