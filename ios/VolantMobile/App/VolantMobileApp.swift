@@ -40,7 +40,7 @@ struct VolantMobileApp: App {
                 dictation.sceneIsActive = phase == .active
                 switch phase {
                 case .active:
-                    model?.store.reload()
+                    model?.store.reloadInBackground()
                     mac.refresh()
                     bridge?.importInbox()
                 case .inactive:
@@ -66,14 +66,20 @@ struct VolantMobileApp: App {
             return
         }
         let location = await NotesLocation.resolve()
-        let store = NotesStore(directory: location.directory)
+        let store = await Self.loadStore(location.directory)
         let model = NotesModel(store: store, location: location)
         self.model = model
         bridge = ExtensionBridge(model: model)
         bridge?.importInbox()
         if location.isICloud {
-            sync = NotesSync(directory: location.directory) { store.reload() }
+            sync = NotesSync(directory: location.directory) { store.reloadInBackground() }
         }
+    }
+
+    /// Builds the store off the main thread: creating it reads every note once for its title and
+    /// preview, which would otherwise hold up the first frame of a cold launch.
+    private static func loadStore(_ directory: URL) async -> NotesStore {
+        await Task.detached(priority: .userInitiated) { NotesStore(directory: directory) }.value
     }
 
     /// A notes folder passed as `-notesDirectory <path>`, used to launch against fixtures.

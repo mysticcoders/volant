@@ -48,7 +48,7 @@ final class ExtensionBridge {
         guard let inbox = AppGroup.inbox else { return }
         let folder = model.store.directory, toICloud = model.location.isICloud, store = model.store
         Task.detached(priority: .utility) {
-            if NoteWriter.moveNotes(from: inbox, to: folder, ubiquitous: toICloud) > 0 { await MainActor.run { store.reload() } }
+            if NoteWriter.moveNotes(from: inbox, to: folder, ubiquitous: toICloud) > 0 { await MainActor.run { store.reloadInBackground() } }
         }
     }
 }
