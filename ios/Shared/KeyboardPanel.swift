@@ -5,7 +5,8 @@ import VolantCore
 /// The Volant keyboard's layout, drawn from plain values so the keyboard and the app's setup preview
 /// show the same thing: a dictation bar (Dictate and the style while idle; cancel, the live
 /// transcript and finish while listening), snippet tiles or the style choices below it, and a row of
-/// globe, space, delete and return keys.
+/// globe, space, delete and return keys. Without Full Access the keyboard cannot dictate, so the bar
+/// says so in place of the style, and the snippet tiles, space, delete and return still work.
 struct KeyboardPanel: View {
     enum Bar: Equatable {
         case idle
@@ -15,8 +16,10 @@ struct KeyboardPanel: View {
     }
 
     let bar: Bar
-    /// Shown in place of the snippets, for Full Access and other problems.
+    /// Shown in place of the snippets, for problems and for how to turn on Full Access.
     let message: String?
+    /// Whether dictation is unavailable because the keyboard has no Full Access.
+    var needsFullAccess = false
     let snippets: [KeyboardSnippet]
     let style: DictationStyle
     let returnTitle: String?
@@ -27,6 +30,8 @@ struct KeyboardPanel: View {
     /// The globe key, which must come from the input view controller; nil hides it.
     let globe: AnyView?
     var onDictate: () -> Void = {}
+    /// Puts the snippets back in place of the message.
+    var onDismissMessage: () -> Void = {}
     var onFinish: () -> Void = {}
     var onCancel: () -> Void = {}
     var onStyle: (DictationStyle) -> Void = { _ in }
@@ -51,7 +56,9 @@ struct KeyboardPanel: View {
                     if choosingStyle {
                         styleChoices
                     } else if let message {
-                        MessageCard(text: message)
+                        Button(action: onDismissMessage) { MessageCard(text: message) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(Text("Shows your snippets again"))
                     } else if snippets.isEmpty {
                         MessageCard(text: String(localized: "Snippets from Volant on your Mac appear here."))
                     } else {
@@ -87,18 +94,27 @@ struct KeyboardPanel: View {
                 .contentShape(Rectangle())
             }
             .accessibilityLabel(Text("Dictate"))
-            Button { choosingStyle.toggle() } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: style.symbol).font(.system(size: 14))
-                    Text(style.name).font(.system(size: 16))
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold))
+            .accessibilityHint(needsFullAccess ? Text("Needs Full Access") : Text(""))
+            if needsFullAccess {
+                Text("Needs Full Access")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 18)
+                    .accessibilityHidden(true)
+            } else {
+                Button { choosingStyle.toggle() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: style.symbol).font(.system(size: 14))
+                        Text(style.name).font(.system(size: 16))
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold))
+                    }
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 18)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
                 }
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 18)
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
+                .accessibilityLabel(Text("Dictation Style, \(style.name)"))
             }
-            .accessibilityLabel(Text("Dictation Style, \(style.name)"))
         }
         .buttonStyle(.plain)
         .background(Capsule().fill(Color.keyboardKey).shadow(color: .keyboardKeyShadow, radius: 0, y: 1))

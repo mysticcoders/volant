@@ -180,6 +180,18 @@ struct KeyboardSnippet: Codable, Equatable, Identifiable {
 
     private static let file = "keyboard-snippets.json"
 
+    /// Date and time tiles the keyboard offers when it has no snippets from the Mac to show, which
+    /// includes a keyboard without Full Access that cannot read them. They need no shared data.
+    static var builtIn: [KeyboardSnippet] {
+        [KeyboardSnippet(name: String(localized: "Today’s Date"), body: "{date}"),
+         KeyboardSnippet(name: String(localized: "Time Now"), body: "{time}"),
+         KeyboardSnippet(name: String(localized: "Date and Time"), body: "{datetime}"),
+         KeyboardSnippet(name: String(localized: "Date as 2026-01-31"), body: "{isodate}")]
+    }
+
+    /// Whether filling this snippet in reads the clipboard, which only a keyboard with Full Access can.
+    var needsClipboard: Bool { body.contains("{clipboard}") }
+
     static func readAll() -> [KeyboardSnippet] { AppGroup.read(from: file) ?? [] }
 
     /// Writes the list when it differs from the stored one.

@@ -32,6 +32,7 @@ Fixture launch arguments for simulator review: `-notesDirectory <path>` (fiction
 `-fixtureTool snippets|quicklinks|calculator`, `-fixtureSettings YES`, `-fixtureKeyboardSetup YES` (Settings ›
 Dictation Keyboard), `-fixtureKeyboardSetupPage 0|1|2` with it (the setup walkthrough at that page),
 `-fixtureKeyboardListening YES` (the keyboard preview drawn mid-dictation),
+`-fixtureKeyboardLimited YES` (the keyboard preview as it is without Full Access),
 `-fixtureAcknowledgements YES` (Settings › Acknowledgements), and `-fixtureWidgets YES`
 (draws the widget views from the App Group snapshot).
 
@@ -130,8 +131,13 @@ iOS never gives a keyboard the microphone, even with Full Access, so the app lis
    orange indicator on) so the next dictation skips the app switch; buffers between dictations are
    dropped on the audio thread.
 
-Full Access is required: without it a keyboard cannot reach the App Group or open the app. Snippets
-reach the keyboard as `keyboard-snippets.json`, which the app rewrites whenever it reads settings sync.
+Dictation needs Full Access: without it a keyboard cannot open the app, write to the App Group or
+use the web microphone. The keyboard still works without it, as App Review expects (guideline
+4.4.1): the bar says Needs Full Access in place of the style, tapping Dictate says where to turn it
+on, and the tiles, space, delete, return and the globe key behave as usual. Snippets reach the
+keyboard as `keyboard-snippets.json`, which the app rewrites whenever it reads settings sync. A
+keyboard that can read none, which may include every keyboard without Full Access, offers date and
+time tiles instead, and one without Full Access leaves out snippets that use `{clipboard}`.
 Real dictation needs a device; in the simulator the keyboard can only be seen, not used.
 
 ### Parakeet (optional)
