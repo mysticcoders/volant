@@ -1,4 +1,5 @@
 import SwiftUI
+import VolantCore
 
 /// Volant for iOS. Notes are plain Markdown files in the iCloud Drive container shared with the
 /// Mac (local Documents/Notes when iCloud is off), styled with the Mac app's themes from
@@ -12,7 +13,7 @@ struct VolantMobileApp: App {
     @StateObject private var breakAlerts = BreakAlerts()
     @ObservedObject private var dictation = DictationService.shared
     @State private var model: NotesModel?
-    @State private var sync: NotesSync?
+    @State private var sync: NotesCloudWatcher?
     @State private var bridge: ExtensionBridge?
     @Environment(\.scenePhase) private var scenePhase
 
@@ -72,7 +73,7 @@ struct VolantMobileApp: App {
         bridge = ExtensionBridge(model: model)
         bridge?.importInbox()
         if location.isICloud {
-            sync = NotesSync(directory: location.directory) { store.reloadInBackground() }
+            sync = NotesCloudWatcher(folder: location.directory) { store.reloadInBackground() }
         }
     }
 

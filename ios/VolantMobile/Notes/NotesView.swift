@@ -1,4 +1,5 @@
 import SwiftUI
+import VolantCore
 
 /// Shared metrics, matching the Mac notes surface.
 enum NotesStyle {

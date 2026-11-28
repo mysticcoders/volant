@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import WidgetKit
+import VolantCore
 
 /// Keeps the widgets and Shortcuts in step with the app: writes the notes snapshot to the App Group
 /// a moment after the list or pins change, reloads widget timelines when it changed, and moves
@@ -15,14 +16,15 @@ final class ExtensionBridge {
 
     init(model: NotesModel) {
         self.model = model
-        changes = model.store.$notes.combineLatest(model.$pinned)
+        changes = model.objectWillChange
             .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
-            .sink { [weak self] notes, pinned in self?.publish(notes, pinned: pinned) }
+            .sink { [weak self] in self?.publishNow(datesMatter: false) }
+        publishNow(datesMatter: false)
     }
 
     /// Publishes the list as it is now, dates included, as the app leaves the foreground.
-    func publishNow() {
-        publish(model.store.notes, pinned: model.pinned, datesMatter: true)
+    func publishNow(datesMatter: Bool = true) {
+        publish(model.store.notes, pinned: model.pinned, datesMatter: datesMatter)
     }
 
     /// Titles and dates for every readable note, previews for the most recent few. Typing changes a
