@@ -99,6 +99,10 @@ export default function PrivacyAndSecurity() {
           requests to the one host it is for. The extension never sees it, and
           it is never synced, backed up or logged. An extension can send a
           change, such as adding a task, only when you choose that action.
+          The extension activity Volant shows in Settings → Extensions →
+          Activity names hosts only, never pages, queries or what you typed,
+          stays in memory on this Mac until Volant quits, and is saved to a
+          file only if you export it.
           See{' '}
           <a href="/docs/extensions">Extensions</a>.
         </li>
@@ -197,7 +201,9 @@ export default function PrivacyAndSecurity() {
                 later. Audio stays on the Mac; the transcript is copied for you
                 to paste. Filler words such as &ldquo;um&rdquo; are removed on the
                 Mac as you speak, and words from your Vocabulary in Settings →
-                Dictation are written your way. The Dictate Text shortcut shows a small indicator
+                Dictation are written your way. The optional Clean up with
+                Apple Intelligence pass also runs on the Mac, with Apple&rsquo;s
+                on-device model. The Dictate Text shortcut shows a small indicator
                 instead of the launcher, so the app you are typing in keeps
                 focus. You can also choose to have dictation typed at the cursor
                 instead (see Accessibility below).

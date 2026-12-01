@@ -133,6 +133,7 @@ export default function Calculator() {
           ['5 km in mi', '3.106856 mi'],
           ['72f to c', '22.222222 °C'],
           ['98.6 f', '37 °C, with no target needed'],
+          ['1kg', '2.204623 lb, new in 0.4.7'],
           ['2 lb 6 oz in kg', '1.077282 kg'],
           ['6\'1" in cm', '185.42 cm'],
           ['100 Mbps in MB/s', '12.5 MB/s'],
@@ -154,6 +155,14 @@ export default function Calculator() {
         units. CSS and design units use CSS&rsquo;s fixed ratios, with{' '}
         <code>at 18px</code> for a different rem base and{' '}
         <code>at 300 dpi</code> for print.
+      </p>
+      <p>
+        New in 0.4.7: a quantity on its own, such as <code>1kg</code>,{' '}
+        <code>5 km</code> or <code>1 cup</code>, converts to its usual
+        counterpart in the other measurement system, as temperatures already
+        did. Knots and nautical miles follow your region. Data sizes,
+        durations and other units with no obvious other side still need a
+        target.
       </p>
 
       <h2>Cooking</h2>
