@@ -7,6 +7,8 @@ const production = process.env.VOLANT_WEBSITE_TARGET === 'production';
 const base = new URL(production ? 'https://usevolant.com' : process.env.VOLANT_WEBSITE_TEST_URL ?? 'http://127.0.0.1:8787');
 if (!production) assert.equal(base.hostname, '127.0.0.1', 'Only the isolated loopback fixture may be tested');
 const artifacts = process.env.VOLANT_WEBSITE_ARTIFACTS ?? '/tmp/volant-website-security';
+// Cloudflare Web Analytics' script and its reporting endpoint; allowed only against production.
+const webAnalyticsOrigins = new Set(['https://static.cloudflareinsights.com', 'https://cloudflareinsights.com']);
 await mkdir(artifacts, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const staticAssets = new Set();
@@ -21,11 +23,15 @@ try {
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       // Every request a page makes must stay on the site's own origin (the live extension count
-      // included); nothing may reach github.io or any other host from a visitor's browser.
+      // included); nothing may reach github.io or any other host from a visitor's browser. The one
+      // exception is Cloudflare Web Analytics, which Cloudflare's edge adds to production pages
+      // (the privacy page says so); it never appears on a local build.
       const offOrigin = [];
       page.on('request', request => {
         const url = new URL(request.url());
-        if (!['data:', 'blob:'].includes(url.protocol) && url.origin !== base.origin) offOrigin.push(request.url());
+        if (['data:', 'blob:'].includes(url.protocol) || url.origin === base.origin) return;
+        if (production && webAnalyticsOrigins.has(url.origin)) return;
+        offOrigin.push(request.url());
       });
       await page.addInitScript(() => {
         window.securityViolations = [];
