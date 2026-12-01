@@ -131,7 +131,7 @@ export default function PrivacyAndSecurity() {
           <strong>The extension catalog</strong> at{' '}
           <a href="/extensions">usevolant.com/extensions</a> shows a copy this
           website refreshes hourly from the signed catalog and checks with
-          Volant&rsquo;s own key. Your browser loads it from usevolant.com and
+          Volant&rsquo;s own key, with each extension&rsquo;s icon. Your browser loads them from usevolant.com and
           never contacts GitHub, and searching it happens in your browser.
         </li>
         <li>

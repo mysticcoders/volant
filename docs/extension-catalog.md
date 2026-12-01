@@ -182,16 +182,20 @@ usevolant.com/extensions shows the catalog without a visitor's browser contactin
   doesn't cover (permissions live in the manifest). The refresh reads each listing's
   `manifest.json` once, keeps it only if its size and SHA-256 match the signed index, and stores the
   declared permissions, storage and token use. At most 40 upstream requests per run.
-- **Icons are not shown.** They are the sites' own marks, which the website doesn't display
-  (`docs/marketing-claims.md`), so they aren't mirrored; cards show a letter instead.
-- **Storage.** KV, in the namespace the /try rates use (`TRY_RATES`), under `catalog:index` and
-  `catalog:summary`. A copy older than seven days is treated as missing.
+- **Icons.** The refresh also fetches each listing's icon once, keeps it only if its size and SHA-256
+  match `iconFile` and it is WebP, and stores it by hash (`catalog:icon:<sha256>`); icons the index
+  no longer lists are deleted. `/extensions/icons/<sha256>.webp` serves them with a year-long cache,
+  so img-src stays 'self'. A card shows the first letter when an icon is missing or fails to load.
+  Many icons are other companies' logos: they appear only on this page, with a trademark notice
+  (`docs/marketing-claims.md`). A first fill of manifests and icons takes two hourly runs.
+- **Storage.** KV, in the namespace the /try rates use (`TRY_RATES`), under `catalog:index`,
+  `catalog:summary` and `catalog:icon:*`. A copy older than seven days is treated as missing.
 - **Reading.** `/extensions` and `/docs/extensions` read KV on the server; `/extensions/catalog.json`
   serves the stored signed bytes and `/extensions/count.json` the count the homepage fetches. With no
   fresh copy, counts fall back to the build-time count (`scripts/catalog-count.mjs`) and the page
   links to GitHub. Search and filters run in the browser on the rendered list.
 - **Checks.** `npm run test:catalog` (a throwaway key: tampered, wrong-key, rollback, redirect,
-  mismatched-manifest and stale cases, and the /try ID list). The browser security smoke covers
+  mismatched-manifest, tampered and non-WebP icon and stale cases, and the /try ID list). The browser security smoke covers
   `/extensions` and fails on any request off the site's origin.
 
 Not verified on Cloudflare: the hourly trigger firing and Ed25519 in the deployed runtime (local

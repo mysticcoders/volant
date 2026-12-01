@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  catalogPublicKey, indexKey, maximumFetchesPerRun, readCatalog, readCount, refreshCatalog, sha256Hex, staleAfter, verifySignature,
+  catalogPublicKey, iconKey, indexKey, maximumFetchesPerRun, readCatalog, readCount, refreshCatalog, sha256Hex, staleAfter, verifySignature,
 } from './catalog-feed.ts';
 
 const webp = (fill: number) => {
@@ -72,6 +72,8 @@ function memoryKV() {
       return type === 'json' ? JSON.parse(value as string) : value;
     },
     async put(key: string, value: string | Uint8Array) { data.set(key, value); },
+    async delete(key: string) { data.delete(key); },
+    async list({ prefix }: { prefix: string }) { return { keys: [...data.keys()].filter((name) => name.startsWith(prefix)).map((name) => ({ name })) }; },
   } as unknown as KVNamespace & { data: Map<string, string | Uint8Array> };
 }
 
@@ -80,7 +82,7 @@ test('the public key matches the one Volant verifies the catalog with', () => {
   assert.match(swift, new RegExp(`static let publicKey = "${catalogPublicKey.replace(/[+/=]/g, '\\$&')}"`));
 });
 
-test('a verified catalog is stored with what its manifests declare, and no icons', async () => {
+test('a verified catalog is stored with what its manifests declare and its icons', async () => {
   const { privateKey, publicKey } = await throwawayKey();
   const kv = memoryKV();
   const { fetcher } = upstream(await fixture(privateKey));
@@ -88,7 +90,8 @@ test('a verified catalog is stored with what its manifests declare, and no icons
   const read = await readCatalog(kv, 1000);
   assert.equal(read?.catalog.extensions.length, 2);
   assert.deepEqual(Object.values(read?.stored.manifests ?? {}).map((facts) => facts.permissions.join()).sort((left, right) => left.localeCompare(right)), ['clipboard', 'row-images']);
-  assert.deepEqual([...kv.data.keys()].sort((left, right) => left.localeCompare(right)), ['catalog:index', 'catalog:summary'], 'icons are not mirrored');
+  assert.equal(read?.stored.icons?.length, 2);
+  for (const sha of read!.stored.icons!) assert.equal(await sha256Hex(kv.data.get(iconKey(sha)) as Uint8Array), sha, 'stored icons are the signed bytes');
   assert.equal(await readCount(kv, 1000), 2);
 });
 
@@ -118,15 +121,18 @@ test('an older sequence is refused, an equal or newer one is kept', async () => 
 test('files that do not match the signed index are not kept', async () => {
   const { privateKey, publicKey } = await throwawayKey();
   const files = await fixture(privateKey);
+  files.set('packages/community.fixture.case/1.0.0/icon.webp', webp(99));
   files.set('packages/community.fixture.reader/1.0.0/manifest.json', encode('{"id":"community.fixture.reader","version":"1.0.0","permissions":["location"]}'));
   const kv = memoryKV();
   assert.equal(await refreshCatalog(kv, upstream(files).fetcher, publicKey, 1000), true);
   const stored = (await readCatalog(kv, 1000))!.stored;
+  assert.equal(stored.icons?.length, 1, 'the tampered icon is rejected');
+  assert.ok(![...kv.data.keys()].some((key) => key.startsWith('catalog:icon:') && !stored.icons!.includes(key.slice('catalog:icon:'.length))));
   assert.equal(Object.keys(stored.manifests).length, 1, 'the swapped manifest is dropped');
   assert.ok(!Object.values(stored.manifests).some((facts) => facts.permissions.includes('location')));
 });
 
-test('known manifests are not fetched again, and revoked listings are not counted', async () => {
+test('known files are not fetched again, and revoked listings are not counted and lose their icons', async () => {
   const { privateKey, publicKey } = await throwawayKey();
   const kv = memoryKV();
   const files = await fixture(privateKey);
@@ -137,6 +143,9 @@ test('known manifests are not fetched again, and revoked listings are not counte
   const revoked = await fixture(privateKey, 6, { revoked: [{ id: 'community.fixture.case' }] });
   await refreshCatalog(kv, upstream(revoked).fetcher, publicKey, 3000);
   assert.equal(await readCount(kv, 3000), 1, 'revoked listings are not counted');
+  const caseIcon = JSON.parse(new TextDecoder().decode(revoked.get('catalog.json'))).extensions
+    .find((listing: { id: string }) => listing.id === 'community.fixture.case').iconFile.sha256;
+  assert.ok(!kv.data.has(iconKey(caseIcon)), 'the revoked listing’s icon is deleted');
   assert.ok(maximumFetchesPerRun < 50);
 });
 
@@ -176,5 +185,37 @@ test('cards describe permissions in plain words and leave out revoked listings',
   assert.equal(cards[0].usesClipboard, true);
   assert.equal(cards[0].readsWebsites, false);
   assert.deepEqual(cards[1].permissions, ['Shows images from the sites it reads', 'Keeps its own data on your Mac']);
+  assert.match(cards[1].icon ?? '', /^\/extensions\/icons\/[0-9a-f]{64}\.webp$/);
   assert.ok(cards[1].search.includes('news.example.com'));
+});
+
+test('an icon that is not WebP is refused even when its hash is signed', async () => {
+  const { privateKey, publicKey } = await throwawayKey();
+  const files = await fixture(privateKey);
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0]);
+  const index = JSON.parse(new TextDecoder().decode(files.get('catalog.json')));
+  index.extensions[0].iconFile = { sha256: await sha256Hex(png), size: png.length };
+  files.set(`packages/${index.extensions[0].id}/1.0.0/icon.webp`, png);
+  const body = encode(JSON.stringify(index));
+  files.set('catalog.json', body);
+  files.set('catalog.json.sig', encode(base64(new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, privateKey, body)))));
+  const kv = memoryKV();
+  assert.equal(await refreshCatalog(kv, upstream(files).fetcher, publicKey, 1000), true);
+  assert.equal((await readCatalog(kv, 1000))!.stored.icons?.length, 1);
+});
+
+test('a copy stored before icons were mirrored still reads and gains icons on the next refresh', async () => {
+  const { privateKey, publicKey } = await throwawayKey();
+  const files = await fixture(privateKey);
+  const kv = memoryKV();
+  await refreshCatalog(kv, upstream(files).fetcher, publicKey, 1000);
+  const older = JSON.parse(kv.data.get(indexKey) as string);
+  delete older.icons;
+  for (const key of kv.data.keys()) if (key.startsWith('catalog:icon:')) kv.data.delete(key);
+  kv.data.set(indexKey, JSON.stringify(older));
+  const { extensionCards } = await import('./extension-cards.ts');
+  const read = (await readCatalog(kv, 1000))!;
+  assert.ok(extensionCards(read.stored, read.catalog).every((card) => card.icon === null), 'cards fall back to letters');
+  await refreshCatalog(kv, upstream(files).fetcher, publicKey, 2000);
+  assert.equal((await readCatalog(kv, 2000))!.stored.icons?.length, 2);
 });

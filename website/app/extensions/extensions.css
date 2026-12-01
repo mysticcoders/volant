@@ -139,6 +139,7 @@
   align-items: center;
   gap: 12px;
 }
+.extensions-card-head img,
 .extensions-icon-placeholder {
   width: 40px;
   height: 40px;
@@ -227,4 +228,12 @@
   .extensions-grid {
     grid-template-columns: 1fr;
   }
+}
+.extensions-trademarks {
+  margin-top: 12px;
+}
+.extensions-footer a,
+.extensions-unavailable a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
