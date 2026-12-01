@@ -32,6 +32,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // /try/calculator/ serves the content-hashed calculator module with a year-long cache; it isn't HTML.
-  matcher: ['/((?!_next/static/|images/|icons/|fonts/|updates/|try/calculator/|favicon\\.svg).*)'],
+  // /try/calculator/ serves the content-hashed calculator module with a year-long cache, and
+  // /extensions/catalog.json and count.json are short-cached JSON; none of them is HTML.
+  matcher: ['/((?!_next/static/|images/|icons/|fonts/|updates/|try/calculator/|extensions/catalog\\.json|extensions/count\\.json|favicon\\.svg).*)'],
 };

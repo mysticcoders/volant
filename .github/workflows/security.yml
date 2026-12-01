@@ -96,6 +96,7 @@ jobs:
         working-directory: website
         run: |
           npm ci --ignore-scripts
+          npm run test:catalog
           npm run build
           npm start -- --ip 127.0.0.1 --port 8787 > /tmp/volant-website.log 2>&1 &
           for _ in $(seq 1 60); do

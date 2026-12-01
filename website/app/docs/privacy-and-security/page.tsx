@@ -127,6 +127,13 @@ export default function PrivacyAndSecurity() {
           schedule and keeps a copy; the demo reads that copy, so your queries
           never reach the providers, and the site doesn&rsquo;t record them.
         </li>
+        <li>
+          <strong>The extension catalog</strong> at{' '}
+          <a href="/extensions">usevolant.com/extensions</a> shows a copy this
+          website refreshes hourly from the signed catalog and checks with
+          Volant&rsquo;s own key. Your browser loads it from usevolant.com and
+          never contacts GitHub, and searching it happens in your browser.
+        </li>
       </ul>
       <p>
         Opening a link hands it to another app. Running an Apple Shortcut hands

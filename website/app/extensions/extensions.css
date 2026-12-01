@@ -1,0 +1,230 @@
+/* The extension catalog page (app/extensions/page.tsx, components/extension-catalog.tsx). It takes the
+   site's tokens from home.css (.home-refresh), so it follows the System/Light/Dark appearance button. */
+.extensions-page {
+  max-width: 1080px;
+  padding-block: 56px 80px;
+}
+.extensions-page h1 {
+  font-size: clamp(40px, 4.6vw, 60px);
+  letter-spacing: -2.5px;
+  line-height: 1.04;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+.extensions-lede {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  max-width: 680px;
+  margin: 0 0 24px;
+}
+.extensions-install {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 22px;
+  margin-bottom: 32px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.extensions-install p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 640px;
+}
+.extensions-install .button {
+  flex-shrink: 0;
+}
+.extensions-page code {
+  font-size: 0.92em;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--accent);
+}
+.extensions-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.extensions-search {
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted-foreground);
+}
+.extensions-search:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.extensions-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 16px;
+}
+.extensions-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.extensions-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.extensions-filters button {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.extensions-filters button[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.extensions-filters button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.extensions-result {
+  margin: 18px 0 12px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.extensions-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.extensions-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.extensions-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.extensions-icon-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+.extensions-icon-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  font-weight: 600;
+}
+.home-refresh .extensions-card h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.3;
+  margin: 0;
+}
+.extensions-meta {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.extensions-card > p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.extensions-card .extensions-notes {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.extensions-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.extensions-card dt {
+  color: var(--muted-foreground);
+}
+.extensions-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.extensions-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.extensions-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.extensions-empty,
+.extensions-unavailable {
+  padding: 28px;
+  text-align: center;
+  color: var(--muted-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.extensions-footer {
+  margin-top: 32px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+@media (max-width: 640px) {
+  .extensions-page {
+    padding-block: 32px 56px;
+  }
+  .extensions-install {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .extensions-grid {
+    grid-template-columns: 1fr;
+  }
+}

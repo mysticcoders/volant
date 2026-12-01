@@ -20,6 +20,13 @@ try {
       });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
+      // Every request a page makes must stay on the site's own origin (the live extension count
+      // included); nothing may reach github.io or any other host from a visitor's browser.
+      const offOrigin = [];
+      page.on('request', request => {
+        const url = new URL(request.url());
+        if (!['data:', 'blob:'].includes(url.protocol) && url.origin !== base.origin) offOrigin.push(request.url());
+      });
       await page.addInitScript(() => {
         window.securityViolations = [];
         document.addEventListener('securitypolicyviolation', event => window.securityViolations.push({
@@ -28,7 +35,7 @@ try {
       });
       await page.route('**/try/calculator/**', route => route.abort());
       let lastNonce;
-      for (const route of ['/', '/try', '/docs', '/docs/agents', '/docs/calculator', '/fictional-missing-page']) {
+      for (const route of ['/', '/try', '/extensions', '/docs', '/docs/agents', '/docs/calculator', '/fictional-missing-page']) {
         console.log(viewport.width, colorScheme, route);
         const response = await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
         assert.equal(response.status(), route.includes('fictional-missing') ? 404 : 200, route);
@@ -44,6 +51,9 @@ try {
         assert.ok(csp);
         assert.ok(!csp.split(';').find(value => value.trim().startsWith('script-src ')).includes('unsafe-inline'));
         assert.ok(!csp.includes("'unsafe-eval'"));
+        const directive = (name) => csp.split(';').map(value => value.trim()).find(value => value.startsWith(`${name} `));
+        assert.equal(directive('img-src'), "img-src 'self' data: blob:", `${route}: img-src`);
+        assert.match(directive('connect-src'), /^connect-src 'self'( ws: wss:)?$/, `${route}: connect-src`);
         // Only the /try demo may compile WebAssembly; every other page keeps the plain script policy.
         assert.equal(csp.includes("'wasm-unsafe-eval'"), route === '/try', `${route}: wasm-unsafe-eval scope`);
         const nonce = csp.match(/'nonce-([^']+)'/)?.[1];
@@ -57,6 +67,7 @@ try {
           .map(script => script.nonce)), await page.locator('script').evaluateAll((scripts, expected) => scripts
           .filter(script => !script.type || script.type === 'module').map(() => expected), nonce), route);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Horizontal overflow');
+        assert.deepEqual(offOrigin.splice(0), [], `${route}: requests off ${base.origin}`);
         if (!route.includes('fictional-missing')) {
           await page.evaluate(() => scrollTo(0, 0));
           await page.screenshot({
@@ -64,6 +75,22 @@ try {
         });
         }
       }
+      // The catalog page searches and filters in the browser without fetching anything.
+      await page.goto(new URL('/extensions', base).href, { waitUntil: 'networkidle' });
+      if (await page.locator('.extensions-card').count() > 0) {
+        const all = await page.locator('.extensions-card').count();
+        await page.getByRole('searchbox', { name: 'Search extensions' }).fill('fictional-no-match-xyz');
+        await page.getByText('No extensions match').waitFor();
+        await page.getByRole('searchbox', { name: 'Search extensions' }).fill('');
+        await page.getByRole('button', { name: 'Works offline' }).click();
+        const offline = await page.locator('.extensions-card').count();
+        assert.ok(offline > 0 && offline < all, 'Works offline narrows the list');
+        await page.getByRole('button', { name: 'Works offline' }).click();
+        assert.equal(await page.locator('.extensions-card').count(), all);
+        // Extension icons are their sites' marks, which the website doesn't show.
+        assert.equal(await page.locator('.extensions-card img').count(), 0, 'No extension icons on the website');
+      }
+      assert.deepEqual(offOrigin.splice(0), [], '/extensions search: requests off-origin');
       // The homepage hero hands typing over to /try: the typed text arrives in the field, focused.
       await page.goto(new URL('/', base).href, { waitUntil: 'networkidle' });
       await page.getByRole('textbox', { name: 'Try Volant in your browser now' }).pressSequentially('2');
@@ -105,7 +132,7 @@ try {
   const response = await fetch(new URL('/', base), { headers: { 'Content-Security-Policy': "script-src 'nonce-fictional'" } });
   assert.ok(!response.headers.get('Content-Security-Policy').includes('nonce-fictional'));
   assert.ok(staticAssets.size > 0, 'Compiled assets must have loaded');
-  for (const path of ['/favicon.svg', '/images/volant-icon.png', ...staticAssets]) {
+  for (const path of ['/favicon.svg', '/images/volant-icon.png', '/extensions/count.json', ...staticAssets]) {
     const asset = await fetch(new URL(path, base));
     assert.equal(asset.status, 200);
     assert.equal(asset.headers.get('X-Content-Type-Options'), 'nosniff', path);

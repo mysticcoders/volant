@@ -1,7 +1,7 @@
 'use client';
 // oxlint-disable next/no-html-link-for-pages -- Plain anchors preserve production navigation; see QUALITY.md.
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HeroLauncher } from '@/components/hero-launcher';
 import { catalogExtensionCount } from '@/lib/catalog';
 import { AppearanceButton } from '@/components/site-shell';
@@ -94,9 +94,28 @@ const benefits = [
   },
 ];
 
+/** The number of extensions to show: the build-time count first, then the live count this site keeps
+ * from the signed catalog (/extensions/count.json, same origin), when it has a fresh one. */
+function useExtensionCount() {
+  const [count, setCount] = useState<number | null>(catalogExtensionCount);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/extensions/count.json', { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: unknown) => {
+        const extensions = (body as { extensions?: unknown } | null)?.extensions;
+        if (typeof extensions === 'number' && Number.isInteger(extensions) && extensions > 0) setCount(extensions);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  return count;
+}
+
 /** The homepage: the headline, intro and Download above the in-browser launcher card. */
 export default function Home() {
   const [appearance, setAppearance] = useState('system');
+  const extensionCount = useExtensionCount();
   return (
     <div className="home-refresh" data-theme={appearance}>
       <a className="skip" href="#main">
@@ -255,10 +274,10 @@ export default function Home() {
             <a href="/docs/extensions">
               How extensions work <ArrowUpRight size={15} />
             </a>
-            <a href="https://github.com/mysticcoders/volant-extensions">
-              {catalogExtensionCount === null
+            <a href="/extensions">
+              {extensionCount === null
                 ? 'Browse the catalog'
-                : `Browse all ${catalogExtensionCount} extensions`}{' '}
+                : `Browse all ${extensionCount} extensions`}{' '}
               <ArrowUpRight size={15} />
             </a>
           </div>
