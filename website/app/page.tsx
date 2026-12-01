@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { HeroLauncher } from '@/components/hero-launcher';
+import { catalogExtensionCount } from '@/lib/catalog';
 import { AppearanceButton } from '@/components/site-shell';
 import {
   ArrowRight,
@@ -255,7 +256,10 @@ export default function Home() {
               How extensions work <ArrowUpRight size={15} />
             </a>
             <a href="https://github.com/mysticcoders/volant-extensions">
-              Browse the catalog <ArrowUpRight size={15} />
+              {catalogExtensionCount === null
+                ? 'Browse the catalog'
+                : `Browse all ${catalogExtensionCount} extensions`}{' '}
+              <ArrowUpRight size={15} />
             </a>
           </div>
         </section>
