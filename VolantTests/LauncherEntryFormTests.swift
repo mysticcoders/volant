@@ -95,4 +95,73 @@ final class LauncherEntryFormTests: XCTestCase {
         XCTAssertFalse(model.saveEntry(draft))
         XCTAssertEqual(try Data(contentsOf: model.actionConfigURL), before)
     }
+
+    /// Selects a quicklink or snippet row by searching for it, as the owner would before opening Actions.
+    private func select(_ query: String, id: String) throws -> ResultRow {
+        model.query = query
+        let row = try XCTUnwrap(model.rows.first { $0.id == id }, "\(id) in \(model.rows.map(\.id))")
+        model.selection = try XCTUnwrap(model.rows.firstIndex(of: row))
+        return row
+    }
+
+    func testEditingAQuicklinkFromActionsReplacesItInPlace() throws {
+        let created = try open("new quicklink")
+        created.name = "Docs"
+        created.text = "https://docs.example.com/?q={query}"
+        XCTAssertTrue(model.saveEntry(created))
+        let row = try select("Docs", id: "ql:Docs:")
+        XCTAssertTrue(row.supportsActions)
+        XCTAssertEqual(row.itemActions, [.open, .editEntry, .deleteEntry])
+        model.performAction(.editEntry, target: row)
+        let draft = try XCTUnwrap(model.entryForm)
+        XCTAssertEqual(draft.title, "Edit Quicklink")
+        XCTAssertEqual(draft.name, "Docs")
+        XCTAssertEqual(draft.text, "https://docs.example.com/?q={query}")
+        XCTAssertFalse(draft.confirmingDelete)
+        draft.text = "https://docs.example.com/search?q={query}"
+        XCTAssertTrue(model.saveEntry(draft))
+        XCTAssertEqual(model.config.quicklinks, [Quicklink(name: "Docs", url: "https://docs.example.com/search?q={query}")])
+        XCTAssertEqual(model.actionFeedback, "Quicklink saved.")
+    }
+
+    func testEditingASnippetKeepsItsNameAndChecksTheOthers() throws {
+        let row = try select("exist", id: try XCTUnwrap(ResultRow.snippet(model.config.snippets[0]).id as String?))
+        model.performAction(.editEntry, target: row)
+        let draft = try XCTUnwrap(model.entryForm)
+        XCTAssertEqual(draft.title, "Edit Snippet")
+        draft.keyword = "snip"
+        XCTAssertFalse(model.saveEntry(draft), "A reserved word is refused when editing too")
+        XCTAssertNotNil(draft.error)
+        draft.keyword = "exist"
+        draft.text = "Updated fixture"
+        XCTAssertTrue(model.saveEntry(draft))
+        XCTAssertEqual(model.config.snippets, [Snippet(name: "Existing", keyword: "exist", body: "Updated fixture")])
+        XCTAssertEqual((try JSONSerialization.jsonObject(with: Data(contentsOf: model.actionConfigURL)) as? [String: Any])?["future"] as? Int, 1)
+    }
+
+    func testDeleteAsksFirstAndRemovesOnlyThatEntry() throws {
+        let row = try select("exist", id: ResultRow.snippet(model.config.snippets[0]).id)
+        model.performAction(.deleteEntry, target: row)
+        let draft = try XCTUnwrap(model.entryForm)
+        XCTAssertTrue(draft.confirmingDelete, "Delete opens at the confirmation")
+        let before = try Data(contentsOf: model.actionConfigURL)
+        XCTAssertFalse(model.saveEntry(draft), "Saving is refused while the delete confirmation shows")
+        XCTAssertEqual(try Data(contentsOf: model.actionConfigURL), before, "Nothing is deleted before the owner confirms")
+        model.deleteEntry(draft)
+        XCTAssertNil(model.entryForm)
+        XCTAssertTrue(model.config.snippets.isEmpty)
+        XCTAssertEqual(model.actionFeedback, "Snippet deleted.")
+        XCTAssertTrue(actions.contains { if case .reloadConfig = $0 { return true }; return false })
+    }
+
+    func testDeletingAnEntryChangedElsewhereKeepsTheFormWithTheReason() throws {
+        let row = try select("exist", id: ResultRow.snippet(model.config.snippets[0]).id)
+        model.performAction(.deleteEntry, target: row)
+        let draft = try XCTUnwrap(model.entryForm)
+        try Data(#"{"future":1,"snippets":[],"quicklinks":[]}"#.utf8).write(to: model.actionConfigURL)
+        model.deleteEntry(draft)
+        XCTAssertTrue(model.entryForm === draft)
+        XCTAssertNotNil(draft.error)
+        XCTAssertTrue(model.config.snippets.isEmpty, "The launcher takes the latest lists")
+    }
 }

@@ -591,9 +591,31 @@ try captureEntry("quicklink-error")
 linkDraft.text = "https://docs.example.com/?q={query}"
 sendHomeKey("\r", code: 36)
 verify(homePanel.model.entryForm == nil && homePanel.model.query == "docs" && homePanel.model.selectedRow?.id == "ql:docs:", "The new quicklink is searchable and selected at once")
+let quicklinkRow = homePanel.model.selectedRow!
+verify(quicklinkRow.supportsActions && quicklinkRow.menuEntries.contains(.item(.editEntry)) && quicklinkRow.menuEntries.contains(.item(.deleteEntry)),
+       "A quicklink row offers Edit and Delete in Actions")
+homePanel.model.performAction(.editEntry, target: quicklinkRow)
+verify(homePanel.model.entryForm?.original == .quicklink(Quicklink(name: "docs", url: "https://docs.example.com/?q={query}")) && waitUntil { entryFieldFocused() },
+       "Edit Quicklink opens the form filled in, with the name field focused")
+try captureEntry("quicklink-edit")
+homePanel.model.entryForm!.text = "https://docs.example.com/search?q={query}"
+sendHomeKey("\r", code: 36)
+verify(homePanel.model.entryForm == nil && homePanel.model.config.quicklinks.last == Quicklink(name: "docs", url: "https://docs.example.com/search?q={query}"),
+       "Return saves the edited quicklink in place")
+verify(waitUntil { homePanel.model.selectedRow?.id == "ql:docs:" }, "The edited quicklink is selected again")
+homePanel.model.performAction(.deleteEntry, target: homePanel.model.selectedRow!)
+verify(homePanel.model.entryForm?.confirmingDelete == true, "Delete Quicklink opens straight at the confirmation")
+try captureEntry("quicklink-delete")
+let beforeDeleteReturn = try Data(contentsOf: entryConfig)
+sendHomeKey("\r", code: 36)
+verify((try? Data(contentsOf: entryConfig)) == beforeDeleteReturn && homePanel.model.entryForm?.confirmingDelete == true, "Return never deletes")
+homePanel.model.deleteEntry(homePanel.model.entryForm!)
+verify(homePanel.model.entryForm == nil && !homePanel.model.config.quicklinks.contains { $0.name == "docs" }, "Confirming Delete removes only that quicklink")
+let afterDelete = try JSONSerialization.jsonObject(with: Data(contentsOf: entryConfig)) as? [String: Any] ?? [:]
+verify((afterDelete["futureSetting"] as? [String: Bool])?["keep"] == true, "Deleting keeps unknown fields")
 homePanel.orderOut(nil)
 homePanel.model.config = Preferences()
-print("PASS: create snippet and quicklink forms, native typing, Return saves, Escape cancels from fields and text, focus returns to search, validation errors, unknown fields kept")
+print("PASS: create, edit and delete snippet and quicklink forms, native typing, Return saves but never deletes, Escape cancels from fields and text, focus returns to search, validation errors, unknown fields kept")
 
 
 

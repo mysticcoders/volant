@@ -2483,6 +2483,52 @@ final class LauncherModel: ObservableObject {
         focusEntryName()
     }
 
+    /// Opens the form filled with a snippet or quicklink row's saved entry, to edit it, or straight
+    /// at the delete confirmation. The entry must still be in the configuration the launcher loaded.
+    func openEntryEditor(for row: ResultRow, deleting: Bool) {
+        let original: LauncherEntryOriginal
+        switch row {
+        case .snippet(let snippet) where config.snippets.contains(snippet): original = .snippet(snippet)
+        case .quicklink(let link, _) where config.quicklinks.contains(link): original = .quicklink(link)
+        default: return
+        }
+        actionTarget = nil
+        showingAppMenu = false
+        actionFeedback = nil
+        let draft = LauncherEntryDraft(kind: original.isSnippet ? .snippet : .quicklink, snapshot: LauncherEntries.Snapshot(config), original: original)
+        draft.confirmingDelete = deleting
+        entryForm = draft
+        if !deleting { focusEntryName() }
+    }
+
+    /// Removes the edit form's entry after the owner confirmed. The form closes, the search
+    /// refreshes without it, and the app reloads configuration. A stale snapshot reloads the lists
+    /// and keeps the form open with the reason.
+    func deleteEntry(_ draft: LauncherEntryDraft) {
+        guard entryForm === draft, draft.confirmingDelete, let original = draft.original else { return }
+        do {
+            switch original {
+            case .snippet(let snippet): config = try LauncherEntries.removeSnippet(snippet, expected: draft.snapshot, at: actionConfigURL)
+            case .quicklink(let link): config = try LauncherEntries.removeQuicklink(link, expected: draft.snapshot, at: actionConfigURL)
+            }
+            entryForm = nil
+            refresh()
+            actionFeedback = original.isSnippet ? String(localized: "Snippet deleted.", comment: "Launcher message after deleting a snippet")
+                : String(localized: "Quicklink deleted.", comment: "Launcher message after deleting a quicklink")
+            searchFocusRequest = UUID()
+            restoreSearchEditor()
+            onNote(.reloadConfig)
+        } catch let failure as LauncherEntries.Failure {
+            if failure.isConflict, let latest = try? JSONDecoder().decode(Preferences.self, from: Data(contentsOf: actionConfigURL)) {
+                config = latest
+                draft.snapshot = LauncherEntries.Snapshot(latest)
+            }
+            draft.error = failure.message
+        } catch {
+            draft.error = String(localized: "Couldn’t save to the configuration file. Check config.json, then try again.")
+        }
+    }
+
     /// Puts keyboard focus in an opened form's name field; the panel supplies it.
     var focusEntryName: () -> Void = {}
 
@@ -2502,21 +2548,29 @@ final class LauncherModel: ObservableObject {
     /// Returns whether the entry was saved.
     @discardableResult
     func saveEntry(_ draft: LauncherEntryDraft) -> Bool {
-        guard entryForm === draft else { return false }
+        guard entryForm === draft, !draft.confirmingDelete else { return false }
         if draft.kind.isFocus { return saveFocus(draft) }
         do {
             let saved: Preferences
             let search: String
             switch draft.kind {
             case .snippet:
-                saved = try LauncherEntries.appendSnippet(Snippet(name: draft.name, keyword: draft.keyword, body: draft.text),
-                                                          expected: draft.snapshot, at: actionConfigURL)
-                let entry = saved.snippets.last
+                let snippet = Snippet(name: draft.name, keyword: draft.keyword, body: draft.text)
+                if case .snippet(let original)? = draft.original {
+                    saved = try LauncherEntries.replaceSnippet(original, with: snippet, expected: draft.snapshot, at: actionConfigURL)
+                } else {
+                    saved = try LauncherEntries.appendSnippet(snippet, expected: draft.snapshot, at: actionConfigURL)
+                }
+                let entry = saved.snippets.first { $0.name == snippet.name.trimmingCharacters(in: .whitespacesAndNewlines) }
                 search = entry.map { $0.keyword.isEmpty ? "snip " + $0.name : $0.keyword } ?? ""
             case .quicklink:
-                saved = try LauncherEntries.appendQuicklink(Quicklink(name: draft.name, url: draft.text),
-                                                            expected: draft.snapshot, at: actionConfigURL)
-                search = saved.quicklinks.last.map { String($0.name.split(separator: " ").first ?? "") } ?? ""
+                let link = Quicklink(name: draft.name, url: draft.text)
+                if case .quicklink(let original)? = draft.original {
+                    saved = try LauncherEntries.replaceQuicklink(original, with: link, expected: draft.snapshot, at: actionConfigURL)
+                } else {
+                    saved = try LauncherEntries.appendQuicklink(link, expected: draft.snapshot, at: actionConfigURL)
+                }
+                search = String(link.name.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: " ").first ?? "")
             case .focus, .focusEdit:
                 return false
             }
@@ -2686,8 +2740,14 @@ final class LauncherModel: ObservableObject {
 
     func performAction(_ action: LauncherItemAction, target snapshot: ResultRow) {
         // A menu snapshot never authorizes a different or removed result.
-        guard let target = selectedRow, target.id == snapshot.id, rows.contains(where: { $0.id == target.id }),
-              let url = target.actionURL else { actionTarget = nil; return }
+        guard let target = selectedRow, target.id == snapshot.id, rows.contains(where: { $0.id == target.id }) else { actionTarget = nil; return }
+        switch action {
+        case .editEntry: openEntryEditor(for: target, deleting: false); return
+        case .deleteEntry: openEntryEditor(for: target, deleting: true); return
+        case .open where target.actionURL == nil: actionTarget = nil; activate(rowID: target.id); searchFocusRequest = UUID(); return
+        default: break
+        }
+        guard let url = target.actionURL else { actionTarget = nil; return }
         if case .app(let app) = target, !index.apps.contains(where: { $0.id == app.id }) { actionTarget = nil; return }
         actionTarget = nil
         switch action {
@@ -2742,6 +2802,7 @@ final class LauncherModel: ObservableObject {
         case .resetRanking:
             if usage.resetRanking(for: target.id) { refresh(); actionFeedback = String(localized: "Learned ranking reset.") }
             else { actionFeedback = String(localized: "Could not reset ranking. Try again.") }
+        case .editEntry, .deleteEntry: return
         }
         searchFocusRequest = UUID()
     }

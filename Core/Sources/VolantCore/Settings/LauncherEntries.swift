@@ -1,8 +1,9 @@
 import Foundation
 
-/// Adds a snippet or quicklink created in the launcher as a narrow configuration patch: one entry
-/// is appended to the latest document, every other key and every existing entry keeps its unknown
-/// fields, and the write is refused when the lists it was validated against changed meanwhile.
+/// Adds, edits or removes a snippet or quicklink from the launcher as a narrow configuration patch:
+/// one entry is appended, replaced or removed in the latest document, every other key and every
+/// other entry keeps its unknown fields, and the write is refused when the lists it was validated
+/// against changed meanwhile.
 public enum LauncherEntries {
     /// Placeholders snippets expand when copied, in the order the form lists them.
     public static let snippetPlaceholders = ["{date}", "{isodate}", "{time}", "{datetime}", "{clipboard}", "{uuid}"]
@@ -104,6 +105,75 @@ public enum LauncherEntries {
             let entry = try validated(link, in: config)
             return (config.quicklinks, entry)
         }
+    }
+
+    /// Validates the edited snippet against the latest document without the original, which it
+    /// replaces in place, keeping the original entry's unknown fields.
+    @discardableResult
+    public static func replaceSnippet(_ original: Snippet, with snippet: Snippet, expected: Snapshot, at url: URL) throws -> Preferences {
+        try patch(key: "snippets", expected: expected, at: url, list: \.snippets, original: original) { config in
+            var others = config
+            others.snippets.removeAll { $0 == original }
+            return try validated(snippet, in: others)
+        }
+    }
+
+    /// Validates the edited quicklink against the latest document without the original, which it
+    /// replaces in place, keeping the original entry's unknown fields.
+    @discardableResult
+    public static func replaceQuicklink(_ original: Quicklink, with link: Quicklink, expected: Snapshot, at url: URL) throws -> Preferences {
+        try patch(key: "quicklinks", expected: expected, at: url, list: \.quicklinks, original: original) { config in
+            var others = config
+            others.quicklinks.removeAll { $0 == original }
+            return try validated(link, in: others)
+        }
+    }
+
+    /// Removes the snippet from the latest document, leaving every other entry as it was.
+    @discardableResult
+    public static func removeSnippet(_ original: Snippet, expected: Snapshot, at url: URL) throws -> Preferences {
+        try patch(key: "snippets", expected: expected, at: url, list: \.snippets, original: original) { _ in nil }
+    }
+
+    /// Removes the quicklink from the latest document, leaving every other entry as it was.
+    @discardableResult
+    public static func removeQuicklink(_ original: Quicklink, expected: Snapshot, at url: URL) throws -> Preferences {
+        try patch(key: "quicklinks", expected: expected, at: url, list: \.quicklinks, original: original) { _ in nil }
+    }
+
+    /// Reads the latest document, rejects a stale snapshot or a missing original, and replaces the
+    /// original's raw entry with the new one's fields laid over it, or removes it when `make` gives
+    /// nil. The decoded and raw lists line up, since one entry that fails to decode fails the whole
+    /// list. Nothing is written unless the result still loads.
+    private static func patch<Entry: Codable & Equatable>(key: String, expected: Snapshot, at url: URL, list: KeyPath<Preferences, [Entry]>,
+                                                          original: Entry, entry make: (Preferences) throws -> Entry?) throws -> Preferences {
+        let data = try Data(contentsOf: url)
+        let current = try JSONDecoder().decode(Preferences.self, from: data)
+        guard Snapshot(current) == expected else {
+            throw Failure(String(localized: "Snippets, quicklinks or aliases changed in the configuration file. Review the form and save again.", table: "Core", comment: "Snippet or quicklink form error when config.json changed underneath"), isConflict: true)
+        }
+        let existing = current[keyPath: list]
+        guard let index = existing.firstIndex(of: original) else {
+            throw Failure(String(localized: "This item is no longer in the configuration file.", table: "Core", comment: "Snippet or quicklink edit error when the entry was removed elsewhere"), isConflict: true)
+        }
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw CocoaError(.fileReadCorruptFile) }
+        let encoder = JSONEncoder()
+        var raw: [Any]
+        if let present = object[key] as? [Any], present.count == existing.count { raw = present }
+        else { raw = try JSONSerialization.jsonObject(with: encoder.encode(existing)) as? [Any] ?? [] }
+        if let entry = try make(current) {
+            var merged = raw[index] as? [String: Any] ?? [:]
+            let fields = try JSONSerialization.jsonObject(with: encoder.encode(entry)) as? [String: Any] ?? [:]
+            for (field, value) in fields { merged[field] = value }
+            raw[index] = merged
+        } else {
+            raw.remove(at: index)
+        }
+        object[key] = raw
+        let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        let result = try JSONDecoder().decode(Preferences.self, from: updated)
+        try updated.write(to: url, options: .atomic)
+        return result
     }
 
     /// Reads the latest document, rejects a stale snapshot, and appends one encoded entry to the
