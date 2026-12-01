@@ -51,6 +51,10 @@ export default async function ExtensionsPage() {
         The catalog and its source live in <a href={catalogSourcePage}>mysticcoders/volant-extensions</a>. This page shows the copy usevolant.com
         last verified{read ? `, sequence ${read.stored.sequence}` : ''}. <a href="/docs/extensions">How extensions work</a>.
       </p>
+      <p className="extensions-footer extensions-trademarks">
+        Extension icons are logos of the sites and products they work with. Logos are trademarks of their owners, and extensions
+        aren&rsquo;t affiliated with or endorsed by them unless stated.
+      </p>
     </SiteShell>
   );
 }

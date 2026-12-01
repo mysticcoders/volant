@@ -11,6 +11,18 @@ const filters = [
 ] as const;
 type FilterKey = (typeof filters)[number]['key'];
 
+/** An extension's icon from this site, or its first letter when there is none or it fails to load. */
+function ExtensionIcon({ card }: { card: ExtensionCard }) {
+  const [failed, setFailed] = useState(false);
+  if (!card.icon || failed) {
+    return <span className="extensions-icon-placeholder" aria-hidden="true">{card.name.slice(0, 1).toUpperCase()}</span>;
+  }
+  return (
+    // oxlint-disable-next-line nextjs/no-img-element -- A same-origin, content-hashed WebP of at most 32 KB; no optimizer route.
+    <img src={card.icon} alt="" width={40} height={40} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+  );
+}
+
 /** The searchable list of catalog cards: every word typed must appear in an extension's name, summary,
  * notes, publisher or hosts, and every chosen filter must match. Nothing is fetched. */
 export function ExtensionCatalog({ cards }: { cards: ExtensionCard[] }) {
@@ -60,7 +72,7 @@ export function ExtensionCatalog({ cards }: { cards: ExtensionCard[] }) {
           {shown.map((card) => (
             <li key={card.id} className="extensions-card">
               <div className="extensions-card-head">
-                <span className="extensions-icon-placeholder" aria-hidden="true">{card.name.slice(0, 1).toUpperCase()}</span>
+                <ExtensionIcon card={card} />
                 <div>
                   <h2>{card.name}</h2>
                   <p className="extensions-meta">

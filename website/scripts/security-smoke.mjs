@@ -22,8 +22,8 @@ try {
       });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      // Every request a page makes must stay on the site's own origin (the live extension count
-      // included); nothing may reach github.io or any other host from a visitor's browser. The one
+      // Every request a page makes must stay on the site's own origin (the live extension count and
+      // the catalog's icons included); nothing may reach github.io or any other host from a visitor's browser. The one
       // exception is Cloudflare Web Analytics, which Cloudflare's edge adds to production pages
       // (the privacy page says so); it never appears on a local build.
       const offOrigin = [];
@@ -93,8 +93,16 @@ try {
         assert.ok(offline > 0 && offline < all, 'Works offline narrows the list');
         await page.getByRole('button', { name: 'Works offline' }).click();
         assert.equal(await page.locator('.extensions-card').count(), all);
-        // Extension icons are their sites' marks, which the website doesn't show.
-        assert.equal(await page.locator('.extensions-card img').count(), 0, 'No extension icons on the website');
+        // Icons are lazy: bring the first one into view and wait for it. It can only come from this
+        // site, since any other origin would be in offOrigin, and every icon URL is same-origin.
+        const icons = page.locator('.extensions-card img');
+        if (await icons.count() > 0) {
+          assert.ok((await icons.evaluateAll(images => images.map(image => new URL(image.src).origin)))
+            .every(origin => origin === base.origin), 'Extension icons are served by this site');
+          await icons.first().scrollIntoViewIfNeeded();
+          await icons.first().evaluate(image => image.complete && image.naturalWidth > 0 ? true
+            : new Promise((resolve, reject) => { image.onload = () => resolve(true); image.onerror = () => reject(new Error('icon failed')); }));
+        }
       }
       assert.deepEqual(offOrigin.splice(0), [], '/extensions search: requests off-origin');
       // The homepage hero hands typing over to /try: the typed text arrives in the field, focused.

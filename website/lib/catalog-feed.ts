@@ -3,10 +3,10 @@
 // worker/index.ts) contacts the catalog: fixed paths under one fixed URL, no redirects, size caps, and
 // the same Ed25519 check Volant runs (the public key in Volant/Extensions/ExtensionCatalogClient.swift),
 // over the exact catalog.json bytes. An index is kept only if its signature verifies, its shape is
-// valid and its sequence isn't older than the stored one. Each extension's manifest is read only if it
-// matches the size and SHA-256 the signed index lists, for the permissions the page describes. Icons are
-// not mirrored: they are the sites' own marks, which the website doesn't show (docs/marketing-claims.md).
-// Visitor requests read KV and never reach upstream. Nothing here sees a visitor, and only file names
+// valid and its sequence isn't older than the stored one. Each extension's manifest and icon are kept
+// only if they match the size and SHA-256 the signed index lists: the manifest for the permissions the
+// page describes, the icon to show on /extensions from this site (the only page that shows extension
+// logos; docs/marketing-claims.md). Visitor requests read KV and never reach upstream. Nothing here sees a visitor, and only file names
 // and reasons are logged.
 //
 // This module imports nothing, so `node --test --experimental-strip-types` can test it directly.
@@ -23,8 +23,8 @@ const maximumIconBytes = 32_768;
 const maximumListings = 64;
 const maximumRevocations = 256;
 const maximumHosts = 8;
-/** Upstream requests one refresh may make, below Workers' 50-subrequest limit on the free plan; with more
- * new manifests than that, the rest are read on the next run. */
+/** Upstream requests one refresh may make, below Workers' 50-subrequest limit on the free plan; a first
+ * fill of manifests and icons finishes over two runs. */
 export const maximumFetchesPerRun = 40;
 /** How old a stored copy may be before the site falls back to its build-time count, in seconds. The
  * catalog changes rarely and every stored copy is signed, so a week of failed refreshes is tolerated. */
@@ -51,15 +51,17 @@ export type Listing = {
 export type Catalog = { format: number; sequence: number; generated: string; revision: string; extensions: Listing[]; revoked?: { id: string; sha256?: string }[] };
 /** What the site shows from a listing's manifest, which the signed index pins by SHA-256. */
 export type ManifestFacts = { permissions: string[]; storage: boolean; secrets: number };
-/** The verified index as fetched, with what was learned from its manifests. */
-export type StoredCatalog = { body: string; sequence: number; fetchedAt: number; manifests: Record<string, ManifestFacts> };
+/** The verified index as fetched, with what was learned from its manifests and the SHA-256s of the icons
+ * stored under `iconKey`. Copies stored before icons were mirrored have no `icons`. */
+export type StoredCatalog = { body: string; sequence: number; fetchedAt: number; manifests: Record<string, ManifestFacts>; icons?: string[] };
 export type CatalogSummary = { extensions: number; sequence: number; fetchedAt: number };
 
 export const indexKey = 'catalog:index';
 export const summaryKey = 'catalog:summary';
+export const iconKey = (sha256: string) => `catalog:icon:${sha256}`;
 
 type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
-type Store = Pick<KVNamespace, 'get' | 'put'>;
+type Store = Pick<KVNamespace, 'get' | 'put' | 'delete' | 'list'>;
 
 const isHash = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const isText = (value: unknown, minimum: number, maximum: number): value is string =>
@@ -149,6 +151,10 @@ export function installable(catalog: Catalog): Listing[] {
   return catalog.extensions.filter((listing) => !revokedIDs.has(listing.id));
 }
 
+/** The RIFF....WEBP signature ExtensionManifest.looksLikeWebP checks. */
+export const looksLikeWebP = (bytes: Uint8Array) =>
+  bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP';
+
 /** Reads the permissions, storage and token use a manifest declares, keeping only names Volant knows. */
 export function manifestFacts(text: string, listing: Listing): ManifestFacts | null {
   try {
@@ -195,9 +201,9 @@ export async function readStored(kv: Pick<KVNamespace, 'get'>): Promise<StoredCa
 }
 
 /**
- * Refreshes the mirror: fetches and verifies the index, refuses an older sequence, reads the manifests it
- * doesn't know yet (within `maximumFetchesPerRun`) and stores the index with what it learned. Keeps the
- * stored copy when anything about the index fails.
+ * Refreshes the mirror: fetches and verifies the index, refuses an older sequence, fetches the manifests
+ * and icons it doesn't have yet (within `maximumFetchesPerRun`), stores the index with what it learned,
+ * and deletes icons the index no longer lists. Keeps the stored copy when anything about the index fails.
  */
 export async function refreshCatalog(kv: Store, fetcher: Fetcher = fetch, publicKey = catalogPublicKey, now = Math.floor(Date.now() / 1000)): Promise<boolean> {
   const index = await fetchCatalogFile('catalog.json', maximumIndexBytes, fetcher);
@@ -213,6 +219,8 @@ export async function refreshCatalog(kv: Store, fetcher: Fetcher = fetch, public
   let fetches = 2;
   const listings = installable(catalog);
   const manifests: Record<string, ManifestFacts> = {};
+  const storedIcons = new Set(previous?.icons ?? []);
+  const icons = new Set<string>();
   for (const listing of listings) {
     const known = previous?.manifests[listing.manifest.sha256];
     if (known) manifests[listing.manifest.sha256] = known;
@@ -222,11 +230,23 @@ export async function refreshCatalog(kv: Store, fetcher: Fetcher = fetch, public
       const facts = bytes && manifestFacts(new TextDecoder().decode(bytes), listing);
       if (facts) manifests[listing.manifest.sha256] = facts;
     }
+    if (!listing.icon || !listing.iconFile) continue;
+    const sha = listing.iconFile.sha256;
+    if (storedIcons.has(sha)) { icons.add(sha); continue; }
+    if (fetches >= maximumFetchesPerRun) continue;
+    fetches += 1;
+    const bytes = await packageFile(listing, listing.icon, listing.iconFile, fetcher);
+    if (bytes && looksLikeWebP(bytes)) {
+      await kv.put(iconKey(sha), bytes);
+      icons.add(sha);
+    } else if (bytes) rejected(listing.icon, 'not WebP');
   }
 
-  const stored: StoredCatalog = { body, sequence: catalog.sequence, fetchedAt: now, manifests };
+  const stored: StoredCatalog = { body, sequence: catalog.sequence, fetchedAt: now, manifests, icons: [...icons] };
   await kv.put(indexKey, JSON.stringify(stored));
   await kv.put(summaryKey, JSON.stringify({ extensions: listings.length, sequence: catalog.sequence, fetchedAt: now } satisfies CatalogSummary));
+  const listed = await kv.list({ prefix: 'catalog:icon:' });
+  for (const { name } of listed.keys) if (!icons.has(name.slice('catalog:icon:'.length))) await kv.delete(name);
   console.log(`catalog: stored sequence ${catalog.sequence}`);
   return true;
 }

@@ -1,6 +1,6 @@
 // What the /extensions page shows for each listing in the mirrored catalog (lib/catalog-feed.ts): plain
-// words for what an extension may do, the filters, and a /try link when the extension also runs in the
-// browser demo. Nothing here fetches; it only reads the stored catalog.
+// words for what an extension may do, the filters, its icon on this site, and a /try link when the
+// extension also runs in the browser demo. Nothing here fetches; it only reads the stored catalog.
 import { installable, type Catalog, type StoredCatalog } from './catalog-feed.ts';
 
 /** Catalog IDs of the extensions bundled into /try (public/try/extensions/<folder>/manifest.json); a
@@ -27,6 +27,8 @@ export type ExtensionCard = {
   hosts: string[];
   /** Plain-language permissions, or null when the manifest hasn't been read yet. */
   permissions: string[] | null;
+  /** The icon's same-origin URL, or null when it isn't stored (the card shows a letter). */
+  icon: string | null;
   source: string;
   tryIt: boolean;
   readsWebsites: boolean;
@@ -37,6 +39,7 @@ export type ExtensionCard = {
 
 /** Turns the stored catalog into cards, sorted by name, leaving out revoked listings. */
 export function extensionCards(stored: StoredCatalog, catalog: Catalog): ExtensionCard[] {
+  const icons = new Set(stored.icons ?? []);
   return installable(catalog)
     .map((listing) => {
       const facts = stored.manifests[listing.manifest.sha256];
@@ -62,6 +65,7 @@ export function extensionCards(stored: StoredCatalog, catalog: Catalog): Extensi
         license: listing.license,
         hosts: listing.hosts,
         permissions,
+        icon: listing.iconFile && icons.has(listing.iconFile.sha256) ? `/extensions/icons/${listing.iconFile.sha256}.webp` : null,
         source: listing.source,
         tryIt: tryExtensionIDs.has(listing.id),
         readsWebsites: listing.hosts.length > 0,
