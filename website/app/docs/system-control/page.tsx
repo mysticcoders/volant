@@ -106,6 +106,26 @@ export default function SystemControl() {
         list stays in Volant&rsquo;s settings, syncs with iCloud when settings
         sync is on, and is never logged.
       </p>
+      <p>
+        New in 0.4.7: dictation writes numbers, punctuation and lists.
+        &ldquo;Twenty five&rdquo; becomes 25, &ldquo;comma&rdquo; and
+        &ldquo;question mark&rdquo; become marks, and &ldquo;first&hellip;
+        second&hellip;&rdquo; or &ldquo;new line&rdquo; become lines. Numbers
+        are English; spoken punctuation also works in Spanish, French, German,
+        Italian and Portuguese. Turn it off with{' '}
+        <strong>Format numbers, punctuation and lists</strong> in Settings →
+        Dictation.
+      </p>
+      <p>
+        Also new in 0.4.7 and off by default,{' '}
+        <strong>Clean up with Apple Intelligence</strong> runs Apple&rsquo;s
+        on-device model over a finished dictation to resolve spoken
+        corrections, such as &ldquo;seven, no, eight&rdquo;, and drop repeated
+        words. Volant keeps the result only when every change can be checked
+        against what you said; otherwise the dictation stays as heard. It
+        needs an eligible Mac with Apple Intelligence on, adds up to two
+        seconds, and nothing leaves your Mac.
+      </p>
       <div className="docs-note">
         <p>
           <code>vol</code>, <code>volume</code>, <code>mute</code>, and{' '}
@@ -168,6 +188,15 @@ export default function SystemControl() {
         session. The launcher shows the active state and offers Stop. This
         does not change your saved power settings.
       </p>
+      <p>
+        New in 0.4.7: to keep your Mac awake whenever Volant is open, turn on{' '}
+        <strong>Keep Mac awake while Volant runs</strong> in Settings → General
+        → Caffeinate. Caffeinate starts when Volant opens and ends when it
+        quits, in the mode <strong>Keep display on and unlocked</strong>{' '}
+        chooses. Stopping Caffeinate yourself, with{' '}
+        <code>caffeinate off</code> or the cup, pauses it until you next open
+        Volant.
+      </p>
       <h2>Listening servers</h2>
       <p>
         Type <code>servers</code> or <code>ports</code> to see the local
@@ -190,7 +219,7 @@ export default function SystemControl() {
       </p>
       <h2>Git worktrees</h2>
       <p>
-        New in 0.4.6: type <code>worktrees</code> or <code>wt</code> to see
+        Type <code>worktrees</code> or <code>wt</code> to see
         the git worktrees on your Mac, largest first, with each one&rsquo;s
         size, uncommitted changes and the age of its last commit. Worktrees a
         dev server or agent is working in come first under{' '}

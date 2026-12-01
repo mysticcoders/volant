@@ -140,6 +140,15 @@ export default function Extensions() {
         <code>Volant --run-extension hello &quot;some text&quot;</code> does the
         same and prints the log.
       </p>
+      <p>
+        New in 0.4.7: Settings → Extensions → <strong>Activity&hellip;</strong>{' '}
+        shows what Volant saw each extension do since it started: runs,
+        requests by host, clipboard use, location and saved data, each with
+        its outcome. Filter by extension or to problems, turn an extension
+        off, clear the list, or export what&rsquo;s shown. Volant records this
+        itself, never from what an extension says, and keeps it only in
+        memory until Volant quits.
+      </p>
 
       <h2>Extensions that read the web</h2>
       <p>
