@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
@@ -10,6 +11,12 @@ const artifacts = process.env.VOLANT_WEBSITE_ARTIFACTS ?? '/tmp/volant-website-s
 // Cloudflare Web Analytics' script and its reporting endpoint; allowed only against production.
 const webAnalyticsOrigins = new Set(['https://static.cloudflareinsights.com', 'https://cloudflareinsights.com']);
 await mkdir(artifacts, { recursive: true });
+// Every docs page, found the way scripts/sitemap.mjs finds them, so each is checked for phone-width overflow.
+const docsFolder = new URL('../app/docs/', import.meta.url);
+const docsRoutes = readdirSync(docsFolder, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && existsSync(new URL(`${entry.name}/page.tsx`, docsFolder)))
+  .map((entry) => `/docs/${entry.name}`)
+  .sort();
 const browser = await chromium.launch({ headless: true });
 const staticAssets = new Set();
 try {
@@ -41,7 +48,7 @@ try {
       });
       await page.route('**/try/calculator/**', route => route.abort());
       let lastNonce;
-      for (const route of ['/', '/try', '/extensions', '/docs', '/docs/agents', '/docs/calculator', '/fictional-missing-page']) {
+      for (const route of ['/', '/try', '/extensions', '/docs', ...docsRoutes, '/fictional-missing-page']) {
         console.log(viewport.width, colorScheme, route);
         const response = await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
         assert.equal(response.status(), route.includes('fictional-missing') ? 404 : 200, route);
