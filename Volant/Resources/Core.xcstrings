@@ -25445,6 +25445,95 @@
         }
       }
     },
+    "This item is no longer in the configuration file.": {
+      "comment": "Snippet or quicklink edit error when the entry was removed elsewhere",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieses Objekt ist nicht mehr in der Konfigurationsdatei."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este elemento ya no está en el archivo de configuración."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet élément ne figure plus dans le fichier de configuration."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo elemento non è più nel file di configurazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この項目は構成ファイルにもうありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 항목은 더 이상 구성 파일에 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dit onderdeel staat niet meer in het configuratiebestand."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tego elementu nie ma już w pliku konfiguracji."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este item não está mais no arquivo de configuração."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este item já não está no ficheiro de configuração."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этого элемента больше нет в файле конфигурации."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu öğe artık yapılandırma dosyasında yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Цього елемента більше немає у файлі конфігурації."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此项目已不在配置文件中。"
+          }
+        }
+      }
+    },
     "This pane changed or closed. Refresh before continuing.": {
       "comment": "Rex pane error",
       "localizations": {
