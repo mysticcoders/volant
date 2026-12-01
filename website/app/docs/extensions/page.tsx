@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 
 import { adjacentDocs } from '../docs-nav';
 import { DocFooterNav } from '@/components/doc-footer-nav';
+import { catalogExtensionCount } from '@/lib/catalog';
 
 export const metadata: Metadata = {
   title: 'Extensions — Volant docs',
@@ -220,7 +221,9 @@ export default function Extensions() {
 
       <h2>Install from the catalog</h2>
       <p>
-        The catalog lists extensions reviewed for Volant, with each one&rsquo;s
+        The catalog lists{' '}
+        {catalogExtensionCount === null ? '' : `${catalogExtensionCount} `}
+        extensions reviewed for Volant, with each one&rsquo;s
         publisher, license, the hosts it reads and a link to the exact source
         it was built from. In the launcher, type <code>catalog</code> (or
         choose Extension Catalog) to search it and read about an extension
