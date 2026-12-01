@@ -134,6 +134,12 @@ export default function PrivacyAndSecurity() {
           Volant&rsquo;s own key. Your browser loads it from usevolant.com and
           never contacts GitHub, and searching it happens in your browser.
         </li>
+        <li>
+          <strong>This website</strong> uses Cloudflare Web Analytics, which
+          Cloudflare adds to the pages it serves, to count page views. It uses
+          no cookies and doesn&rsquo;t follow you across sites. The Volant app
+          has nothing to do with it and sends no telemetry.
+        </li>
       </ul>
       <p>
         Opening a link hands it to another app. Running an Apple Shortcut hands
