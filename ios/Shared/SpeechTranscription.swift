@@ -12,7 +12,7 @@ import VolantCore
 /// capture) and never leaves the device; the transcript is handed back rather than stored. With
 /// Parakeet on (`usesParakeet`), the gate also keeps the audio and Parakeet writes the final text,
 /// cleaned the same way; Apple's transcript stays whenever Parakeet cannot. Shared by the app and
-/// the keyboard.
+/// the keyboard. Results are requested with `.fastResults`, as on the Mac, so words show sooner.
 @MainActor
 final class SpeechTranscription {
     enum Failure: LocalizedError {
@@ -84,7 +84,7 @@ final class SpeechTranscription {
         let locale = await Self.bestLocale()
         session.locale = locale
         let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
-                                            reportingOptions: [.volatileResults], attributeOptions: [])
+                                            reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
         if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
             guard downloadsModel else { throw Failure.needsModelDownload }
             onPreparing(String(localized: "Downloading the speech model…"))
