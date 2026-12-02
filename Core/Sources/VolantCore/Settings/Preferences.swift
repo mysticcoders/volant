@@ -23,6 +23,9 @@ public struct Preferences: Codable {
     /// Where hotkey dictation's text goes on this Mac. Typing needs the input helper and its
     /// Accessibility permission, so it is never the default and never synced.
     public var dictationOutput: DictationOutput = .copy
+    /// Which speech model transcribes dictation on this Mac. Parakeet needs its model downloaded
+    /// first, so it is never the default and never synced.
+    public var dictationEngine: DictationEngine = .apple
     /// With typing on, insert each finalized phrase while speaking rather than once at the end.
     public var dictationTypesWhileSpeaking: Bool = true
     /// Remove filler sounds such as "um" and "uh" from English dictation as each phrase finishes.
@@ -77,7 +80,7 @@ public struct Preferences: Codable {
     public var help: String = "Edit and choose Reload Configuration in Settings. Hotkeys: cmd|ctrl|option|shift|meh|hyper + key. App hotkeys use the bundle identifier. Snippets: {date} {isodate} {time} {datetime} {clipboard} {uuid}. Quicklinks: {query}. Aliases map a word to an app name or query. Appearance: theme system|light|dark, colorTheme system|volant|catppuccin-mocha|nord|…|custom-<name> (named themes set their own light or dark; customThemes holds imported Raycast themes), scale 0.8–1.4, opacity 0.5–1.0."
 
     public enum CodingKeys: String, CodingKey {
-        case favoriteApps, summonHotKey, notesHotKey, emojiHotKey, talkHotKey, lockScreenHotKey, sleepDisplaysHotKey, focusHotKey, appHotKeys, clipboardRetention, showOnLaunch, showInDock, caffeinateKeepsDisplayAwake, caffeinateWhileRunning, dictationLowersVolume, dictationOutput, dictationTypesWhileSpeaking, dictationRemovesFillers, dictationFormatsSpokenText, dictationCleansUpWithAppleIntelligence, dictationPlaysSounds, dictationVocabulary, dictationFixesCloseMatches, fileSearchUsesFSearch, syncSettingsWithICloud, rexPanePreviews, extensionUpdateChecks, welcomeCompleted, searchMenuItems, statusBar, focus, breaks, mcpServer, snippets, quicklinks, aliases, appearance
+        case favoriteApps, summonHotKey, notesHotKey, emojiHotKey, talkHotKey, lockScreenHotKey, sleepDisplaysHotKey, focusHotKey, appHotKeys, clipboardRetention, showOnLaunch, showInDock, caffeinateKeepsDisplayAwake, caffeinateWhileRunning, dictationLowersVolume, dictationOutput, dictationEngine, dictationTypesWhileSpeaking, dictationRemovesFillers, dictationFormatsSpokenText, dictationCleansUpWithAppleIntelligence, dictationPlaysSounds, dictationVocabulary, dictationFixesCloseMatches, fileSearchUsesFSearch, syncSettingsWithICloud, rexPanePreviews, extensionUpdateChecks, welcomeCompleted, searchMenuItems, statusBar, focus, breaks, mcpServer, snippets, quicklinks, aliases, appearance
         case help = "_help"
     }
 
@@ -113,6 +116,7 @@ public struct Preferences: Codable {
         dictationLowersVolume = try c.decodeIfPresent(Bool.self, forKey: .dictationLowersVolume) ?? d.dictationLowersVolume
         // An unknown output, for example from a newer version, falls back to copying rather than typing.
         dictationOutput = (try? c.decodeIfPresent(DictationOutput.self, forKey: .dictationOutput)) ?? d.dictationOutput
+        dictationEngine = (try? c.decodeIfPresent(DictationEngine.self, forKey: .dictationEngine)) ?? d.dictationEngine
         dictationTypesWhileSpeaking = try c.decodeIfPresent(Bool.self, forKey: .dictationTypesWhileSpeaking) ?? d.dictationTypesWhileSpeaking
         dictationRemovesFillers = try c.decodeIfPresent(Bool.self, forKey: .dictationRemovesFillers) ?? d.dictationRemovesFillers
         dictationFormatsSpokenText = try c.decodeIfPresent(Bool.self, forKey: .dictationFormatsSpokenText) ?? d.dictationFormatsSpokenText
@@ -166,6 +170,18 @@ public struct Preferences: Codable {
             throw CocoaError(.fileReadCorruptFile)
         }
         object["dictationOutput"] = output.rawValue
+        let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        _ = try JSONDecoder().decode(Preferences.self, from: updated)
+        try updated.write(to: url, options: .atomic)
+    }
+
+    /// Patch only the dictation engine, preserving every other field.
+    public static func updateDictationEngine(_ engine: DictationEngine, at url: URL = configURL) throws {
+        let data = try Data(contentsOf: url)
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        object["dictationEngine"] = engine.rawValue
         let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
         _ = try JSONDecoder().decode(Preferences.self, from: updated)
         try updated.write(to: url, options: .atomic)
@@ -396,6 +412,14 @@ public enum DictationOutput: String, Codable, CaseIterable, Identifiable {
     case copy
     /// Type finalized text into the app in front through the input helper.
     case type
+    public var id: String { rawValue }
+}
+
+public enum DictationEngine: String, Codable, CaseIterable, Identifiable {
+    /// Apple's SpeechAnalyzer: system-managed models, macOS 26 and later.
+    case apple
+    /// Parakeet through FluidAudio, once `VolantModelHost` has downloaded it (docs/dictation-parakeet.md).
+    case parakeet
     public var id: String { rawValue }
 }
 

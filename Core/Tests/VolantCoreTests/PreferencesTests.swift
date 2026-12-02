@@ -85,6 +85,25 @@ final class PreferencesTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: url)).dictationOutput, .copy)
     }
 
+    /// The speech engine defaults to Apple's, falls back to it for an unknown value, stays per Mac,
+    /// and patches narrowly.
+    func testDictationEngineDefaultsToAppleAndPatchesNarrowly() throws {
+        XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)).dictationEngine, .apple)
+        XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(#"{"dictationEngine":"whisper"}"#.utf8)).dictationEngine, .apple)
+        XCTAssertFalse(SettingsSync.keys.contains("dictationEngine"))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"dictationOutput":"type","future":{"keep":1}}"#.utf8).write(to: url)
+        try Preferences.updateDictationEngine(.parakeet, at: url)
+        let data = try Data(contentsOf: url)
+        let config = try JSONDecoder().decode(Preferences.self, from: data)
+        XCTAssertEqual(config.dictationEngine, .parakeet)
+        XCTAssertEqual(config.dictationOutput, .type)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["dictationEngine"] as? String, "parakeet")
+        XCTAssertNotNil(object["future"])
+    }
+
     /// Dictation lowers the output unless the owner turns it off, stays per Mac, and patches narrowly.
     func testDictationVolumeSettingDefaultsOnAndPatchesNarrowly() throws {
         XCTAssertTrue(try JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)).dictationLowersVolume)

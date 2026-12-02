@@ -40571,6 +40571,362 @@
           }
         }
       }
+    },
+    "The speech model didn’t finish downloading. Check your connection and try again.": {
+      "comment": "Speech model download error",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El modelo de voz no terminó de descargarse. Comprueba la conexión e inténtalo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Sprachmodell wurde nicht vollständig geladen. Prüfe die Verbindung und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le téléchargement du modèle vocal ne s’est pas terminé. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il download del modello vocale non è stato completato. Controlla la connessione e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声モデルのダウンロードが完了しませんでした。接続を確認してもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "语音模型未完成下载。请检查网络连接后重试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O modelo de fala não terminou de baixar. Verifique a conexão e tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O modelo de voz não terminou de ser transferido. Verifique a ligação e tente novamente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "음성 모델 다운로드가 완료되지 않았습니다. 연결을 확인한 후 다시 시도하십시오."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het spraakmodel is niet volledig gedownload. Controleer je verbinding en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pobieranie modelu mowy nie zostało ukończone. Sprawdź połączenie i spróbuj ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Речевая модель не загрузилась до конца. Проверьте подключение и повторите попытку."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Мовленнєва модель не завантажилася до кінця. Перевірте з’єднання та повторіть спробу."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konuşma modelinin indirilmesi tamamlanmadı. Bağlantınızı denetleyip yeniden deneyin."
+          }
+        }
+      }
+    },
+    "Volant couldn’t reach its shared folder for the speech model.": {
+      "comment": "Speech model download error",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant no pudo acceder a su carpeta compartida para el modelo de voz."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant konnte seinen gemeinsamen Ordner für das Sprachmodell nicht erreichen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant n’a pas pu accéder à son dossier partagé pour le modèle vocal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant non è riuscito ad accedere alla sua cartella condivisa per il modello vocale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volantが音声モデル用の共有フォルダにアクセスできませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant 无法访问其用于语音模型的共享文件夹。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant não conseguiu acessar sua pasta compartilhada para o modelo de fala."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant não conseguiu aceder à sua pasta partilhada para o modelo de voz."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant이 음성 모델용 공유 폴더에 접근할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant kon zijn gedeelde map voor het spraakmodel niet bereiken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant nie mógł uzyskać dostępu do swojego folderu współdzielonego dla modelu mowy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant не удалось получить доступ к своей общей папке для речевой модели."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant не вдалося отримати доступ до своєї спільної папки для мовленнєвої моделі."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant, konuşma modeli için paylaşılan klasörüne erişemedi."
+          }
+        }
+      }
+    },
+    "Download the Parakeet speech model in Settings, Dictation, first.": {
+      "comment": "Speech model error",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primero descarga el modelo de voz Parakeet en Ajustes, Dictado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lade zuerst das Sprachmodell Parakeet unter Einstellungen › Diktat herunter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargez d’abord le modèle vocal Parakeet dans Réglages, Dictée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scarica prima il modello vocale Parakeet in Impostazioni, Dettatura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "まず「設定」の「音声入力」でParakeet音声モデルをダウンロードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请先在“设置”的“听写”中下载 Parakeet 语音模型。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primeiro baixe o modelo de fala Parakeet em Ajustes, Ditado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primeiro transfira o modelo de voz Parakeet em Definições, Ditado."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "먼저 설정의 받아쓰기에서 Parakeet 음성 모델을 다운로드하십시오."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Download eerst het spraakmodel Parakeet via Instellingen, Dicteren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Najpierw pobierz model mowy Parakeet w Ustawieniach, w sekcji Dyktowanie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сначала загрузите речевую модель Parakeet в разделе «Настройки» › «Диктовка»."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Спершу завантажте мовленнєву модель Parakeet у розділі «Параметри» › «Диктування»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Önce Ayarlar’daki Dikte bölümünden Parakeet konuşma modelini indirin."
+          }
+        }
+      }
+    },
+    "Parakeet couldn’t transcribe this dictation.": {
+      "comment": "Speech model error; Parakeet is a name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet no pudo transcribir este dictado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet konnte dieses Diktat nicht transkribieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet n’a pas pu transcrire cette dictée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet non è riuscito a trascrivere questa dettatura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeetはこの音声入力を書き起こせませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet 无法转写这段听写。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Parakeet não conseguiu transcrever este ditado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Parakeet não conseguiu transcrever este ditado."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet이 이 받아쓰기를 변환하지 못했습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet kon dit dictaat niet transcriberen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet nie mógł przepisać tego dyktowania."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet не удалось расшифровать эту диктовку."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet не вдалося розшифрувати це диктування."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet bu dikteyi yazıya dökemedi."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

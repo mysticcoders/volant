@@ -28,7 +28,7 @@ UI_PATTERNS = (
     # The Actions fixture draws SVG row previews with the extension helper's code.
     "Shared/ExtensionSVGRasterizer.swift",
 )
-NATIVE_PATTERNS = ("Volant/*", "VolantTests/*", "VolantAgentHost/*", "VolantExtensionHost/*", "VolantAIHost/*", "VolantInputHost/*", "VolantFetchHost/*", "VolantRatesHost/*", "VolantWeatherHost/*", "VolantMCPBridge/*", "Integrations/*",
+NATIVE_PATTERNS = ("Volant/*", "VolantTests/*", "VolantAgentHost/*", "VolantExtensionHost/*", "VolantAIHost/*", "VolantInputHost/*", "VolantFetchHost/*", "VolantRatesHost/*", "VolantModelHost/*", "VolantSpeechHost/*", "VolantWeatherHost/*", "VolantMCPBridge/*", "Integrations/*",
                    "Shared/*", "Core/*", "extensions/*", "docs/releases/*", "Scripts/*", "tools/*", "project.yml", ".swiftlint.yml", ".github/workflows/*")
 
 # Paths known to need no macOS job: documentation, the website (its own job always runs), the iOS app

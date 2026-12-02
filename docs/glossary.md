@@ -70,6 +70,8 @@ Separate signed processes inside the app bundle. Each one does a single job, and
 | `VolantAIHost` | Bring-your-own-key and local model chat | Yes | Yes |
 | `VolantRatesHost` | Currency rates from fixed URLs | Yes | Yes |
 | `VolantWeatherHost` | WeatherKit forecasts and geocoding | Yes | Yes |
+| `VolantModelHost` | Downloads the optional Parakeet speech model's pinned files into the app group | Yes | Yes |
+| `VolantSpeechHost` | Runs the Parakeet speech model on dictation audio | Yes | No |
 | `VolantAgentHost` | Herdr and Rex panes, ACP providers, home-folder file search, fsearch, Servers | **No** | Not restricted by the OS |
 | `VolantInputHost` | Accessibility and event posting: typing at the cursor, Search Menu Items | **No** | Not restricted by the OS; its API has no network call |
 | `VolantMCPBridge` (`volant-mcp`) | Byte relay between an AI app's stdio and the MCP socket | Yes | No |
@@ -114,6 +116,9 @@ The main app is sandboxed and has no network entitlement. The two unsandboxed he
 - **Dictation vocabulary**: phrase corrections applied after filler removal.
 - **Dictation cleanup**: the optional Apple Intelligence pass that resolves spoken self-corrections, taken only when `DictationEditCheck` verifies every change (`DictationAICleanup`).
 - **Dictation formatting**: spoken numbers, punctuation names and lists written as digits, marks and lines (`DictationFormatting`).
+- **Speech engine**: which model transcribes dictation on this Mac (`dictationEngine`): **Apple** (SpeechAnalyzer, macOS 26 and later) or **Parakeet**.
+- **Parakeet model**: Parakeet Ultra as FluidInference's Core ML build, pinned in `ParakeetModelManifest`, downloaded by `VolantModelHost` into the app group and run by `VolantSpeechHost`. Not "Whisper" or "the AI model".
+- **Live window**: Parakeet's live text, a pass over the latest audio every half second (`LiveTranscriptWindow`). Shown only; Parakeet's typed or copied text is one pass over the whole recording.
 - **Search Menu Items**: searches and presses the frontmost app's menu bar items (`menus`), through `VolantInputHost`.
 - **Servers**: lists this user's listening TCP ports (`servers`, `ports`). It acts on nothing.
 - **System controls**: audio devices, volume, Bluetooth, Wi-Fi, appearance, menu bar, Pick Color, camera.

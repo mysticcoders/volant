@@ -1767,6 +1767,8 @@ final class LauncherModel: ObservableObject {
     /// dictation from inside the launcher always copies, because Volant itself is in front. From
     /// the launcher, status appears in its feedback line; from the global hotkey
     /// (`surface: .indicator`) it appears in the floating indicator so the owner's app keeps focus.
+    /// Parakeet writes its text in one pass after release, so with it Volant types once at the end
+    /// even when Type while speaking is on, and the finished text can take the Apple Intelligence cleanup.
     func toggleDictation(stopHint: String = String(localized: "press Return to stop", comment: "Dictation hint, inserted into Listening… %@, or Escape to cancel."), surface: DictationSurface = .launcher) {
         if dictation.isListening { finishDictation(); return }
         dictationSurface = surface
@@ -1775,7 +1777,7 @@ final class LauncherModel: ObservableObject {
         dictationTyping?.cancel()
         dictationTyping = nil
         dictation.onFinalPhrase = nil
-        let availability = SpeechDictation.availability
+        let availability = SpeechDictation.availability(for: config.dictationEngine)
         guard availability.isReady else {
             if surface == .indicator {
                 dictationIndicator.finish(availability.reason ?? String(localized: "Dictation is unavailable."), outcome: .failed)
@@ -1784,15 +1786,17 @@ final class LauncherModel: ObservableObject {
             }
             return
         }
+        let typesWhileSpeaking = config.dictationTypesWhileSpeaking && config.dictationEngine == .apple
+        dictation.engine = config.dictationEngine
         dictation.removesFillers = config.dictationRemovesFillers
         dictation.formatsSpokenText = config.dictationFormatsSpokenText
         dictation.cleansUpWithAppleIntelligence = config.dictationCleansUpWithAppleIntelligence
-            && !(surface == .indicator && config.dictationOutput == .type && config.dictationTypesWhileSpeaking)
+            && !(surface == .indicator && config.dictationOutput == .type && typesWhileSpeaking)
         dictation.vocabulary = config.dictationVocabulary
         dictation.fixesCloseMatches = config.dictationFixesCloseMatches
         if surface == .indicator, config.dictationOutput == .type, let inputHost {
             let typing = DictationTypingSession(client: inputHost,
-                                                timing: config.dictationTypesWhileSpeaking ? .whileSpeaking : .whenFinished)
+                                                timing: typesWhileSpeaking ? .whileSpeaking : .whenFinished)
             dictationTyping = typing
             dictation.onFinalPhrase = { [weak typing] phrase in typing?.phraseFinalized(phrase) }
             typing.start()

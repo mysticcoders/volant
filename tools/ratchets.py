@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "tools" / "ratchet-baseline.json"
 SOURCE_ROOTS = ("Volant/", "Core/Sources/", "Shared/", "VolantAgentHost/", "VolantAIHost/", "VolantExtensionHost/",
-                "VolantFetchHost/", "VolantInputHost/", "VolantMCPBridge/", "VolantRatesHost/", "VolantWeatherHost/",
+                "VolantFetchHost/", "VolantInputHost/", "VolantMCPBridge/", "VolantRatesHost/", "VolantModelHost/", "VolantSpeechHost/", "VolantWeatherHost/",
                 "ios/")
 EXCLUDED_PARTS = ("Tests", "UITests", "Fixtures", "Previews")
 
