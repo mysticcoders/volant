@@ -100,7 +100,11 @@ mkdir "$OUT/dmg" "$OUT/updates"
 ditto "$APP" "$OUT/dmg/Volant.app"
 ln -s /Applications "$OUT/dmg/Applications"
 DMG="$OUT/updates/Volant-$VERSION.dmg"
-hdiutil create -volname Volant -srcfolder "$OUT/dmg" -ov -format UDZO "$DMG"
+# LZMA (ULMO, macOS 10.15 and later) rather than zlib: Cloudflare Workers serves assets of at most
+# 25 MiB, and 0.4.8's zlib DMG was 25.6 MiB. Fail here, before notarizing, if a DMG is still too large.
+hdiutil create -volname Volant -srcfolder "$OUT/dmg" -ov -format ULMO "$DMG"
+SIZE="$(stat -f %z "$DMG")"
+(( SIZE <= 25 * 1024 * 1024 )) || { echo "DMG is $SIZE bytes; Cloudflare Workers serves at most 25 MiB" >&2; exit 1; }
 codesign --force --sign "$IDENTITY" --timestamp "$DMG"
 xcrun notarytool submit "$DMG" "${NOTARY_ARGS[@]}" --wait --timeout 30m
 xcrun stapler staple "$DMG"

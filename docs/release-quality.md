@@ -247,7 +247,7 @@ Final publication: the signed build-10 feed was activated in Cloudflare Worker d
 - **DMG SHA-256:** `7d6e45cc58beeedad3dd2b442a8ec7312352fc20836182b499b797825977015d` (12463165 bytes).
 - **Feed:** the signed build-11 appcast generated with this DMG passes `sign_update --verify`.
 
-**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+**Not published.** After the owner merged this release, `Scripts/ship.sh` stopped at the first deploy: Cloudflare Workers refuses assets over 25 MiB, and this zlib (UDZO) DMG was 25.6 MiB, mostly from the new `VolantSpeechHost`. Nothing was deployed; the public download and feed stayed on 0.4.7, and no GitHub release or cask update was made. The DMG, its checksum line and the build-62 feed were removed from `website/public/updates` so later deploys can run. `Scripts/release.sh` now builds an LZMA (ULMO) DMG, which held this build in 17.98 MiB, and fails before notarizing when a DMG exceeds 25 MiB. The same changes ship as 0.4.9.
 
 ## 0.2.4 build 12 — October 9, 2026
 
