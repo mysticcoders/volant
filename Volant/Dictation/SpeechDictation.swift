@@ -20,6 +20,10 @@ import Speech
 /// measured before this was written. The framework is macOS 26 and later while Volant supports
 /// macOS 15, so this follows the pattern `AppleFoundationModel` established: absent, not broken.
 ///
+/// Results are requested with `.fastResults` as well as `.volatileResults`, which shows words about
+/// four times sooner while speaking with nearly the same finished text; the measurement is in
+/// docs/dictation-at-cursor-design.md.
+///
 /// With `engine` set to Parakeet, the downloaded Parakeet model transcribes instead, on any
 /// supported macOS: `LiveTranscriptWindow` shows live text from a pass over the audio every half
 /// second, and the finished text comes from one pass over the whole recording after release, so
@@ -224,7 +228,7 @@ final class SpeechDictation: ObservableObject {
                 let locale = await Self.bestLocale()
                 session.locale = locale
                 let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
-                                                    reportingOptions: [.volatileResults], attributeOptions: [])
+                                                    reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
                 session.transcriber = transcriber
                 if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
                     try await request.downloadAndInstall()
