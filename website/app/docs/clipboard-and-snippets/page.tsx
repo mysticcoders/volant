@@ -93,7 +93,7 @@ export default function ClipboardAndSnippets() {
         else there, and it is ready to use straight away.
       </p>
       <p>
-        New in 0.4.7: select a snippet and press Command-K for{' '}
+        Select a snippet and press Command-K for{' '}
         <strong>Edit Snippet&hellip;</strong>, which opens the form filled in,
         or <strong>Delete Snippet&hellip;</strong>, which asks first. Return
         never deletes, and only that snippet changes in config.json.

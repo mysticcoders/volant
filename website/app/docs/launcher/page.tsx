@@ -177,7 +177,7 @@ export default function Launcher() {
         works at once.
       </p>
       <p>
-        New in 0.4.7: to change or remove a quicklink, select it and press
+        To change or remove a quicklink, select it and press
         Command-K. <strong>Edit Quicklink&hellip;</strong> opens the same form
         filled in, and <strong>Delete Quicklink&hellip;</strong> asks first;
         Return never deletes. Only that quicklink changes in config.json.

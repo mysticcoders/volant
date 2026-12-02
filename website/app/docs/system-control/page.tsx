@@ -107,7 +107,7 @@ export default function SystemControl() {
         sync is on, and is never logged.
       </p>
       <p>
-        New in 0.4.7: dictation writes numbers, punctuation and lists.
+        Dictation writes numbers, punctuation and lists.
         &ldquo;Twenty five&rdquo; becomes 25, &ldquo;comma&rdquo; and
         &ldquo;question mark&rdquo; become marks, and &ldquo;first&hellip;
         second&hellip;&rdquo; or &ldquo;new line&rdquo; become lines. Numbers
@@ -117,7 +117,7 @@ export default function SystemControl() {
         Dictation.
       </p>
       <p>
-        Also new in 0.4.7 and off by default,{' '}
+        Off by default,{' '}
         <strong>Clean up with Apple Intelligence</strong> runs Apple&rsquo;s
         on-device model over a finished dictation to resolve spoken
         corrections, such as &ldquo;seven, no, eight&rdquo;, and drop repeated
@@ -125,6 +125,22 @@ export default function SystemControl() {
         against what you said; otherwise the dictation stays as heard. It
         needs an eligible Mac with Apple Intelligence on, adds up to two
         seconds, and nothing leaves your Mac.
+      </p>
+      <p>
+        New in 0.4.8: words show up sooner while you speak, about half a
+        second after you say them instead of about two and a half, and Type
+        while speaking types each phrase sooner.
+      </p>
+      <p>
+        Also new in 0.4.8 and off by default, choose{' '}
+        <strong>Parakeet</strong> under <strong>Speech engine</strong> in
+        Settings → Dictation to dictate with the Parakeet speech model instead
+        of Apple&rsquo;s. Download it once (about 630 MB, from Hugging Face);
+        words appear about half a second after you say them, and the finished
+        text is written from the whole recording when you stop, so with Type
+        while speaking it types once at the end. Parakeet runs on your Mac in
+        a helper with no network access, and it also works on macOS 15, where
+        Apple&rsquo;s engine isn&rsquo;t available.
       </p>
       <div className="docs-note">
         <p>
@@ -189,7 +205,7 @@ export default function SystemControl() {
         does not change your saved power settings.
       </p>
       <p>
-        New in 0.4.7: to keep your Mac awake whenever Volant is open, turn on{' '}
+        To keep your Mac awake whenever Volant is open, turn on{' '}
         <strong>Keep Mac awake while Volant runs</strong> in Settings → General
         → Caffeinate. Caffeinate starts when Volant opens and ends when it
         quits, in the mode <strong>Keep display on and unlocked</strong>{' '}
