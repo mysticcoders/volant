@@ -56,6 +56,37 @@ final class SpeechDictationTests: XCTestCase {
         }
         XCTAssertFalse(reason.isEmpty)
     }
+
+    /// Apple's engine keeps the availability it always had; asking by engine changes nothing for it.
+    func testAppleEngineAvailabilityIsUnchanged() {
+        XCTAssertEqual(SpeechDictation.availability(for: .apple), SpeechDictation.availability)
+    }
+
+    /// Without its downloaded model, Parakeet refuses with a reason that points to Settings, on any
+    /// macOS, instead of falling back to Apple's engine.
+    func testParakeetWithoutItsModelPointsToSettings() throws {
+        guard !ParakeetModelStore.isDownloaded else { throw XCTSkip("The Parakeet model is downloaded on this Mac") }
+        let availability = SpeechDictation.availability(for: .parakeet)
+        XCTAssertFalse(availability.isReady)
+        XCTAssertTrue((availability.reason ?? "").contains("Settings"))
+    }
+
+    /// Starting Parakeet without its model fails with that reason rather than hanging or listening.
+    func testParakeetWithoutItsModelFailsToStart() throws {
+        guard !ParakeetModelStore.isDownloaded else { throw XCTSkip("The Parakeet model is downloaded on this Mac") }
+        let dictation = SpeechDictation()
+        dictation.engine = .parakeet
+        let finished = expectation(description: "finished")
+        dictation.start { transcript in
+            XCTAssertNil(transcript)
+            finished.fulfill()
+        }
+        wait(for: [finished], timeout: 3)
+        guard case .failed(let reason) = dictation.phase else {
+            return XCTFail("Parakeet without its model must land in failed")
+        }
+        XCTAssertTrue(reason.contains("Settings"))
+    }
 }
 
 /// The crash that shipped in #85: microphone buffers were handed straight to AnalyzerInput, which

@@ -2,18 +2,92 @@ import SwiftUI
 import UniformTypeIdentifiers
 import VolantCore
 
-/// Settings → Dictation: where dictation's text goes, when typing happens, the Accessibility state
-/// while typing is chosen, the cleanup, sound and volume options, and the owner's vocabulary.
+/// Settings → Dictation: the speech engine and its downloaded model, where dictation's text goes,
+/// when typing happens, the Accessibility state while typing is chosen, the cleanup, sound and
+/// volume options, and the owner's vocabulary.
 struct DictationSettingsView: View {
     let config: Preferences
     @ObservedObject var access: DictationTypingAccess
+    @ObservedObject private var model = ParakeetModelStore.shared
+    @State private var modelError: String?
     let apply: (() throws -> Void) -> Void
     let configURL: URL
     @State private var editing: VocabularyEdit?
     @State private var importNotice: String?
 
+    /// The engine picker, and for Parakeet its model: download with progress, cancel, or remove.
+    private var engineSection: some View {
+        Section {
+            LabeledContent {
+                Picker("Speech engine", selection: Binding(get: { config.dictationEngine }, set: { engine in
+                    apply { try Preferences.updateDictationEngine(engine, at: configURL) }
+                    if engine == .apple { ParakeetTranscriber.shared.unload() }
+                })) {
+                    Text(verbatim: "Apple").tag(DictationEngine.apple)
+                    Text(verbatim: "Parakeet").tag(DictationEngine.parakeet)
+                }.labelsHidden().fixedSize()
+            } label: {
+                Text("Speech engine")
+                Text(config.dictationEngine == .parakeet
+                     ? String(localized: "Shows words about half a second after you say them and writes the finished text from the whole recording. Runs on this Mac.")
+                     : SpeechDictation.availability(for: .apple).reason ?? String(localized: "Apple’s on-device speech recognition. Nothing to download."))
+            }
+            if config.dictationEngine == .parakeet || model.state != .notDownloaded {
+                LabeledContent {
+                    modelControl
+                } label: {
+                    Text("Parakeet model")
+                    Text(modelDetail).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } header: {
+            Text("Speech Engine")
+        } footer: {
+            SettingsFooter(String(localized: "Parakeet is downloaded once from Hugging Face by Volant’s model helper, the only part of Volant that downloads it. Audio and text never leave this Mac. The model is not synced or backed up.",
+                                  comment: "Dictation settings footer; Parakeet and Hugging Face are names"))
+        }
+    }
+
+    @ViewBuilder private var modelControl: some View {
+        switch model.state {
+        case .notDownloaded, .failed:
+            Button("Download") { model.download() }
+        case .downloading(let status):
+            HStack {
+                ProgressView(value: status.phase == .downloading ? status.fraction : nil).frame(width: 120)
+                Button("Cancel") { model.cancel() }
+            }
+        case .ready:
+            Button("Remove", role: .destructive) {
+                do { try model.delete() } catch { modelError = error.localizedDescription }
+            }
+        }
+    }
+
+    private var modelDetail: String {
+        if let modelError { return modelError }
+        switch model.state {
+        case .notDownloaded:
+            return String(localized: "Parakeet Ultra, about \(ParakeetModelLocation.approximateSize, format: .verbatim). Download it to dictate with Parakeet.",
+                          comment: "The value is a size such as 595 MB")
+        case .downloading(let status):
+            switch status.phase {
+            case .downloading:
+                return String(localized: "Downloading file \(status.completedFiles, specifier: "%lld") of \(status.totalFiles, specifier: "%lld")…",
+                              comment: "Parakeet model download progress")
+            default:
+                return String(localized: "Starting the download…")
+            }
+        case .ready:
+            return String(localized: "Downloaded. The first dictation after launch loads it, which takes a few seconds.")
+        case .failed(let reason):
+            return reason
+        }
+    }
+
     var body: some View {
         Form {
+            engineSection
             Section {
                 LabeledContent {
                     Picker("Dictation output", selection: Binding(get: { config.dictationOutput }, set: choose)) {
@@ -32,6 +106,10 @@ struct DictationSettingsView: View {
                             Text("While speaking").tag(true)
                             Text("When finished").tag(false)
                         }.labelsHidden().fixedSize()
+                    }
+                    if config.dictationEngine == .parakeet && config.dictationTypesWhileSpeaking {
+                        Text("Parakeet types when you finish, so its text is written from the whole recording.")
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     LabeledContent("Accessibility") { DictationAccessStatus(access: access) }
                 } else if access.stoppedHelper {

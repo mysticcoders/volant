@@ -31,6 +31,11 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.0
+  # Parakeet dictation (docs/dictation-parakeet.md): linked only into VolantSpeechHost, which runs
+  # the model with no network access. Same version as Volant for iPhone.
+  FluidAudio:
+    url: https://github.com/FluidInference/FluidAudio.git
+    exactVersion: 0.18.4
 targets:
   Volant:
     type: application
@@ -95,6 +100,10 @@ targets:
       - target: VolantWeatherHost
         embed: true
       - target: VolantFetchHost
+        embed: true
+      - target: VolantModelHost
+        embed: true
+      - target: VolantSpeechHost
         embed: true
       - target: VolantInputHost
         embed: true
@@ -181,6 +190,56 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.AIHost
+        GENERATE_INFOPLIST_FILE: NO
+  VolantModelHost:
+    type: xpc-service
+    platform: macOS
+    sources:
+      - path: VolantModelHost
+    dependencies:
+      - package: VolantCore
+    entitlements:
+      path: VolantModelHost/VolantModelHost.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.application-groups:
+          - REMBT6JY4N.com.mysticcoders.volant
+    info:
+      path: VolantModelHost/Info.plist
+      properties:
+        CFBundleIdentifier: com.mysticcoders.volant.ModelHost
+        CFBundleName: VolantModelHost
+        XPCService:
+          ServiceType: Application
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.ModelHost
+        GENERATE_INFOPLIST_FILE: NO
+  VolantSpeechHost:
+    type: xpc-service
+    platform: macOS
+    sources:
+      - path: VolantSpeechHost
+    dependencies:
+      - package: VolantCore
+      - package: FluidAudio
+    entitlements:
+      path: VolantSpeechHost/VolantSpeechHost.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - REMBT6JY4N.com.mysticcoders.volant
+    info:
+      path: VolantSpeechHost/Info.plist
+      properties:
+        CFBundleIdentifier: com.mysticcoders.volant.SpeechHost
+        CFBundleName: VolantSpeechHost
+        XPCService:
+          ServiceType: Application
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.SpeechHost
         GENERATE_INFOPLIST_FILE: NO
   VolantRatesHost:
     type: xpc-service

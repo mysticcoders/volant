@@ -1,6 +1,7 @@
 import AppKit
 import AVFoundation
 import Foundation
+import Synchronization
 import VolantCore
 
 // Speech has existed since macOS 10.15, so canImport(Speech) is true even on the macOS 15 SDK
@@ -18,6 +19,11 @@ import Speech
 /// `com.apple.security.device.audio-input`, plus the usual microphone permission prompt. Both were
 /// measured before this was written. The framework is macOS 26 and later while Volant supports
 /// macOS 15, so this follows the pattern `AppleFoundationModel` established: absent, not broken.
+///
+/// With `engine` set to Parakeet, the downloaded Parakeet model transcribes instead, on any
+/// supported macOS: `LiveTranscriptWindow` shows live text from a pass over the audio every half
+/// second, and the finished text comes from one pass over the whole recording after release, so
+/// nothing is typed while speaking (docs/dictation-parakeet.md).
 final class SpeechDictation: ObservableObject {
     enum Availability: Equatable {
         case ready
@@ -57,6 +63,8 @@ final class SpeechDictation: ObservableObject {
     var vocabulary: [DictationVocabularyEntry] = []
     /// Also replaces words the spell checker doesn't know that sound like a vocabulary word.
     var fixesCloseMatches = true
+    /// Which speech model transcribes the next dictation.
+    var engine: DictationEngine = .apple
 
     nonisolated static var availability: Availability {
         #if canImport(Speech) && canImport(FoundationModels)
@@ -73,6 +81,21 @@ final class SpeechDictation: ObservableObject {
         #else
         return .unavailable(requiresNewerSystem)
         #endif
+    }
+
+    /// Whether `engine` can dictate now. Parakeet needs its downloaded model and the microphone, not
+    /// macOS 26.
+    nonisolated static func availability(for engine: DictationEngine) -> Availability {
+        guard engine == .parakeet else { return availability }
+        guard ParakeetModelStore.isDownloaded else {
+            return .unavailable(String(localized: "Download the Parakeet speech model in Settings, Dictation, first."))
+        }
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .denied, .restricted:
+            return .unavailable(String(localized: "Microphone access is off. Turn it on in System Settings, Privacy & Security, Microphone."))
+        default:
+            return .ready
+        }
     }
 
     private static var requiresNewerSystem: String {
@@ -95,6 +118,46 @@ final class SpeechDictation: ObservableObject {
     private var session: Any?
     #endif
 
+    /// A dictation's audio as 16 kHz mono samples, appended on the audio thread and read by passes.
+    private final class SampleBuffer {
+        private let samples = Mutex<[Float]>([])
+
+        init(reserving capacity: Int) {
+            samples.withLock { $0.reserveCapacity(capacity) }
+        }
+
+        func append(_ frames: UnsafeBufferPointer<Float>) {
+            samples.withLock { $0.append(contentsOf: frames) }
+        }
+
+        var count: Int { samples.withLock { $0.count } }
+
+        func slice(from start: Int, to end: Int) -> [Float] {
+            samples.withLock { Array($0[start..<end]) }
+        }
+
+        var all: [Float] { samples.withLock { $0 } }
+    }
+
+    /// One Parakeet dictation: the microphone, its audio as 16 kHz mono samples, and the live passes.
+    private final class ParakeetSession {
+        let engine = AVAudioEngine()
+        let samples = SampleBuffer(reserving: SpeechDictation.reservedSamples)
+        let meter = LevelMeter()
+        let locale: Locale
+        let clean: (String) -> String
+        var window = LiveTranscriptWindow()
+        var passes: Task<Void, Never>?
+
+        init(locale: Locale, clean: @escaping (String) -> String) {
+            self.locale = locale
+            self.clean = clean
+        }
+    }
+    private var parakeetSession: ParakeetSession?
+    /// About two minutes of 16 kHz audio, reserved up front so the audio thread rarely allocates.
+    static let reservedSamples = 16_000 * 120
+
     /// The loudest audio buffer so far, written only by the realtime tap and read only after the tap is
     /// removed.
     private final class LevelMeter {
@@ -110,13 +173,27 @@ final class SpeechDictation: ObservableObject {
     /// Starts capture. `finished` receives the final transcript, or nil when nothing was said.
     func start(finished: @escaping (String?) -> Void) {
         guard phase != .listening else { return }
-        let availability = Self.availability
+        let availability = Self.availability(for: engine)
         guard availability.isReady else {
             phase = .failed(availability.reason ?? String(localized: "Dictation is unavailable."))
             finished(nil)
             return
         }
         transcript = ""
+        if engine == .parakeet {
+            AVCaptureDevice.requestAccess(for: .audio) { granted in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    guard granted else {
+                        self.phase = .failed(String(localized: "Dictation needs microphone access."))
+                        finished(nil)
+                        return
+                    }
+                    self.beginParakeet(finished: finished)
+                }
+            }
+            return
+        }
         #if canImport(Speech) && canImport(FoundationModels)
         guard #available(macOS 26.0, *) else { phase = .failed(Self.requiresNewerSystem); finished(nil); return }
         AVCaptureDevice.requestAccess(for: .audio) { granted in
@@ -207,21 +284,7 @@ final class SpeechDictation: ObservableObject {
                     // Each phrase is cleaned and corrected before it is shown or typed, so a filler or
                     // a known mishearing never appears.
                     var settled = ""
-                    let closeMatches = self.fixesCloseMatches && DictationCleanup.supports(locale) && !vocabulary.isEmpty
-                    let formats = self.formatsSpokenText
-                    let protectedTerms = vocabulary.map(\.term)
-                    var knownWords: [String: Bool] = [:]
-                    let isKnown = { (word: String) -> Bool in
-                        if let known = knownWords[word] { return known }
-                        let known = SpeechDictation.spellCheckerKnows(word, locale: locale)
-                        knownWords[word] = known
-                        return known
-                    }
-                    let clean = { (text: String) in
-                        let exact = DictationVocabulary.applying(vocabulary, to: self.removesFillers ? DictationCleanup.removingFillers(text, locale: locale) : text)
-                        let corrected = closeMatches ? DictationCloseMatch.correcting(vocabulary, in: exact, isKnownWord: isKnown) : exact
-                        return formats ? DictationFormatting.formattingPhrase(corrected, locale: locale, protectedTerms: protectedTerms) : corrected
-                    }
+                    let clean = self.phraseCleaner(locale: locale)
                     do {
                         for try await result in transcriber.results {
                             let text = clean(String(result.text.characters))
@@ -251,6 +314,127 @@ final class SpeechDictation: ObservableObject {
     }
     #endif
 
+
+    /// The cleanup each phrase gets before it is shown, typed or copied, for both engines: filler
+    /// removal, the owner's vocabulary, close matches, then spoken numbers and punctuation.
+    func phraseCleaner(locale: Locale) -> (String) -> String {
+        let vocabulary = self.vocabulary
+        let removesFillers = self.removesFillers
+        let closeMatches = fixesCloseMatches && DictationCleanup.supports(locale) && !vocabulary.isEmpty
+        let formats = formatsSpokenText
+        let protectedTerms = vocabulary.map(\.term)
+        var knownWords: [String: Bool] = [:]
+        let isKnown = { (word: String) -> Bool in
+            if let known = knownWords[word] { return known }
+            let known = SpeechDictation.spellCheckerKnows(word, locale: locale)
+            knownWords[word] = known
+            return known
+        }
+        return { text in
+            let exact = DictationVocabulary.applying(vocabulary, to: removesFillers ? DictationCleanup.removingFillers(text, locale: locale) : text)
+            let corrected = closeMatches ? DictationCloseMatch.correcting(vocabulary, in: exact, isKnownWord: isKnown) : exact
+            return formats ? DictationFormatting.formattingPhrase(corrected, locale: locale, protectedTerms: protectedTerms) : corrected
+        }
+    }
+
+    /// Starts a Parakeet dictation: the microphone tap keeps 16 kHz mono samples, and a pass over
+    /// the window runs every half second once a second of audio has arrived, its reading cleaned
+    /// and shown. The model loads while the owner starts speaking.
+    private func beginParakeet(finished: @escaping (String?) -> Void) {
+        let locale = Locale.current
+        let session = ParakeetSession(locale: locale, clean: phraseCleaner(locale: locale))
+        parakeetSession = session
+        phase = .listening
+        Task { _ = try? await ParakeetTranscriber.shared.load() }
+        let inputFormat = session.engine.inputNode.inputFormat(forBus: 0)
+        guard let modelFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: LiveTranscriptWindow.sampleRate, channels: 1, interleaved: false),
+              let converter = AVAudioConverter(from: inputFormat, to: modelFormat) else {
+            parakeetSession = nil
+            phase = .failed(DictationError.noCompatibleAudioFormat.localizedDescription)
+            return finished(nil)
+        }
+        let meter = session.meter
+        let samples = session.samples
+        session.engine.inputNode.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { buffer, _ in
+            if let channels = buffer.floatChannelData, buffer.frameLength > 0 {
+                let level = DictationLevel.decibels(UnsafeBufferPointer(start: channels[0], count: Int(buffer.frameLength)))
+                if level > meter.loudest { meter.loudest = level }
+            }
+            guard let converted = SpeechDictation.convert(buffer, using: converter, to: modelFormat),
+                  let channel = converted.floatChannelData?[0] else { return }
+            let frames = UnsafeBufferPointer(start: channel, count: Int(converted.frameLength))
+            samples.append(frames)
+        }
+        session.engine.prepare()
+        do {
+            try session.engine.start()
+        } catch {
+            session.engine.inputNode.removeTap(onBus: 0)
+            parakeetSession = nil
+            phase = .failed(error.localizedDescription)
+            return finished(nil)
+        }
+        session.passes = Task { @MainActor [weak self, weak session] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard let self, let session, self.parakeetSession === session else { return }
+                let total = session.samples.count
+                guard session.window.isPassDue(totalSamples: total) else { continue }
+                session.window.passStarted(totalSamples: total)
+                let start = session.window.windowStart
+                let slice = session.samples.slice(from: start, to: total)
+                guard let reading = try? await ParakeetTranscriber.shared.transcribe(slice),
+                      !Task.isCancelled, self.parakeetSession === session else { continue }
+                let shown = session.window.take(LiveTranscriptWindow.Pass(words: reading.words, ends: reading.ends, samples: slice.count))
+                self.transcript = session.clean(shown).trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        }
+    }
+
+    /// Ends a Parakeet dictation after the release tail: the live passes stop, and one pass over
+    /// the whole recording writes the finished text, cleaned like every phrase, then given the
+    /// optional Apple Intelligence cleanup and list formatting. Silence is discarded unread.
+    private func finishParakeet(_ session: ParakeetSession, finished: @escaping (String?) -> Void) {
+        phase = .finishing
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(Self.releaseTail))
+            guard let self, self.parakeetSession === session else { return finished(nil) }
+            session.engine.inputNode.removeTap(onBus: 0)
+            session.engine.stop()
+            session.passes?.cancel()
+            _ = await session.passes?.value
+            var audio = session.samples.all
+            guard !DictationLevel.isSilent(loudest: session.meter.loudest), !audio.isEmpty else {
+                self.parakeetSession = nil
+                self.transcript = ""
+                self.phase = .idle
+                return finished(nil)
+            }
+            if audio.count < LiveTranscriptWindow.minimumSamples {
+                audio += [Float](repeating: 0, count: LiveTranscriptWindow.minimumSamples - audio.count)
+            }
+            var text: String
+            do {
+                text = session.clean(try await ParakeetTranscriber.shared.transcribe(audio).text)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            } catch {
+                self.parakeetSession = nil
+                self.phase = .failed(error.localizedDescription)
+                return finished(nil)
+            }
+            if self.cleansUpWithAppleIntelligence, !text.isEmpty,
+               let cleaned = await DictationAppleIntelligenceCleanup.clean(text, locale: session.locale, vocabulary: self.vocabulary.map(\.term)) {
+                text = cleaned
+            }
+            if self.formatsSpokenText, !text.isEmpty {
+                text = DictationFormatting.formattingTranscript(text, locale: session.locale)
+            }
+            self.parakeetSession = nil
+            self.transcript = text
+            self.phase = .idle
+            finished(text.isEmpty ? nil : text)
+        }
+    }
 
     /// Whether the system spell checker accepts a word in the dictation language, including words the
     /// owner taught it. Close matches only ever replace words it does not know.
@@ -287,6 +471,9 @@ final class SpeechDictation: ObservableObject {
     /// stayed below `DictationLevel.silenceThreshold` is discarded without finishing its transcription,
     /// so an accidental tap of the key types nothing.
     func stop(finished: @escaping (String?) -> Void) {
+        if let session = parakeetSession, phase == .listening {
+            return finishParakeet(session, finished: finished)
+        }
         #if canImport(Speech) && canImport(FoundationModels)
         guard #available(macOS 26.0, *), let session = session as? Session, phase == .listening else {
             finished(nil); return
@@ -329,6 +516,12 @@ final class SpeechDictation: ObservableObject {
     }
 
     func cancel() {
+        if let session = parakeetSession {
+            session.passes?.cancel()
+            session.engine.inputNode.removeTap(onBus: 0)
+            session.engine.stop()
+            parakeetSession = nil
+        }
         #if canImport(Speech) && canImport(FoundationModels)
         if #available(macOS 26.0, *), let session = session as? Session {
             session.engine.inputNode.removeTap(onBus: 0)

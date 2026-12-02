@@ -138946,6 +138946,1513 @@
           }
         }
       }
+    },
+    "Apple’s on-device speech recognition. Nothing to download.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reconocimiento de voz de Apple en el dispositivo. No hay nada que descargar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apples Spracherkennung auf dem Gerät. Nichts herunterzuladen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reconnaissance vocale d’Apple sur l’appareil. Rien à télécharger."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Riconoscimento vocale di Apple sul dispositivo. Niente da scaricare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appleのデバイス上の音声認識。ダウンロードは不要です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple 的设备端语音识别。无需下载。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reconhecimento de fala da Apple no dispositivo. Nada para baixar."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reconhecimento de voz da Apple no dispositivo. Nada para transferir."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple의 기기 내 음성 인식. 다운로드할 항목이 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spraakherkenning van Apple op het apparaat. Niets te downloaden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rozpoznawanie mowy Apple na urządzeniu. Nic do pobrania."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Распознавание речи Apple на устройстве. Ничего не нужно загружать."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Розпізнавання мовлення Apple на пристрої. Нічого не потрібно завантажувати."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple’ın cihaz üzerinde konuşma tanıması. İndirilecek bir şey yok."
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Descargar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Herunterladen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Télécharger"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scarica"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ダウンロード"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "下载"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Baixar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Transferir"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "다운로드"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Download"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pobierz"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Загрузить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Завантажити"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İndir"
+          }
+        }
+      }
+    },
+    "Download the Parakeet speech model in Settings, Dictation, first.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primero descarga el modelo de voz Parakeet en Ajustes, Dictado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lade zuerst das Sprachmodell Parakeet unter Einstellungen › Diktat herunter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargez d’abord le modèle vocal Parakeet dans Réglages, Dictée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scarica prima il modello vocale Parakeet in Impostazioni, Dettatura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "まず「設定」の「音声入力」でParakeet音声モデルをダウンロードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请先在“设置”的“听写”中下载 Parakeet 语音模型。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primeiro baixe o modelo de fala Parakeet em Ajustes, Ditado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primeiro transfira o modelo de voz Parakeet em Definições, Ditado."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "먼저 설정의 받아쓰기에서 Parakeet 음성 모델을 다운로드하십시오."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Download eerst het spraakmodel Parakeet via Instellingen, Dicteren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Najpierw pobierz model mowy Parakeet w Ustawieniach, w sekcji Dyktowanie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сначала загрузите речевую модель Parakeet в разделе «Настройки» › «Диктовка»."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Спершу завантажте мовленнєву модель Parakeet у розділі «Параметри» › «Диктування»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Önce Ayarlar’daki Dikte bölümünden Parakeet konuşma modelini indirin."
+          }
+        }
+      }
+    },
+    "Downloaded. The first dictation after launch loads it, which takes a few seconds.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Descargado. El primer dictado tras abrir la app lo carga, lo que tarda unos segundos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Heruntergeladen. Das erste Diktat nach dem Start lädt es, was einige Sekunden dauert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargé. La première dictée après le lancement le charge, ce qui prend quelques secondes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scaricato. La prima dettatura dopo l’avvio lo carica e richiede qualche secondo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ダウンロード済み。起動後最初の音声入力で読み込まれ、数秒かかります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已下载。启动后的第一次听写会加载它，需要几秒钟。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Baixado. O primeiro ditado após abrir o app o carrega, o que leva alguns segundos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Transferido. O primeiro ditado após abrir a app carrega-o, o que demora alguns segundos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "다운로드됨. 실행 후 첫 받아쓰기에서 불러오며 몇 초 정도 걸립니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gedownload. Het eerste dictaat na het starten laadt het, wat enkele seconden duurt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pobrano. Pierwsze dyktowanie po uruchomieniu wczytuje model, co trwa kilka sekund."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Загружено. Первая диктовка после запуска загружает модель, это занимает несколько секунд."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Завантажено. Перше диктування після запуску завантажує модель, це триває кілька секунд."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İndirildi. Açılıştan sonraki ilk dikte modeli yükler; bu birkaç saniye sürer."
+          }
+        }
+      }
+    },
+    "Downloading file %lld of %lld…": {
+      "comment": "Parakeet model download progress",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Downloading file %1$lld of %2$lld…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Descargando archivo %lld de %lld…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datei %lld von %lld wird geladen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargement du fichier %lld sur %lld…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Download del file %lld di %lld…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld / %lld 個目のファイルをダウンロード中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在下载第 %lld 个文件，共 %lld 个…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Baixando arquivo %lld de %lld…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A transferir ficheiro %lld de %lld…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "파일 %lld/%lld 다운로드 중…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bestand %lld van %lld downloaden…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pobieranie pliku %lld z %lld…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Загрузка файла %lld из %lld…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Завантаження файлу %lld з %lld…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld/%lld dosya indiriliyor…"
+          }
+        }
+      }
+    },
+    "Parakeet Ultra, about %@. Download it to dictate with Parakeet.": {
+      "comment": "The value is a size such as 595 MB",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, unos %@. Descárgalo para dictar con Parakeet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, etwa %@. Lade es herunter, um mit Parakeet zu diktieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, environ %@. Téléchargez-le pour dicter avec Parakeet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, circa %@. Scaricalo per dettare con Parakeet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra、約%@。Parakeetで音声入力するにはダウンロードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra，约 %@。下载后即可使用 Parakeet 听写。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, cerca de %@. Baixe-o para ditar com o Parakeet."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, cerca de %@. Transfira-o para ditar com o Parakeet."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, 약 %@. Parakeet으로 받아쓰려면 다운로드하십시오."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, ongeveer %@. Download het om met Parakeet te dicteren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, około %@. Pobierz go, aby dyktować z Parakeet."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, около %@. Загрузите модель, чтобы диктовать с Parakeet."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, близько %@. Завантажте модель, щоб диктувати з Parakeet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet Ultra, yaklaşık %@. Parakeet ile dikte etmek için indirin."
+          }
+        }
+      }
+    },
+    "Parakeet is downloaded once from Hugging Face by Volant’s model helper, the only part of Volant that downloads it. Audio and text never leave this Mac. The model is not synced or backed up.": {
+      "comment": "Dictation settings footer; Parakeet and Hugging Face are names",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El asistente de modelos de Volant, la única parte de Volant que lo descarga, descarga Parakeet una vez desde Hugging Face. El audio y el texto nunca salen de este Mac. El modelo no se sincroniza ni se incluye en copias de seguridad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet wird einmal von Hugging Face durch Volants Modellhelfer geladen, den einzigen Teil von Volant, der es lädt. Audio und Text verlassen diesen Mac nie. Das Modell wird weder synchronisiert noch gesichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet est téléchargé une fois depuis Hugging Face par l’assistant de modèles de Volant, la seule partie de Volant qui le télécharge. L’audio et le texte ne quittent jamais ce Mac. Le modèle n’est ni synchronisé ni sauvegardé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet viene scaricato una volta da Hugging Face dall’helper dei modelli di Volant, l’unica parte di Volant che lo scarica. Audio e testo non lasciano mai questo Mac. Il modello non viene sincronizzato né incluso nei backup."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ParakeetはVolantのモデルヘルパー（Volantでダウンロードを行う唯一の部分）によってHugging Faceから一度だけダウンロードされます。音声とテキストがこのMacの外に出ることはありません。モデルは同期もバックアップもされません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet 由 Volant 的模型助手（Volant 中唯一下载它的部分）从 Hugging Face 下载一次。音频和文本绝不会离开这台 Mac。模型不会同步或备份。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Parakeet é baixado uma vez do Hugging Face pelo assistente de modelos do Volant, a única parte do Volant que o baixa. Áudio e texto nunca saem deste Mac. O modelo não é sincronizado nem incluído em backups."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Parakeet é transferido uma vez do Hugging Face pelo assistente de modelos do Volant, a única parte do Volant que o transfere. O áudio e o texto nunca saem deste Mac. O modelo não é sincronizado nem incluído em cópias de segurança."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet은 Volant의 모델 도우미(Volant에서 이를 다운로드하는 유일한 부분)가 Hugging Face에서 한 번 다운로드합니다. 오디오와 텍스트는 이 Mac을 떠나지 않습니다. 모델은 동기화되거나 백업되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet wordt één keer van Hugging Face gedownload door de modelhelper van Volant, het enige deel van Volant dat het downloadt. Audio en tekst verlaten deze Mac nooit. Het model wordt niet gesynchroniseerd of gebackupt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet jest pobierany raz z Hugging Face przez pomocnika modeli Volant, jedyną część Volant, która go pobiera. Dźwięk i tekst nigdy nie opuszczają tego Maca. Model nie jest synchronizowany ani uwzględniany w kopiach zapasowych."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet загружается один раз с Hugging Face помощником моделей Volant — единственной частью Volant, которая его загружает. Аудио и текст никогда не покидают этот Mac. Модель не синхронизируется и не попадает в резервные копии."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet завантажується один раз із Hugging Face помічником моделей Volant — єдиною частиною Volant, яка його завантажує. Аудіо й текст ніколи не залишають цей Mac. Модель не синхронізується й не потрапляє до резервних копій."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet, Volant’ın onu indiren tek parçası olan model yardımcısı tarafından Hugging Face’ten bir kez indirilir. Ses ve metin bu Mac’ten asla çıkmaz. Model eşzamanlanmaz ve yedeklenmez."
+          }
+        }
+      }
+    },
+    "Parakeet model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modelo Parakeet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet-Modell"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modèle Parakeet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modello Parakeet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeetモデル"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet 模型"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modelo Parakeet"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modelo Parakeet"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet 모델"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet-model"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Model Parakeet"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Модель Parakeet"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Модель Parakeet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet modeli"
+          }
+        }
+      }
+    },
+    "Parakeet types when you finish, so its text is written from the whole recording.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet escribe cuando terminas, así que su texto se obtiene de toda la grabación."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet tippt, wenn du fertig bist, damit der Text aus der ganzen Aufnahme entsteht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet saisit le texte quand vous avez terminé, pour l’écrire à partir de tout l’enregistrement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet digita quando hai finito, così il testo viene scritto dall’intera registrazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeetは終了時に入力するため、テキストは録音全体から作成されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet 会在你结束时输入，因此文本根据整段录音生成。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Parakeet digita quando você termina, para escrever o texto a partir de toda a gravação."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Parakeet escreve quando termina, para que o texto seja obtido de toda a gravação."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet은 말을 마치면 입력하므로 텍스트는 전체 녹음에서 작성됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet typt wanneer je klaar bent, zodat de tekst uit de hele opname komt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet wpisuje tekst po zakończeniu, aby powstał z całego nagrania."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet вводит текст, когда вы закончите, чтобы он был записан по всей записи."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet вводить текст, коли ви закінчите, щоб його було створено з усього запису."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet bitirdiğinizde yazar; böylece metin kaydın tamamından oluşturulur."
+          }
+        }
+      }
+    },
+    "Shows words about half a second after you say them and writes the finished text from the whole recording. Runs on this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra las palabras medio segundo después de decirlas y escribe el texto final a partir de toda la grabación. Funciona en este Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeigt Wörter etwa eine halbe Sekunde nach dem Sprechen und schreibt den fertigen Text aus der ganzen Aufnahme. Läuft auf diesem Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Affiche les mots environ une demi-seconde après les avoir prononcés et écrit le texte final à partir de tout l’enregistrement. Fonctionne sur ce Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra le parole circa mezzo secondo dopo averle pronunciate e scrive il testo finale dall’intera registrazione. Funziona su questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "話してから約0.5秒で単語を表示し、録音全体から最終的なテキストを作成します。このMac上で動作します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "说出后约半秒显示文字，并根据整段录音写出最终文本。在这台 Mac 上运行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra as palavras cerca de meio segundo depois de faladas e escreve o texto final a partir de toda a gravação. Funciona neste Mac."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra as palavras cerca de meio segundo depois de ditas e escreve o texto final a partir de toda a gravação. Funciona neste Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "말한 후 약 0.5초 만에 단어를 표시하고 전체 녹음에서 최종 텍스트를 작성합니다. 이 Mac에서 실행됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toont woorden ongeveer een halve seconde nadat je ze zegt en schrijft de definitieve tekst uit de hele opname. Werkt op deze Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pokazuje słowa około pół sekundy po ich wypowiedzeniu i tworzy gotowy tekst z całego nagrania. Działa na tym Macu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показывает слова примерно через полсекунды после произнесения и записывает итоговый текст по всей записи. Работает на этом Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показує слова приблизно через пів секунди після вимовлення і створює готовий текст з усього запису. Працює на цьому Mac."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sözcükleri söyledikten yaklaşık yarım saniye sonra gösterir ve son metni kaydın tamamından yazar. Bu Mac’te çalışır."
+          }
+        }
+      }
+    },
+    "Speech Engine": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Motor de voz"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sprach-Engine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moteur vocal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Motore vocale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声エンジン"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "语音引擎"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mecanismo de fala"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Motor de voz"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "음성 엔진"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spraakengine"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Silnik mowy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Речевой движок"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Мовленнєвий рушій"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konuşma Motoru"
+          }
+        }
+      }
+    },
+    "Speech engine": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Motor de voz"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sprach-Engine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moteur vocal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Motore vocale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声エンジン"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "语音引擎"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mecanismo de fala"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Motor de voz"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "음성 엔진"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spraakengine"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Silnik mowy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Речевой движок"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Мовленнєвий рушій"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konuşma motoru"
+          }
+        }
+      }
+    },
+    "Speech model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modelo de voz"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sprachmodell"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modèle vocal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modello vocale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声モデル"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "语音模型"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modelo de fala"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modelo de voz"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "음성 모델"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spraakmodel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Model mowy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Речевая модель"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Мовленнєва модель"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konuşma modeli"
+          }
+        }
+      }
+    },
+    "Speech model runtime": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Entorno de ejecución del modelo de voz"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Laufzeit für das Sprachmodell"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moteur d’exécution du modèle vocal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Runtime del modello vocale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声モデルのランタイム"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "语音模型运行时"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Runtime do modelo de fala"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Runtime do modelo de voz"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "음성 모델 런타임"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Runtime voor spraakmodel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Środowisko uruchomieniowe modelu mowy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Среда выполнения речевой модели"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Середовище виконання мовленнєвої моделі"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konuşma modeli çalışma ortamı"
+          }
+        }
+      }
+    },
+    "Starting the download…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Iniciando la descarga…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Download wird gestartet …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Démarrage du téléchargement…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avvio del download…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ダウンロードを開始中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在开始下载…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Iniciando o download…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A iniciar a transferência…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "다운로드 시작 중…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Download starten…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rozpoczynanie pobierania…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Начало загрузки…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Початок завантаження…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İndirme başlatılıyor…"
+          }
+        }
+      }
+    },
+    "The optional Parakeet speech model is Parakeet Ultra: NVIDIA's Parakeet TDT 0.6B v3, retrained by Moondream and converted by FluidInference, licensed under Creative Commons Attribution 4.0. It runs with FluidAudio by FluidInference under the Apache License 2.0. Their notices are included with Volant.": {
+      "comment": "About settings acknowledgement; Parakeet, NVIDIA, Moondream, FluidInference and FluidAudio are names",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El modelo de voz opcional Parakeet es Parakeet Ultra: Parakeet TDT 0.6B v3 de NVIDIA, reentrenado por Moondream y convertido por FluidInference, con licencia Creative Commons Attribution 4.0. Se ejecuta con FluidAudio de FluidInference bajo la Apache License 2.0. Sus avisos se incluyen con Volant."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das optionale Sprachmodell Parakeet ist Parakeet Ultra: NVIDIAs Parakeet TDT 0.6B v3, von Moondream neu trainiert und von FluidInference konvertiert, lizenziert unter Creative Commons Attribution 4.0. Es läuft mit FluidAudio von FluidInference unter der Apache License 2.0. Ihre Hinweise sind in Volant enthalten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le modèle vocal facultatif Parakeet est Parakeet Ultra : Parakeet TDT 0.6B v3 de NVIDIA, réentraîné par Moondream et converti par FluidInference, sous licence Creative Commons Attribution 4.0. Il fonctionne avec FluidAudio de FluidInference sous Apache License 2.0. Leurs mentions sont incluses avec Volant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il modello vocale facoltativo Parakeet è Parakeet Ultra: Parakeet TDT 0.6B v3 di NVIDIA, riaddestrato da Moondream e convertito da FluidInference, con licenza Creative Commons Attribution 4.0. Funziona con FluidAudio di FluidInference sotto la Apache License 2.0. Le relative note sono incluse in Volant."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "オプションのParakeet音声モデルはParakeet Ultraです。NVIDIAのParakeet TDT 0.6B v3をMoondreamが再学習し、FluidInferenceが変換したもので、Creative Commons Attribution 4.0でライセンスされています。Apache License 2.0のもと、FluidInferenceのFluidAudioで動作します。これらの告知はVolantに含まれています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "可选的 Parakeet 语音模型是 Parakeet Ultra：NVIDIA 的 Parakeet TDT 0.6B v3，由 Moondream 重新训练、FluidInference 转换，采用 Creative Commons Attribution 4.0 许可。它依据 Apache License 2.0 通过 FluidInference 的 FluidAudio 运行。相关声明随 Volant 提供。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O modelo de fala opcional Parakeet é o Parakeet Ultra: Parakeet TDT 0.6B v3 da NVIDIA, retreinado pela Moondream e convertido pela FluidInference, licenciado sob Creative Commons Attribution 4.0. Ele roda com o FluidAudio da FluidInference sob a Apache License 2.0. Seus avisos acompanham o Volant."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O modelo de voz opcional Parakeet é o Parakeet Ultra: Parakeet TDT 0.6B v3 da NVIDIA, retreinado pela Moondream e convertido pela FluidInference, licenciado sob Creative Commons Attribution 4.0. Funciona com o FluidAudio da FluidInference ao abrigo da Apache License 2.0. Os respetivos avisos acompanham o Volant."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "선택 사항인 Parakeet 음성 모델은 Parakeet Ultra입니다. NVIDIA의 Parakeet TDT 0.6B v3를 Moondream이 재학습하고 FluidInference가 변환했으며 Creative Commons Attribution 4.0에 따라 라이선스가 부여됩니다. Apache License 2.0에 따라 FluidInference의 FluidAudio로 실행됩니다. 해당 고지는 Volant에 포함되어 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het optionele spraakmodel Parakeet is Parakeet Ultra: Parakeet TDT 0.6B v3 van NVIDIA, opnieuw getraind door Moondream en geconverteerd door FluidInference, gelicentieerd onder Creative Commons Attribution 4.0. Het draait met FluidAudio van FluidInference onder de Apache License 2.0. Hun vermeldingen worden met Volant meegeleverd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opcjonalny model mowy Parakeet to Parakeet Ultra: Parakeet TDT 0.6B v3 firmy NVIDIA, ponownie wytrenowany przez Moondream i przekonwertowany przez FluidInference, na licencji Creative Commons Attribution 4.0. Działa z FluidAudio od FluidInference na licencji Apache License 2.0. Ich informacje są dołączone do Volant."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Дополнительная речевая модель Parakeet — это Parakeet Ultra: Parakeet TDT 0.6B v3 от NVIDIA, дообученная Moondream и сконвертированная FluidInference, по лицензии Creative Commons Attribution 4.0. Она работает с FluidAudio от FluidInference по лицензии Apache License 2.0. Их уведомления включены в Volant."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Додаткова мовленнєва модель Parakeet — це Parakeet Ultra: Parakeet TDT 0.6B v3 від NVIDIA, дотренована Moondream і сконвертована FluidInference, за ліцензією Creative Commons Attribution 4.0. Вона працює з FluidAudio від FluidInference за ліцензією Apache License 2.0. Їхні повідомлення включено до Volant."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İsteğe bağlı Parakeet konuşma modeli Parakeet Ultra’dır: NVIDIA’nın Parakeet TDT 0.6B v3 modelinin Moondream tarafından yeniden eğitilmiş ve FluidInference tarafından dönüştürülmüş hâli, Creative Commons Attribution 4.0 ile lisanslıdır. Apache License 2.0 kapsamında FluidInference’ın FluidAudio’su ile çalışır. Bildirimleri Volant ile birlikte gelir."
+          }
+        }
+      }
+    },
+    "Preparing the model for this Mac…": {
+      "extractionState": "stale",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modell wird für diesen Mac vorbereitet …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preparando el modelo para este Mac…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Préparation du modèle pour ce Mac…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preparazione del modello per questo Mac…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMac用にモデルを準備中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 Mac에 맞게 모델 준비 중…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Model voorbereiden voor deze Mac…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Przygotowywanie modelu dla tego Maca…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preparando o modelo para este Mac…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A preparar o modelo para este Mac…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Подготовка модели для этого Mac…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Model bu Mac için hazırlanıyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Підготовка моделі для цього Mac…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在为这台 Mac 准备模型…"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

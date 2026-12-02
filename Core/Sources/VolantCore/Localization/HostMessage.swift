@@ -76,6 +76,10 @@ public struct HostMessage: Error, LocalizedError, Equatable, Sendable {
         case aiStopped = "ai-stopped"
         case weatherUnavailable = "weather-unavailable"
         case weatherNoPlace = "weather-no-place"
+        case speechModelFolderUnavailable = "speech-model-folder-unavailable"
+        case speechModelDownloadFailed = "speech-model-download-failed"
+        case speechModelNotDownloaded = "speech-model-not-downloaded"
+        case speechTranscriptionFailed = "speech-transcription-failed"
     }
 
     /// What every code starts with, so a reply can't be mistaken for one by accident.
@@ -211,6 +215,10 @@ public struct HostMessage: Error, LocalizedError, Equatable, Sendable {
         case .aiStopped: return String(localized: "Stopped", table: "Core", comment: "AI Chat status for an API connection")
         case .weatherUnavailable: return String(localized: "Apple Weather is unavailable. Try again.", table: "Core", comment: "Weather card error when Apple Weather does not answer")
         case .weatherNoPlace: return String(localized: "No place called \(value, format: .verbatim) was found.", table: "Core", comment: "Weather card error when no place matches what the owner typed")
+        case .speechModelFolderUnavailable: return String(localized: "Volant couldn’t reach its shared folder for the speech model.", table: "Core", comment: "Speech model download error")
+        case .speechModelDownloadFailed: return String(localized: "The speech model didn’t finish downloading. Check your connection and try again.", table: "Core", comment: "Speech model download error")
+        case .speechModelNotDownloaded: return String(localized: "Download the Parakeet speech model in Settings, Dictation, first.", table: "Core", comment: "Speech model error")
+        case .speechTranscriptionFailed: return String(localized: "Parakeet couldn’t transcribe this dictation.", table: "Core", comment: "Speech model error; Parakeet is a name")
         }
     }
 }

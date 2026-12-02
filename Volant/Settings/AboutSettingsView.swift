@@ -76,6 +76,12 @@ struct AboutSettingsView: View {
                 LabeledContent("Runtime logos") {
                     Link("Simple Icons", destination: URL(string: "https://simpleicons.org")!)
                 }
+                LabeledContent("Speech model") {
+                    Link(destination: URL(string: "https://huggingface.co/FluidInference/parakeet-ultra-coreml")!) { Text(verbatim: "Parakeet Ultra") }
+                }
+                LabeledContent("Speech model runtime") {
+                    Link(destination: URL(string: "https://github.com/FluidInference/FluidAudio")!) { Text(verbatim: "FluidAudio") }
+                }
                 LabeledContent("Dictation formatting") {
                     Link(destination: URL(string: "https://github.com/anomalyco/hex")!) { Text(verbatim: "Hex") }
                 }
@@ -88,7 +94,9 @@ struct AboutSettingsView: View {
             } footer: {
                 SettingsFooter(String(localized: "GeoNames city names are licensed under Creative Commons Attribution 4.0. Airport codes from mwgg/Airports and the color theme palettes are MIT licensed; their licenses are included with Volant. Runtime logos are trademarks of their owners, shown only to identify a server's runtime; the Ruby and PHP logos are licensed under Creative Commons Attribution-ShareAlike, and their licenses and notices are included with Volant.")
                                + " " + String(localized: "Dictation's number, punctuation and list formatting is adapted from Hex by Christopher Langton, which is MIT licensed; its license is included with Volant.",
-                                              comment: "About settings acknowledgement; Hex is a product name"))
+                                              comment: "About settings acknowledgement; Hex is a product name")
+                               + " " + String(localized: "The optional Parakeet speech model is Parakeet Ultra: NVIDIA's Parakeet TDT 0.6B v3, retrained by Moondream and converted by FluidInference, licensed under Creative Commons Attribution 4.0. It runs with FluidAudio by FluidInference under the Apache License 2.0. Their notices are included with Volant.",
+                                              comment: "About settings acknowledgement; Parakeet, NVIDIA, Moondream, FluidInference and FluidAudio are names"))
             }
         }
         .formStyle(.settings)
