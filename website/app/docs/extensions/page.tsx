@@ -143,7 +143,7 @@ export default async function Extensions() {
         same and prints the log.
       </p>
       <p>
-        New in 0.4.7: Settings → Extensions → <strong>Activity&hellip;</strong>{' '}
+        Settings → Extensions → <strong>Activity&hellip;</strong>{' '}
         shows what Volant saw each extension do since it started: runs,
         requests by host, clipboard use, location and saved data, each with
         its outcome. Filter by extension or to problems, turn an extension

@@ -210,9 +210,14 @@ export default function PrivacyAndSecurity() {
             <tr>
               <td>Microphone</td>
               <td>
-                For on-device dictation with <code>talk</code>, on macOS 26 or
-                later. Audio stays on the Mac; the transcript is copied for you
-                to paste. Filler words such as &ldquo;um&rdquo; are removed on the
+                For on-device dictation with <code>talk</code>, with
+                Apple&rsquo;s engine on macOS 26 or later or, if you choose it,
+                the Parakeet speech model on macOS 15 or later. Audio stays on
+                the Mac; the transcript is copied for you to paste. Parakeet
+                runs in a helper with no network access; a separate helper
+                downloads the model once from Hugging Face, which sees the
+                request as any website would, and fetches only its pinned
+                files. Filler words such as &ldquo;um&rdquo; are removed on the
                 Mac as you speak, and words from your Vocabulary in Settings →
                 Dictation are written your way. The optional Clean up with
                 Apple Intelligence pass also runs on the Mac, with Apple&rsquo;s
