@@ -76,6 +76,20 @@ with open(sys.argv[1], 'rb') as f: ent = plistlib.load(f)
 granted = {key for key, value in ent.items() if value is True}
 assert granted == {'com.apple.security.app-sandbox', 'com.apple.security.network.client', 'com.apple.developer.weatherkit'}, granted
 PY
+# Parakeet's two helpers (ADR 0015): the model helper downloads with network access and the app group;
+# the speech helper runs the model with the app group and no network.
+for helper in ModelHost:network SpeechHost:none; do
+  name="${helper%%:*}"
+  codesign -d --entitlements - --xml "$APP/Contents/XPCServices/Volant$name.xpc" > "$OUT/$name-entitlements.plist" 2>/dev/null
+  python3 - "$OUT/$name-entitlements.plist" "${helper##*:}" <<'PY'
+import plistlib, sys
+with open(sys.argv[1], 'rb') as f: ent = plistlib.load(f)
+granted = {key for key, value in ent.items() if value is True}
+expected = {'com.apple.security.app-sandbox'} | ({'com.apple.security.network.client'} if sys.argv[2] == 'network' else set())
+assert granted == expected, granted
+assert ent.get('com.apple.security.application-groups') == ['REMBT6JY4N.com.mysticcoders.volant'], ent.get('com.apple.security.application-groups')
+PY
+done
 codesign -dvvv "$APP" 2> "$OUT/signature.txt"
 grep -q 'Authority=Developer ID Application' "$OUT/signature.txt"
 ditto -c -k --keepParent "$APP" "$OUT/notarize.zip"

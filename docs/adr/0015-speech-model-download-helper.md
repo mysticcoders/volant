@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-01
-- **Enforced by:** the `VolantModelHost` and `VolantSpeechHost` entitlements in `project.yml`; `VolantModelHostProtocol` and `VolantSpeechHostProtocol` in `Core/Sources/VolantCore/Dictation/SpeechModel.swift`; `SpeechModelTests`
+- **Enforced by:** the `VolantModelHost` and `VolantSpeechHost` entitlements in `project.yml`, checked on every release build by `Scripts/release.sh`; `VolantModelHostProtocol` and `VolantSpeechHostProtocol` in `Core/Sources/VolantCore/Dictation/SpeechModel.swift`; `SpeechModelTests`
 
 ## Context
 
