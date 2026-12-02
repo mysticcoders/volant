@@ -127,12 +127,12 @@ export default function SystemControl() {
         seconds, and nothing leaves your Mac.
       </p>
       <p>
-        New in 0.4.8: words show up sooner while you speak, about half a
+        New in 0.4.9: words show up sooner while you speak, about half a
         second after you say them instead of about two and a half, and Type
         while speaking types each phrase sooner.
       </p>
       <p>
-        Also new in 0.4.8 and off by default, choose{' '}
+        Also new in 0.4.9 and off by default, choose{' '}
         <strong>Parakeet</strong> under <strong>Speech engine</strong> in
         Settings → Dictation to dictate with the Parakeet speech model instead
         of Apple&rsquo;s. Download it once (about 630 MB, from Hugging Face);
