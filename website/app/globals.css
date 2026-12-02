@@ -895,7 +895,7 @@ h1 { font-size: clamp(44px, 4.65vw, 66px); letter-spacing: -3px; }
 }
 .docs-sidebar-group a:hover { color: var(--primary); }
 .docs-sidebar-group a.current { color: var(--primary); }
-.docs-main { max-width: 720px; }
+.docs-main { max-width: 720px; min-width: 0; }
 .docs-main h1 {
   font-size: clamp(38px, 4vw, 50px);
   letter-spacing: -2px;
@@ -962,6 +962,7 @@ h1 { font-size: clamp(44px, 4.65vw, 66px); letter-spacing: -3px; }
   margin: 20px 0 0;
   overflow-x: auto;
 }
+.docs-main :not(pre) > code { overflow-wrap: anywhere; }
 .docs-main pre code {
   background: none;
   border: 0;
@@ -1029,7 +1030,9 @@ h1 { font-size: clamp(44px, 4.65vw, 66px); letter-spacing: -3px; }
   .docs-shell { grid-template-columns: 200px minmax(0, 1fr); gap: 44px; }
 }
 @media (max-width: 700px) {
-  .docs-shell { grid-template-columns: 1fr; gap: 0; padding-block: 8px 70px; }
+  /* minmax(0, …): a plain 1fr track grows to its widest unbreakable content, so a long code token
+     widened the whole page (and the sidebar) past a phone's width. */
+  .docs-shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 8px 70px; }
   .docs-sidebar {
     position: static;
     border-bottom: 1px solid var(--border);
