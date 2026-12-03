@@ -127,10 +127,20 @@ iOS never gives a keyboard the microphone, even with Full Access, so the app lis
    only), and shows a screen telling the owner to go back with the top-left link. The `audio`
    background mode keeps it listening there.
 3. The app writes live and final text to `dictation-state.json` and posts a notification; the
-   keyboard types the final text of its own request once, then tells the app to clear it.
+   keyboard types the final text of its own request once, then tells the app to clear it. It also
+   types a transcript that finished while the owner was in Volant when the host app comes back to
+   the front (`NSExtensionHostDidBecomeActive`), since iOS can restore the keyboard without
+   `viewDidAppear`. `insertText` reports nothing, so the keyboard compares the field's text before
+   and after; when nothing changed it looks again, types once more, and if the field still shows
+   nothing it copies the transcript and says so.
 4. The microphone stays open for the chosen time (Keep Microphone Open, default 5 minutes, with the
    orange indicator on) so the next dictation skips the app switch; buffers between dictations are
    dropped on the audio thread.
+
+The newest transcript is kept as **Last Dictation** (`LastDictation`, `last-dictation.json` in the
+App Group, excluded from backups) for an hour, overwritten by the next dictation and never logged
+or synced. With Full Access the keyboard shows it as the first tile: tap it to type it again, or
+its copy button to put it on the clipboard.
 
 Dictation needs Full Access: without it a keyboard cannot open the app, write to the App Group or
 use the web microphone. The keyboard still works without it, as App Review expects (guideline

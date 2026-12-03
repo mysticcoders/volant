@@ -60,6 +60,42 @@ enum DictationBridge {
     }
 }
 
+/// The newest finished dictation, kept so the keyboard can type or copy it again when the field it
+/// was meant for missed it. One transcript at a time, in the App Group on this device only (excluded
+/// from backups), overwritten by the next dictation and treated as gone after `lifetime`.
+struct LastDictation: Codable, Equatable {
+    var text: String
+    var finished: Date
+
+    static let lifetime: TimeInterval = 60 * 60
+    private static let file = "last-dictation.json"
+
+    /// The kept transcript, or nil when there is none or it is older than `lifetime`, in which case
+    /// the file is removed.
+    static func read(now: Date = Date()) -> LastDictation? {
+        guard let last: LastDictation = AppGroup.read(from: file) else { return nil }
+        guard now.timeIntervalSince(last.finished) < lifetime, !last.text.isEmpty else {
+            clear()
+            return nil
+        }
+        return last
+    }
+
+    /// Keeps the transcript in place of the previous one.
+    static func save(_ text: String, now: Date = Date()) {
+        guard !text.isEmpty, AppGroup.write(LastDictation(text: text, finished: now), to: file),
+              var url = AppGroup.url(file) else { return }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
+    }
+
+    static func clear() {
+        guard let url = AppGroup.url(file) else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+}
+
 /// The microphone level while the app listens, for the keyboard's waveform: a dBFS value and the
 /// time it was written, rewritten in place several times a second. Torn or stale reads are harmless,
 /// so there is no locking; a level older than `freshness` reads as silence.

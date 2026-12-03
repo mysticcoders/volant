@@ -10,6 +10,11 @@ import VolantCore
 /// only asks for it, follows its state, and types the result.
 final class KeyboardViewController: UIInputViewController {
     private let model = KeyboardModel()
+    private var hostActive: NSObjectProtocol?
+
+    deinit {
+        if let hostActive { NotificationCenter.default.removeObserver(hostActive) }
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -26,6 +31,9 @@ final class KeyboardViewController: UIInputViewController {
             host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         host.didMove(toParent: self)
+        hostActive = NotificationCenter.default.addObserver(forName: .NSExtensionHostDidBecomeActive, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.model.hostBecameActive() }
+        }
         let height = view.heightAnchor.constraint(equalToConstant: KeyboardPanel.height)
         height.priority = .defaultHigh
         height.isActive = true
@@ -56,11 +64,41 @@ final class KeyboardViewController: UIInputViewController {
         model.returnTitle = Self.returnTitle(for: textDocumentProxy.returnKeyType)
     }
 
-    /// Types text at the cursor, with a space before it when it would otherwise run into a word.
-    func insertDictation(_ text: String) {
+    /// Whether text typed through the proxy reached the field.
+    enum Delivery {
+        case typed
+        /// The field showed no change: the proxy was not yet connected to it, as can happen just
+        /// after switching back from Volant.
+        case missed
+        /// The field does not let the keyboard read it, so there is no telling.
+        case unknown
+    }
+
+    /// Types a dictation at the cursor, with a space before it when it would otherwise run into a
+    /// word, and checks that it arrived. `insertText` reports nothing, so this compares what the
+    /// field reads before and after; when nothing changed it looks again a little later, in case the
+    /// field was slow to report, then types it once more and checks again.
+    func insertDictation(_ text: String) async -> Delivery {
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let hadText = textDocumentProxy.hasText
         let needsSpace = before.last.map { !$0.isWhitespace && !"([{\"'“‘".contains($0) } ?? false
-        textDocumentProxy.insertText(needsSpace ? " " + text : text)
+        let typed = needsSpace ? " " + text : text
+        textDocumentProxy.insertText(typed)
+        for (wait, retype) in [(250, false), (350, true), (400, false)] {
+            try? await Task.sleep(for: .milliseconds(wait))
+            let delivery = check(before: before, hadText: hadText)
+            if delivery != .missed { return delivery }
+            if retype { textDocumentProxy.insertText(typed) }
+        }
+        return .missed
+    }
+
+    /// Compares the field with what it read before typing.
+    private func check(before: String, hadText: Bool) -> Delivery {
+        let after = textDocumentProxy.documentContextBeforeInput ?? ""
+        if after != before || (!hadText && textDocumentProxy.hasText) { return .typed }
+        if !before.isEmpty || !textDocumentProxy.hasText { return .missed }
+        return .unknown
     }
 
     func insert(_ text: String) { textDocumentProxy.insertText(text) }
@@ -123,6 +161,8 @@ final class KeyboardModel: ObservableObject {
     @Published var returnTitle: String?
     @Published var starting = false
     @Published var notice: String?
+    /// The newest dictation, while `LastDictation` keeps it, for the Last Dictation tile.
+    @Published var lastDictation: LastDictation?
     /// The style the next dictation is laid out in, remembered across keyboards and apps.
     @Published var style: DictationStyle = KeyboardModel.savedStyle {
         didSet { AppGroup.defaults?.set(style.rawValue, forKey: Self.styleKey) }
@@ -215,6 +255,7 @@ final class KeyboardModel: ObservableObject {
     func reload() {
         state = DictationBridge.readState()
         request = DictationBridge.readRequest()
+        lastDictation = LastDictation.read()
         if isMine, state.phase != .idle { starting = false }
         updateMeter()
         deliverIfReady()
@@ -343,7 +384,10 @@ final class KeyboardModel: ObservableObject {
         endLog(outcome)
         if let text {
             let formatted = style.format(text)
-            if !formatted.isEmpty { controller?.insertDictation(formatted) }
+            if !formatted.isEmpty {
+                LastDictation.save(formatted)
+                await deliver(formatted)
+            }
         }
     }
 
@@ -412,7 +456,41 @@ final class KeyboardModel: ObservableObject {
         let defaults = AppGroup.defaults
         guard defaults?.string(forKey: Self.insertedKey) != session else { return }
         defaults?.set(session, forKey: Self.insertedKey)
-        controller?.insertDictation(state.text)
+        let text = state.text
         DictationBridge.post(.consumed)
+        Task { await deliver(text) }
+    }
+
+    /// Types a finished dictation. When the field never shows it, the text goes on the clipboard and
+    /// the keyboard says so, since `LastDictation` alone would leave the owner looking for it.
+    private func deliver(_ text: String) async {
+        guard let controller else { return }
+        let delivery = await controller.insertDictation(text)
+        lastDictation = LastDictation.read()
+        guard delivery == .missed else { return }
+        UIPasteboard.general.string = text
+        notice = String(localized: "The dictation didn’t reach this field, so Volant copied it. Touch and hold the field and choose Paste, or tap Last Dictation to type it again.")
+    }
+
+    /// Types the kept dictation at the cursor again.
+    func insertLast() {
+        guard let last = LastDictation.read() else { lastDictation = nil; return }
+        notice = nil
+        Task { await deliver(last.text) }
+    }
+
+    /// Puts the kept dictation on the clipboard.
+    func copyLast() {
+        guard let last = LastDictation.read() else { lastDictation = nil; return }
+        UIPasteboard.general.string = last.text
+        notice = String(localized: "Copied your last dictation.")
+    }
+
+    /// The app this keyboard types into came back to the front. iOS can bring the keyboard back
+    /// without `viewDidAppear`, so this resumes following the dictation and types one that
+    /// finished while the owner was in Volant.
+    func hostBecameActive() {
+        guard hasFullAccess, controller?.view.window != nil else { return }
+        if visible { reload() } else { becameVisible() }
     }
 }

@@ -8,7 +8,8 @@ import VolantCore
 /// the app they were typing in while the app keeps listening in the background. After a dictation
 /// the microphone stays open for the owner's chosen time (the orange indicator stays on), so the
 /// next request starts from a signal without leaving the keyboard. State goes to the keyboard
-/// through `DictationBridge`; nothing is logged or kept once the keyboard has inserted it.
+/// through `DictationBridge`; nothing is logged, and once the keyboard has inserted the text only
+/// `LastDictation` keeps it, for an hour, so the keyboard can type or copy it again.
 @MainActor
 final class DictationService: ObservableObject {
     static let shared = DictationService()
@@ -152,6 +153,7 @@ final class DictationService: ObservableObject {
         let text = await dictation.finish()
         guard state.session == session, state.phase == .finishing else { return }
         let formatted = text.map { style.format($0) } ?? ""
+        LastDictation.save(formatted)
         update(session) { $0.phase = .done; $0.text = formatted }
         scheduleClose()
     }
