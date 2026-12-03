@@ -69,7 +69,7 @@
   margin-bottom: 14px;
 }
 .home-wasm p {
-  max-width: 680px;
+  max-width: 62ch;
   font-size: 16px;
   line-height: 1.65;
   color: var(--muted-foreground);
@@ -81,6 +81,7 @@
   gap: 22px;
 }
 .home-wasm-links a {
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -146,6 +147,7 @@
   gap: 20px;
 }
 .home-secondary {
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -157,39 +159,9 @@
   margin: 19px 0 0;
   color: var(--muted-foreground);
 }
-.home-product {
-  margin: 0;
-  padding: 26px 18px 17px;
-  background: var(--product-surface);
-  border: 1px solid var(--product-border);
-  border-radius: 12px;
-  transform: rotate(-1deg);
-}
-.home-product-label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  color: var(--muted-foreground);
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  font-weight: 650;
-  padding-left: 10px;
-  margin-bottom: 16px;
-}
-.home-product-label span {
-  width: 6px;
-  height: 6px;
-  background: var(--primary);
-  border-radius: 50%;
-}
-.home-product img {
-  width: 100%;
-  height: auto;
-  border-radius: 7px;
-}
 .home-refresh figcaption {
   text-align: center;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   margin-top: 12px;
 }
@@ -224,7 +196,7 @@
 }
 .home-benefit-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 35px;
   margin-top: 35px;
 }
@@ -289,36 +261,9 @@
   border-radius: 7px;
 }
 .home-agents .home-fineprint {
-  font-size: 11px;
+  font-size: 12px;
   margin: 18px 0 0;
   line-height: 1.6;
-}
-.home-more {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  padding-block: 25px;
-  border-bottom: 1px solid var(--border);
-}
-.home-more a {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.home-more a > svg {
-  color: var(--primary);
-  flex-shrink: 0;
-}
-.home-more strong {
-  display: block;
-  color: var(--foreground);
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-.home-more a > svg:last-child {
-  margin-left: auto;
 }
 .home-bottom {
   display: grid;
@@ -380,6 +325,7 @@
 }
 .home-refresh footer {
   padding-block: 26px;
+  font-size: 12px;
   color: var(--muted-foreground);
   border-top: 1px solid var(--border);
 }
@@ -425,10 +371,19 @@
   .home-refresh .nav nav {
     order: 3;
     width: 100%;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12px;
+    justify-content: flex-start;
+    gap: 24px;
+    font-size: 15px;
     display: flex;
+  }
+  .home-refresh .nav nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .home-refresh footer > span {
+    font-size: 12px;
   }
   .home-refresh .nav-actions {
     display: flex;
@@ -450,14 +405,10 @@
   .home-intro {
     max-width: 520px;
   }
-  .home-product {
-    transform: none;
-    padding: 18px 12px 13px;
-  }
   .home-proof {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    font-size: 10px;
+    font-size: 12px;
     gap: 15px 8px;
   }
   .home-benefits {
@@ -489,10 +440,6 @@
   .home-agents {
     grid-template-columns: 1fr;
     padding: 25px 20px;
-  }
-  .home-more {
-    grid-template-columns: 1fr;
-    gap: 22px;
   }
   .home-bottom {
     grid-template-columns: 1fr;
@@ -563,25 +510,6 @@
     transition: none;
   }
 }
-.home-demo-control {
-  font: inherit;
-  font-size: 12px;
-  color: var(--foreground);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px;
-}
-.home-demo-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.home-demo-control {
-  cursor: pointer;
-  flex-shrink: 0;
-}
 .home-refresh[data-theme='dark'] .social-icon {
   filter: invert(1);
 }
@@ -614,4 +542,9 @@
 .home-announce:hover,
 .home-announce:focus-visible {
   border-color: var(--primary);
+}
+
+/* Paragraphs wrap to avoid a lone last word. */
+.home-refresh main p {
+  text-wrap: pretty;
 }

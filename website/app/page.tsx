@@ -13,7 +13,7 @@ import {
   Clipboard,
   Target,
   FileText,
-  Code2,
+  ShieldCheck,
   SlidersHorizontal,
   Check,
 } from 'lucide-react';
@@ -77,7 +77,7 @@ const benefits = [
     label: 'Explore the calculator',
   },
   {
-    id: 'notes',
+    id: 'clipboard',
     icon: Clipboard,
     title: 'Keep the useful bits close.',
     text: 'Find that thing you copied. Jot down a Markdown note. Reuse a snippet instead of typing it again.',
@@ -91,6 +91,22 @@ const benefits = [
     text: 'Focus hides distracting apps and blanks blocked sites in Safari, Chrome, Brave and Vivaldi. Breaks reminds you to step away.',
     link: '/docs/focus-and-breaks',
     label: 'Explore Focus & Breaks',
+  },
+  {
+    id: 'notes',
+    icon: FileText,
+    title: 'Think in Markdown.',
+    text: 'Notes that stay ordinary files.',
+    link: '/docs/notes',
+    label: 'Explore notes',
+  },
+  {
+    id: 'controls',
+    icon: SlidersHorizontal,
+    title: 'Keep your Mac in reach.',
+    text: 'Audio, Wi-Fi, and everyday controls.',
+    link: '/docs/system-control',
+    label: 'Explore system control',
   },
 ];
 
@@ -131,7 +147,7 @@ export default function Home() {
               Volant for iPhone is in public beta <ArrowRight size={14} />
             </a>
             <h1>
-              Less clicking.
+              Less clicking.{' '}
               <br />
               More <em>doing.</em>
             </h1>
@@ -145,7 +161,7 @@ export default function Home() {
                 Download for Mac <ArrowRight size={18} />
               </a>
               <a className="home-secondary" href="/try">
-                Try it now <ArrowUpRight size={16} />
+                Try it now <ArrowRight size={16} />
               </a>
             </div>
             <p className="home-requirements">
@@ -183,7 +199,7 @@ export default function Home() {
                 <h3>{title}</h3>
                 <p>{text}</p>
                 <a href={link}>
-                  {label} <ArrowUpRight size={15} />
+                  {label} <ArrowRight size={15} />
                 </a>
               </article>
             ))}
@@ -196,7 +212,7 @@ export default function Home() {
         >
           <div>
             <h2 id="agents-title">
-              Your agents need you.
+              Your agents need you.{' '}
               <br />
               <em>Skip the tab hunt.</em>
             </h2>
@@ -206,7 +222,7 @@ export default function Home() {
               without leaving your flow.
             </p>
             <a href="/docs/agents">
-              Meet your agent workspace <ArrowUpRight size={16} />
+              Meet your agent workspace <ArrowRight size={16} />
             </a>
             <p className="home-fineprint">
               Uses your installed agents and integrations. Cloud chat uses your
@@ -231,27 +247,6 @@ export default function Home() {
             </figcaption>
           </figure>
         </section>
-        <section
-          className="home-more wrap"
-          aria-label="More ways to use Volant"
-        >
-          <a href="/docs/notes">
-            <FileText size={20} />
-            <span>
-              <strong>Think in Markdown.</strong> Notes that stay ordinary
-              files.
-            </span>
-            <ArrowUpRight size={16} />
-          </a>
-          <a href="/docs/system-control">
-            <SlidersHorizontal size={20} />
-            <span>
-              <strong>Keep your Mac in reach.</strong> Audio, Wi-Fi, and
-              everyday controls.
-            </span>
-            <ArrowUpRight size={16} />
-          </a>
-        </section>
         <section className="home-wasm wrap" aria-labelledby="wasm-title">
           <h2 id="wasm-title">One module. Your Mac and your browser.</h2>
           <p>
@@ -263,24 +258,24 @@ export default function Home() {
           </p>
           <div className="home-wasm-links">
             <a href="/try">
-              Run one in your browser <ArrowUpRight size={15} />
+              Run one in your browser <ArrowRight size={15} />
             </a>
             <a href="/docs/extensions">
-              How extensions work <ArrowUpRight size={15} />
+              How extensions work <ArrowRight size={15} />
             </a>
             <a href="/extensions">
               {extensionCount === null
                 ? 'Browse the catalog'
                 : `Browse all ${extensionCount} extensions`}{' '}
-              <ArrowUpRight size={15} />
+              <ArrowRight size={15} />
             </a>
           </div>
         </section>
         <section className="home-bottom wrap">
           <div className="home-privacy">
-            <Code2 size={25} aria-hidden="true" />
+            <ShieldCheck size={25} aria-hidden="true" />
             <h2>
-              Your tools.
+              Your tools.{' '}
               <br />
               Your say.
             </h2>
@@ -290,7 +285,7 @@ export default function Home() {
               what to send to AI. No Volant account. No telemetry.
             </p>
             <a href="/docs/privacy-and-security">
-              Read the privacy details <ArrowUpRight size={15} />
+              Read the privacy details <ArrowRight size={15} />
             </a>
           </div>
           <section className="home-faq" id="details" aria-labelledby="faq-title">
