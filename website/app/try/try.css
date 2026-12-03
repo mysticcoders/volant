@@ -335,14 +335,17 @@
     opacity: 0;
   }
 }
-.hero-static {
-  display: none;
+/* While a recorded frame shows no results, the example rows stay behind it, dimmed. */
+.hero-idle {
+  transition: opacity 200ms ease-out;
 }
-.hero-static-caption {
-  margin: 0;
-  padding: 0 18px 12px;
-  font-size: 13px;
-  color: var(--try-muted);
+.hero-idle-quiet {
+  opacity: 0.4;
+}
+/* The field shows no ring of its own, so the whole card takes the focus ring. */
+.hero-launcher:has(.try-bar input:focus-visible) {
+  outline: 2px solid var(--try-accent);
+  outline-offset: 3px;
 }
 /* A finished example fades before the card clears for the next one. */
 @media (prefers-reduced-motion: no-preference) {
@@ -353,14 +356,13 @@
     opacity: 0;
   }
 }
-/* Under reduced motion nothing is typed: one recorded example's final frame shows instead. */
+/* Under reduced motion nothing is typed and the example rows stay put. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-live,
-  .hero-idle {
+  .hero-live {
     display: none;
   }
-  .hero-static {
-    display: block;
+  .hero-idle {
+    transition: none;
   }
 }
 .hero-try-link {
