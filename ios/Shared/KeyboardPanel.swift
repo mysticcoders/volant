@@ -21,6 +21,8 @@ struct KeyboardPanel: View {
     /// Whether dictation is unavailable because the keyboard has no Full Access.
     var needsFullAccess = false
     let snippets: [KeyboardSnippet]
+    /// The kept last dictation, shown as the first tile so it can be typed or copied again.
+    var lastDictation: String?
     let style: DictationStyle
     let returnTitle: String?
     /// Recent microphone levels from 0 to 1, oldest first, drawn as the waveform while listening.
@@ -36,6 +38,8 @@ struct KeyboardPanel: View {
     var onCancel: () -> Void = {}
     var onStyle: (DictationStyle) -> Void = { _ in }
     var onSnippet: (KeyboardSnippet) -> Void = { _ in }
+    var onInsertLast: () -> Void = {}
+    var onCopyLast: () -> Void = {}
     var onSpace: () -> Void = {}
     var onDelete: () -> Void = {}
     /// Deletes the word before the cursor, once delete has been held long enough.
@@ -59,7 +63,7 @@ struct KeyboardPanel: View {
                         Button(action: onDismissMessage) { MessageCard(text: message) }
                             .buttonStyle(.plain)
                             .accessibilityHint(Text("Shows your snippets again"))
-                    } else if snippets.isEmpty {
+                    } else if snippets.isEmpty && lastDictation == nil {
                         MessageCard(text: String(localized: "Snippets from Volant on your Mac appear here."))
                     } else {
                         snippetTiles
@@ -230,7 +234,8 @@ struct KeyboardPanel: View {
     /// next column peeking in.
     private var snippetTiles: some View {
         GeometryReader { geometry in
-            let columns = snippets.count > 4 ? 2.4 : 2
+            let count = snippets.count + (lastDictation == nil ? 0 : 1)
+            let columns = count > 4 ? 2.4 : 2
             let width = (geometry.size.width - 8 * (columns.rounded(.up) - 1)) / columns
             tiles(width: max(120, width))
         }
@@ -239,6 +244,7 @@ struct KeyboardPanel: View {
     private func tiles(width: CGFloat) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHGrid(rows: [GridItem(.fixed(52), spacing: 8), GridItem(.fixed(52), spacing: 8)], spacing: 8) {
+                if let lastDictation { lastDictationTile(lastDictation, width: width) }
                 ForEach(snippets) { snippet in
                     Button { onSnippet(snippet) } label: {
                         HStack(spacing: 8) {
@@ -256,6 +262,40 @@ struct KeyboardPanel: View {
             }
             .padding(.horizontal, 1)
         }
+    }
+
+    /// The last dictation as a tile: tapping it types the text again, and the copy button beside it
+    /// puts the text on the clipboard.
+    private func lastDictationTile(_ text: String, width: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            Button(action: onInsertLast) {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.uturn.backward").font(.system(size: 14)).foregroundStyle(Brand.gradient)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Last Dictation").font(.system(size: 14, weight: .medium))
+                        Text(text).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 12)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("Last Dictation"))
+            .accessibilityHint(Text("Types your last dictation again"))
+            Button(action: onCopyLast) {
+                Image(systemName: "doc.on.doc")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("Copy Last Dictation"))
+        }
+        .buttonStyle(.plain)
+        .frame(width: width, height: 52)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.keyboardKey))
     }
 
     private var keyRow: some View {
