@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { HeroLauncher } from '@/components/hero-launcher';
 import { catalogExtensionCount } from '@/lib/catalog';
-import { AppearanceButton } from '@/components/site-shell';
+import { AppearanceButton, useAppearance } from '@/components/site-shell';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -130,7 +130,7 @@ function useExtensionCount() {
 
 /** The homepage: the headline, intro and Download above the in-browser launcher card. */
 export default function Home() {
-  const [appearance, setAppearance] = useState('system');
+  const [appearance, setAppearance] = useAppearance();
   const extensionCount = useExtensionCount();
   return (
     <div className="home-refresh" data-theme={appearance}>

@@ -154,6 +154,39 @@
   font-size: 13px;
   font-weight: 600;
 }
+/* On a phone, which can't run the Mac app, trying it in the browser is the primary action and the
+   download becomes the text link. */
+@media (max-width: 760px) {
+  .home-actions .home-secondary {
+    order: -1;
+    padding: 15px 20px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 14px;
+    transition:
+      background 0.2s,
+      transform 0.2s;
+  }
+  .home-refresh .home-actions .home-secondary:hover {
+    background: var(--primary-hover);
+    text-decoration: none;
+    transform: translateY(-2px);
+  }
+  .home-refresh .home-actions .button {
+    padding: 0;
+    gap: 6px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--primary);
+    font-size: 13px;
+  }
+  .home-refresh .home-actions .button:hover {
+    background: transparent;
+    color: var(--primary-hover);
+    transform: none;
+  }
+}
 .home-requirements {
   font-size: 12px;
   margin: 19px 0 0;
