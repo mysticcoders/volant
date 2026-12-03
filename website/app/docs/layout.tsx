@@ -1,22 +1,17 @@
 import { DocsSidebar } from '@/components/docs-sidebar';
-import { SiteFooter, SiteHeader } from '@/components/site-chrome';
+import { SiteShell } from '@/components/site-shell';
+import './docs.css';
 
 export default function DocsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
-      <SiteHeader />
-      <div className="docs-shell wrap">
-        <DocsSidebar />
-        <main id="main" className="docs-main">
-          {children}
-        </main>
-      </div>
-      <SiteFooter />
-    </>
+    <SiteShell
+      sidebar={<DocsSidebar />}
+      layoutClassName="docs-shell wrap"
+      mainClassName="docs-main"
+    >
+      {children}
+    </SiteShell>
   );
 }

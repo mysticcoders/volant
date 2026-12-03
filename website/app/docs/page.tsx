@@ -15,7 +15,6 @@ export const metadata: Metadata = {
 export default function DocsIndex() {
   return (
     <>
-      <p className="eyebrow">DOCUMENTATION</p>
       <h1>Volant, end to end.</h1>
       <p className="docs-lede">
         Everything the app can do today, written against version {appVersion}. Where a

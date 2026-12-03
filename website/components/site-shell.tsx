@@ -28,16 +28,36 @@ export function AppearanceButton({ value, onChange }: { value: string; onChange:
 }
 
 /** The homepage's page frame for other pages: its colors and type (home.css), the header with the
- * appearance button, and the footer. Children render inside `<main id="main">`. */
-export function SiteShell({ children, mainClassName }: { children: ReactNode; mainClassName?: string }) {
+ * appearance button, and the footer. Children render inside `<main id="main">`. With a `sidebar`,
+ * the sidebar and main sit side by side inside a `layoutClassName` container, the sidebar first
+ * and outside main so Skip to content lands on the page itself. */
+export function SiteShell({
+  children,
+  mainClassName,
+  sidebar,
+  layoutClassName,
+}: {
+  children: ReactNode;
+  mainClassName?: string;
+  sidebar?: ReactNode;
+  layoutClassName?: string;
+}) {
   const [appearance, setAppearance] = useState('system');
+  const main = <main id="main" className={mainClassName}>{children}</main>;
   return (
     <div className="home-refresh" data-theme={appearance}>
       <a className="skip" href="#main">Skip to content</a>
       <SiteHeader>
         <AppearanceButton value={appearance} onChange={setAppearance} />
       </SiteHeader>
-      <main id="main" className={mainClassName}>{children}</main>
+      {sidebar ? (
+        <div className={layoutClassName}>
+          {sidebar}
+          {main}
+        </div>
+      ) : (
+        main
+      )}
       <SiteFooter />
     </div>
   );
