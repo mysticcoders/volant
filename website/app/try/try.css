@@ -89,6 +89,10 @@
 .try-row[aria-current='true'] {
   background: var(--try-select);
 }
+.try-row[aria-current='true'] .try-subtitle,
+.try-row[aria-current='true'] .try-kind {
+  color: var(--try-fg);
+}
 .try-row img,
 .try-icon-blank {
   width: 22px;

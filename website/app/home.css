@@ -598,3 +598,9 @@
   flex-wrap: wrap;
   gap: 10px 22px;
 }
+/* Headings break into lines of near-even length. */
+.home-refresh h1,
+.home-refresh h2,
+.home-refresh h3 {
+  text-wrap: balance;
+}
