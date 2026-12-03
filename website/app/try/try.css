@@ -302,6 +302,39 @@
   box-sizing: border-box;
   height: 60px;
 }
+/* Between examples the card lists them as rows to open in /try. */
+.hero-idle-row {
+  color: inherit;
+  text-decoration: none;
+}
+.home-refresh .hero-idle-row:hover {
+  background: var(--try-chip);
+  text-decoration: none;
+}
+.hero-idle-row:focus-visible {
+  outline: 2px solid var(--try-accent);
+  outline-offset: -2px;
+}
+.hero-idle-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--try-chip);
+  color: var(--try-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-idle {
+    animation: hero-idle-in 300ms ease-out;
+  }
+}
+@keyframes hero-idle-in {
+  from {
+    opacity: 0;
+  }
+}
 .hero-static {
   display: none;
 }
@@ -322,7 +355,8 @@
 }
 /* Under reduced motion nothing is typed: one recorded example's final frame shows instead. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-live {
+  .hero-live,
+  .hero-idle {
     display: none;
   }
   .hero-static {

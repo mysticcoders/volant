@@ -1,5 +1,6 @@
 'use client';
 // oxlint-disable next/no-html-link-for-pages -- Plain anchors preserve production navigation; see QUALITY.md.
+import { Calculator } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import recorded from '@/lib/try-hero-examples.json';
@@ -85,6 +86,31 @@ function FrameRows({ frame }: { frame: Frame | null }) {
   );
 }
 
+/** What the card shows while no example is playing (first paint, the rest between examples, and
+ * after the visitor focuses the field): the recorded queries as launcher rows, each a link that
+ * opens /try with that query, filling the space the replay keeps so the card is never blank. */
+function IdleRows() {
+  return (
+    <ul className="try-results hero-results hero-idle" aria-label="Examples to try">
+      {capture.examples.map((example) => {
+        const scope = example.frames[example.frames.length - 1][2];
+        const ext = scope ? capture.extensions[scope] : undefined;
+        return (
+          <li key={example.query}>
+            <a className="try-row hero-idle-row" href={`/try?q=${encodeURIComponent(example.query)}`}>
+              {ext ? <Icon ext={ext} /> : <span className="hero-idle-icon"><Calculator size={14} aria-hidden="true" /></span>}
+              <span className="try-row-text">
+                <span className="try-title">{example.query}</span>
+              </span>
+              <span className="try-kind">{ext ? `${ext.name} extension` : 'Calculator'}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** The field's overlay for a frame: the extension chip after Return, then the typed text or the
  * extension's own prompt, and a caret while typing. */
 function FrameField({ frame, caret }: { frame: Frame; caret: boolean }) {
@@ -100,8 +126,9 @@ function FrameField({ frame, caret }: { frame: Frame; caret: boolean }) {
   );
 }
 
-/** The homepage hero's launcher card, the /try card in plain HTML. It first paints like an empty
- * launcher: the prompt and an empty results area. After hydration it replays examples recorded
+/** The homepage hero's launcher card, the /try card in plain HTML. It first paints with the prompt
+ * and the recorded queries listed as rows to open in /try, which return whenever no example is
+ * playing. After hydration it replays examples recorded
  * keystroke by keystroke from the code /try runs (lib/try-hero-examples.json, refreshed by every
  * website build): each character appears with a human cadence and the results change to what /try
  * showed for exactly that text, including nothing. The final frame holds (longer for the
@@ -168,7 +195,7 @@ export function HeroLauncher() {
         />
         <span className="hero-live" aria-hidden>{shown ? <FrameField frame={shown} caret={caret} /> : null}</span>
       </div>
-      <div className="hero-live" aria-hidden><FrameRows frame={shown} /></div>
+      {shown ? <div className="hero-live" aria-hidden><FrameRows frame={shown} /></div> : <IdleRows />}
       <div className="hero-static">
         <FrameRows frame={staticFrame} />
         <p className="hero-static-caption">{`Recorded example: “${staticExample.query}”`}</p>
