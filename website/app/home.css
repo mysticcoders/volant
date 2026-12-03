@@ -102,7 +102,7 @@
 /* The hero with the in-browser launcher: copy beside the card, which keeps about the width of the
    native launcher panel; on narrower screens the card sits under the copy at the same width. */
 .home-hero-try {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 48px;
 }
 .home-hero-try .home-intro {
@@ -123,8 +123,8 @@
   }
 }
 .home-hero h1 {
-  font-size: clamp(54px, 5.4vw, 78px);
-  letter-spacing: -4px;
+  font-size: clamp(44px, 4vw, 58px);
+  letter-spacing: -3px;
   line-height: 1.02;
   font-weight: 600;
   margin: 0 0 25px;
@@ -376,8 +376,8 @@
     gap: 24px;
   }
   .home-hero h1 {
-    font-size: 58px;
-    letter-spacing: -3px;
+    font-size: 54px;
+    letter-spacing: -2.5px;
   }
   .home-intro {
     font-size: 16px;
@@ -433,7 +433,8 @@
     padding-block: 38px 30px;
   }
   .home-hero h1 {
-    font-size: 62px;
+    font-size: 44px;
+    letter-spacing: -2px;
   }
   .home-intro {
     max-width: 520px;
@@ -580,4 +581,20 @@
 /* Paragraphs wrap to avoid a lone last word. */
 .home-refresh main p {
   text-wrap: pretty;
+}
+/* The version, notarization and release notes under each Download button. */
+.home-download-facts {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 6px 0 0;
+}
+.home-refresh .home-download-facts a {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.home-privacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
 }

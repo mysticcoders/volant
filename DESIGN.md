@@ -32,10 +32,10 @@ colors:
 typography:
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "clamp(54px, 5.4vw, 78px)"
+    fontSize: "clamp(44px, 4vw, 58px)"
     fontWeight: 600
     lineHeight: 1.02
-    letterSpacing: "-4px"
+    letterSpacing: "-3px"
   headline:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "36px"
@@ -178,7 +178,7 @@ A cool, ink-on-paper palette with a single blue voice that shifts from cobalt to
 **Character:** One family, the one the visitor's own OS uses, so the page reads as native. Hierarchy comes from size, weight and tracking alone: heavy and tight at the top, light and airy in the body.
 
 ### Hierarchy
-- **Display** (600, clamp(54px, 5.4vw, 78px), 1.02, -4px tracking): the hero headline only. 58px with -3px tracking under 1000px; 62px on phones.
+- **Display** (600, clamp(44px, 4vw, 58px), 1.02, -3px tracking): the hero headline only, two lines beside the launcher card. 54px under 1000px; 44px on phones.
 - **Headline** (550, 36px, 1.15, -1.3px): section headings. 30px on phones; the agents panel uses 34px and the download band 30px.
 - **Title** (650, 19px, 1.3, -0.5px): feature and card headings.
 - **Lede** (400, 18px, 1.65): the hero intro, max 440px wide (620px on the try-led hero). 16px under 1000px.
@@ -186,7 +186,7 @@ A cool, ink-on-paper palette with a single blue voice that shifts from cobalt to
 - **Small** (12 to 13px, 600 to 650 for links): requirements line, proof strip, secondary links, captions (10px).
 
 ### Named Rules
-**The Tight Top Rule.** Tracking tightens as size grows: -4px at display, -1.3px at headline, -0.5px at title, none in body. Never track body text negatively.
+**The Tight Top Rule.** Tracking tightens as size grows: -3px at display, -1.3px at headline, -0.5px at title, none in body. Never track body text negatively.
 
 **The Bold Controls Rule.** Anything clickable (buttons, text links, the announce pill) is set at 600 to 650. Body text never goes above 400.
 
@@ -196,7 +196,7 @@ A cool, ink-on-paper palette with a single blue voice that shifts from cobalt to
 
 A centered column, `min(1160px, 100% - 96px)`, narrowing to `100% - 56px` under 1000px and `100% - 40px` under 760px. The header is 88px tall with a bottom rule; on phones it wraps and the nav drops to a full-width row.
 
-Sections stack on a 56px vertical rhythm (35px on phones), separated by 1px rules rather than background bands. Two-column compositions use slightly unequal tracks (1fr / 1.08fr for the hero, 0.8fr / 1.2fr for privacy and FAQ) with 36px to 100px gaps; feature grids run four columns, then two under 1000px, then one under 760px, where each item becomes a 28px icon column beside its text. The proof strip is a single ruled line of short claims that turns into a two-column grid on phones.
+Sections stack on a 56px vertical rhythm (35px on phones), separated by 1px rules rather than background bands. Two-column compositions use near-equal tracks (1fr / 1fr for the hero, copy beside the launcher card, 0.8fr / 1.2fr for privacy and FAQ) with 36px to 100px gaps; feature grids run four columns, then two under 1000px, then one under 760px, where each item becomes a 28px icon column beside its text. The proof strip is a single ruled line of short claims that turns into a two-column grid on phones.
 
 Never let a long token widen the page: grids use `minmax(0, 1fr)` and code wraps with `overflow-wrap: anywhere`.
 

@@ -34,7 +34,7 @@ import './home.css';
 
 const questions = [
   [
-    'Can I download Volant yet?',
+    'How do I install it, and is it safe?',
     'Yes. Download the macOS disk image, open it, and drag Volant into Applications, or install it with Homebrew: brew install --cask mysticcoders/tap/volant. This is an early release, signed with Developer ID and notarized by Apple. Volant includes Check for Updates in its menu.',
   ],
   [
@@ -110,6 +110,17 @@ const benefits = [
   },
 ];
 
+/** What the download is, under each Download button: the version, Apple's notarization and a link
+ * to that version's release notes. */
+function DownloadFacts() {
+  return (
+    <p className="home-download-facts">
+      Volant {appVersion} · Signed and notarized by Apple ·{' '}
+      <a href={`${repositoryURL}/releases/tag/v${appVersion}`}>Release notes</a>
+    </p>
+  );
+}
+
 /** The number of extensions to show: the build-time count first, then the live count this site keeps
  * from the signed catalog (/extensions/count.json, same origin), when it has a fresh one. */
 function useExtensionCount() {
@@ -147,9 +158,9 @@ export default function Home() {
               Volant for iPhone is in public beta <ArrowRight size={14} />
             </a>
             <h1>
-              Less clicking.{' '}
+              Your Mac. Your agents.{' '}
               <br />
-              More <em>doing.</em>
+              <em>One shortcut away.</em>
             </h1>
             <p className="home-intro">
               Launch apps, find what you copied, get quick answers, and reach
@@ -167,12 +178,13 @@ export default function Home() {
             <p className="home-requirements">
               Free & open source · macOS 15+ · Apple silicon
             </p>
+            <DownloadFacts />
           </div>
           <HeroLauncher />
         </section>
         <div className="home-proof wrap">
           <span>
-            <Check size={15} /> Native to your Mac
+            <Check size={15} /> No network in the main app
           </span>
           <span>
             <Check size={15} /> No Volant account
@@ -217,16 +229,16 @@ export default function Home() {
               <em>Skip the tab hunt.</em>
             </h2>
             <p>
-              Find the session waiting for a decision. Jump to a Rex pane,
-              answer supported Herdr questions, or open a native AI conversation
-              without leaving your flow.
+              See which Claude Code and Codex sessions are waiting on you,
+              answer supported questions, and start an AI conversation without
+              leaving your flow.
             </p>
             <a href="/docs/agents">
               Meet your agent workspace <ArrowRight size={16} />
             </a>
             <p className="home-fineprint">
-              Uses your installed agents and integrations. Cloud chat uses your
-              chosen provider; local model servers are supported too.
+              Works with sessions in Rex and Herdr. Cloud chat uses your chosen
+              provider; local model servers are supported too.
             </p>
           </div>
           <figure>
@@ -275,18 +287,26 @@ export default function Home() {
           <div className="home-privacy">
             <ShieldCheck size={25} aria-hidden="true" />
             <h2>
-              Your tools.{' '}
+              Private by design.{' '}
               <br />
-              Your say.
+              Check it yourself.
             </h2>
             <p>
-              Your notes stay on your Mac, or in your own iCloud when you turn
-              on sync. Clipboard history stays encrypted on your Mac. You choose
-              what to send to AI. No Volant account. No telemetry.
+              The Volant app runs in the App Sandbox with no network access.
+              Updates, exchange rates, weather and AI providers go through
+              separate signed helpers, each with one narrow job. Extensions run
+              as WebAssembly in their own sandboxed helper and never reach the
+              network themselves: Volant fetches only the sites you approve. No
+              Volant account. No telemetry.
             </p>
-            <a href="/docs/privacy-and-security">
-              Read the privacy details <ArrowRight size={15} />
-            </a>
+            <div className="home-privacy-links">
+              <a href={`${repositoryURL}/blob/main/docs/security-posture.md`}>
+                How Volant is built <ArrowUpRight size={15} />
+              </a>
+              <a href="/docs/privacy-and-security">
+                Read the privacy details <ArrowRight size={15} />
+              </a>
+            </div>
           </div>
           <section className="home-faq" id="details" aria-labelledby="faq-title">
             <h2 className="home-faq-title" id="faq-title">Good to know</h2>
@@ -304,8 +324,8 @@ export default function Home() {
         </section>
         <section className="home-download wrap" id="get">
           <div>
-            <h2>Your next move starts here.</h2>
-            <p>Volant {appVersion} · Free & open source · Early release</p>
+            <h2>One shortcut. No account. No telemetry.</h2>
+            <DownloadFacts />
           </div>
           <a className="button" href={downloadURL} download>
             Download for Mac <ArrowRight size={18} />

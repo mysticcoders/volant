@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T21:06:03+00:00",
+  "generatedAt": "2026-12-03T21:11:56+00:00",
   "title": "Design System: Volant",
   "extensions": {
     "colorMeta": {
@@ -562,7 +562,7 @@
       },
       {
         "name": "The Tight Top Rule",
-        "body": "Tracking tightens as size grows: -4px at display, -1.3px at headline, -0.5px at title, none in body. Never track body text negatively.",
+        "body": "Tracking tightens as size grows: -3px at display, -1.3px at headline, -0.5px at title, none in body. Never track body text negatively.",
         "section": "typography"
       },
       {
