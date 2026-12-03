@@ -58,12 +58,6 @@ typography:
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.7
-  label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "11px"
-    fontWeight: 700
-    lineHeight: 1.6
-    letterSpacing: "1.6px"
   mono:
     fontFamily: "ui-monospace, monospace"
     fontSize: "12px"
@@ -125,10 +119,6 @@ components:
     backgroundColor: "{colors.selection}"
     textColor: "{colors.ink}"
     rounded: "{rounded.row}"
-  product-frame:
-    backgroundColor: "{colors.product-surface}"
-    rounded: "{rounded.surface}"
-    padding: "26px 18px 17px"
 ---
 
 # Design System: Volant
@@ -156,7 +146,7 @@ Controls are tactile and confident: solid filled primary buttons that lift on ho
 A cool, ink-on-paper palette with a single blue voice that shifts from cobalt to periwinkle between appearances, and one coral note reserved for the mark.
 
 ### Primary
-- **Cobalt** (light) / **Periwinkle** (dark): the only interactive color. Primary buttons, inline links, the hero's emphasized word (`em`), kickers, feature icons, focus outlines and the status dot. Hover deepens cobalt to **Cobalt Deep** in light and lifts periwinkle to **Periwinkle Pale** in dark. Text on the filled button is white in light and **On Periwinkle** navy in dark.
+- **Cobalt** (light) / **Periwinkle** (dark): the only interactive color. Primary buttons, inline links, the hero's emphasized word (`em`), feature icons, focus outlines and the status dot. Hover deepens cobalt to **Cobalt Deep** in light and lifts periwinkle to **Periwinkle Pale** in dark. Text on the filled button is white in light and **On Periwinkle** navy in dark.
 
 ### Secondary
 - **Coral Mark**: the wing in `brand-mark.svg` and the favicon. It is brand identity, not UI color.
@@ -168,7 +158,7 @@ A cool, ink-on-paper palette with a single blue voice that shifts from cobalt to
 - **Card White** / **Card Night**: raised surfaces such as the launcher window, the WebAssembly card, the announcement pill and the appearance button's hover.
 - **Rule** / **Rule Night**: every 1px border and divider.
 - **Sage Wash** / **Sage Night**: the quiet tinted panel behind the agents section, chips and filters.
-- **Product Surface** and **Product Border** (each with a night pair): the tray a native capture sits in, slightly cooler than the page so the capture reads as an object.
+- **Product Surface** and **Product Border** (each with a night pair): code blocks in the docs, slightly cooler than the page.
 - **Selection** / **Selection Night**: text selection and the launcher's selected row.
 - **Error** / **Error Night**: launcher error text only.
 
@@ -183,7 +173,7 @@ A cool, ink-on-paper palette with a single blue voice that shifts from cobalt to
 
 **Display Font:** System UI (`-apple-system`, BlinkMacSystemFont, Segoe UI, sans-serif)
 **Body Font:** the same system stack
-**Label/Mono Font:** `ui-monospace` for typed queries, code, and the Homebrew command
+**Mono Font:** `ui-monospace` for typed queries, code, and the Homebrew command
 
 **Character:** One family, the one the visitor's own OS uses, so the page reads as native. Hierarchy comes from size, weight and tracking alone: heavy and tight at the top, light and airy in the body.
 
@@ -193,13 +183,14 @@ A cool, ink-on-paper palette with a single blue voice that shifts from cobalt to
 - **Title** (650, 19px, 1.3, -0.5px): feature and card headings.
 - **Lede** (400, 18px, 1.65): the hero intro, max 440px wide (620px on the try-led hero). 16px under 1000px.
 - **Body** (400, 15px, 1.7): section copy in Slate, max about 335px to 680px depending on column.
-- **Label** (700, 11px, 1.6px tracking, set in capitals): kickers above headings, in the accent color. The product-capture label drops to 9px.
 - **Small** (12 to 13px, 600 to 650 for links): requirements line, proof strip, secondary links, captions (10px).
 
 ### Named Rules
 **The Tight Top Rule.** Tracking tightens as size grows: -4px at display, -1.3px at headline, -0.5px at title, none in body. Never track body text negatively.
 
 **The Bold Controls Rule.** Anything clickable (buttons, text links, the announce pill) is set at 600 to 650. Body text never goes above 400.
+
+**The Heading Stands Alone Rule.** No label, kicker or eyebrow above a heading. The heading carries its own weight; status such as "public beta" goes in the sentence under it.
 
 ## Layout
 
@@ -211,7 +202,7 @@ Never let a long token widen the page: grids use `minmax(0, 1fr)` and code wraps
 
 ## Elevation & Depth
 
-Mostly flat: depth comes from tonal layering (paper, then card or product tray, then capture) and 1px rules. Shadow is reserved for the one object that is a window, the launcher.
+Mostly flat: depth comes from tonal layering (paper, then card or sage panel, then capture) and 1px rules. Shadow is reserved for the one object that is a window, the launcher.
 
 ### Shadow Vocabulary
 - **Window** (`box-shadow: 0 18px 50px light-dark(rgba(32, 44, 53, 0.12), rgba(0, 0, 0, 0.45))`): the in-browser launcher card only.
@@ -219,11 +210,9 @@ Mostly flat: depth comes from tonal layering (paper, then card or product tray, 
 ### Named Rules
 **The One Window Rule.** Only something that is a window in the app (the launcher) casts a shadow. Cards, panels and captures stay flat and use a border.
 
-**The Tilted Tray Rule.** The hero's native capture sits in a product tray rotated -1deg on desktop and straightened on phones. It is the only rotated element on the site.
-
 ## Shapes
 
-Gently rounded throughout, scaling with the size of the object: 6px for buttons, 7px for images inside a tray, 8px for the GitHub star control, 9px for launcher rows, 12px for cards, panels and trays, 14px for the launcher window. Pills (999px) are reserved for the announcement link, the appearance button and launcher chips. Borders are always 1px solid in the Rule color; status dots are 6px circles in the accent.
+Gently rounded throughout, scaling with the size of the object: 6px for buttons, 7px for captures inside a panel, 8px for the GitHub star control, 9px for launcher rows, 12px for cards and panels, 14px for the launcher window. Pills (999px) are reserved for the announcement link, the appearance button and launcher chips. Borders are always 1px solid in the Rule color; status dots are 6px circles in the accent.
 
 ## Components
 
@@ -241,7 +230,7 @@ Tactile and confident: solid, weighty, and they move when touched.
 
 ### Cards / Containers
 - **Corner Style:** 12px.
-- **Background:** card white/night for content cards; sage wash for the agents panel; product surface for capture trays.
+- **Background:** card white/night for content cards; sage wash for the agents panel.
 - **Shadow Strategy:** none; see The One Window Rule.
 - **Border:** 1px Rule.
 - **Internal Padding:** 36px by 40px (26px by 22px on phones).
@@ -255,15 +244,12 @@ Tactile and confident: solid, weighty, and they move when touched.
 ### Launcher Window (signature)
 The in-browser launcher on the home page and `/try`, running Volant's real code. A card-white window with a 14px radius, 1px rule and the Window shadow. A 22px search field across the top over a rule, result rows with 9px radius whose selected row fills with Selection, a 5px-rounded icon, title in ink and subtitle and kind in Slate, and a ruled footer of keyboard hints. Errors use the Error pair.
 
-### Product Tray (signature)
-A native capture presented as an object: product-surface fill, product-border rule, 12px radius, a 9px capitals label with an accent dot above the image, the capture itself at 7px radius, and a centered 10px caption underneath.
-
 ## Do's and Don'ts
 
 ### Do:
 - **Do** build new pages inside `SiteShell` so they get `.home-refresh` tokens, the appearance button and both appearances.
 - **Do** use the paired tokens (`var(--primary)`, `var(--muted-foreground)`, `var(--border)`) rather than literal hex values.
-- **Do** show the product with native captures in a product tray, or with the in-browser launcher running real Volant code, labeled as such.
+- **Do** show the product with native captures, or with the in-browser launcher running real Volant code, labeled as such.
 - **Do** keep primary controls filled, 600 weight or heavier, with a visible hover lift and a 2px accent focus outline.
 - **Do** check every page in light and dark and at phone width with no horizontal scroll.
 
@@ -273,4 +259,5 @@ A native capture presented as an object: product-surface fill, product-border ru
 - **Don't** add shadows to cards or panels; only the launcher window casts one.
 - **Don't** present an HTML rebuild of the launcher as a screenshot of the app.
 - **Don't** add a web font; the system stack is the brand.
+- **Don't** put a capitals label or kicker above a heading.
 - **Don't** use emoji in UI.

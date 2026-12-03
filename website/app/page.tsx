@@ -130,9 +130,6 @@ export default function Home() {
             <a className="home-announce" href="/iphone">
               Volant for iPhone is in public beta <ArrowRight size={14} />
             </a>
-            <p className="home-kicker">
-              A LITTLE LESS FRICTION. A LOT MORE FLOW.
-            </p>
             <h1>
               Less clicking.
               <br />
@@ -177,7 +174,6 @@ export default function Home() {
           aria-labelledby="benefits-title"
         >
           <div className="home-section-heading">
-            <p className="home-kicker">SMALL TASKS. FEWER INTERRUPTIONS.</p>
             <h2 id="benefits-title">Stay with what you’re doing.</h2>
           </div>
           <div className="home-benefit-grid">
@@ -199,7 +195,6 @@ export default function Home() {
           aria-labelledby="agents-title"
         >
           <div>
-            <p className="home-kicker">FOR THE WAY YOU WORK NOW</p>
             <h2 id="agents-title">
               Your agents need you.
               <br />
@@ -258,7 +253,6 @@ export default function Home() {
           </a>
         </section>
         <section className="home-wasm wrap" aria-labelledby="wasm-title">
-          <p className="home-kicker">EXTENSIONS ARE WEBASSEMBLY</p>
           <h2 id="wasm-title">One module. Your Mac and your browser.</h2>
           <p>
             A Volant extension is a small WebAssembly module. The file you
@@ -299,8 +293,8 @@ export default function Home() {
               Read the privacy details <ArrowUpRight size={15} />
             </a>
           </div>
-          <div className="home-faq" id="details">
-            <p className="home-kicker">GOOD TO KNOW</p>
+          <section className="home-faq" id="details" aria-labelledby="faq-title">
+            <h2 className="home-faq-title" id="faq-title">Good to know</h2>
             <Accordion>
               {questions.map(([q, a]) => (
                 <AccordionItem key={q} value={q}>
@@ -311,11 +305,10 @@ export default function Home() {
                 </AccordionItem>
               ))}
             </Accordion>
-          </div>
+          </section>
         </section>
         <section className="home-download wrap" id="get">
           <div>
-            <p className="home-kicker">MAKE ROOM FOR THE WORK.</p>
             <h2>Your next move starts here.</h2>
             <p>Volant {appVersion} · Free & open source · Early release</p>
           </div>

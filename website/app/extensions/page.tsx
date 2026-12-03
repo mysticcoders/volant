@@ -25,7 +25,6 @@ export default async function ExtensionsPage() {
   const count = cards?.length ?? catalogExtensionCount;
   return (
     <SiteShell mainClassName="wrap extensions-page">
-      <p className="home-kicker">SIGNED AND REVIEWED</p>
       <h1>Extension catalog</h1>
       <p className="extensions-lede">
         {count === null ? 'Signed, reviewed extensions' : `${count} signed, reviewed extensions`} you can install in Volant. Each one

@@ -50,14 +50,6 @@
 .home-refresh .skip {
   color: var(--primary-foreground);
 }
-.home-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.6px;
-  line-height: 1.6;
-  color: var(--primary);
-  margin: 0 0 20px;
-}
 .home-hero {
   display: grid;
   grid-template-columns: 1fr 1.08fr;
@@ -76,7 +68,7 @@
 .home-wasm h2 {
   margin-bottom: 14px;
 }
-.home-wasm p:not(.home-kicker) {
+.home-wasm p {
   max-width: 680px;
   font-size: 16px;
   line-height: 1.65;
@@ -223,9 +215,6 @@
 .home-benefits {
   padding-block: 56px;
 }
-.home-section-heading .home-kicker {
-  margin-bottom: 10px;
-}
 .home-refresh h2 {
   font-size: 36px;
   line-height: 1.15;
@@ -288,11 +277,6 @@
   gap: 36px;
   align-items: center;
 }
-.home-agents .home-kicker {
-  font-size: 10px;
-  margin-bottom: 15px;
-  color: var(--primary);
-}
 .home-agents h2 {
   font-size: 34px;
 }
@@ -349,8 +333,10 @@
 .home-privacy p {
   max-width: 335px;
 }
-.home-faq .home-kicker {
-  margin-bottom: 12px;
+.home-faq .home-faq-title {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  margin: 0 0 6px;
 }
 .home-faq [data-slot='accordion-item'] {
   border-color: var(--border);
@@ -374,14 +360,11 @@
   flex-wrap: wrap;
   gap: 15px;
 }
-.home-download .home-kicker {
-  margin-bottom: 10px;
-}
 .home-download h2 {
   font-size: 30px;
   margin-bottom: 10px;
 }
-.home-download p:not(.home-kicker) {
+.home-download p {
   font-size: 12px;
   color: var(--muted-foreground);
   margin: 0;
