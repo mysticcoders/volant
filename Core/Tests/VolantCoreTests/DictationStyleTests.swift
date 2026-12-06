@@ -22,10 +22,33 @@ final class DictationStyleTests: XCTestCase {
         XCTAssertEqual(DictationStyle.plain.format("   ", locale: english), "")
     }
 
-    func testMessageDropsOnlyASingleClosingPeriod() {
-        XCTAssertEqual(DictationStyle.message.format("On my way. Be there soon.", locale: english), "On my way. Be there soon")
-        XCTAssertEqual(DictationStyle.message.format("Are you coming?", locale: english), "Are you coming?")
-        XCTAssertEqual(DictationStyle.message.format("Well...", locale: english), "Well...")
+    func testMessageReadsLikeACasualText() {
+        XCTAssertEqual(DictationStyle.message.format("Hey Sarah. Are you coming to the game tonight? I think NASA is streaming the launch.", locale: english),
+                       "hey Sarah, are you coming to the game tonight, i think NASA is streaming the launch")
+        XCTAssertEqual(DictationStyle.message.format("On my way. Be there soon.", locale: english), "on my way, be there soon")
+        XCTAssertEqual(DictationStyle.message.format("Are you coming?", locale: english), "are you coming")
+    }
+
+    func testMessageKeepsExclamationsAndEllipsesWithoutAddingCommas() {
+        XCTAssertEqual(DictationStyle.message.format("That's great! See you soon.", locale: english), "that's great! see you soon")
+        XCTAssertEqual(DictationStyle.message.format("Well... I guess so.", locale: english), "well... i guess so")
+        XCTAssertEqual(DictationStyle.message.format("Well...", locale: english), "well...")
+    }
+
+    func testMessageLowercasesIInContractionsButNotInsideWords() {
+        XCTAssertEqual(DictationStyle.message.format("Yes I'm late and I’ll call. In Iowa.", locale: english),
+                       "yes i'm late and i’ll call, in Iowa")
+    }
+
+    func testMessageKeepsNamesAcronymsAndInnerCapitalsAtASentenceStart() {
+        XCTAssertEqual(DictationStyle.message.format("Sarah said hi. Tell Sarah thanks.", locale: english), "Sarah said hi, tell Sarah thanks")
+        XCTAssertEqual(DictationStyle.message.format("NASA launched. McDonald's is open. iPhone works.", locale: english),
+                       "NASA launched, McDonald's is open, iPhone works")
+    }
+
+    func testMessageLeavesIAloneOutsideEnglish() {
+        XCTAssertEqual(DictationStyle.message.format("Bonjour. Tu viens? I ragazzi.", locale: french), "bonjour, tu viens, i ragazzi")
+        XCTAssertEqual(DictationStyle.message.format("Je pense que I est une lettre.", locale: french), "je pense que I est une lettre")
     }
 
     func testNotesBulletEachSentence() {
