@@ -491,7 +491,7 @@ extension DictationStyle {
     var detail: String {
         switch self {
         case .plain: String(localized: "Exactly as you said it", comment: "Dictation style description")
-        case .message: String(localized: "No closing period", comment: "Dictation style description")
+        case .message: String(localized: "Casual: lowercase, no periods", comment: "Dictation style description")
         case .email: String(localized: "Greeting, paragraphs and sign-off on their own lines", comment: "Dictation style description")
         case .notes: String(localized: "One bullet per sentence", comment: "Dictation style description")
         }

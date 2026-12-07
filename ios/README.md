@@ -112,7 +112,12 @@ to the owner's iCloud key-value store, and only lists that decode as the Mac exp
 An optional keyboard (Settings › Dictation Keyboard in the app has a setup walkthrough) with a
 Dictate bar, the Mac's snippets as tiles, and space, delete and return. The bar's style picker lays
 out the finished transcript as Plain, Message, Email or Notes (`DictationStyle` in VolantCore, which
-only regroups sentences and edge punctuation, never words). `Shared/KeyboardPanel.swift` draws the
+only regroups sentences, edge punctuation and case, never words). Message reads like a casual text:
+one line, commas where periods and question marks were, each sentence's first word and "I" in
+lowercase, with names, acronyms and words like "iPhone" keeping their capitals. In a field whose
+return key is Send, as in messaging apps, the keyboard uses Message whatever style is chosen; iOS
+doesn't tell a keyboard which app it is in, so the return key stands in for that. A style picked in
+such a field applies to that field only. `Shared/KeyboardPanel.swift` draws the
 keyboard for both the extension and the app's preview. It is not a full
 keyboard: people type on the Apple keyboard and switch to Volant's to dictate.
 

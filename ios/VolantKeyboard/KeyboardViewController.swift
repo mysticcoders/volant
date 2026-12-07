@@ -61,7 +61,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        model.returnTitle = Self.returnTitle(for: textDocumentProxy.returnKeyType)
+        model.fieldChanged()
     }
 
     /// Whether text typed through the proxy reached the field.
@@ -167,6 +167,37 @@ final class KeyboardModel: ObservableObject {
     @Published var style: DictationStyle = KeyboardModel.savedStyle {
         didSet { AppGroup.defaults?.set(style.rawValue, forKey: Self.styleKey) }
     }
+    /// Whether the field being typed into has a Send return key, as messaging apps' fields do.
+    @Published private(set) var fieldSendsMessages = false
+    /// A style the owner picked in place of Message for one Send field, by its document identifier.
+    @Published private var fieldStyle: (document: UUID, style: DictationStyle)?
+
+    /// The style this dictation is laid out in: Message in a field with a Send return key, unless
+    /// the owner picked another style for that field, and the remembered style everywhere else.
+    /// iOS doesn't tell a keyboard which app it is in, so the return key stands in for "messaging".
+    var effectiveStyle: DictationStyle {
+        guard fieldSendsMessages else { return style }
+        return fieldStyle?.style ?? .message
+    }
+
+    /// The owner picked a style: for this field alone in a Send field, so other Send fields still
+    /// get Message, and as the remembered style anywhere else.
+    func choose(_ choice: DictationStyle) {
+        if fieldSendsMessages, let document = controller?.textDocumentProxy.documentIdentifier {
+            fieldStyle = (document, choice)
+        } else {
+            style = choice
+        }
+    }
+
+    /// Reads the field's return key: its label, and whether it sends a message. A style picked for
+    /// a different field no longer applies.
+    func fieldChanged() {
+        guard let proxy = controller?.textDocumentProxy else { return }
+        returnTitle = KeyboardViewController.returnTitle(for: proxy.returnKeyType)
+        fieldSendsMessages = proxy.returnKeyType == .send
+        if let picked = fieldStyle, picked.document != proxy.documentIdentifier { fieldStyle = nil }
+    }
 
     /// Recent microphone levels from 0 to 1, oldest first, for the waveform while listening.
     @Published var levels = Array(repeating: 0.0, count: KeyboardModel.levelCount)
@@ -214,7 +245,7 @@ final class KeyboardModel: ObservableObject {
     /// text proxy may not be connected yet.
     func appeared() {
         hasFullAccess = controller?.hasFullAccess ?? false
-        returnTitle = KeyboardViewController.returnTitle(for: controller?.textDocumentProxy.returnKeyType)
+        fieldChanged()
         notice = nil
         let stored = KeyboardSnippet.readAll().filter { hasFullAccess || !$0.needsClipboard }
         snippets = stored.isEmpty ? KeyboardSnippet.builtIn : stored
@@ -383,7 +414,7 @@ final class KeyboardModel: ObservableObject {
         if let cleanup = transcription.lastCleanup { outcome += "; " + cleanup.summary }
         endLog(outcome)
         if let text {
-            let formatted = style.format(text)
+            let formatted = effectiveStyle.format(text)
             if !formatted.isEmpty {
                 LastDictation.save(formatted)
                 await deliver(formatted)
@@ -428,7 +459,7 @@ final class KeyboardModel: ObservableObject {
     /// answer in time, or a closed microphone, means opening the app.
     private func start() {
         notice = nil
-        let request = DictationRequest.new(style: style.rawValue)
+        let request = DictationRequest.new(style: effectiveStyle.rawValue)
         DictationBridge.writeRequest(request)
         self.request = request
         starting = true

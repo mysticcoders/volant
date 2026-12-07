@@ -1,13 +1,15 @@
 import Foundation
 
 /// How a finished dictation is laid out before it is typed, chosen on the Volant keyboard. Every
-/// style only rearranges what was said: sentences are regrouped and punctuation at their edges is
-/// adjusted, but no word is added, removed or reworded. Greetings and sign-offs are recognized in
-/// English only; other languages get the sentence layout alone.
+/// style only rearranges what was said: sentences are regrouped, punctuation at their edges is
+/// adjusted and Message lowercases where a casual text would, but no word is added, removed or
+/// reworded. Greetings and sign-offs, and Message's lowercase "i", are English only; other
+/// languages get the sentence layout alone.
 public enum DictationStyle: String, CaseIterable, Codable, Sendable, Identifiable {
     /// Exactly as transcribed.
     case plain
-    /// A chat message: one block, without a closing period.
+    /// A casual text message: one line, sentences joined with commas instead of periods and question
+    /// marks, each sentence's first word and "I" in lowercase.
     case message
     /// An email: the greeting and the sign-off on their own lines, the body in short paragraphs.
     case email
@@ -32,7 +34,7 @@ public enum DictationStyle: String, CaseIterable, Codable, Sendable, Identifiabl
         case .plain:
             return trimmed
         case .message:
-            return Self.droppingClosingPeriod(trimmed)
+            return Self.casual(trimmed, english: locale.language.languageCode?.identifier == "en")
         case .notes:
             return Self.sentences(in: trimmed).map { "- " + Self.droppingClosingPeriod($0) }.joined(separator: "\n")
         case .email:
@@ -75,6 +77,70 @@ public enum DictationStyle: String, CaseIterable, Codable, Sendable, Identifiabl
     static func droppingClosingPeriod(_ sentence: String) -> String {
         guard sentence.hasSuffix("."), !sentence.hasSuffix("..") else { return sentence }
         return String(sentence.dropLast())
+    }
+
+    /// A text message as people type one: each sentence's closing periods and question marks
+    /// dropped and the sentences joined with commas ("!" and an ellipsis stay, followed by a
+    /// space), each sentence's first word in lowercase, and in English "I" too. A first word keeps
+    /// its capitals when it is an acronym, has a capital inside it ("McDonald's", "iPhone"), or is
+    /// capitalized somewhere mid-sentence in the same message, where it is most likely a name.
+    static func casual(_ text: String, english: Bool) -> String {
+        let sentences = Self.sentences(in: text)
+        let names = Self.capitalizedMidSentence(sentences)
+        var result = ""
+        for sentence in sentences {
+            var casual = sentence
+            while let last = casual.last, last == "." || last == "?", !casual.hasSuffix("..") { casual.removeLast() }
+            casual = Self.lowercasingStart(casual, keeping: names)
+            if english { casual = Self.lowercasingI(casual) }
+            guard !casual.isEmpty else { continue }
+            if !result.isEmpty {
+                let ended = result.hasSuffix("!") || result.hasSuffix("…") || result.hasSuffix("..") || result.hasSuffix(",")
+                result += ended ? " " : ", "
+            }
+            result += casual
+        }
+        return result
+    }
+
+    /// The sentence with its first word's first letter lowercased, unless that word is in `names`,
+    /// written in capitals, or has another capital inside it.
+    static func lowercasingStart(_ sentence: String, keeping names: Set<String>) -> String {
+        guard let start = sentence.firstIndex(where: \.isLetter) else { return sentence }
+        let wordEnd = sentence[start...].firstIndex(where: { !$0.isLetter && $0 != "'" && $0 != "’" }) ?? sentence.endIndex
+        let word = sentence[start..<wordEnd]
+        let letters = word.filter(\.isLetter)
+        guard let first = letters.first, first.isUppercase, !names.contains(String(word)),
+              !(letters.count > 1 && letters.allSatisfy(\.isUppercase)),
+              letters.dropFirst().allSatisfy({ !$0.isUppercase }) else { return sentence }
+        return sentence[..<start] + first.lowercased() + sentence[sentence.index(after: start)...]
+    }
+
+    /// Words capitalized after the first word of a sentence, which are likely names, without "I".
+    static func capitalizedMidSentence(_ sentences: [String]) -> Set<String> {
+        var names = Set<String>()
+        for sentence in sentences {
+            let words = sentence.split(whereSeparator: \.isWhitespace).dropFirst()
+            for word in words {
+                let trimmed = word.trimmingCharacters(in: .punctuationCharacters)
+                guard let first = trimmed.first, first.isUppercase, !Self.isI(trimmed) else { continue }
+                names.insert(trimmed)
+            }
+        }
+        return names
+    }
+
+    /// "I" alone or in a contraction such as "I'm" or "I’ll".
+    static func isI(_ word: String) -> Bool {
+        word == "I" || word.hasPrefix("I'") || word.hasPrefix("I’")
+    }
+
+    private static let pronounI = try? NSRegularExpression(pattern: #"(?<![\p{L}'’])I(?![\p{L}])"#)
+
+    /// The text with every standalone "I", including in contractions, in lowercase.
+    static func lowercasingI(_ text: String) -> String {
+        guard let pronounI else { return text }
+        return pronounI.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "i")
     }
 
     private static let greeting = try! NSRegularExpression(
