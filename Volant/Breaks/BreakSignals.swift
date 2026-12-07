@@ -1,11 +1,14 @@
+import AppKit
 import CoreAudio
 import CoreGraphics
 import CoreMediaIO
+import Darwin
 import Foundation
 
 /// Reads the system state Breaks need, without permission prompts: how long since the last
-/// keyboard or pointer event, and whether any app has a camera or microphone running. Nothing read
-/// here names an app, a window or what the owner typed, and nothing is logged or stored.
+/// keyboard or pointer event, whether another app is recording from the microphone, and which
+/// apps those are, so the Breaks status can say why a break waits. Nothing here opens a device or
+/// reads a window or what the owner typed, and nothing read is logged or stored.
 enum BreakSignals {
     /// Seconds since the last input event of any kind in this login session. It reads the event
     /// source's idle counter, not events themselves, so it needs no Input Monitoring or
@@ -15,9 +18,78 @@ enum BreakSignals {
         return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyEvent)
     }
 
-    /// Whether a camera or microphone is running in any process, as during a call or a recording.
-    static func cameraOrMicrophoneInUse() -> Bool {
-        microphoneInUse() || cameraInUse()
+    /// Whether the owner seems to be in a call: another process is recording from the microphone.
+    /// A camera alone doesn't count, since FaceTime and other apps run it for a preview with no
+    /// call. Where macOS can't say which processes record (before macOS 14, or when the list
+    /// can't be read) any running microphone or camera counts, as before.
+    static func inCall() -> Bool {
+        guard let recording = microphoneProcesses() else { return microphoneInUse() || cameraInUse() }
+        return !recording.isEmpty
+    }
+
+    /// The names of the apps recording from the microphone, for the Breaks status, or none when
+    /// macOS can't say. Read on use and kept only by the caller's view; never logged or stored.
+    static func microphoneApps() -> [String] {
+        var names: [String] = []
+        for pid in microphoneProcesses() ?? [] {
+            let name = displayName(of: pid)
+            if !names.contains(name) { names.append(name) }
+        }
+        return names
+    }
+
+    /// Process identifiers recording from any microphone, without Volant itself (its own
+    /// dictation), or nil before macOS 14 or when CoreAudio's process list can't be read. Reads
+    /// CoreAudio's process objects only; no audio is opened.
+    static func microphoneProcesses() -> [pid_t]? {
+        guard #available(macOS 14.0, *) else { return nil }
+        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyProcessObjectList, mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        var size: UInt32 = 0
+        guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size) == noErr else { return nil }
+        var processes = [AudioObjectID](repeating: 0, count: Int(size) / MemoryLayout<AudioObjectID>.size)
+        guard size == 0 || AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &processes) == noErr else { return nil }
+        let own = ProcessInfo.processInfo.processIdentifier
+        return processes.compactMap { process in
+            guard uint32Property(kAudioProcessPropertyIsRunningInput, of: process) == 1,
+                  let pid = pidProperty(of: process), pid != own else { return nil }
+            return pid
+        }
+    }
+
+    /// The name people know a recording process by: the app's name, FaceTime for the daemon that
+    /// carries FaceTime and phone calls, or the process name for other background processes.
+    static func displayName(of pid: pid_t) -> String {
+        if let app = NSRunningApplication(processIdentifier: pid), let name = app.localizedName { return name }
+        var buffer = [CChar](repeating: 0, count: 256)
+        let length = proc_name(pid, &buffer, UInt32(buffer.count))
+        let name = length > 0 ? String(cString: buffer) : ""
+        return displayName(forProcessNamed: name)
+    }
+
+    /// The display name for a background process's name.
+    static func displayName(forProcessNamed name: String) -> String {
+        switch name {
+        case "avconferenced": return "FaceTime"
+        case "": return String(localized: "Another app", comment: "Breaks status: a process recording from the microphone whose name can't be read")
+        default: return name
+        }
+    }
+
+    private static func uint32Property(_ selector: AudioObjectPropertySelector, of object: AudioObjectID) -> UInt32? {
+        var address = AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+        var value: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        return AudioObjectGetPropertyData(object, &address, 0, nil, &size, &value) == noErr ? value : nil
+    }
+
+    @available(macOS 14.0, *)
+    private static func pidProperty(of process: AudioObjectID) -> pid_t? {
+        var address = AudioObjectPropertyAddress(mSelector: kAudioProcessPropertyPID, mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        var pid: pid_t = 0
+        var size = UInt32(MemoryLayout<pid_t>.size)
+        return AudioObjectGetPropertyData(process, &address, 0, nil, &size, &pid) == noErr ? pid : nil
     }
 
     /// Whether any audio input device is running somewhere. Reads device properties only; no

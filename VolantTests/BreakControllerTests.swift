@@ -10,6 +10,7 @@ final class BreakControllerTests: XCTestCase {
     private var idle: TimeInterval = 0
     private var call = false
     private var callChecks = 0
+    private var recordingApps: [String] = []
 
     override func setUpWithError() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -26,6 +27,7 @@ final class BreakControllerTests: XCTestCase {
         let breaks = BreakController(preferences: preferences, stateURL: stateURL, clock: { [unowned self] in self.now },
                                      idleSeconds: { [unowned self] in self.idle },
                                      inCall: { [unowned self] in self.callChecks += 1; return self.call },
+                                     microphoneApps: { [unowned self] in self.recordingApps },
                                      automaticTimer: false, restore: restore)
         breaks.start()
         return breaks
@@ -64,6 +66,25 @@ final class BreakControllerTests: XCTestCase {
         call = false
         advance(breaks, seconds: 61)
         XCTAssertTrue(breaks.isOnBreak)
+    }
+
+    /// A waiting break says which apps are recording, so the owner can tell why it hasn't started.
+    func testAWaitingBreakNamesTheAppsUsingTheMicrophone() {
+        let breaks = controller()
+        call = true
+        advance(breaks, seconds: 46 * 60)
+        XCTAssertEqual(breaks.schedule.phase, .waitingForCall)
+        recordingApps = ["Zoom"]
+        XCTAssertEqual(breaks.statusText(), "Waiting for the microphone, in use by Zoom")
+        recordingApps = ["Zoom", "FaceTime"]
+        XCTAssertEqual(breaks.statusText(), "Waiting for the microphone, in use by Zoom and FaceTime")
+    }
+
+    /// FaceTime and phone calls record through a background daemon, which the status calls FaceTime.
+    func testBackgroundCallProcessesReadAsTheAppPeopleKnow() {
+        XCTAssertEqual(BreakSignals.displayName(forProcessNamed: "avconferenced"), "FaceTime")
+        XCTAssertEqual(BreakSignals.displayName(forProcessNamed: "obs"), "obs")
+        XCTAssertEqual(BreakSignals.displayName(forProcessNamed: ""), "Another app")
     }
 
     func testAwayFromSleepOrLockCountsAsABreak() {
