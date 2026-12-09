@@ -398,6 +398,12 @@ Added in 0.4.10:
 | --- | --- | --- | --- |
 | Dictation keeps listening when the microphone changes mid-dictation (AirPods switching to their headset microphone) and waits up to 2 s for a new microphone's format instead of failing, with Apple's engine and Parakeet | Yes | #494; SpeechDictation tests, including a format-without-rate-or-channels check; the owner dictated with AirPods in and right after taking them out in a signed Volant Dev build on December 7, 2026. No fixture reproduces a real route change; the first word said during a switch can still be lost | System control dictation "New in 0.4.10"; never "works with every Bluetooth microphone" |
 
+Added in 0.4.11:
+
+| Story | In 0.4.11 | Evidence and limits | Website treatment |
+| --- | --- | --- | --- |
+| Breaks wait only for another app recording from the microphone (macOS 14 and later, CoreAudio per-process input); a camera alone and Volant's own dictation don't hold a break; the waiting status names the recording apps, read on use and never saved | Yes | #497; BreakControllerTests with fake readers (named status for one and two apps, process display names); a probe signed with the release sandbox entitlements read CoreAudio's process list and resolved `proc_name` for 39 of 45 processes. Not tested during real FaceTime, Zoom, Meet or Teams calls, nor FaceTime idle; before macOS 14 any running camera or microphone still counts | Focus and Breaks "New in 0.4.11", privacy page; never "detects every call" or names the camera's app |
+
 Website, not tied to an app release:
 
 | Story | Live | Evidence and limits | Website treatment |

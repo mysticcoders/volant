@@ -99,9 +99,13 @@ export default function FocusAndBreaks() {
           out, and the overlay never outlives Volant.
         </li>
         <li>
-          A break waits while your camera or microphone is in use, so it
-          won&rsquo;t interrupt a call, and a running Focus session pauses for
-          the break.
+          A break waits while another app is recording from your microphone,
+          so it won&rsquo;t interrupt a call, and a running Focus session
+          pauses for the break. New in 0.4.11: a camera on its own, such as
+          FaceTime open with no call, no longer holds a break, and the Breaks
+          status names the app using the microphone, such as &ldquo;Waiting
+          for the microphone, in use by Zoom&rdquo;. On macOS before 14, any
+          running camera or microphone still holds a break.
         </li>
       </ul>
       <p>
@@ -120,8 +124,9 @@ export default function FocusAndBreaks() {
         tab. Addresses are compared on your Mac while a session blocks
         websites, and are never saved, logged or synced; only the address of a
         tab Volant blanked is kept, in memory, to put it back. Breaks reads how
-        long your Mac has been idle and whether a camera or microphone is in
-        use, never what they capture. Break history keeps only when each break
+        long your Mac has been idle and whether an app is recording from the
+        microphone, and names that app only to show why a break waits, never
+        what any device captures. Break history keeps only when each break
         started and how long it lasted, on your Mac, and phone alerts send only
         a break&rsquo;s start and end time through your iCloud. See{' '}
         <a href="/docs/privacy-and-security">Privacy and security</a>.
