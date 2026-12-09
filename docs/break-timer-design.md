@@ -16,27 +16,28 @@ Breaks remind the owner to step away: after a stretch of work, Volant covers the
   - **Standard** (default): a dimmed overlay on every display and Space with a countdown, a suggestion, Postpone 5 Minutes and Skip.
   - **Strict:** the same overlay without Postpone. Skip appears after 10 seconds and must be held for 3 seconds, by pointer or by holding Return. VoiceOver's press skips at once, since it is already deliberate.
 - **Never trap the owner.** There is always a visible way out, and Volant disables nothing: no process-switching locks, no quitting apps, no kiosk mode. Overlays are ordinary windows of Volant's process, so they disappear if Volant quits or crashes. Each overlay has its own watchdog that removes it 3 seconds after the break's end time, whatever happens to the schedule's timer. A break running at relaunch counts as taken, so a restart never covers the screen again.
-- **Calls and screen sharing.** A break doesn't start, and the heads-up doesn't show, while a camera or microphone is in use. The break waits, and once both are free the heads-up appears for a minute, or the break starts when the heads-up is off. A call that starts during a break ends the overlay, and the break waits until the call is over. A quiet call isn't counted as time away.
+- **Calls and screen sharing.** A break doesn't start, and the heads-up doesn't show, during a call: while another app records from the microphone. A camera alone doesn't count, so FaceTime left open with its camera preview and no call doesn't hold a break (owner report, December 7, 2026). While it waits, the Breaks status names the apps recording ("Waiting for the microphone, in use by Zoom"). Once the microphone is free the heads-up appears for a minute, or the break starts when the heads-up is off. A call that starts during a break ends the overlay, and the break waits until the call is over. A quiet call isn't counted as time away.
 - **Focus.** A running Focus session pauses for a break and resumes afterward, so it shows no blocked-app reminders during one. A session the owner had already paused stays paused.
 - **Breaks are per-Mac.** Settings live in config.json under `breaks` and aren't in `SettingsSync.keys`.
 
 ## Engine (VolantCore, `Core/Sources/VolantCore/Breaks`)
 
 - `BreakPreferences`: on or off, mode (`active` or `clock`), interval, length, strictness and heads-up. Decoding clamps out-of-range numbers and falls back to defaults for unknown or mistyped values. `Preferences.updateBreaks` replaces the block against an expected snapshot, keeping unknown keys inside `breaks` and everywhere else, so a stale copy is refused.
-- `BreakSchedule`: a pure state machine with phases `working`, `headsUp`, `waitingForCall`, `reminding` (Gentle) and `onBreak`. `advance(_:settings:)` takes a `BreakInput` with the time, idle seconds, whether the owner is away and whether a camera or microphone is in use. It never reads a clock or the system. Owner actions are `startBreak`, `postpone`, `skip`, `endBreak`, `pause(until:)`, `resume` and `restart`. `restored(at:)` turns a running break into a taken one after relaunch. `needsCallState` limits device checks to the minute before a break and after.
+- `BreakSchedule`: a pure state machine with phases `working`, `headsUp`, `waitingForCall`, `reminding` (Gentle) and `onBreak`. `advance(_:settings:)` takes a `BreakInput` with the time, idle seconds, whether the owner is away and whether the owner is in a call. It never reads a clock or the system. Owner actions are `startBreak`, `postpone`, `skip`, `endBreak`, `pause(until:)`, `resume` and `restart`. `restored(at:)` turns a running break into a taken one after relaunch. `needsCallState` limits device checks to the minute before a break and after.
 - `BreakCommand`: the `break` and `breaks` launcher queries, with `now`, `skip`, `pause`, `resume`, `on`, `off` and `end`. Both words are reserved in `LauncherRouting`, and `Breaks` is a core command.
 
 Tests: `BreakTests.swift` (`swift test --package-path Core --filter Break`) cover both modes, heads-up, postpone, skip, pause and resume, time away from idle, lock and sleep, call deferral, Gentle reminders, relaunch, settings decoding and the stale-checked patch.
 
 ## App (`Volant/Breaks`)
 
-- **`BreakController`** owns the schedule and the settings. While breaks are on, or a break runs, it ticks once a second. It reads idle time and camera or microphone use through injected closures, and follows `NSWorkspace` sleep, display sleep and session notifications plus the `com.apple.screenIsLocked` and `com.apple.screenIsUnlocked` distributed notifications. It saves the schedule to `break-schedule.json` in the support folder on every phase change and at least once a minute. It pauses and resumes Focus through two closures the app sets. `AppDelegate` owns it like the Focus controller, applies config on every reload, and stops it in `applicationWillTerminate`, which ends a running break and resumes Focus.
+- **`BreakController`** owns the schedule and the settings. While breaks are on, or a break runs, it ticks once a second. It reads idle time, whether the owner is in a call and the names of the apps recording through injected closures, and follows `NSWorkspace` sleep, display sleep and session notifications plus the `com.apple.screenIsLocked` and `com.apple.screenIsUnlocked` distributed notifications. It saves the schedule to `break-schedule.json` in the support folder on every phase change and at least once a minute. It pauses and resumes Focus through two closures the app sets. `AppDelegate` owns it like the Focus controller, applies config on every reload, and stops it in `applicationWillTerminate`, which ends a running break and resumes Focus.
 - **`BreakSignals`** reads the real signals:
   - Idle time: `CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)`.
-  - Microphones: `kAudioDevicePropertyDeviceIsRunningSomewhere` on each audio device that has input streams.
-  - Cameras: `kCMIODevicePropertyDeviceIsRunningSomewhere` on each CoreMediaIO device.
+  - Calls, macOS 14 and later: CoreAudio's process objects (`kAudioHardwarePropertyProcessObjectList`), each process's `kAudioProcessPropertyIsRunningInput` and `kAudioProcessPropertyPID`. A call is any process other than Volant recording from a microphone.
+  - Calls, before macOS 14 or when that list can't be read: `kAudioDevicePropertyDeviceIsRunningSomewhere` on each audio device that has input streams, or `kCMIODevicePropertyDeviceIsRunningSomewhere` on any camera, as before.
+  - Who is recording: each recording process's app name (`NSRunningApplication`), or its process name (`proc_name`) for background processes, with `avconferenced`, which carries FaceTime and phone calls, shown as FaceTime. Read only when the status shows a waiting break.
 
-  These read properties only. No audio or video is opened, and nothing names the app using a device.
+  These read properties only. No audio or video is opened. There is no public way to tell which app runs a camera, so the camera never names an app.
 - **`BreakPresenter`** shows what the schedule calls for:
   - `BreakNoticePanel`: the heads-up and the Gentle panel. It's a borderless non-activating panel in the top corner of the screen under the pointer, on every Space.
   - `BreakOverlayWindow`: one per display at screen-saver level, with `canJoinAllSpaces`, `fullScreenAuxiliary` and `stationary`. Overlays are rebuilt when displays change. The overlay on the pointer's display becomes key, so Return reaches Strict's hold, but Volant isn't activated.
@@ -100,10 +101,11 @@ Tests: `BreakAlertTests` (VolantCore) cover the default, decoding and which tran
   - Keyboard focus in the overlay with Full Keyboard Access.
   - VoiceOver announcements.
 - **Known limits:**
-  - Any app holding a microphone open, including Volant's own dictation or an always-listening utility, defers breaks for as long as it does.
+  - Any other app recording from the microphone, including an always-listening utility or FaceTime if it keeps the microphone open without a call, defers breaks for as long as it does; the status names it. Volant's own dictation no longer does.
+  - A video call with the microphone fully stopped (not just muted in the app, which most apps keep recording through) doesn't defer a break.
   - Screen sharing without a camera or microphone isn't detected; that would need a screen-capture API or permission, which wasn't added.
   - Clock Time doesn't reset for time away before a break is due, by design.
 
 ## Privacy
 
-`break-schedule.json` holds only the phase, times, the active seconds counted, and whether a break paused Focus. `break-history.json` holds only each break's kind, start time, length and planned length, for 90 days on this Mac; it's never synced or sent anywhere. Idle time, device state and lock state are read in memory each second and never logged, persisted or synced. Volant doesn't record which app uses a camera or microphone, what the owner was doing, or any input.
+`break-schedule.json` holds only the phase, times, the active seconds counted, and whether a break paused Focus. `break-history.json` holds only each break's kind, start time, length and planned length, for 90 days on this Mac; it's never synced or sent anywhere. Idle time, device state and lock state are read in memory each second and never logged, persisted or synced. The names of apps recording from the microphone are read only while a waiting break's status is shown, kept in memory, and never logged, persisted, synced or ranked. Volant doesn't record what the owner was doing or any input.

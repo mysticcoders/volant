@@ -3,7 +3,7 @@ import Combine
 import VolantCore
 
 /// Runs the owner's Break schedule: ticks once a second while breaks are on or one runs, reads
-/// idle time and camera or microphone use through injected closures, notices sleep and screen
+/// idle time and whether another app records from the microphone through injected closures, notices sleep and screen
 /// lock, saves the schedule so it survives relaunch, and pauses a running Focus session for the
 /// length of a break. Only times and counts are saved, never what the owner was doing. Each break
 /// taken, skipped or spent away is added to the break history beside the schedule.
@@ -29,6 +29,7 @@ final class BreakController: ObservableObject {
     private let clock: () -> Date
     private let idleSeconds: () -> TimeInterval
     private let inCall: () -> Bool
+    private let microphoneApps: () -> [String]
     private let stateURL: URL
     private let historyURL: URL
     private let automaticTimer: Bool
@@ -41,7 +42,8 @@ final class BreakController: ObservableObject {
     static var defaultStateURL: URL { Preferences.supportDirectory.appendingPathComponent("break-schedule.json") }
 
     init(preferences: BreakPreferences = BreakPreferences(), stateURL: URL = BreakController.defaultStateURL, clock: @escaping () -> Date = Date.init,
-         idleSeconds: @escaping () -> TimeInterval = BreakSignals.idleSeconds, inCall: @escaping () -> Bool = BreakSignals.cameraOrMicrophoneInUse,
+         idleSeconds: @escaping () -> TimeInterval = BreakSignals.idleSeconds, inCall: @escaping () -> Bool = BreakSignals.inCall,
+         microphoneApps: @escaping () -> [String] = BreakSignals.microphoneApps,
          automaticTimer: Bool = true, restore: Bool = true, historyURL: URL? = nil) {
         self.preferences = preferences
         self.stateURL = stateURL
@@ -49,6 +51,7 @@ final class BreakController: ObservableObject {
         self.clock = clock
         self.idleSeconds = idleSeconds
         self.inCall = inCall
+        self.microphoneApps = microphoneApps
         self.automaticTimer = automaticTimer
         let at = clock()
         now = at
@@ -177,7 +180,12 @@ final class BreakController: ObservableObject {
         }
         switch schedule.phase {
         case .waitingForCall:
-            return String(localized: "Waiting until the camera and microphone are free", comment: "Breaks status while a due break waits for a call to end")
+            let apps = microphoneApps()
+            guard !apps.isEmpty else {
+                return String(localized: "Waiting until the camera and microphone are free", comment: "Breaks status while a due break waits for a call to end")
+            }
+            let names = apps.formatted(.list(type: .and))
+            return String(localized: "Waiting for the microphone, in use by \(names, format: .verbatim)", comment: "Breaks status while a due break waits; the value names the apps recording from the microphone, such as Zoom or Zoom and FaceTime")
         case .reminding, .onBreak:
             return String(localized: "Break due now", comment: "Breaks status when a break is due")
         case .working, .headsUp:
