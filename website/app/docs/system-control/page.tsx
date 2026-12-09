@@ -142,7 +142,7 @@ export default function SystemControl() {
         Apple&rsquo;s engine isn&rsquo;t available.
       </p>
       <p>
-        New in 0.4.10: dictation keeps listening when the microphone changes
+        Dictation keeps listening when the microphone changes
         while you speak, as when AirPods switch to their headset microphone,
         and it waits a moment for a new microphone to be ready instead of
         failing. The first word said during a switch can still be missed.

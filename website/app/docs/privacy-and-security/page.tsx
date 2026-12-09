@@ -293,9 +293,10 @@ export default function PrivacyAndSecurity() {
       </p>
       <p>
         <strong>No permission for Breaks.</strong> When you turn Breaks on, it
-        reads how long your Mac has been idle and whether any camera or
-        microphone is in use, so a break never interrupts a call. It never
-        opens a camera or microphone, and saves none of this. It keeps a list
+        reads how long your Mac has been idle and which apps, if any, are
+        recording from the microphone, so a break never interrupts a call and
+        its status can say what it&rsquo;s waiting for. It never opens a
+        camera or microphone, and saves none of this. It keeps a list
         of your breaks, when each started, how long it lasted or that you
         skipped it, on your Mac for 90 days. If you turn on Alert my iPhone and
         Apple Watch, the time each break starts and ends goes through your own
