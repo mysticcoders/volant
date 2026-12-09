@@ -116,7 +116,7 @@ final class SpeechDictation: ObservableObject {
         var locale: Locale?
         var stream: AsyncStream<AnalyzerInput>.Continuation?
         var collector: Task<Void, Never>?
-        var converter: AVAudioConverter?
+        var deviceWatch: NSObjectProtocol?
         let meter = LevelMeter()
     }
     private var session: Any?
@@ -152,6 +152,7 @@ final class SpeechDictation: ObservableObject {
         let clean: (String) -> String
         var window = LiveTranscriptWindow()
         var passes: Task<Void, Never>?
+        var deviceWatch: NSObjectProtocol?
 
         init(locale: Locale, clean: @escaping (String) -> String) {
             self.locale = locale
@@ -238,32 +239,27 @@ final class SpeechDictation: ObservableObject {
                 // The microphone runs at the hardware rate, typically 48 kHz, while the analyzer
                 // wants its own format, typically 16 kHz. AnalyzerInput traps on a mismatched
                 // buffer, and the tap runs on the realtime audio thread where a trap kills the
-                // process, so the conversion happens before anything is handed over.
-                let inputFormat = session.engine.inputNode.inputFormat(forBus: 0)
-                guard let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(
-                    compatibleWith: [transcriber], considering: inputFormat) else {
+                // process, so the conversion happens before anything is handed over. A microphone
+                // mid-switch reports no format at all, so this waits for it to settle first.
+                guard let inputFormat = await Self.usableInputFormat(of: session.engine),
+                      let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(
+                        compatibleWith: [transcriber], considering: inputFormat) else {
                     throw DictationError.noCompatibleAudioFormat
                 }
-                guard let converter = AVAudioConverter(from: inputFormat, to: analyzerFormat) else {
-                    throw DictationError.noCompatibleAudioFormat
-                }
-                session.converter = converter
 
                 // Capture starts before the analyzer is built, so words spoken while it is set up are
                 // kept in the stream instead of lost.
                 let (stream, continuation) = AsyncStream<AnalyzerInput>.makeStream(bufferingPolicy: .bufferingNewest(Self.bufferedInputs))
                 session.stream = continuation
-                let meter = session.meter
-                session.engine.inputNode.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { buffer, _ in
-                    // Nothing in here may trap: this is the realtime audio thread, where a trap
-                    // takes the whole process down rather than surfacing as an error.
-                    if let channels = buffer.floatChannelData, buffer.frameLength > 0 {
-                        let level = DictationLevel.decibels(UnsafeBufferPointer(start: channels[0], count: Int(buffer.frameLength)))
-                        if level > meter.loudest { meter.loudest = level }
+                let deliver: (AVAudioPCMBuffer) -> Void = { continuation.yield(AnalyzerInput(buffer: $0)) }
+                try Self.tapInput(of: session.engine, format: inputFormat, into: analyzerFormat, meter: session.meter, deliver: deliver)
+                session.deviceWatch = Self.watchConfiguration(of: session.engine) { [weak self, weak session] in
+                    let listening = { [weak self, weak session] in
+                        guard let self, let session else { return false }
+                        return (self.session as? Session) === session && self.phase == .listening
                     }
-                    guard let converted = SpeechDictation.convert(buffer, using: converter, to: analyzerFormat)
-                    else { return }
-                    continuation.yield(AnalyzerInput(buffer: converted))
+                    guard listening(), let session else { return }
+                    await Self.resumeCapture(session.engine, into: analyzerFormat, meter: session.meter, stillWanted: listening, deliver: deliver)
                 }
                 session.engine.prepare()
                 try session.engine.start()
@@ -306,8 +302,7 @@ final class SpeechDictation: ObservableObject {
                 }
             } catch {
                 await MainActor.run {
-                    session.engine.inputNode.removeTap(onBus: 0)
-                    session.engine.stop()
+                    Self.endCapture(session.engine, watch: session.deviceWatch)
                     session.stream?.finish()
                     self.phase = .failed(error.localizedDescription)
                     self.session = nil
@@ -350,30 +345,40 @@ final class SpeechDictation: ObservableObject {
         parakeetSession = session
         phase = .listening
         Task { _ = try? await ParakeetTranscriber.shared.load() }
-        let inputFormat = session.engine.inputNode.inputFormat(forBus: 0)
-        guard let modelFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: LiveTranscriptWindow.sampleRate, channels: 1, interleaved: false),
-              let converter = AVAudioConverter(from: inputFormat, to: modelFormat) else {
-            parakeetSession = nil
-            phase = .failed(DictationError.noCompatibleAudioFormat.localizedDescription)
-            return finished(nil)
+        Task { @MainActor [weak self] in
+            guard let self else { return finished(nil) }
+            let inputFormat = await Self.usableInputFormat(of: session.engine)
+            guard self.parakeetSession === session, self.phase == .listening else { return }
+            self.startParakeetCapture(session, inputFormat: inputFormat, finished: finished)
         }
-        let meter = session.meter
+    }
+
+    /// Taps the microphone for a Parakeet dictation once its format is known, watches for the
+    /// device changing underneath it, and starts the live passes. `inputFormat` is nil when the
+    /// microphone never settled.
+    private func startParakeetCapture(_ session: ParakeetSession, inputFormat: AVAudioFormat?, finished: @escaping (String?) -> Void) {
         let samples = session.samples
-        session.engine.inputNode.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { buffer, _ in
-            if let channels = buffer.floatChannelData, buffer.frameLength > 0 {
-                let level = DictationLevel.decibels(UnsafeBufferPointer(start: channels[0], count: Int(buffer.frameLength)))
-                if level > meter.loudest { meter.loudest = level }
-            }
-            guard let converted = SpeechDictation.convert(buffer, using: converter, to: modelFormat),
-                  let channel = converted.floatChannelData?[0] else { return }
-            let frames = UnsafeBufferPointer(start: channel, count: Int(converted.frameLength))
-            samples.append(frames)
+        let deliver: (AVAudioPCMBuffer) -> Void = { converted in
+            guard let channel = converted.floatChannelData?[0] else { return }
+            samples.append(UnsafeBufferPointer(start: channel, count: Int(converted.frameLength)))
         }
-        session.engine.prepare()
         do {
+            guard let inputFormat,
+                  let modelFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: LiveTranscriptWindow.sampleRate, channels: 1, interleaved: false)
+            else { throw DictationError.noCompatibleAudioFormat }
+            try Self.tapInput(of: session.engine, format: inputFormat, into: modelFormat, meter: session.meter, deliver: deliver)
+            session.deviceWatch = Self.watchConfiguration(of: session.engine) { [weak self, weak session] in
+                let listening = { [weak self, weak session] in
+                    guard let self, let session else { return false }
+                    return self.parakeetSession === session && self.phase == .listening
+                }
+                guard listening(), let session else { return }
+                await Self.resumeCapture(session.engine, into: modelFormat, meter: session.meter, stillWanted: listening, deliver: deliver)
+            }
+            session.engine.prepare()
             try session.engine.start()
         } catch {
-            session.engine.inputNode.removeTap(onBus: 0)
+            Self.endCapture(session.engine, watch: session.deviceWatch)
             parakeetSession = nil
             phase = .failed(error.localizedDescription)
             return finished(nil)
@@ -403,8 +408,7 @@ final class SpeechDictation: ObservableObject {
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(Self.releaseTail))
             guard let self, self.parakeetSession === session else { return finished(nil) }
-            session.engine.inputNode.removeTap(onBus: 0)
-            session.engine.stop()
+            Self.endCapture(session.engine, watch: session.deviceWatch)
             session.passes?.cancel()
             _ = await session.passes?.value
             var audio = session.samples.all
@@ -448,6 +452,79 @@ final class SpeechDictation: ObservableObject {
                                                    inSpellDocumentWithTag: 0, wordCount: nil).location == NSNotFound
     }
 
+    /// How long dictation waits for the microphone to report a usable format: while macOS switches
+    /// devices, as when AirPods are put in or taken out, the input briefly reports no sample rate
+    /// and no channels.
+    static let inputSettleTime: Duration = .seconds(2)
+
+    /// Whether a converter can be built from this microphone format.
+    static func isUsable(_ format: AVAudioFormat) -> Bool {
+        format.sampleRate > 0 && format.channelCount > 0
+    }
+
+    /// The engine's input format once it is usable, waiting up to `inputSettleTime` for a device
+    /// switch to finish, or nil when it never becomes usable.
+    static func usableInputFormat(of engine: AVAudioEngine) async -> AVAudioFormat? {
+        let deadline = ContinuousClock.now + inputSettleTime
+        while true {
+            let format = engine.inputNode.inputFormat(forBus: 0)
+            if isUsable(format) { return format }
+            guard ContinuousClock.now < deadline else { return nil }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+    }
+
+    /// Taps the engine's input in `input`, its current format, recording each buffer's level in
+    /// `meter` and handing it to `deliver` resampled to `target`. Throws when no converter can be
+    /// built between the two formats. Nothing in the tap may trap: it runs on the realtime audio
+    /// thread, where a trap takes the whole process down rather than surfacing as an error.
+    private static func tapInput(of engine: AVAudioEngine, format input: AVAudioFormat, into target: AVAudioFormat,
+                                 meter: LevelMeter, deliver: @escaping (AVAudioPCMBuffer) -> Void) throws {
+        guard let converter = AVAudioConverter(from: input, to: target) else { throw DictationError.noCompatibleAudioFormat }
+        engine.inputNode.installTap(onBus: 0, bufferSize: 4096, format: input) { buffer, _ in
+            if let channels = buffer.floatChannelData, buffer.frameLength > 0 {
+                let level = DictationLevel.decibels(UnsafeBufferPointer(start: channels[0], count: Int(buffer.frameLength)))
+                if level > meter.loudest { meter.loudest = level }
+            }
+            guard let converted = SpeechDictation.convert(buffer, using: converter, to: target) else { return }
+            deliver(converted)
+        }
+    }
+
+    /// Restarts capture after the microphone changed under it. AirPods switch to their headset
+    /// microphone, at a different rate, once recording starts, and unplugging or taking out a
+    /// device changes the input too; the engine posts `AVAudioEngineConfigurationChange` and stops
+    /// its input, so without this the rest of the dictation was silence. The input is tapped again
+    /// in its new format and the engine started, feeding the same transcription, unless
+    /// `stillWanted` says the dictation ended while the new microphone settled.
+    @MainActor
+    private static func resumeCapture(_ engine: AVAudioEngine, into target: AVAudioFormat, meter: LevelMeter,
+                                      stillWanted: () -> Bool, deliver: @escaping (AVAudioPCMBuffer) -> Void) async {
+        engine.inputNode.removeTap(onBus: 0)
+        guard let format = await usableInputFormat(of: engine), stillWanted() else { return }
+        do {
+            try tapInput(of: engine, format: format, into: target, meter: meter, deliver: deliver)
+            engine.prepare()
+            try engine.start()
+        } catch {
+            engine.inputNode.removeTap(onBus: 0)
+        }
+    }
+
+    /// Calls `changed` on the main queue whenever `engine`'s audio configuration changes.
+    private static func watchConfiguration(of engine: AVAudioEngine, changed: @escaping @MainActor () async -> Void) -> NSObjectProtocol {
+        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in
+            Task { @MainActor in await changed() }
+        }
+    }
+
+    /// Stops capture: the configuration watch, the tap and the engine.
+    private static func endCapture(_ engine: AVAudioEngine, watch: NSObjectProtocol?) {
+        if let watch { NotificationCenter.default.removeObserver(watch) }
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+    }
+
     /// Resamples a microphone buffer into the analyzer's format. `AnalyzerInput` traps on a buffer
     /// whose format does not match, and the caller is the realtime audio thread, so this returns
     /// nil for anything it cannot convert rather than raising.
@@ -485,8 +562,7 @@ final class SpeechDictation: ObservableObject {
         phase = .finishing
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.releaseTail) { [weak self] in
             guard let self, let current = self.session as? Session, current === session else { finished(nil); return }
-            session.engine.inputNode.removeTap(onBus: 0)
-            session.engine.stop()
+            Self.endCapture(session.engine, watch: session.deviceWatch)
             session.stream?.finish()
             let silent = DictationLevel.isSilent(loudest: session.meter.loudest)
             Task {
@@ -522,14 +598,12 @@ final class SpeechDictation: ObservableObject {
     func cancel() {
         if let session = parakeetSession {
             session.passes?.cancel()
-            session.engine.inputNode.removeTap(onBus: 0)
-            session.engine.stop()
+            Self.endCapture(session.engine, watch: session.deviceWatch)
             parakeetSession = nil
         }
         #if canImport(Speech) && canImport(FoundationModels)
         if #available(macOS 26.0, *), let session = session as? Session {
-            session.engine.inputNode.removeTap(onBus: 0)
-            session.engine.stop()
+            Self.endCapture(session.engine, watch: session.deviceWatch)
             session.stream?.finish()
             session.collector?.cancel()
         }

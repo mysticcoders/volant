@@ -130,6 +130,14 @@ final class SpeechDictationConversionTests: XCTestCase {
                      "the audio thread must not be asked to convert silence-length buffers")
     }
 
+    /// A microphone mid-switch, as when AirPods go in or come out, reports no rate and no channels;
+    /// dictation must wait for it rather than give up on its format.
+    func testAnInputWithoutARateOrChannelsIsNotUsableYet() {
+        XCTAssertFalse(SpeechDictation.isUsable(AVAudioFormat()))
+        XCTAssertTrue(SpeechDictation.isUsable(format(48000)))
+        XCTAssertTrue(SpeechDictation.isUsable(format(24000, 1)), "AirPods' headset microphone rate")
+    }
+
     func testMatchingFormatsStillProduceAUsableBuffer() throws {
         let shared = format(16000)
         let converter = try XCTUnwrap(AVAudioConverter(from: shared, to: shared))

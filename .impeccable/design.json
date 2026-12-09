@@ -1,0 +1,601 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T21:11:56+00:00",
+  "title": "Design System: Volant",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f7f7f2",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424240",
+          "#61615e",
+          "#83837f",
+          "#a5a5a2",
+          "#c9c9c7",
+          "#eeeeed"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#141b22",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222529",
+          "#3d4348",
+          "#5b626a",
+          "#7b838b",
+          "#a0a6ac",
+          "#c5cace",
+          "#edeff1"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#202c35",
+        "tonalRamp": [
+          "#090b0d",
+          "#21262a",
+          "#3b434a",
+          "#57636c",
+          "#78848e",
+          "#9da6ae",
+          "#c4cacf",
+          "#eceff1"
+        ]
+      },
+      "frost": {
+        "role": "neutral",
+        "displayName": "Frost",
+        "canonical": "#edf0f4",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#404244",
+          "#5f6164",
+          "#808286",
+          "#a3a5a8",
+          "#c8c9cb",
+          "#eeeeef"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "card-night": {
+        "role": "neutral",
+        "displayName": "Card Night",
+        "canonical": "#1c2630",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#21262a",
+          "#3c434a",
+          "#58626d",
+          "#79848f",
+          "#9ea6af",
+          "#c4cad0",
+          "#eceff1"
+        ]
+      },
+      "slate": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#56636d",
+        "tonalRamp": [
+          "#090b0d",
+          "#212629",
+          "#3b4349",
+          "#57636c",
+          "#78848d",
+          "#9da6ae",
+          "#c4cacf",
+          "#eceff1"
+        ]
+      },
+      "slate-mist": {
+        "role": "neutral",
+        "displayName": "Slate Mist",
+        "canonical": "#adb9c5",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222629",
+          "#3c4349",
+          "#59626c",
+          "#7a848e",
+          "#9ea6ae",
+          "#c5cacf",
+          "#eceff1"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#d8ddd9",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242524",
+          "#404341",
+          "#5e625f",
+          "#7f8380",
+          "#a3a6a3",
+          "#c8cac8",
+          "#eeefee"
+        ]
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Rule Night",
+        "canonical": "#35424e",
+        "tonalRamp": [
+          "#090b0d",
+          "#21262a",
+          "#3b434b",
+          "#57636e",
+          "#778490",
+          "#9ca6b0",
+          "#c3cad0",
+          "#eceff2"
+        ]
+      },
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "canonical": "#244dba",
+        "tonalRamp": [
+          "#050a1a",
+          "#12224a",
+          "#223d7f",
+          "#335ab9",
+          "#527de0",
+          "#80a3ef",
+          "#b1c9fc",
+          "#e3efff"
+        ]
+      },
+      "cobalt-deep": {
+        "role": "primary",
+        "displayName": "Cobalt Deep",
+        "canonical": "#193b91",
+        "tonalRamp": [
+          "#050b18",
+          "#152444",
+          "#273f75",
+          "#3a5dab",
+          "#5a7fd0",
+          "#86a4e2",
+          "#b5c9f3",
+          "#e5efff"
+        ]
+      },
+      "periwinkle": {
+        "role": "primary",
+        "displayName": "Periwinkle",
+        "canonical": "#a8c0ff",
+        "tonalRamp": [
+          "#080b13",
+          "#1d2439",
+          "#344063",
+          "#4d5f90",
+          "#6d81b4",
+          "#95a4cc",
+          "#bec9e4",
+          "#e9eefc"
+        ]
+      },
+      "periwinkle-pale": {
+        "role": "primary",
+        "displayName": "Periwinkle Pale",
+        "canonical": "#c4d4ff",
+        "tonalRamp": [
+          "#090b11",
+          "#202532",
+          "#394158",
+          "#546081",
+          "#7581a4",
+          "#9aa5c0",
+          "#c2c9db",
+          "#ebeef7"
+        ]
+      },
+      "on-cobalt": {
+        "role": "primary",
+        "displayName": "On Cobalt",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "on-periwinkle": {
+        "role": "primary",
+        "displayName": "On Periwinkle",
+        "canonical": "#142448",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2534",
+          "#35425b",
+          "#4f6185",
+          "#6f82a8",
+          "#97a5c3",
+          "#bfc9de",
+          "#eaeff8"
+        ]
+      },
+      "sage-wash": {
+        "role": "neutral",
+        "displayName": "Sage Wash",
+        "canonical": "#e9ede8",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242524",
+          "#414340",
+          "#5f625e",
+          "#80837f",
+          "#a3a6a3",
+          "#c8cac7",
+          "#eeefee"
+        ]
+      },
+      "sage-night": {
+        "role": "neutral",
+        "displayName": "Sage Night",
+        "canonical": "#1c2833",
+        "tonalRamp": [
+          "#090b0d",
+          "#21262a",
+          "#3b434b",
+          "#57636e",
+          "#778490",
+          "#9da6b0",
+          "#c3cad0",
+          "#eceff2"
+        ]
+      },
+      "product-surface": {
+        "role": "neutral",
+        "displayName": "Product Surface",
+        "canonical": "#e6eceb",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242525",
+          "#404342",
+          "#5e6262",
+          "#7f8383",
+          "#a2a6a5",
+          "#c7cac9",
+          "#edefee"
+        ]
+      },
+      "product-surface-night": {
+        "role": "neutral",
+        "displayName": "Product Surface Night",
+        "canonical": "#1f2b36",
+        "tonalRamp": [
+          "#090b0d",
+          "#21262a",
+          "#3b434b",
+          "#57636e",
+          "#778490",
+          "#9da6af",
+          "#c3cad0",
+          "#eceff2"
+        ]
+      },
+      "product-border": {
+        "role": "neutral",
+        "displayName": "Product Border",
+        "canonical": "#d4dddb",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#232625",
+          "#3e4342",
+          "#5c6361",
+          "#7d8483",
+          "#a1a6a5",
+          "#c6cac9",
+          "#edefee"
+        ]
+      },
+      "product-border-night": {
+        "role": "neutral",
+        "displayName": "Product Border Night",
+        "canonical": "#3b4b5a",
+        "tonalRamp": [
+          "#090b0e",
+          "#20262c",
+          "#39434d",
+          "#546371",
+          "#758493",
+          "#9ba7b2",
+          "#c2cad2",
+          "#ebeff3"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Selection",
+        "canonical": "#cfdbf6",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#21252d",
+          "#3c4250",
+          "#586176",
+          "#798298",
+          "#9ea5b6",
+          "#c4c9d5",
+          "#eceef4"
+        ]
+      },
+      "selection-night": {
+        "role": "neutral",
+        "displayName": "Selection Night",
+        "canonical": "#304b7c",
+        "tonalRamp": [
+          "#070b13",
+          "#1b2538",
+          "#304261",
+          "#48618e",
+          "#6883b2",
+          "#91a6ca",
+          "#bccae3",
+          "#e8effb"
+        ]
+      },
+      "coral-mark": {
+        "role": "secondary",
+        "displayName": "Coral Mark",
+        "canonical": "#ff8b78",
+        "tonalRamp": [
+          "#160605",
+          "#3e1812",
+          "#6b2b21",
+          "#9d3f32",
+          "#c36252",
+          "#da8e81",
+          "#efbbb1",
+          "#ffe8e3"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Error",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#180504",
+          "#44120c",
+          "#752017",
+          "#aa2f23",
+          "#d15445",
+          "#e68778",
+          "#f8b7ac",
+          "#ffe6e0"
+        ]
+      },
+      "error-night": {
+        "role": "error",
+        "displayName": "Error Night",
+        "canonical": "#ff8a7a",
+        "tonalRamp": [
+          "#160605",
+          "#3e1713",
+          "#6c2a23",
+          "#9d3f34",
+          "#c36154",
+          "#da8e83",
+          "#efbbb2",
+          "#ffe8e3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Feature and card headings."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Hero intro paragraph."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Section copy in Slate."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Typed queries, code and the Homebrew command."
+      }
+    },
+    "shadows": [
+      {
+        "name": "window",
+        "value": "0 18px 50px light-dark(rgba(32, 44, 53, 0.12), rgba(0, 0, 0, 0.45))",
+        "purpose": "The in-browser launcher card only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "background 0.2s, transform 0.2s",
+        "purpose": "Button fill change and 2px hover lift."
+      },
+      {
+        "name": "quick",
+        "value": "120ms ease",
+        "purpose": "Appearance button color and border."
+      },
+      {
+        "name": "reduced",
+        "value": "none",
+        "purpose": "prefers-reduced-motion removes transitions and smooth scroll."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "tablet",
+        "value": "1000px"
+      },
+      {
+        "name": "wide",
+        "value": "1500px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled accent action with trailing arrow; lifts 2px on hover.",
+      "html": "<button class=\"ds-btn-primary\">Download for Mac <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ":host{--ds-bg:light-dark(#f7f7f2,#141b22);--ds-fg:light-dark(#202c35,#edf0f4);--ds-card:light-dark(#ffffff,#1c2630);--ds-muted:light-dark(#56636d,#adb9c5);--ds-rule:light-dark(#d8ddd9,#35424e);--ds-accent:light-dark(#244dba,#a8c0ff);--ds-accent-hover:light-dark(#193b91,#c4d4ff);--ds-on-accent:light-dark(#ffffff,#142448);--ds-wash:light-dark(#e9ede8,#1c2833);--ds-select:light-dark(#cfdbf6,#304b7c);--ds-tray:light-dark(#e6eceb,#1f2b36);--ds-tray-rule:light-dark(#d4dddb,#3b4b5a);color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif} .ds-btn-primary{display:inline-flex;align-items:center;gap:20px;padding:15px 20px;background:var(--ds-accent);color:var(--ds-on-accent);border:1px solid var(--ds-accent);border-radius:6px;font:600 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;transition:background .2s,transform .2s}.ds-btn-primary:hover{background:var(--ds-accent-hover);border-color:var(--ds-accent-hover);transform:translateY(-2px)}.ds-btn-primary:focus-visible{outline:2px solid var(--ds-accent);outline-offset:3px}.ds-btn-primary:active{transform:translateY(0)}"
+    },
+    {
+      "name": "Small Button",
+      "kind": "button",
+      "refersTo": "button-small",
+      "description": "Header Download button.",
+      "html": "<button class=\"ds-btn-small\">Download</button>",
+      "css": ":host{--ds-bg:light-dark(#f7f7f2,#141b22);--ds-fg:light-dark(#202c35,#edf0f4);--ds-card:light-dark(#ffffff,#1c2630);--ds-muted:light-dark(#56636d,#adb9c5);--ds-rule:light-dark(#d8ddd9,#35424e);--ds-accent:light-dark(#244dba,#a8c0ff);--ds-accent-hover:light-dark(#193b91,#c4d4ff);--ds-on-accent:light-dark(#ffffff,#142448);--ds-wash:light-dark(#e9ede8,#1c2833);--ds-select:light-dark(#cfdbf6,#304b7c);--ds-tray:light-dark(#e6eceb,#1f2b36);--ds-tray-rule:light-dark(#d4dddb,#3b4b5a);color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif} .ds-btn-small{padding:10px 16px;background:var(--ds-accent);color:var(--ds-on-accent);border:1px solid var(--ds-accent);border-radius:6px;font:600 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;transition:background .2s,transform .2s}.ds-btn-small:hover{background:var(--ds-accent-hover);transform:translateY(-2px)}.ds-btn-small:focus-visible{outline:2px solid var(--ds-accent);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Link",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Accent text link with trailing arrow; underlines on hover.",
+      "html": "<a class=\"ds-link\" href=\"#\">Try it now <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ":host{--ds-bg:light-dark(#f7f7f2,#141b22);--ds-fg:light-dark(#202c35,#edf0f4);--ds-card:light-dark(#ffffff,#1c2630);--ds-muted:light-dark(#56636d,#adb9c5);--ds-rule:light-dark(#d8ddd9,#35424e);--ds-accent:light-dark(#244dba,#a8c0ff);--ds-accent-hover:light-dark(#193b91,#c4d4ff);--ds-on-accent:light-dark(#ffffff,#142448);--ds-wash:light-dark(#e9ede8,#1c2833);--ds-select:light-dark(#cfdbf6,#304b7c);--ds-tray:light-dark(#e6eceb,#1f2b36);--ds-tray-rule:light-dark(#d4dddb,#3b4b5a);color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif} .ds-link{display:inline-flex;align-items:center;gap:6px;color:var(--ds-accent);font:600 13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;text-decoration:none}.ds-link:hover{text-decoration:underline;text-underline-offset:4px}.ds-link:focus-visible{outline:2px solid var(--ds-accent);outline-offset:3px}"
+    },
+    {
+      "name": "Announce Pill",
+      "kind": "chip",
+      "refersTo": "announce-pill",
+      "description": "Hero announcement link above the kicker.",
+      "html": "<a class=\"ds-pill\" href=\"#\">Volant for iPhone is in public beta <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ":host{--ds-bg:light-dark(#f7f7f2,#141b22);--ds-fg:light-dark(#202c35,#edf0f4);--ds-card:light-dark(#ffffff,#1c2630);--ds-muted:light-dark(#56636d,#adb9c5);--ds-rule:light-dark(#d8ddd9,#35424e);--ds-accent:light-dark(#244dba,#a8c0ff);--ds-accent-hover:light-dark(#193b91,#c4d4ff);--ds-on-accent:light-dark(#ffffff,#142448);--ds-wash:light-dark(#e9ede8,#1c2833);--ds-select:light-dark(#cfdbf6,#304b7c);--ds-tray:light-dark(#e6eceb,#1f2b36);--ds-tray-rule:light-dark(#d4dddb,#3b4b5a);color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif} .ds-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--ds-rule);background:var(--ds-card);color:var(--ds-fg);font:600 14px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;text-decoration:none;transition:border-color .2s}.ds-pill:hover,.ds-pill:focus-visible{border-color:var(--ds-accent);outline:none}"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-star",
+      "description": "Wordmark, muted links, GitHub star control and Download.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-brand\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M3 8l13 18L29 6l-9 6-4 8-4-8z\" fill=\"#ff8b78\"/></svg>volant<b>.</b></span><nav><a href=\"#\">Try it</a><a href=\"#\">Answers</a><a href=\"#\">Agents</a><a href=\"#\">Docs</a></nav><span class=\"ds-actions\"><a class=\"ds-star\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z\"/></svg> Star <i>17</i></a><a class=\"ds-dl\" href=\"#\">Download</a></span></header>",
+      "css": ":host{--ds-bg:light-dark(#f7f7f2,#141b22);--ds-fg:light-dark(#202c35,#edf0f4);--ds-card:light-dark(#ffffff,#1c2630);--ds-muted:light-dark(#56636d,#adb9c5);--ds-rule:light-dark(#d8ddd9,#35424e);--ds-accent:light-dark(#244dba,#a8c0ff);--ds-accent-hover:light-dark(#193b91,#c4d4ff);--ds-on-accent:light-dark(#ffffff,#142448);--ds-wash:light-dark(#e9ede8,#1c2833);--ds-select:light-dark(#cfdbf6,#304b7c);--ds-tray:light-dark(#e6eceb,#1f2b36);--ds-tray-rule:light-dark(#d4dddb,#3b4b5a);color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif} .ds-nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px;padding:0 20px;background:var(--ds-bg);border-bottom:1px solid var(--ds-rule);color:var(--ds-fg)}.ds-brand{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:680;letter-spacing:-1.3px}.ds-brand b{color:var(--ds-accent);margin-left:-8px}.ds-nav nav{display:flex;gap:22px;font-size:13px}.ds-nav nav a{color:var(--ds-muted);text-decoration:none}.ds-nav nav a:hover{text-decoration:underline;text-underline-offset:4px;color:var(--ds-fg)}.ds-actions{display:flex;gap:14px;align-items:center}.ds-star{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border:1px solid var(--ds-rule);border-radius:8px;font-size:13px;color:var(--ds-fg);text-decoration:none;transition:border-color .2s}.ds-star:hover{border-color:var(--ds-accent)}.ds-star i{font-style:normal;padding-left:8px;border-left:1px solid var(--ds-rule);color:var(--ds-muted);font-variant-numeric:tabular-nums}.ds-dl{padding:10px 16px;border-radius:6px;background:var(--ds-accent);color:var(--ds-on-accent);font-size:12px;font-weight:600;text-decoration:none;transition:background .2s,transform .2s}.ds-dl:hover{background:var(--ds-accent-hover);transform:translateY(-2px)}.ds-nav a:focus-visible{outline:2px solid var(--ds-accent);outline-offset:3px}"
+    },
+    {
+      "name": "Surface Card",
+      "kind": "card",
+      "refersTo": "surface-card",
+      "description": "Flat bordered content card, e.g. the WebAssembly section.",
+      "html": "<section class=\"ds-card\"><h2>Run in their own sandbox</h2><p>Volant fetches only the hosts you approved and hands back the response.</p><a href=\"#\">Browse the catalog <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a></section>",
+      "css": ":host{--ds-bg:light-dark(#f7f7f2,#141b22);--ds-fg:light-dark(#202c35,#edf0f4);--ds-card:light-dark(#ffffff,#1c2630);--ds-muted:light-dark(#56636d,#adb9c5);--ds-rule:light-dark(#d8ddd9,#35424e);--ds-accent:light-dark(#244dba,#a8c0ff);--ds-accent-hover:light-dark(#193b91,#c4d4ff);--ds-on-accent:light-dark(#ffffff,#142448);--ds-wash:light-dark(#e9ede8,#1c2833);--ds-select:light-dark(#cfdbf6,#304b7c);--ds-tray:light-dark(#e6eceb,#1f2b36);--ds-tray-rule:light-dark(#d4dddb,#3b4b5a);color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif} .ds-card{padding:36px 40px;background:var(--ds-card);border:1px solid var(--ds-rule);border-radius:12px;color:var(--ds-fg)}.ds-card h2{font-size:36px;line-height:1.15;letter-spacing:-1.3px;font-weight:550;margin:0 0 14px}.ds-card p{font-size:16px;line-height:1.65;color:var(--ds-muted);margin:0 0 20px;max-width:680px}.ds-card a{display:inline-flex;align-items:center;gap:6px;color:var(--ds-accent);font-size:14px;font-weight:600;text-decoration:none}.ds-card a:hover{text-decoration:underline;text-underline-offset:4px}"
+    },
+    {
+      "name": "Launcher Window",
+      "kind": "custom",
+      "refersTo": "launcher-window",
+      "description": "Signature: the in-browser launcher running Volant's real code.",
+      "html": "<div class=\"ds-launcher\"><div class=\"ds-bar\">hn<span class=\"ds-caret\"></span></div><div class=\"ds-rows\"><div class=\"ds-row\" aria-current=\"true\"><span class=\"ds-icon\">Y</span><span><strong>Hacker News</strong><small>Search Hacker News</small></span><em>Extension</em></div><div class=\"ds-row\"><span class=\"ds-icon ds-muted\">=</span><span><strong>12% of 840</strong><small>100.8</small></span><em>Calculator</em></div></div><div class=\"ds-foot\"><span><kbd>Return</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></div>",
+      "css": ":host{--ds-bg:light-dark(#f7f7f2,#141b22);--ds-fg:light-dark(#202c35,#edf0f4);--ds-card:light-dark(#ffffff,#1c2630);--ds-muted:light-dark(#56636d,#adb9c5);--ds-rule:light-dark(#d8ddd9,#35424e);--ds-accent:light-dark(#244dba,#a8c0ff);--ds-accent-hover:light-dark(#193b91,#c4d4ff);--ds-on-accent:light-dark(#ffffff,#142448);--ds-wash:light-dark(#e9ede8,#1c2833);--ds-select:light-dark(#cfdbf6,#304b7c);--ds-tray:light-dark(#e6eceb,#1f2b36);--ds-tray-rule:light-dark(#d4dddb,#3b4b5a);color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif} .ds-launcher{background:var(--ds-card);color:var(--ds-fg);border:1px solid var(--ds-rule);border-radius:14px;box-shadow:0 18px 50px light-dark(rgba(32,44,53,.12),rgba(0,0,0,.45));overflow:hidden;max-width:560px}.ds-bar{display:flex;align-items:center;padding:18px;font-size:22px;border-bottom:1px solid var(--ds-rule)}.ds-caret{width:1px;height:24px;background:var(--ds-accent);margin-left:2px}.ds-rows{padding:6px}.ds-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;transition:background .12s}.ds-row:hover{background:var(--ds-wash)}.ds-row[aria-current=true]{background:var(--ds-select)}.ds-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#ff6600;color:#fff;font-size:13px;font-weight:700}.ds-icon.ds-muted{background:var(--ds-wash);color:var(--ds-muted)}.ds-row strong{display:block;font-size:15px;font-weight:500}.ds-row small,.ds-row em{font-size:12px;color:var(--ds-muted);font-style:normal}.ds-row em{margin-left:auto}.ds-foot{display:flex;gap:18px;padding:12px 18px;border-top:1px solid var(--ds-rule);font-size:12px;color:var(--ds-muted)}.ds-foot kbd{border:1px solid var(--ds-rule);border-radius:4px;padding:1px 5px;font:11px ui-monospace,monospace}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Native Window",
+    "overview": "The website behaves like a well-made Mac app opened in a browser. System type (SF on a Mac) carries every word, surfaces are quiet paper or night slate with hairline rules, and the hero is the launcher itself: a real native capture or the in-browser launcher running Volant's own code. Keyboard hints (`kbd`, typed queries, the caret) and product captures do the persuading; decoration stays out of the way, as it would in a good native window.\n\nDensity sits between a product page and a preferences pane: generous section rhythm, compact controls, short measured lines of muted body text beneath confident, tightly tracked headings. Light and dark are equal appearances, chosen by the visitor's system or the header's appearance button, never a dark-only marketing skin. One cool voice, cobalt in light and periwinkle in dark, marks every action and link. The coral wing mark is the single warm note and belongs to the logo alone.\n\nControls are tactile and confident: solid filled primary buttons that lift on hover, firm 600 to 650 weights on anything clickable, and clear pressed and focused states. The restraint is in the surfaces around them, not in the controls themselves.",
+    "keyCharacteristics": [
+      "System font stack, tight negative tracking on display and headline sizes.",
+      "Paper (`#f7f7f2`) and night slate (`#141b22`) grounds; white or slate cards with 1px rules.",
+      "One accent per appearance: cobalt in light, periwinkle in dark.",
+      "Real native captures or real in-browser Volant code as the hero; never an HTML imitation.",
+      "Gently rounded shapes (6px controls up to 14px windows), pills only for announcements and chips.",
+      "Light and dark both first class, with a three-state System/Light/Dark appearance button."
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "Each appearance has exactly one accent. Never add a second UI color for emphasis; use weight, size or the sage wash instead.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mark Stays Coral Rule",
+        "body": "Coral appears in the wing mark and nowhere else on canonical pages. A coral button, link or highlight is a regression to the legacy docs look.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Token Rule",
+        "body": "Every color is declared as a `light-dark()` pair on `.home-refresh`. A new color without its night partner is incomplete.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tight Top Rule",
+        "body": "Tracking tightens as size grows: -3px at display, -1.3px at headline, -0.5px at title, none in body. Never track body text negatively.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bold Controls Rule",
+        "body": "Anything clickable (buttons, text links, the announce pill) is set at 600 to 650. Body text never goes above 400.",
+        "section": "typography"
+      },
+      {
+        "name": "The Heading Stands Alone Rule",
+        "body": "No label, kicker or eyebrow above a heading. The heading carries its own weight; status such as \"public beta\" goes in the sentence under it.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Window Rule",
+        "body": "Only something that is a window in the app (the launcher) casts a shadow. Cards, panels and captures stay flat and use a border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** build new pages inside `SiteShell` so they get `.home-refresh` tokens, the appearance button and both appearances.",
+      "**Do** use the paired tokens (`var(--primary)`, `var(--muted-foreground)`, `var(--border)`) rather than literal hex values.",
+      "**Do** show the product with native captures, or with the in-browser launcher running real Volant code, labeled as such.",
+      "**Do** keep primary controls filled, 600 weight or heavier, with a visible hover lift and a 2px accent focus outline.",
+      "**Do** check every page in light and dark and at phone width with no horizontal scroll."
+    ],
+    "donts": [
+      "**Don't** use coral for buttons, links or highlights on canonical pages; coral is the mark only.",
+      "**Don't** extend the legacy graphite/coral docs styling (`.docs-*`, dark-only `:root` in `globals.css`); migrate docs to the canonical tokens instead.",
+      "**Don't** add shadows to cards or panels; only the launcher window casts one.",
+      "**Don't** present an HTML rebuild of the launcher as a screenshot of the app.",
+      "**Don't** add a web font; the system stack is the brand.",
+      "**Don't** put a capitals label or kicker above a heading.",
+      "**Don't** use emoji in UI."
+    ]
+  }
+}

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { HeroLauncher } from '@/components/hero-launcher';
 import { catalogExtensionCount } from '@/lib/catalog';
-import { AppearanceButton } from '@/components/site-shell';
+import { AppearanceButton, useAppearance } from '@/components/site-shell';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,7 +13,7 @@ import {
   Clipboard,
   Target,
   FileText,
-  Code2,
+  ShieldCheck,
   SlidersHorizontal,
   Check,
 } from 'lucide-react';
@@ -34,7 +34,7 @@ import './home.css';
 
 const questions = [
   [
-    'Can I download Volant yet?',
+    'How do I install it, and is it safe?',
     'Yes. Download the macOS disk image, open it, and drag Volant into Applications, or install it with Homebrew: brew install --cask mysticcoders/tap/volant. This is an early release, signed with Developer ID and notarized by Apple. Volant includes Check for Updates in its menu.',
   ],
   [
@@ -77,7 +77,7 @@ const benefits = [
     label: 'Explore the calculator',
   },
   {
-    id: 'notes',
+    id: 'clipboard',
     icon: Clipboard,
     title: 'Keep the useful bits close.',
     text: 'Find that thing you copied. Jot down a Markdown note. Reuse a snippet instead of typing it again.',
@@ -92,7 +92,34 @@ const benefits = [
     link: '/docs/focus-and-breaks',
     label: 'Explore Focus & Breaks',
   },
+  {
+    id: 'notes',
+    icon: FileText,
+    title: 'Think in Markdown.',
+    text: 'Notes that stay ordinary files.',
+    link: '/docs/notes',
+    label: 'Explore notes',
+  },
+  {
+    id: 'controls',
+    icon: SlidersHorizontal,
+    title: 'Keep your Mac in reach.',
+    text: 'Audio, Wi-Fi, and everyday controls.',
+    link: '/docs/system-control',
+    label: 'Explore system control',
+  },
 ];
+
+/** What the download is, under each Download button: the version, Apple's notarization and a link
+ * to that version's release notes. */
+function DownloadFacts() {
+  return (
+    <p className="home-download-facts">
+      Volant {appVersion} · Signed and notarized by Apple ·{' '}
+      <a href={`${repositoryURL}/releases/tag/v${appVersion}`}>Release notes</a>
+    </p>
+  );
+}
 
 /** The number of extensions to show: the build-time count first, then the live count this site keeps
  * from the signed catalog (/extensions/count.json, same origin), when it has a fresh one. */
@@ -114,7 +141,7 @@ function useExtensionCount() {
 
 /** The homepage: the headline, intro and Download above the in-browser launcher card. */
 export default function Home() {
-  const [appearance, setAppearance] = useState('system');
+  const [appearance, setAppearance] = useAppearance();
   const extensionCount = useExtensionCount();
   return (
     <div className="home-refresh" data-theme={appearance}>
@@ -130,13 +157,10 @@ export default function Home() {
             <a className="home-announce" href="/iphone">
               Volant for iPhone is in public beta <ArrowRight size={14} />
             </a>
-            <p className="home-kicker">
-              A LITTLE LESS FRICTION. A LOT MORE FLOW.
-            </p>
             <h1>
-              Less clicking.
+              Your Mac. Your agents.{' '}
               <br />
-              More <em>doing.</em>
+              <em>One shortcut away.</em>
             </h1>
             <p className="home-intro">
               Launch apps, find what you copied, get quick answers, and reach
@@ -148,18 +172,19 @@ export default function Home() {
                 Download for Mac <ArrowRight size={18} />
               </a>
               <a className="home-secondary" href="/try">
-                Try it now <ArrowUpRight size={16} />
+                Try it now <ArrowRight size={16} />
               </a>
             </div>
             <p className="home-requirements">
               Free & open source · macOS 15+ · Apple silicon
             </p>
+            <DownloadFacts />
           </div>
           <HeroLauncher />
         </section>
         <div className="home-proof wrap">
           <span>
-            <Check size={15} /> Native to your Mac
+            <Check size={15} /> No network in the main app
           </span>
           <span>
             <Check size={15} /> No Volant account
@@ -177,7 +202,6 @@ export default function Home() {
           aria-labelledby="benefits-title"
         >
           <div className="home-section-heading">
-            <p className="home-kicker">SMALL TASKS. FEWER INTERRUPTIONS.</p>
             <h2 id="benefits-title">Stay with what you’re doing.</h2>
           </div>
           <div className="home-benefit-grid">
@@ -187,7 +211,7 @@ export default function Home() {
                 <h3>{title}</h3>
                 <p>{text}</p>
                 <a href={link}>
-                  {label} <ArrowUpRight size={15} />
+                  {label} <ArrowRight size={15} />
                 </a>
               </article>
             ))}
@@ -199,23 +223,22 @@ export default function Home() {
           aria-labelledby="agents-title"
         >
           <div>
-            <p className="home-kicker">FOR THE WAY YOU WORK NOW</p>
             <h2 id="agents-title">
-              Your agents need you.
+              Your agents need you.{' '}
               <br />
               <em>Skip the tab hunt.</em>
             </h2>
             <p>
-              Find the session waiting for a decision. Jump to a Rex pane,
-              answer supported Herdr questions, or open a native AI conversation
-              without leaving your flow.
+              See which Claude Code and Codex sessions are waiting on you,
+              answer supported questions, and start an AI conversation without
+              leaving your flow.
             </p>
             <a href="/docs/agents">
-              Meet your agent workspace <ArrowUpRight size={16} />
+              Meet your agent workspace <ArrowRight size={16} />
             </a>
             <p className="home-fineprint">
-              Uses your installed agents and integrations. Cloud chat uses your
-              chosen provider; local model servers are supported too.
+              Works with sessions in Rex and Herdr. Cloud chat uses your chosen
+              provider; local model servers are supported too.
             </p>
           </div>
           <figure>
@@ -236,29 +259,7 @@ export default function Home() {
             </figcaption>
           </figure>
         </section>
-        <section
-          className="home-more wrap"
-          aria-label="More ways to use Volant"
-        >
-          <a href="/docs/notes">
-            <FileText size={20} />
-            <span>
-              <strong>Think in Markdown.</strong> Notes that stay ordinary
-              files.
-            </span>
-            <ArrowUpRight size={16} />
-          </a>
-          <a href="/docs/system-control">
-            <SlidersHorizontal size={20} />
-            <span>
-              <strong>Keep your Mac in reach.</strong> Audio, Wi-Fi, and
-              everyday controls.
-            </span>
-            <ArrowUpRight size={16} />
-          </a>
-        </section>
         <section className="home-wasm wrap" aria-labelledby="wasm-title">
-          <p className="home-kicker">EXTENSIONS ARE WEBASSEMBLY</p>
           <h2 id="wasm-title">One module. Your Mac and your browser.</h2>
           <p>
             A Volant extension is a small WebAssembly module. The file you
@@ -269,38 +270,46 @@ export default function Home() {
           </p>
           <div className="home-wasm-links">
             <a href="/try">
-              Run one in your browser <ArrowUpRight size={15} />
+              Run one in your browser <ArrowRight size={15} />
             </a>
             <a href="/docs/extensions">
-              How extensions work <ArrowUpRight size={15} />
+              How extensions work <ArrowRight size={15} />
             </a>
             <a href="/extensions">
               {extensionCount === null
                 ? 'Browse the catalog'
                 : `Browse all ${extensionCount} extensions`}{' '}
-              <ArrowUpRight size={15} />
+              <ArrowRight size={15} />
             </a>
           </div>
         </section>
         <section className="home-bottom wrap">
           <div className="home-privacy">
-            <Code2 size={25} aria-hidden="true" />
+            <ShieldCheck size={25} aria-hidden="true" />
             <h2>
-              Your tools.
+              Private by design.{' '}
               <br />
-              Your say.
+              Check it yourself.
             </h2>
             <p>
-              Your notes stay on your Mac, or in your own iCloud when you turn
-              on sync. Clipboard history stays encrypted on your Mac. You choose
-              what to send to AI. No Volant account. No telemetry.
+              The Volant app runs in the App Sandbox with no network access.
+              Updates, exchange rates, weather and AI providers go through
+              separate signed helpers, each with one narrow job. Extensions run
+              as WebAssembly in their own sandboxed helper and never reach the
+              network themselves: Volant fetches only the sites you approve. No
+              Volant account. No telemetry.
             </p>
-            <a href="/docs/privacy-and-security">
-              Read the privacy details <ArrowUpRight size={15} />
-            </a>
+            <div className="home-privacy-links">
+              <a href={`${repositoryURL}/blob/main/docs/security-posture.md`}>
+                How Volant is built <ArrowUpRight size={15} />
+              </a>
+              <a href="/docs/privacy-and-security">
+                Read the privacy details <ArrowRight size={15} />
+              </a>
+            </div>
           </div>
-          <div className="home-faq" id="details">
-            <p className="home-kicker">GOOD TO KNOW</p>
+          <section className="home-faq" id="details" aria-labelledby="faq-title">
+            <h2 className="home-faq-title" id="faq-title">Good to know</h2>
             <Accordion>
               {questions.map(([q, a]) => (
                 <AccordionItem key={q} value={q}>
@@ -311,13 +320,12 @@ export default function Home() {
                 </AccordionItem>
               ))}
             </Accordion>
-          </div>
+          </section>
         </section>
         <section className="home-download wrap" id="get">
           <div>
-            <p className="home-kicker">MAKE ROOM FOR THE WORK.</p>
-            <h2>Your next move starts here.</h2>
-            <p>Volant {appVersion} · Free & open source · Early release</p>
+            <h2>One shortcut. No account. No telemetry.</h2>
+            <DownloadFacts />
           </div>
           <a className="button" href={downloadURL} download>
             Download for Mac <ArrowRight size={18} />
