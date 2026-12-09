@@ -127,12 +127,11 @@ export default function SystemControl() {
         seconds, and nothing leaves your Mac.
       </p>
       <p>
-        New in 0.4.9: words show up sooner while you speak, about half a
-        second after you say them instead of about two and a half, and Type
-        while speaking types each phrase sooner.
+        Words show up while you speak, about half a second after you say
+        them, and Type while speaking types each phrase as it settles.
       </p>
       <p>
-        Also new in 0.4.9 and off by default, choose{' '}
+        Off by default, choose{' '}
         <strong>Parakeet</strong> under <strong>Speech engine</strong> in
         Settings → Dictation to dictate with the Parakeet speech model instead
         of Apple&rsquo;s. Download it once (about 630 MB, from Hugging Face);
@@ -141,6 +140,12 @@ export default function SystemControl() {
         while speaking it types once at the end. Parakeet runs on your Mac in
         a helper with no network access, and it also works on macOS 15, where
         Apple&rsquo;s engine isn&rsquo;t available.
+      </p>
+      <p>
+        New in 0.4.10: dictation keeps listening when the microphone changes
+        while you speak, as when AirPods switch to their headset microphone,
+        and it waits a moment for a new microphone to be ready instead of
+        failing. The first word said during a switch can still be missed.
       </p>
       <div className="docs-note">
         <p>
