@@ -16,6 +16,8 @@ struct WidgetRowView: View {
     /// The card the owner moved to with ↑, which shows its number shortcuts.
     var selectedCardID: String?
     var activate: (WidgetActivation) -> Void = { _ in }
+    /// In the Add Widgets gallery, takes a card out of the row; nil hides the remove buttons.
+    var remove: ((String) -> Void)?
 
     static let height: CGFloat = 104
     static let spacing: CGFloat = 8
@@ -28,6 +30,17 @@ struct WidgetRowView: View {
                 ForEach(cards) { card in
                     WidgetCardView(card: card, selected: card.id == selectedCardID, activate: activate)
                         .frame(width: unit * CGFloat(card.width.rawValue))
+                        .overlay(alignment: .topTrailing) {
+                            if let remove {
+                                Button { remove(card.id) } label: {
+                                    Image(systemName: "minus.circle.fill").font(.system(size: 15)).symbolRenderingMode(.palette)
+                                        .foregroundStyle(.white, Color.secondary)
+                                }
+                                .buttonStyle(.plain).padding(6)
+                                .help(String(localized: "Remove Widget", comment: "Settings › Widgets: take a widget out of the row"))
+                                .accessibilityLabel(String(localized: "Remove Widget", comment: "Settings › Widgets: take a widget out of the row"))
+                            }
+                        }
                 }
                 Spacer(minLength: 0)
             }
@@ -51,17 +64,21 @@ struct WidgetCardView: View {
     let card: WidgetCard
     let selected: Bool
     let activate: (WidgetActivation) -> Void
+    /// The gallery names each preview above its card, so the card leaves out its own header there.
+    var showsHeader = true
     @Environment(\.volantTheme) private var theme
 
     var body: some View {
         let (primary, secondary) = theme.textStyles
         VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 5) {
-                Image(systemName: card.symbol).font(.system(size: 10, weight: .semibold))
-                Text(verbatim: card.title).font(.system(size: 11, weight: .medium)).lineLimit(1)
-                Spacer(minLength: 0)
+            if showsHeader {
+                HStack(spacing: 5) {
+                    Image(systemName: card.symbol).font(.system(size: 10, weight: .semibold))
+                    Text(verbatim: card.title).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(secondary)
             }
-            .foregroundStyle(secondary)
             Group {
                 if card.isLoading && card.isEmpty {
                     WidgetLoadingView()

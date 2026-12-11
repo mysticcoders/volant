@@ -17,6 +17,16 @@ import Testing
         #expect(widgets.weatherPlace == "Lisbon")
     }
 
+    @Test func introShowsOnlyBeforeAnyWidgetAndUntilDismissed() throws {
+        #expect(WidgetPreferences().offersIntro)
+        #expect(!WidgetPreferences(introDismissed: true).offersIntro)
+        #expect(try #require(WidgetPreferences().adding(.notes)).offersIntro == false)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("widgets-\(UUID().uuidString).json")
+        try Data("{}".utf8).write(to: url)
+        try Preferences.updateWidgets(WidgetPreferences(introDismissed: true), expected: WidgetPreferences(), at: url)
+        #expect(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: url)).widgets.introDismissed)
+    }
+
     @Test func missingOrMalformedBlockMeansNoWidgets() throws {
         #expect(try JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)).widgets == WidgetPreferences())
         #expect(try JSONDecoder().decode(Preferences.self, from: Data(#"{"widgets":7}"#.utf8)).widgets == WidgetPreferences())

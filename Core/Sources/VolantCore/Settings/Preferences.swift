@@ -248,6 +248,7 @@ public struct Preferences: Codable {
             return entry
         }
         block["weatherPlace"] = widgets.weatherPlace
+        block["introDismissed"] = widgets.introDismissed
         object["widgets"] = block
         let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
         guard try JSONDecoder().decode(Preferences.self, from: updated).widgets == widgets else {

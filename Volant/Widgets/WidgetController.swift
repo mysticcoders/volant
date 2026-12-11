@@ -12,6 +12,10 @@ import VolantCore
 final class WidgetController {
     /// Receives the cards in row order whenever they change.
     var onChange: ([WidgetCard]) -> Void = { _ in }
+    /// Receives previews of the widgets not yet in the row while the Add Widgets gallery is open.
+    var onGalleryChange: ([WidgetCard]) -> Void = { _ in }
+    private(set) var galleryOpen = false
+    private var gallery: [WidgetCard] = []
     private(set) var preferences = WidgetPreferences()
     private(set) var built: [BuiltWidget] = []
     private var presented = false
@@ -52,8 +56,19 @@ final class WidgetController {
     func update(_ preferences: WidgetPreferences) {
         guard preferences != self.preferences else { return }
         self.preferences = preferences
-        guard presented else { return }
-        if contains(.calendar) && events == nil { readCalendar() }
+        guard presented || galleryOpen else { return }
+        if (contains(.calendar) || galleryOpen) && events == nil { readCalendar() }
+        rebuild()
+    }
+
+    /// Opens or closes the Add Widgets gallery. Opening it is the owner's choice, so its previews may
+    /// read a calendar Volant may already read and fetch a forecast for a place or an allowed location;
+    /// they never ask for access.
+    func setGallery(_ open: Bool) {
+        guard open != galleryOpen else { return }
+        galleryOpen = open
+        if open && presented && events == nil { readCalendar() }
+        if !open { gallery = []; onGalleryChange([]) }
         rebuild()
     }
 
@@ -64,10 +79,8 @@ final class WidgetController {
         focus.$session.removeDuplicates().dropFirst().sink { [weak self] _ in self?.rebuildSoon() }.store(in: &subscriptions)
         breaks.$schedule.removeDuplicates().dropFirst().sink { [weak self] _ in self?.rebuildSoon() }.store(in: &subscriptions)
         breaks.$preferences.removeDuplicates().dropFirst().sink { [weak self] _ in self?.rebuildSoon() }.store(in: &subscriptions)
-        if contains(.notes) {
-            notes.objectWillChange.debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
-                .sink { [weak self] _ in self?.rebuild() }.store(in: &subscriptions)
-        }
+        notes.objectWillChange.debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
+            .sink { [weak self] _ in self?.rebuild() }.store(in: &subscriptions)
         // Active Time breaks stop counting while the owner is idle, so the countdown is rechecked now and then.
         let timer = Timer(timeInterval: 15, repeats: true) { [weak self] _ in self?.rebuild() }
         RunLoop.main.add(timer, forMode: .common)
@@ -80,6 +93,8 @@ final class WidgetController {
     func stop() {
         guard presented else { return }
         presented = false
+        galleryOpen = false
+        gallery = []
         subscriptions.removeAll()
         tick?.invalidate()
         tick = nil
@@ -123,29 +138,40 @@ final class WidgetController {
         Task { @MainActor [weak self] in self?.rebuild() }
     }
 
-    /// Builds every placed widget in row order and reports the cards if they changed.
+    /// One widget's card at a width, from the state held now.
+    private func build(_ kind: WidgetKind, width: WidgetWidth, at date: Date) -> BuiltWidget {
+        switch kind {
+        case .calendar:
+            let state = WidgetCards.calendarState(calendarStatus()) ?? events.map(WidgetCalendarState.events) ?? .loading
+            return WidgetCards.calendar(state, width: width, now: date)
+        case .weather:
+            let place = preferences.weatherPlace.trimmingCharacters(in: .whitespacesAndNewlines)
+            let undecided = place.isEmpty && WidgetCards.locationUndecided(locationStatus()) && !locationRequested
+            let answer = undecided || !presented ? nil : weather.answer(for: place.isEmpty ? .here : .place(place))
+            return WidgetCards.weather(answer, place: place, locationUndecided: undecided, width: width)
+        case .focus:
+            return WidgetCards.focus(session: focus.session, schedule: breaks.schedule, breaks: breaks.preferences, width: width, now: date)
+        case .notes:
+            return WidgetCards.notes(notes.notes, width: width)
+        }
+    }
+
+    /// Builds every placed widget in row order, and the gallery's previews while it is open, and
+    /// reports whichever changed.
     func rebuild() {
         let date = now()
-        var next: [BuiltWidget] = []
-        for placement in preferences.placements {
-            guard let kind = WidgetKind(rawValue: placement.id) else { continue }
-            switch kind {
-            case .calendar:
-                let state = WidgetCards.calendarState(calendarStatus()) ?? events.map(WidgetCalendarState.events) ?? .loading
-                next.append(WidgetCards.calendar(state, width: placement.width, now: date))
-            case .weather:
-                let place = preferences.weatherPlace.trimmingCharacters(in: .whitespacesAndNewlines)
-                let undecided = place.isEmpty && WidgetCards.locationUndecided(locationStatus()) && !locationRequested
-                let answer = undecided || !presented ? nil : weather.answer(for: place.isEmpty ? .here : .place(place))
-                next.append(WidgetCards.weather(answer, place: place, locationUndecided: undecided, width: placement.width))
-            case .focus:
-                next.append(WidgetCards.focus(session: focus.session, schedule: breaks.schedule, breaks: breaks.preferences, width: placement.width, now: date))
-            case .notes:
-                next.append(WidgetCards.notes(notes.notes, width: placement.width))
-            }
+        let next = preferences.placements.compactMap { placement in
+            WidgetKind(rawValue: placement.id).map { build($0, width: placement.width, at: date) }
         }
-        guard next != built else { return }
-        built = next
-        onChange(next.map(\.card))
+        if next != built {
+            built = next
+            onChange(next.map(\.card))
+        }
+        guard galleryOpen else { return }
+        let previews = WidgetKind.allCases.filter { !contains($0) }.map { build($0, width: $0.preferredWidth, at: date).card }
+        if previews != gallery {
+            gallery = previews
+            onGalleryChange(previews)
+        }
     }
 }

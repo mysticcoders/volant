@@ -414,6 +414,10 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
             model.openSettings()
             return true
         }
+        if modifiers == .control, event.charactersIgnoringModifiers?.lowercased() == "x", model.selectedWidgetID == LauncherModel.widgetIntroID {
+            model.dismissWidgetIntro()
+            return true
+        }
         if modifiers == .command, model.selectedWidgetID != nil, let digit = event.charactersIgnoringModifiers.flatMap(Int.init), (1...9).contains(digit) {
             _ = model.activateWidgetItem(number: digit)
             return true

@@ -330,7 +330,7 @@ final class LauncherRowState: ObservableObject {
 /// Routes a query. Prefixes force one source: `/` files, `@` contacts, `cal` or `today` agenda, `clip` history.
 /// Otherwise results merge: math and units first, then apps, contacts, and files once the query is long enough.
 final class LauncherModel: ObservableObject {
-    @Published var query: String = "" { didSet { if oldValue != query { showingACP = false; actionTarget = nil; showingAppMenu = false; selectedWidgetID = nil; refresh() } } }
+    @Published var query: String = "" { didSet { if oldValue != query { showingACP = false; actionTarget = nil; showingAppMenu = false; selectedWidgetID = nil; if !query.isEmpty { closeWidgetGallery() }; refresh() } } }
     private var flattenedRows: [ResultRow] = []
     @Published private var displayedSections: [ResultSection] = []
     var sections: [ResultSection] {
@@ -375,6 +375,14 @@ final class LauncherModel: ObservableObject {
     /// The widget card the owner moved to with ↑, which shows its ⌘-number shortcuts. While one is
     /// selected the results show no highlight, so only one thing looks selected.
     @Published var selectedWidgetID: String? { didSet { if oldValue != selectedWidgetID { publishSelection() } } }
+    /// The selection identity of the Get Started with Widgets row, which sits in the widget row's place.
+    static let widgetIntroID = "widget-intro"
+    /// The Add Widgets gallery, shown in place of the results.
+    @Published private(set) var showingWidgetGallery = false
+    /// Previews of the widgets not yet in the row, while the gallery is open.
+    @Published private(set) var galleryCards: [WidgetCard] = []
+    /// The highlighted preview in the gallery, by position.
+    @Published var gallerySelection = 0
     /// The launcher's own menu, opened from the Volant mark in the footer.
     @Published var showingAppMenu = false
     /// Opens a link in the default browser; fixtures and tests record it instead.
@@ -455,7 +463,14 @@ final class LauncherModel: ObservableObject {
             guard isPresented != oldValue else { return }
             prefixBranch = nil
             if !isPresented { clipboard.endSearchSession() }
-            if isPresented { widgets.start() } else { widgets.stop(); selectedWidgetID = nil }
+            if isPresented {
+                widgets.start()
+                if showsWidgetIntro { selectedWidgetID = Self.widgetIntroID }
+            } else {
+                closeWidgetGallery()
+                widgets.stop()
+                selectedWidgetID = nil
+            }
         }
     }
     private var agentSubscription: AnyCancellable?
@@ -2272,7 +2287,7 @@ final class LauncherModel: ObservableObject {
             else if command == .colorPicker { pickColor() }
             else if command == .camera { openCamera() }
             else if command == .welcome { dismiss(); onNote(.welcome); return }
-            else if command == .widgets { dismiss(); onNote(.widgetSettings); return }
+            else if command == .widgets { openWidgetGallery(); return }
             else if command == .newSnippet { openEntryForm(.snippet) }
             else if command == .newQuicklink { openEntryForm(.quicklink) }
             else { query = command.query }
@@ -2654,6 +2669,7 @@ final class LauncherModel: ObservableObject {
         catalog.load()
     }
     func openSettings() { dismiss(); onNote(.settings) }
+    func openWidgetSettings() { dismiss(); onNote(.widgetSettings) }
 
     /// The widget row's producer: it builds cards from the Focus and Break controllers, the notes store,
     /// the calendar and its own forecasts, only while the launcher is shown.
@@ -2663,13 +2679,87 @@ final class LauncherModel: ObservableObject {
             loadEvents: { [agenda] done in agenda.upcoming { outcome in if case .events(let events) = outcome { done(events) } else { done([]) } } },
             requestCalendar: { [agenda] done in agenda.requestAccess(completion: done) })
         controller.onChange = { [weak self] cards in self?.receiveWidgetCards(cards) }
+        controller.onGalleryChange = { [weak self] cards in
+            guard let self else { return }
+            if self.galleryCards != cards { self.galleryCards = cards }
+            self.gallerySelection = min(self.gallerySelection, max(0, cards.count - 1))
+        }
         controller.update(config.widgets)
         return controller
     }()
 
     /// Whether the widget row is on screen: home results with an empty query and no scope or form.
     var showsWidgetRow: Bool {
-        query.isEmpty && scope == nil && !widgetCards.isEmpty && entryForm == nil && wifiJoin == nil && worktreeRemoval == nil
+        query.isEmpty && scope == nil && !widgetCards.isEmpty && !showingWidgetGallery && entryForm == nil && wifiJoin == nil && worktreeRemoval == nil
+    }
+
+    /// Whether the home results start with Get Started with Widgets: before any widget is added, until
+    /// the owner dismisses it on this Mac.
+    var showsWidgetIntro: Bool {
+        query.isEmpty && scope == nil && config.widgets.offersIntro && !showingWidgetGallery && entryForm == nil && wifiJoin == nil && worktreeRemoval == nil
+    }
+
+    /// Hides Get Started with Widgets on this Mac for good; Manage Widgets still opens the gallery.
+    func dismissWidgetIntro() {
+        var next = config.widgets
+        next.introDismissed = true
+        if saveWidgets(next), selectedWidgetID == Self.widgetIntroID { selectedWidgetID = nil }
+    }
+
+    /// Shows the Add Widgets gallery in place of the results.
+    func openWidgetGallery() {
+        query = ""
+        selectedWidgetID = nil
+        gallerySelection = 0
+        showingWidgetGallery = true
+        widgets.setGallery(true)
+    }
+
+    /// Returns from the gallery to the home results.
+    func closeWidgetGallery() {
+        guard showingWidgetGallery else { return }
+        showingWidgetGallery = false
+        widgets.setGallery(false)
+        searchFocusRequest = UUID()
+    }
+
+    /// Adds a widget from the gallery at its preferred width or the largest that fits. Adding Next
+    /// Meeting asks for calendar access then, since the owner just chose it.
+    func addWidget(_ id: String) {
+        guard let kind = WidgetKind(rawValue: id), let next = config.widgets.adding(kind), saveWidgets(next) else { return }
+        if kind == .calendar { widgets.requestCalendarAccess() }
+    }
+
+    /// Takes a widget out of the row.
+    func removeWidget(_ id: String) {
+        _ = saveWidgets(config.widgets.removing(id))
+    }
+
+    /// Arrow keys in the gallery's three-column grid.
+    func moveGallerySelection(_ delta: Int) {
+        guard !galleryCards.isEmpty else { return }
+        gallerySelection = min(max(0, gallerySelection + delta), galleryCards.count - 1)
+    }
+
+    /// Return in the gallery adds the highlighted preview.
+    func addSelectedGalleryWidget() {
+        guard galleryCards.indices.contains(gallerySelection) else { return }
+        addWidget(galleryCards[gallerySelection].id)
+    }
+
+    /// Patches `widgets` against the settings this launcher holds, and retries once against the file's
+    /// latest settings when another window changed them first. Reports a failure in the footer.
+    @discardableResult
+    private func saveWidgets(_ next: WidgetPreferences) -> Bool {
+        do {
+            try Preferences.updateWidgets(next, expected: config.widgets, at: actionConfigURL)
+            config.widgets = next
+            return true
+        } catch {
+            actionFeedback = String(localized: "Couldn’t save widgets. Check config.json.", comment: "Launcher message when the widget row can't be saved")
+            if let latest = try? JSONDecoder().decode(Preferences.self, from: Data(contentsOf: actionConfigURL)) { config = latest }
+            return false
+        }
     }
 
     private func receiveWidgetCards(_ cards: [WidgetCard]) {
@@ -2679,20 +2769,27 @@ final class LauncherModel: ObservableObject {
 
     /// ↑ from the first result: moves to the widget row's first card. Returns false when the row isn't shown.
     func selectWidgetRow() -> Bool {
-        guard showsWidgetRow, selectedWidgetID == nil, selection == 0 || rows.isEmpty else { return false }
+        guard selectedWidgetID == nil, selection == 0 || rows.isEmpty else { return false }
+        if showsWidgetIntro {
+            selectedWidgetID = Self.widgetIntroID
+            return true
+        }
+        guard showsWidgetRow else { return false }
         selectedWidgetID = widgetCards.first?.id
         return selectedWidgetID != nil
     }
 
     /// ← and → between widget cards, stopping at the ends.
     func moveWidgetSelection(_ delta: Int) {
-        guard let selected = selectedWidgetID, let index = widgetCards.firstIndex(where: { $0.id == selected }) else { return }
+        guard let selected = selectedWidgetID, selected != Self.widgetIntroID,
+              let index = widgetCards.firstIndex(where: { $0.id == selected }) else { return }
         let next = min(max(0, index + delta), widgetCards.count - 1)
         selectedWidgetID = widgetCards[next].id
     }
 
     /// Opens a card (Return or a click) or one of its items (⌘-number or a click).
     func activateWidget(_ activation: WidgetActivation) {
+        if activation.cardID == Self.widgetIntroID { return openWidgetGallery() }
         guard let command = widgets.command(for: activation) else { return }
         perform(command)
     }

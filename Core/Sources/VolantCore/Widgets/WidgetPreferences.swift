@@ -46,13 +46,20 @@ public struct WidgetPreferences: Codable, Equatable, Sendable {
     public var placements: [WidgetPlacement]
     /// The Weather widget's place; empty uses the owner's location once they allow it.
     public var weatherPlace: String
+    /// The owner dismissed the launcher's Get Started with Widgets row on this Mac.
+    public var introDismissed: Bool
 
-    public init(placements: [WidgetPlacement] = [], weatherPlace: String = "") {
+    public init(placements: [WidgetPlacement] = [], weatherPlace: String = "", introDismissed: Bool = false) {
         self.placements = placements
         self.weatherPlace = weatherPlace
+        self.introDismissed = introDismissed
     }
 
-    private enum CodingKeys: String, CodingKey { case placements, weatherPlace }
+    private enum CodingKeys: String, CodingKey { case placements, weatherPlace, introDismissed }
+
+    /// Whether the launcher offers its Get Started with Widgets row: only before any widget is added,
+    /// until the owner dismisses it.
+    public var offersIntro: Bool { placements.isEmpty && !introDismissed }
 
     private struct RawPlacement: Decodable {
         var id: String?
@@ -72,6 +79,7 @@ public struct WidgetPreferences: Codable, Equatable, Sendable {
         placements = kept
         let place = (try? c.decodeIfPresent(String.self, forKey: .weatherPlace)) ?? ""
         weatherPlace = String(place.prefix(WeatherQuery.maximumPlaceLength))
+        introDismissed = (try? c.decodeIfPresent(Bool.self, forKey: .introDismissed)) ?? false
     }
 
     /// Whether the row already has this widget.

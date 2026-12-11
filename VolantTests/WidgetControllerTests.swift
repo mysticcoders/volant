@@ -183,4 +183,58 @@ final class WidgetControllerTests: XCTestCase {
         model.isPresented = false
         XCTAssertNil(model.selectedWidgetID)
     }
+
+    func testGalleryPreviewsOnlyWidgetsNotInTheRowAndAsksForNothing() {
+        var requests = 0
+        let controller = WidgetController(focus: focusController(), breaks: breakController(), notes: NotesStore(directory: root.appendingPathComponent("Notes")),
+                                          calendarStatus: { .notDetermined }, loadEvents: { $0([]) }, requestCalendar: { requests += 1; $0(false) },
+                                          locationStatus: { .notDetermined }, now: { [now] in now })
+        var previews: [[WidgetCard]] = []
+        controller.onGalleryChange = { previews.append($0) }
+        controller.update(WidgetPreferences(placements: [WidgetPlacement(id: "notes", width: .third)]))
+        controller.start()
+        XCTAssertTrue(previews.isEmpty)
+        controller.setGallery(true)
+        XCTAssertEqual(previews.last?.map(\.id), ["calendar", "weather", "focus"])
+        XCTAssertEqual(requests, 0)
+        controller.setGallery(false)
+        XCTAssertEqual(previews.last, [])
+    }
+
+    func testIntroLeadsTheHomeResultsUntilDismissedAndTheGalleryAddsWidgets() throws {
+        let configURL = root.appendingPathComponent("config.json")
+        try Data("{}".utf8).write(to: configURL)
+        let model = LauncherModel(index: AppIndex(entries: []),
+                                  clipboard: ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clips.sqlite"), encryptionKey: SymmetricKey(size: .bits256)),
+                                  notes: NotesStore(directory: root.appendingPathComponent("Notes")), config: Preferences(),
+                                  usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
+                                  focus: focusController(), breaks: breakController()) { _ in }
+        model.actionConfigURL = configURL
+        model.searchesSecondarySources = false
+        model.dismiss = {}
+        model.isPresented = true
+        XCTAssertTrue(model.showsWidgetIntro)
+        XCTAssertEqual(model.selectedWidgetID, LauncherModel.widgetIntroID)
+
+        model.activateWidget(WidgetActivation(cardID: LauncherModel.widgetIntroID, itemID: nil))
+        XCTAssertTrue(model.showingWidgetGallery)
+        XCTAssertFalse(model.showsWidgetIntro)
+        XCTAssertEqual(model.galleryCards.map(\.id), WidgetKind.allCases.map(\.rawValue))
+        model.moveGallerySelection(2)
+        model.addSelectedGalleryWidget()
+        XCTAssertEqual(model.widgetCards.map(\.id), ["focus"])
+        XCTAssertEqual(model.galleryCards.map(\.id), ["calendar", "weather", "notes"])
+        XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)).widgets.placements.map(\.id), ["focus"])
+        model.removeWidget("focus")
+        XCTAssertTrue(model.widgetCards.isEmpty)
+
+        model.query = "x"
+        XCTAssertFalse(model.showingWidgetGallery)
+        model.query = ""
+        XCTAssertTrue(model.selectWidgetRow())
+        model.dismissWidgetIntro()
+        XCTAssertNil(model.selectedWidgetID)
+        XCTAssertFalse(model.showsWidgetIntro)
+        XCTAssertTrue(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)).widgets.introDismissed)
+    }
 }

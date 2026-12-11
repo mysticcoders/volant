@@ -41105,6 +41105,95 @@
           }
         }
       }
+    },
+    "Put your next meeting and the weather above your results": {
+      "comment": "Welcome window: what typing widgets does",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra tu próxima reunión y el tiempo sobre tus resultados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeige dein nächstes Meeting und das Wetter über deinen Ergebnissen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Affichez votre prochaine réunion et la météo au-dessus de vos résultats"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra la prossima riunione e il meteo sopra i risultati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "次のミーティングと天気を結果の上に表示"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在结果上方显示下一个会议和天气"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostre sua próxima reunião e o clima acima dos resultados"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostre a próxima reunião e o tempo acima dos resultados"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "다음 회의와 날씨를 결과 위에 표시하세요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zet je volgende vergadering en het weer boven je resultaten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Umieść następne spotkanie i pogodę nad wynikami"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показывайте следующую встречу и погоду над результатами"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показуйте наступну зустріч і погоду над результатами"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sonraki toplantınızı ve hava durumunu sonuçların üstüne koyun"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
