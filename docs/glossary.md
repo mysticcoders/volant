@@ -36,6 +36,8 @@ These collide. Use the preferred term in new code and prose, and qualify the wor
 - **Quicklink**: a saved URL with an optional `{query}` slot.
 - **Snippet**: saved text with a keyword, copied (never pasted) with placeholders expanded.
 - **Clipboard history**: encrypted captures of copied text and images, under `clip`. Its key lives in this Mac's Keychain, so it is excluded from backups.
+- **Widget**: a card in the **widget row** above the home results, showing one source at a glance (next meeting, weather, a Focus timer). Built-in or provided by an extension, always as **template** data (list, stats, timer, forecast, status) that Volant draws. Its **width** is 3–12 of the row's 12 **units**, chosen by the owner. Not a macOS or iPhone WidgetKit widget; say **iPhone widget** for those. See docs/launcher-widgets.md.
+- **Widget placement**: one entry in the per-Mac `widgets` list: which widget, in what order, at what width.
 
 ## Notes
 

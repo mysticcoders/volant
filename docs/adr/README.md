@@ -39,3 +39,4 @@ The first records document decisions already in force when the practice started 
 | [0013](0013-mcp-over-stdio-bridge-and-unix-socket.md) | MCP over a stdio bridge and an app-group Unix socket | Accepted |
 | [0014](0014-releases-ship-through-one-script.md) | Releases ship through one script, approved by one merge | Accepted |
 | [0015](0015-speech-model-download-helper.md) | Two speech helpers: one downloads the Parakeet model, one runs it | Proposed |
+| [0016](0016-widgets-are-data-in-memory-only.md) | Widgets are template data, kept in memory only | Proposed |

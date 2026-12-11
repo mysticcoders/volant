@@ -41,6 +41,9 @@ struct LauncherView: View {
             if model.config.statusBar.sources.contains("ai-chat") {
                 ACPActivityStrip(conversations: model.conversations, open: model.selectConversation)
             }
+            if model.query.isEmpty && !model.widgetCards.isEmpty {
+                WidgetRowView(cards: model.widgetCards, selectedCardID: model.selectedWidgetID)
+            }
             if model.showingAppleShortcuts {
                 HStack {
                     Text("Apple Shortcuts").foregroundStyle(.secondary)

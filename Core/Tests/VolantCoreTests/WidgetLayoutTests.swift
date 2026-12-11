@@ -1,0 +1,74 @@
+import Foundation
+import Testing
+@testable import VolantCore
+
+@Suite struct WidgetLayoutTests {
+    @Test func rowFitsUpToTwelveUnitsAndFourWidgets() {
+        #expect(WidgetLayout.fits([.half, .quarter, .quarter]))
+        #expect(WidgetLayout.fits([.quarter, .quarter, .quarter, .quarter]))
+        #expect(!WidgetLayout.fits([.half, .half, .quarter]))
+        #expect(!WidgetLayout.fits([.quarter, .quarter, .quarter, .quarter, .quarter]))
+        #expect(WidgetLayout.fits([]))
+    }
+
+    @Test func resizeOffersOnlyWidthsThatKeepTheRowInOnePiece() {
+        let row: [WidgetWidth] = [.half, .quarter, .quarter]
+        #expect(WidgetLayout.allowedWidths(at: 0, in: row) == [.quarter, .third, .half])
+        #expect(WidgetLayout.allowedWidths(at: 1, in: row) == [.quarter])
+        #expect(WidgetLayout.allowedWidths(at: 0, in: [.third]) == WidgetWidth.allCases)
+        #expect(WidgetLayout.allowedWidths(at: 3, in: row).isEmpty)
+    }
+
+    @Test func newWidgetTakesItsPreferredWidthOrTheLargestThatFits() {
+        #expect(WidgetLayout.widthForNewWidget(preferring: .half, after: []) == .half)
+        #expect(WidgetLayout.widthForNewWidget(preferring: .half, after: [.twoThirds]) == .third)
+        #expect(WidgetLayout.widthForNewWidget(preferring: .quarter, after: [.full]) == nil)
+        #expect(WidgetLayout.widthForNewWidget(preferring: .quarter, after: [.quarter, .quarter, .quarter]) == .quarter)
+        #expect(WidgetLayout.widthForNewWidget(preferring: .quarter, after: [.quarter, .quarter, .quarter, .quarter]) == nil)
+    }
+
+    @Test func numberShortcutsFollowVisiblePositionAndSkipItemsThatDoNotOpen() {
+        let items = (1...5).map { WidgetListItem(id: "i\($0)", title: "Item \($0)", opens: $0 != 2) }
+        let card = WidgetCard(id: "notes", title: "Notes", symbol: "note.text", width: .half, content: .list(items))
+        #expect(card.visibleListItems.map(\.id) == ["i1", "i2", "i3"])
+        #expect(card.numberShortcuts == ["i1": 1, "i3": 3])
+    }
+
+    @Test func limitsTrimItemsTextAndFractions() throws {
+        let items = (0..<20).map { WidgetListItem(id: "i\($0)", title: String(repeating: "a", count: 200)) }
+        guard case .list(let kept) = try WidgetLimits.checked(.list(items)).get() else { Issue.record("not a list"); return }
+        #expect(kept.count == WidgetLimits.maximumItems)
+        #expect(kept[0].title.count == WidgetLimits.maximumTitleLength)
+        #expect(kept[0].title.hasSuffix("…"))
+
+        let stats = [WidgetStat(id: "a", title: "A", value: "1", fraction: 3), WidgetStat(id: "b", title: "B", value: "2", fraction: .nan),
+                     WidgetStat(id: "c", title: "C", value: "3", fraction: -1)]
+        guard case .stats(let clamped) = try WidgetLimits.checked(.stats(stats)).get() else { Issue.record("not stats"); return }
+        #expect(clamped.map(\.fraction) == [1, nil, 0])
+    }
+
+    @Test func limitsRefuseMissingOrDuplicateIdentities() {
+        let missing = [WidgetListItem(id: "", title: "Opens")]
+        #expect(throws: WidgetLimits.Problem.missingIdentifier(index: 0)) { try WidgetLimits.checked(.list(missing)).get() }
+        let display = [WidgetListItem(id: "", title: "Display only", opens: false)]
+        #expect(throws: Never.self) { try WidgetLimits.checked(.list(display)).get() }
+        let duplicate = [WidgetListItem(id: "x", title: "One"), WidgetListItem(id: "x", title: "Two")]
+        #expect(throws: WidgetLimits.Problem.duplicateIdentifier("x")) { try WidgetLimits.checked(.list(duplicate)).get() }
+        let long = [WidgetListItem(id: String(repeating: "x", count: 200), title: "Long")]
+        #expect(throws: WidgetLimits.Problem.identifierTooLong(index: 0)) { try WidgetLimits.checked(.list(long)).get() }
+    }
+
+    @Test func timerCountsDownHoldsWhenPausedAndNeverGoesNegative() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let timer = WidgetTimer(title: "Focus", endsAt: start.addingTimeInterval(1500), duration: 1500)
+        #expect(timer.seconds(at: start) == 1500)
+        #expect(timer.progress(at: start.addingTimeInterval(750)) == 0.5)
+        #expect(timer.seconds(at: start.addingTimeInterval(2000)) == 0)
+        var paused = timer
+        paused.pausedAt = start.addingTimeInterval(300)
+        #expect(paused.seconds(at: start.addingTimeInterval(900)) == 1200)
+        let stopwatch = WidgetTimer(title: "Break", startedAt: start)
+        #expect(stopwatch.seconds(at: start.addingTimeInterval(61)) == 61)
+        #expect(stopwatch.progress(at: start) == nil)
+    }
+}

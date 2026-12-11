@@ -12,7 +12,7 @@ also laid out right to left. Their images carry a -pseudo or -pseudo-rtl suffix.
 the default runs, and --build-only compiles the bundles on the host and stops before Tart. --demo renders
 only the README demo frames; tools/render-demo.sh turns them into website/public/images/volant-demo.webp.
 --video renders only the feature video frames (tools/marketing/video); tools/render-video.sh encodes them,
-and --scenes limits it to some scenes.
+and --scenes limits it to some scenes. --widgets renders only the launcher widget row (tools/widgets/render.swift).
 """
 import argparse
 import json
@@ -32,6 +32,7 @@ parser.add_argument("--layout-only", action="store_true", help="run only the --p
 parser.add_argument("--build-only", action="store_true", help="compile the fixture bundles on the host, then stop")
 parser.add_argument("--demo", action="store_true", help="render only the README demo frames (tools/marketing/demo.swift)")
 parser.add_argument("--video", action="store_true", help="render only the feature video frames (tools/marketing/video/render.swift)")
+parser.add_argument("--widgets", action="store_true", help="render only the launcher widget row fixture (tools/widgets/render.swift)")
 parser.add_argument("--scenes", default="", help="with --video, comma-separated scene numbers to render; 0 is the end card")
 args = parser.parse_args()
 layouts = (["pseudo"] if args.pseudo else []) + (["pseudo-rtl"] if args.rtl else [])
@@ -49,11 +50,14 @@ FIXTURES = [
     ("VolantSettingsPreview", "tools/settings/main.swift"),
     ("VolantWelcomePreview", "tools/welcome/main.swift"),
     ("VolantThemeFixture", "tools/themes/render.swift"),
+    ("VolantWidgetsFixture", "tools/widgets/render.swift"),
 ]
 if args.demo:
     FIXTURES = [("VolantDemo", "tools/marketing/demo.swift")]
 if args.video:
     FIXTURES = [("VolantVideo", "tools/marketing/video/render.swift")]
+if args.widgets:
+    FIXTURES = [("VolantWidgetsFixture", "tools/widgets/render.swift")]
 build = f'''
 set -euo pipefail
 source tools/core-module.sh
@@ -101,12 +105,14 @@ subprocess.run(["tar", "-cf", str(output / "bundles.tar"), "-C", str(output), "b
 
 # Each fixture runs in both appearances; images are collected whatever the exit code.
 video_arguments = "\"$work\"" + (f" scenes={args.scenes}" if args.scenes else "")
-runs = [("VolantDemo", "dark", "\"$work\"")] if args.demo else [("VolantVideo", "dark", video_arguments)] if args.video else [] if args.layout_only else [
+runs = [("VolantDemo", "dark", "\"$work\"")] if args.demo else [("VolantVideo", "dark", video_arguments)] if args.video else \
+    [("VolantWidgetsFixture", "both", "\"$work\"")] if args.widgets else [] if args.layout_only else [
     ("VolantLauncherFixture", "light", "\"$work\""), ("VolantLauncherFixture", "dark", "\"$work\" dark"),
     ("VolantActionsFixture", "light", "\"$work\""), ("VolantActionsFixture", "dark", "\"$work\" dark"),
     ("VolantSettingsPreview", "both", "--render"),
     ("VolantWelcomePreview", "both", "\"$work\""),
     ("VolantThemeFixture", "all", "\"$work\""),
+    ("VolantWidgetsFixture", "both", "\"$work\""),
 ]
 # A layout run passes `language=<layout>`, which limits the Actions fixture to scenarios that compare
 # no English text and names the images, and the launch arguments that pick en-XA and the direction.
