@@ -1,0 +1,194 @@
+import Foundation
+
+/// A widget's width in units of the launcher's 12-unit widget row. The owner picks it; a widget never does.
+public enum WidgetWidth: Int, Codable, CaseIterable, Comparable, Sendable {
+    case quarter = 3
+    case third = 4
+    case half = 6
+    case twoThirds = 8
+    case threeQuarters = 9
+    case full = 12
+
+    public static func < (lhs: WidgetWidth, rhs: WidgetWidth) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    /// The most items a card of this width shows on one page. Narrow cards drop trailing items,
+    /// so producers order items by importance.
+    public var visibleItems: Int {
+        switch self {
+        case .quarter: 2
+        case .third: 2
+        case .half: 3
+        case .twoThirds, .threeQuarters: 4
+        case .full: 6
+        }
+    }
+}
+
+/// One line in a list widget: a meeting, a note, a server.
+public struct WidgetListItem: Equatable, Sendable, Identifiable {
+    public var id: String
+    public var title: String
+    public var subtitle: String?
+    /// An SF Symbol name for built-in widgets. Extension widgets never name symbols or files.
+    public var symbol: String?
+    /// Short trailing text such as "in 12 min" or ":3000".
+    public var accessory: String?
+    /// Whether the item can be opened, so it takes a number shortcut when its card is selected.
+    public var opens: Bool
+
+    public init(id: String, title: String, subtitle: String? = nil, symbol: String? = nil, accessory: String? = nil, opens: Bool = true) {
+        self.id = id
+        self.title = title
+        self.subtitle = subtitle
+        self.symbol = symbol
+        self.accessory = accessory
+        self.opens = opens
+    }
+}
+
+/// One figure in a stats widget, optionally drawn as a ring when it has a fraction.
+public struct WidgetStat: Equatable, Sendable, Identifiable {
+    public var id: String
+    public var title: String
+    public var value: String
+    /// 0...1 for a ring; nil draws the value alone.
+    public var fraction: Double?
+    /// The reading is old, such as the last value before a failed refresh.
+    public var isStale: Bool
+
+    public init(id: String, title: String, value: String, fraction: Double? = nil, isStale: Bool = false) {
+        self.id = id
+        self.title = title
+        self.value = value
+        self.fraction = fraction
+        self.isStale = isStale
+    }
+}
+
+/// A countdown or a stopwatch. The view ticks it every second, so producers update it only when its state changes.
+public struct WidgetTimer: Equatable, Sendable {
+    public var title: String
+    public var subtitle: String?
+    /// The end of a countdown.
+    public var endsAt: Date?
+    /// The start of a stopwatch, used when `endsAt` is nil.
+    public var startedAt: Date?
+    /// The countdown's full length, which draws a progress bar.
+    public var duration: TimeInterval?
+    /// When the timer was paused; the display holds at that instant.
+    public var pausedAt: Date?
+
+    public init(title: String, subtitle: String? = nil, endsAt: Date? = nil, startedAt: Date? = nil, duration: TimeInterval? = nil, pausedAt: Date? = nil) {
+        self.title = title
+        self.subtitle = subtitle
+        self.endsAt = endsAt
+        self.startedAt = startedAt
+        self.duration = duration
+        self.pausedAt = pausedAt
+    }
+
+    /// Seconds left on a countdown, or seconds elapsed on a stopwatch, at `now`, never negative.
+    public func seconds(at now: Date) -> TimeInterval {
+        let instant = pausedAt.map { min($0, now) } ?? now
+        if let endsAt { return max(0, endsAt.timeIntervalSince(instant)) }
+        if let startedAt { return max(0, instant.timeIntervalSince(startedAt)) }
+        return 0
+    }
+
+    /// How much of a countdown has passed, 0...1, or nil when it has no duration.
+    public func progress(at now: Date) -> Double? {
+        guard let duration, duration > 0, endsAt != nil else { return nil }
+        return min(1, max(0, 1 - seconds(at: now) / duration))
+    }
+}
+
+/// A forecast summary. Only built-in widgets use it, since WeatherKit's attribution rules travel with it.
+public struct WidgetForecast: Equatable, Sendable {
+    public var place: String
+    public var temperature: String
+    public var condition: String?
+    public var symbol: String?
+    public var range: String?
+    /// Hourly temperatures for a sparkline, oldest first.
+    public var hourly: [Double]
+    /// The Apple Weather marks and data-sources link WeatherKit's terms require wherever its data shows.
+    public var markLight: Data?
+    public var markDark: Data?
+    public var legalURL: String?
+
+    public init(place: String, temperature: String, condition: String? = nil, symbol: String? = nil, range: String? = nil, hourly: [Double] = [],
+                markLight: Data? = nil, markDark: Data? = nil, legalURL: String? = nil) {
+        self.place = place
+        self.temperature = temperature
+        self.condition = condition
+        self.symbol = symbol
+        self.range = range
+        self.hourly = hourly
+        self.markLight = markLight
+        self.markDark = markDark
+        self.legalURL = legalURL
+    }
+}
+
+/// What a card shows. Every template is data; no producer draws its own view.
+public enum WidgetContent: Equatable, Sendable {
+    case list([WidgetListItem])
+    case stats([WidgetStat])
+    case timer(WidgetTimer)
+    case forecast(WidgetForecast)
+    /// One line of state with no items, such as "No meetings today".
+    case status(title: String, subtitle: String?)
+}
+
+/// One card in the widget row, ready to draw.
+public struct WidgetCard: Equatable, Sendable, Identifiable {
+    /// The placement's identity, such as `calendar` or `extension:<id>/<widget>`.
+    public var id: String
+    public var title: String
+    /// An SF Symbol for built-in widgets; extension widgets show their manifest icon instead.
+    public var symbol: String
+    public var width: WidgetWidth
+    public var content: WidgetContent
+    /// Shown when the content has no items and the card is not loading.
+    public var emptyTitle: String?
+    public var emptySubtitle: String?
+    /// Still waiting for the first content since the launcher was summoned.
+    public var isLoading: Bool
+
+    public init(id: String, title: String, symbol: String, width: WidgetWidth, content: WidgetContent,
+                emptyTitle: String? = nil, emptySubtitle: String? = nil, isLoading: Bool = false) {
+        self.id = id
+        self.title = title
+        self.symbol = symbol
+        self.width = width
+        self.content = content
+        self.emptyTitle = emptyTitle
+        self.emptySubtitle = emptySubtitle
+        self.isLoading = isLoading
+    }
+
+    /// Whether the content has nothing to show.
+    public var isEmpty: Bool {
+        switch content {
+        case .list(let items): items.isEmpty
+        case .stats(let stats): stats.isEmpty
+        case .timer, .forecast, .status: false
+        }
+    }
+
+    /// The items a card of its width shows, in order.
+    public var visibleListItems: [WidgetListItem] {
+        guard case .list(let items) = content else { return [] }
+        return Array(items.prefix(width.visibleItems))
+    }
+
+    /// The ⌘1–⌘9 shortcut for each visible item that opens, by position. Items that don't open keep
+    /// their place but get no number, so the numbers match what the owner sees.
+    public var numberShortcuts: [String: Int] {
+        var shortcuts: [String: Int] = [:]
+        for (index, item) in visibleListItems.enumerated() where item.opens && index < 9 {
+            shortcuts[item.id] = index + 1
+        }
+        return shortcuts
+    }
+}

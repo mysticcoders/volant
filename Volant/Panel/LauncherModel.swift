@@ -368,6 +368,11 @@ final class LauncherModel: ObservableObject {
         if rowState.selectedID != id { rowState.selectedID = id }
     }
     @Published var actionTarget: ResultRow?
+    /// Cards for the widget row above the home results. Empty until the widget registry fills it
+    /// (docs/launcher-widgets.md); an empty list draws no row.
+    @Published var widgetCards: [WidgetCard] = []
+    /// The widget card the owner moved to with ↑, which shows its ⌘-number shortcuts.
+    @Published var selectedWidgetID: String?
     /// The launcher's own menu, opened from the Volant mark in the footer.
     @Published var showingAppMenu = false
     /// Opens a link in the default browser; fixtures and tests record it instead.

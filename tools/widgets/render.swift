@@ -1,0 +1,115 @@
+import AppKit
+import CryptoKit
+import SwiftUI
+import VolantCore
+
+/// Renders the launcher's widget row (docs/launcher-widgets.md) above the real home results, in light
+/// and dark, with fictional cards: the proposed default row, the same row with a card selected and its
+/// number shortcuts showing, a second layout, and the loading, empty and status states. Every card is
+/// fixture data handed to the shipping views; nothing here reads a calendar, forecast or note.
+/// Images go to /tmp/volant-widgets-<scenario>-<mode>.png.
+setbuf(stdout, nil)
+let app = NSApplication.shared
+let root = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : NSTemporaryDirectory())
+    .appendingPathComponent("volant-widgets-" + UUID().uuidString)
+try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+let clipboard = ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clipboard.sqlite"), encryptionKey: SymmetricKey(size: .bits256))
+let usage = UsageStore(url: root.appendingPathComponent("usage.sqlite"))
+let notesDirectory = root.appendingPathComponent("Notes")
+try FileManager.default.createDirectory(at: notesDirectory, withIntermediateDirectories: true)
+let notes = NotesStore(directory: notesDirectory)
+let model = LauncherModel(index: AppIndex(), clipboard: clipboard, notes: notes, config: Preferences(), usage: usage) { _ in }
+model.searchesSecondarySources = false
+
+let host = NSHostingView(rootView: ThemedRoot { ThemedLauncher(model: model) })
+let window = NSWindow(contentRect: NSRect(origin: .zero, size: LauncherPanel.size), styleMask: [.borderless], backing: .buffered, defer: false)
+window.contentView = host
+window.makeKeyAndOrderFront(nil)
+
+typealias WindowImage = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+let windowImage = dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage").map { unsafeBitCast($0, to: WindowImage.self) }
+
+/// Captures the window through the window server, so the launcher's material composites as on screen,
+/// falling back to an offscreen render and saying so.
+func captureWindow(_ name: String) throws {
+    window.orderFrontRegardless()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+    let url = URL(fileURLWithPath: "/tmp/volant-widgets-\(name).png")
+    if let windowImage, let image = windowImage(.null, 1 << 3, UInt32(window.windowNumber), 1 | 8)?.takeRetainedValue() {
+        try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!.write(to: url)
+    } else {
+        print("Window-server capture unavailable for \(name); using an offscreen render")
+        host.layoutSubtreeIfNeeded()
+        let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        try bitmap.representation(using: .png, properties: [:])!.write(to: url)
+    }
+}
+
+let now = Date()
+let calendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([
+    WidgetListItem(id: "e1", title: "Design review", subtitle: "10:30 – 11:00", symbol: "video", accessory: "in 12 min"),
+    WidgetListItem(id: "e2", title: "Lunch with Priya", subtitle: "12:30", symbol: "fork.knife", accessory: "12:30"),
+    WidgetListItem(id: "e3", title: "Release planning", subtitle: "3:00 – 3:45", symbol: "video", accessory: "3:00"),
+]))
+let weather = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter, content: .forecast(WidgetForecast(
+    place: "Harbor City", temperature: "64°", condition: "Partly Cloudy", symbol: "cloud.sun.fill", range: "H 68° L 55°",
+    hourly: [58, 59, 61, 63, 64, 66, 68, 67, 65, 62], legalURL: "https://weatherkit.apple.com/legal-attribution.html")))
+let focus = WidgetCard(id: "focus", title: "Focus", symbol: "scope", width: .quarter, content: .timer(WidgetTimer(
+    title: "Deep work", subtitle: "Slack and Mail hidden", endsAt: now.addingTimeInterval(24 * 60 + 13), duration: 50 * 60)))
+
+let recentNotes = WidgetCard(id: "notes", title: "Recent Notes", symbol: "note.text", width: .third, content: .list([
+    WidgetListItem(id: "n1", title: "Trip checklist", symbol: "doc.text", accessory: "2m"),
+    WidgetListItem(id: "n2", title: "Standup", symbol: "doc.text", accessory: "1h"),
+]))
+let servers = WidgetCard(id: "servers", title: "Servers", symbol: "server.rack", width: .third, content: .list([
+    WidgetListItem(id: "s1", title: "orbit-web", subtitle: "node", symbol: "globe", accessory: ":3000"),
+    WidgetListItem(id: "s2", title: "atlas-api", subtitle: "python", symbol: "globe", accessory: ":8080"),
+]))
+let breaks = WidgetCard(id: "breaks", title: "Breaks", symbol: "cup.and.saucer", width: .third, content: .timer(WidgetTimer(
+    title: "Next break", subtitle: "Every 50 min", endsAt: now.addingTimeInterval(18 * 60 + 40), duration: 50 * 60)))
+
+let loadingCalendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([]), isLoading: true)
+let locationOff = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter,
+                             content: .status(title: "Set a place", subtitle: "Choose a city in Configure Widget"))
+let buildStatus = WidgetCard(id: "extension:fixture/build", title: "Build Status", symbol: "puzzlepiece.extension", width: .quarter, content: .stats([
+    WidgetStat(id: "passing", title: "Passing", value: "12/14", fraction: 12.0 / 14.0),
+]))
+let noMeetings = WidgetCard(id: "calendar-empty", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([]),
+                            emptyTitle: "No more meetings today", emptySubtitle: "Tomorrow starts with Standup at 9:30")
+
+let scenarios: [(String, [WidgetCard], String?)] = [
+    ("home", [calendar, weather, focus], nil),
+    ("selected", [calendar, weather, focus], "calendar"),
+    ("developer", [recentNotes, servers, breaks], nil),
+    ("states", [loadingCalendar, locationOff, buildStatus], nil),
+    ("empty", [noMeetings, weather, focus], nil),
+]
+
+model.query = "a"
+RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+model.query = ""
+let warmUp = Date().addingTimeInterval(8)
+while model.selectedRow == nil && Date() < warmUp { RunLoop.main.run(until: Date().addingTimeInterval(0.2)) }
+precondition(model.selectedRow != nil, "the home results never loaded")
+
+for mode in ["light", "dark"] {
+    MainActor.assumeIsolated { ThemeStore.shared.apply(Appearance(theme: mode == "dark" ? .dark : .light, colorTheme: ColorTheme.systemID)) }
+    window.appearance = NSApp.appearance
+    for (name, cards, selected) in scenarios {
+        model.query = ""
+        model.selection = 0
+        model.widgetCards = cards
+        model.selectedWidgetID = selected
+        precondition(WidgetLayout.fits(cards.map(\.width)), "\(name): the cards overflow the row")
+        try captureWindow("\(name)-\(mode)")
+        print("Rendered \(name)-\(mode)")
+    }
+    model.widgetCards = [calendar, weather, focus]
+    model.query = "saf"
+    RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+    try captureWindow("typing-\(mode)")
+    print("Rendered typing-\(mode)")
+}
+print("PASS: rendered \(scenarios.count + 1) widget scenarios in light and dark")
+exit(0)

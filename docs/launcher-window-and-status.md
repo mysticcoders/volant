@@ -62,6 +62,9 @@ Next concrete backlog:
 
 Calendar and Home Assistant status providers are not implemented by this change.
 
+The registry is now planned as the launcher's widget row: see [launcher widgets](launcher-widgets.md),
+whose phase 1 moves these sources into widgets.
+
 ## Installed verification
 
 The owner confirmed physical summon, top-grip dragging and focus-loss dismissal
