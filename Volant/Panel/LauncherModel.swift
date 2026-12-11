@@ -374,7 +374,9 @@ final class LauncherModel: ObservableObject {
     @Published var widgetCards: [WidgetCard] = []
     /// The widget card the owner moved to with ↑, which shows its ⌘-number shortcuts. While one is
     /// selected the results show no highlight, so only one thing looks selected.
-    @Published var selectedWidgetID: String? { didSet { if oldValue != selectedWidgetID { publishSelection() } } }
+    @Published var selectedWidgetID: String? { didSet { if oldValue != selectedWidgetID { widgetActionsOpen = false; publishSelection() } } }
+    /// The selected widget's Actions menu (⌘K).
+    @Published var widgetActionsOpen = false
     /// The selection identity of the Get Started with Widgets row, which sits in the widget row's place.
     static let widgetIntroID = "widget-intro"
     /// The Add Widgets gallery, shown in place of the results.
@@ -2818,6 +2820,53 @@ final class LauncherModel: ObservableObject {
         if activation.cardID == Self.widgetIntroID { return openWidgetGallery() }
         guard let command = widgets.command(for: activation) else { return }
         perform(command)
+    }
+
+    /// ⌘K on a selected widget: opens or closes its Actions menu. Get Started with Widgets has none.
+    func toggleWidgetActions() {
+        guard let selected = selectedWidgetID, selected != Self.widgetIntroID, widgetCards.contains(where: { $0.id == selected }) else { return }
+        widgetActionsOpen.toggle()
+    }
+
+    /// The selected widget's Actions, from the card and the row as they stand: open, what its items
+    /// let the owner copy, moves and sizes that fit, then Configure and Remove.
+    func widgetMenu(for cardID: String) -> [WidgetMenuAction] {
+        let placements = config.widgets.placements
+        guard let index = placements.firstIndex(where: { $0.id == cardID }) else { return [] }
+        let width = placements[index].width
+        let allowed = WidgetLayout.allowedWidths(at: index, in: placements.map(\.width))
+        var menu: [WidgetMenuAction] = [.open]
+        menu += widgets.copies(for: cardID).map { WidgetMenuAction.copy(itemID: $0.itemID, item: $0.item, text: $0.text, link: $0.link) }
+        if index > 0 { menu.append(.moveLeft) }
+        if index < placements.count - 1 { menu.append(.moveRight) }
+        if let smaller = allowed.filter({ $0 < width }).max() { menu.append(.resize(smaller, larger: false)) }
+        if let larger = allowed.filter({ $0 > width }).min() { menu.append(.resize(larger, larger: true)) }
+        return menu + [.configure, .remove]
+    }
+
+    /// Runs one widget action, refusing it if the menu no longer offers it for that card.
+    func performWidgetAction(_ action: WidgetMenuAction, cardID: String) {
+        guard widgetMenu(for: cardID).contains(action) else { widgetActionsOpen = false; return }
+        widgetActionsOpen = false
+        switch action {
+        case .open:
+            activateWidget(WidgetActivation(cardID: cardID, itemID: nil))
+        case .copy(_, _, let text, let link):
+            copyText(text)
+            actionFeedback = link ? String(localized: "Link copied.", comment: "Launcher feedback after copying a meeting's join link")
+                                  : String(localized: "URL copied.")
+        case .moveLeft:
+            if let next = config.widgets.moving(cardID, by: -1) { saveWidgets(next) }
+        case .moveRight:
+            if let next = config.widgets.moving(cardID, by: 1) { saveWidgets(next) }
+        case .resize(let width, _):
+            if let next = config.widgets.resizing(cardID, to: width) { saveWidgets(next) }
+        case .configure:
+            openWidgetSettings()
+        case .remove:
+            selectedWidgetID = nil
+            removeWidget(cardID)
+        }
     }
 
     /// ⌘1–⌘9 on the selected card: opens the item showing that number. Returns false when nothing has it.

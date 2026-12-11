@@ -65,7 +65,9 @@ Built so far: **Servers** (the owner's listening dev servers and apps, never mac
 
 Also built: **AI Chat** (running conversations, the ones waiting for a permission first and marked "Needs you"; an item opens that conversation, found again by identity, and Return opens AI Chat) and **Herdr** (agent panes, waiting ones first, colored orange, working green; an item focuses its pane through `AgentsModel.focus`, which the agent helper revalidates). The Herdr widget connects to Herdr while the launcher is shown, as the footer status does, and the launcher's hide disconnects it; the unit-test host never connects. Their Status Bar options stay as they are.
 
-Still to come: ⌘K actions on a selected widget, stale Worktrees, AI Chat activity, and possibly Now Playing. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
+**Widget Actions (⌘K)** on a selected widget, inside the panel like the results' Actions and searchable: Open Widget (Return), Copy Join Link for meetings with a link and Copy URL for servers, Move Left and Right, Make Smaller and Larger (only widths that fit the row), Configure Widgets… (Settings › Widgets) and Remove Widget. Every entry is rebuilt from the card and the row when chosen, and one the menu no longer offers is refused. The footer shows Actions ⌘K while a widget is selected, and Escape closes the menu before leaving the widget. Get Started with Widgets has no Actions.
+
+Still to come: possibly Now Playing, which needs the owner's decision. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
 
 ### Phase 3: extension widgets
 
