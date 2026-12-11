@@ -6,6 +6,7 @@ import VolantCore
 
 enum LauncherAction {
     case settings
+    case widgetSettings
     case extensionSettings
     case ai, aiSettings
     case reloadConfig
@@ -329,7 +330,7 @@ final class LauncherRowState: ObservableObject {
 /// Routes a query. Prefixes force one source: `/` files, `@` contacts, `cal` or `today` agenda, `clip` history.
 /// Otherwise results merge: math and units first, then apps, contacts, and files once the query is long enough.
 final class LauncherModel: ObservableObject {
-    @Published var query: String = "" { didSet { if oldValue != query { showingACP = false; actionTarget = nil; showingAppMenu = false; refresh() } } }
+    @Published var query: String = "" { didSet { if oldValue != query { showingACP = false; actionTarget = nil; showingAppMenu = false; selectedWidgetID = nil; refresh() } } }
     private var flattenedRows: [ResultRow] = []
     @Published private var displayedSections: [ResultSection] = []
     var sections: [ResultSection] {
@@ -364,15 +365,16 @@ final class LauncherModel: ObservableObject {
     @Published var selection: Int = 0 { didSet { if oldValue != selection { actionTarget = nil; publishSelection() } } }
 
     private func publishSelection() {
-        let id = selectedRow?.id
+        let id = selectedWidgetID == nil ? selectedRow?.id : nil
         if rowState.selectedID != id { rowState.selectedID = id }
     }
     @Published var actionTarget: ResultRow?
-    /// Cards for the widget row above the home results. Empty until the widget registry fills it
-    /// (docs/launcher-widgets.md); an empty list draws no row.
+    /// Cards for the widget row above the home results (docs/launcher-widgets.md), kept current by
+    /// `widgets` while the launcher is shown; an empty list draws no row.
     @Published var widgetCards: [WidgetCard] = []
-    /// The widget card the owner moved to with ↑, which shows its ⌘-number shortcuts.
-    @Published var selectedWidgetID: String?
+    /// The widget card the owner moved to with ↑, which shows its ⌘-number shortcuts. While one is
+    /// selected the results show no highlight, so only one thing looks selected.
+    @Published var selectedWidgetID: String? { didSet { if oldValue != selectedWidgetID { publishSelection() } } }
     /// The launcher's own menu, opened from the Volant mark in the footer.
     @Published var showingAppMenu = false
     /// Opens a link in the default browser; fixtures and tests record it instead.
@@ -453,6 +455,7 @@ final class LauncherModel: ObservableObject {
             guard isPresented != oldValue else { return }
             prefixBranch = nil
             if !isPresented { clipboard.endSearchSession() }
+            if isPresented { widgets.start() } else { widgets.stop(); selectedWidgetID = nil }
         }
     }
     private var agentSubscription: AnyCancellable?
@@ -617,7 +620,7 @@ final class LauncherModel: ObservableObject {
     static let defaultSearchPlaceholder = String(localized: "Search for apps, files, contacts, or calculate…", comment: "Launcher search field placeholder")
     static let emojiSearchPlaceholder = String(localized: "Search emoji…", comment: "Launcher search field placeholder while searching emoji")
     let usage: UsageStore
-    var config: Preferences { didSet { promotedHarness = config.promotedHarness; extensions.invalidateCatalog(); useFSearch() } }
+    var config: Preferences { didSet { promotedHarness = config.promotedHarness; extensions.invalidateCatalog(); useFSearch(); widgets.update(config.widgets) } }
     /// Points file search at fsearch while Use fsearch is on; Spotlight otherwise.
     private func useFSearch() { files.fsearch = config.fileSearchUsesFSearch ? fsearchClient : nil }
     var fsearchClient = FSearchClient.shared
@@ -2269,6 +2272,7 @@ final class LauncherModel: ObservableObject {
             else if command == .colorPicker { pickColor() }
             else if command == .camera { openCamera() }
             else if command == .welcome { dismiss(); onNote(.welcome); return }
+            else if command == .widgets { dismiss(); onNote(.widgetSettings); return }
             else if command == .newSnippet { openEntryForm(.snippet) }
             else if command == .newQuicklink { openEntryForm(.quicklink) }
             else { query = command.query }
@@ -2650,6 +2654,84 @@ final class LauncherModel: ObservableObject {
         catalog.load()
     }
     func openSettings() { dismiss(); onNote(.settings) }
+
+    /// The widget row's producer: it builds cards from the Focus and Break controllers, the notes store,
+    /// the calendar and its own forecasts, only while the launcher is shown.
+    lazy var widgets: WidgetController = {
+        let controller = WidgetController(
+            focus: focus, breaks: breaks, notes: notes,
+            loadEvents: { [agenda] done in agenda.upcoming { outcome in if case .events(let events) = outcome { done(events) } else { done([]) } } },
+            requestCalendar: { [agenda] done in agenda.requestAccess(completion: done) })
+        controller.onChange = { [weak self] cards in self?.receiveWidgetCards(cards) }
+        controller.update(config.widgets)
+        return controller
+    }()
+
+    /// Whether the widget row is on screen: home results with an empty query and no scope or form.
+    var showsWidgetRow: Bool {
+        query.isEmpty && scope == nil && !widgetCards.isEmpty && entryForm == nil && wifiJoin == nil && worktreeRemoval == nil
+    }
+
+    private func receiveWidgetCards(_ cards: [WidgetCard]) {
+        if widgetCards != cards { widgetCards = cards }
+        if let selected = selectedWidgetID, !cards.contains(where: { $0.id == selected }) { selectedWidgetID = nil }
+    }
+
+    /// ↑ from the first result: moves to the widget row's first card. Returns false when the row isn't shown.
+    func selectWidgetRow() -> Bool {
+        guard showsWidgetRow, selectedWidgetID == nil, selection == 0 || rows.isEmpty else { return false }
+        selectedWidgetID = widgetCards.first?.id
+        return selectedWidgetID != nil
+    }
+
+    /// ← and → between widget cards, stopping at the ends.
+    func moveWidgetSelection(_ delta: Int) {
+        guard let selected = selectedWidgetID, let index = widgetCards.firstIndex(where: { $0.id == selected }) else { return }
+        let next = min(max(0, index + delta), widgetCards.count - 1)
+        selectedWidgetID = widgetCards[next].id
+    }
+
+    /// Opens a card (Return or a click) or one of its items (⌘-number or a click).
+    func activateWidget(_ activation: WidgetActivation) {
+        guard let command = widgets.command(for: activation) else { return }
+        perform(command)
+    }
+
+    /// ⌘1–⌘9 on the selected card: opens the item showing that number. Returns false when nothing has it.
+    func activateWidgetItem(number: Int) -> Bool {
+        guard let selected = selectedWidgetID, let card = widgetCards.first(where: { $0.id == selected }),
+              let item = card.numberShortcuts.first(where: { $0.value == number })?.key else { return false }
+        activateWidget(WidgetActivation(cardID: selected, itemID: item))
+        return true
+    }
+
+    private func perform(_ command: WidgetCommand) {
+        selectedWidgetID = nil
+        switch command {
+        case .query(let text):
+            query = text
+            searchFocusRequest = UUID()
+        case .openEvent(let event):
+            dismiss()
+            CalendarAgenda.open(event)
+        case .openCalendar:
+            dismiss()
+            Task { @MainActor in try? await DefaultHandler.openCalendar(workspace: NSWorkspace.shared) }
+        case .requestCalendarAccess:
+            widgets.requestCalendarAccess()
+        case .openCalendarPrivacy:
+            dismiss()
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars") { openURL(url) }
+        case .useLocation:
+            widgets.useLocation()
+        case .openNote(let id):
+            dismiss()
+            onNote(.open(id))
+        case .openSettings:
+            dismiss()
+            onNote(.widgetSettings)
+        }
+    }
     func openAISettings() { dismiss(); onNote(.aiSettings) }
 
     func toggleActions() {

@@ -1,0 +1,208 @@
+import CoreLocation
+import EventKit
+import Foundation
+import VolantCore
+
+/// What opening a widget or one of its items does. The launcher model carries it out.
+enum WidgetCommand: Equatable {
+    /// Types a query into the launcher, such as `focus` or `weather in Lisbon`.
+    case query(String)
+    case openEvent(EventEntry)
+    case openCalendar
+    case requestCalendarAccess
+    case openCalendarPrivacy
+    case useLocation
+    case openNote(String)
+    case openSettings
+}
+
+/// A card and what each part of it opens: `primary` for the card, `items` by item identity.
+struct BuiltWidget: Equatable {
+    var card: WidgetCard
+    var primary: WidgetCommand?
+    var items: [String: WidgetCommand] = [:]
+}
+
+/// Whether the calendar can be read, and what it held when it last was.
+enum WidgetCalendarState: Equatable {
+    case loading
+    case notDetermined
+    case denied
+    case events([EventEntry])
+}
+
+/// Builds the built-in widgets' cards from state Volant already holds. Pure: the clock, calendar and
+/// inputs come in, so tests drive every state without EventKit, WeatherKit or a running session.
+enum WidgetCards {
+    static let calendarTitle = String(localized: "Next Meeting", comment: "Launcher widget title: the owner's upcoming calendar events")
+    static let weatherTitle = String(localized: "Weather", comment: "Launcher widget title: the forecast for the owner's place")
+    static let focusTitle = String(localized: "Focus", comment: "Launcher widget title while a Focus session runs, or when nothing runs")
+    static let breaksTitle = String(localized: "Breaks", comment: "Launcher widget title while counting to the next break or during one")
+    static let notesTitle = String(localized: "Recent Notes", comment: "Launcher widget title: the notes edited most recently")
+
+    /// The widget's name, as Manage Widgets lists it.
+    static func title(_ kind: WidgetKind) -> String {
+        switch kind {
+        case .calendar: calendarTitle
+        case .weather: weatherTitle
+        case .focus: String(localized: "Focus and Breaks", comment: "Manage Widgets: the widget showing a running Focus session or the next break")
+        case .notes: notesTitle
+        }
+    }
+
+    /// Today's meetings still to come, soonest first, with how soon the next one starts.
+    static func calendar(_ state: WidgetCalendarState, width: WidgetWidth, now: Date, calendar: Calendar = .current) -> BuiltWidget {
+        let id = WidgetKind.calendar.rawValue, symbol = WidgetKind.calendar.symbol
+        switch state {
+        case .loading:
+            return BuiltWidget(card: WidgetCard(id: id, title: calendarTitle, symbol: symbol, width: width, content: .list([]), isLoading: true), primary: .openCalendar)
+        case .notDetermined:
+            return BuiltWidget(card: WidgetCard(id: id, title: calendarTitle, symbol: symbol, width: width, content: .status(
+                title: String(localized: "Allow Calendar Access", comment: "Next Meeting widget before the owner has answered Volant's calendar access request"),
+                subtitle: String(localized: "Press Return to show your next meetings here.", comment: "Next Meeting widget: how to grant calendar access"))),
+                               primary: .requestCalendarAccess)
+        case .denied:
+            return BuiltWidget(card: WidgetCard(id: id, title: calendarTitle, symbol: symbol, width: width, content: .status(
+                title: String(localized: "Calendar Access Is Off", comment: "Next Meeting widget when the owner declined calendar access"),
+                subtitle: String(localized: "Allow Volant in System Settings › Privacy & Security › Calendars.", comment: "Next Meeting widget: where to turn calendar access back on"))),
+                               primary: .openCalendarPrivacy)
+        case .events(let events):
+            let today = events.filter { !$0.isAllDay && $0.end > now && ($0.start <= now || calendar.isDate($0.start, inSameDayAs: now)) }
+            var items: [String: WidgetCommand] = [:]
+            let rows = today.prefix(WidgetLimits.maximumItems).map { event -> WidgetListItem in
+                items[event.id] = .openEvent(event)
+                return WidgetListItem(id: event.id, title: event.title, subtitle: timeRange(event),
+                                      symbol: event.joinURL == nil ? "calendar" : "video", accessory: soon(event, now: now))
+            }
+            var card = WidgetCard(id: id, title: calendarTitle, symbol: symbol, width: width, content: .list(Array(rows)))
+            if rows.isEmpty {
+                card.emptyTitle = String(localized: "No More Meetings Today", comment: "Next Meeting widget when today has no events left")
+                if let next = events.first(where: { !$0.isAllDay && !calendar.isDate($0.start, inSameDayAs: now) && $0.start > now }) {
+                    let time = next.start.formatted(date: .omitted, time: .shortened)
+                    card.emptySubtitle = String(localized: "Tomorrow: \(next.title, format: .verbatim) at \(time, format: .verbatim)",
+                                                comment: "Next Meeting widget: tomorrow's first event and its start time, such as Tomorrow: Standup at 9:30 AM")
+                }
+            }
+            return BuiltWidget(card: card, primary: .openCalendar, items: items)
+        }
+    }
+
+    /// The forecast for the owner's place, or why there is none.
+    static func weather(_ answer: WeatherStore.Answer?, place: String, locationUndecided: Bool, width: WidgetWidth) -> BuiltWidget {
+        let id = WidgetKind.weather.rawValue, symbol = WidgetKind.weather.symbol
+        let trimmed = place.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = trimmed.isEmpty ? "weather" : "weather in \(trimmed)"
+        if trimmed.isEmpty && locationUndecided {
+            return BuiltWidget(card: WidgetCard(id: id, title: weatherTitle, symbol: symbol, width: width, content: .status(
+                title: String(localized: "Use Your Location?", comment: "Weather widget before the owner has answered Volant's location request"),
+                subtitle: String(localized: "Press Return to allow, or set a place in Settings › Widgets.", comment: "Weather widget: how to give it a place"))),
+                               primary: .useLocation)
+        }
+        switch answer {
+        case nil:
+            return BuiltWidget(card: WidgetCard(id: id, title: weatherTitle, symbol: symbol, width: width, content: .list([]), isLoading: true), primary: .query(query))
+        case .needsLocation:
+            return BuiltWidget(card: WidgetCard(id: id, title: weatherTitle, symbol: symbol, width: width, content: .status(
+                title: String(localized: "Location Is Off", comment: "Weather widget when Volant may not use the owner's location"),
+                subtitle: String(localized: "Set a place in Settings › Widgets.", comment: "Weather widget: where to choose a place instead"))),
+                               primary: .openSettings)
+        case .message(let message):
+            return BuiltWidget(card: WidgetCard(id: id, title: weatherTitle, symbol: symbol, width: width, content: .status(title: message, subtitle: nil)),
+                               primary: .query(query))
+        case .report(let report):
+            let forecast = report.forecast
+            var range: String?
+            if let high = forecast.high ?? forecast.days?.first?.high, let low = forecast.low ?? forecast.days?.first?.low {
+                let highText = ExtensionItemForecast.degrees(high), lowText = ExtensionItemForecast.degrees(low)
+                range = String(localized: "H: \(highText, format: .verbatim)  L: \(lowText, format: .verbatim)",
+                               comment: "Weather card: today's high and low temperatures, such as H: 19° L: 9°")
+            }
+            let content = WidgetForecast(
+                place: forecast.place, temperature: forecast.temperature.map { ExtensionItemForecast.degrees($0) } ?? "–",
+                condition: forecast.condition, symbol: forecast.symbol.flatMap(ExtensionItemSymbol.init(rawValue:))?.systemName, range: range,
+                hourly: (forecast.hours ?? []).prefix(12).map(\.temperature),
+                markLight: report.markLight, markDark: report.markDark, legalURL: report.legalURL)
+            return BuiltWidget(card: WidgetCard(id: id, title: weatherTitle, symbol: symbol, width: width, content: .forecast(content)), primary: .query(query))
+        }
+    }
+
+    /// The running Focus session; otherwise the running break or the time to the next one.
+    static func focus(session: FocusSession?, schedule: BreakSchedule, breaks: BreakPreferences, width: WidgetWidth, now: Date) -> BuiltWidget {
+        let id = WidgetKind.focus.rawValue
+        if let session {
+            let goal = session.setup.goal.trimmingCharacters(in: .whitespacesAndNewlines)
+            let paused = String(localized: "Paused", comment: "Focus widget: the session is paused")
+            var timer = WidgetTimer(title: goal.isEmpty ? String(localized: "Focus session", comment: "Focus widget: a session without a goal") : goal,
+                                    subtitle: session.isPaused ? paused : nil)
+            if let minutes = session.setup.minutes, let remaining = session.remaining(at: now) {
+                timer.endsAt = now.addingTimeInterval(remaining)
+                timer.duration = TimeInterval(minutes) * 60
+                if session.isPaused { timer.pausedAt = now }
+            } else {
+                let pausedNow = session.pausedAt.map { now.timeIntervalSince($0) } ?? 0
+                let elapsed = max(0, now.timeIntervalSince(session.startedAt) - session.pausedTotal - pausedNow)
+                timer.startedAt = now.addingTimeInterval(-elapsed)
+                if session.isPaused { timer.pausedAt = now }
+            }
+            return BuiltWidget(card: WidgetCard(id: id, title: focusTitle, symbol: "scope", width: width, content: .timer(timer)), primary: .query("focus"))
+        }
+        if let remaining = schedule.breakRemaining(at: now) {
+            let timer = WidgetTimer(title: String(localized: "On a break", comment: "Breaks widget: a break is running"),
+                                    endsAt: now.addingTimeInterval(remaining), duration: TimeInterval(breaks.breakMinutes) * 60)
+            return BuiltWidget(card: WidgetCard(id: id, title: breaksTitle, symbol: "cup.and.saucer", width: width, content: .timer(timer)), primary: .query("breaks"))
+        }
+        if let due = schedule.secondsUntilDue(at: now, settings: breaks) {
+            let timer = WidgetTimer(title: String(localized: "Next break", comment: "Breaks widget: counting down to the next break"),
+                                    endsAt: now.addingTimeInterval(due), duration: TimeInterval(breaks.intervalMinutes) * 60)
+            return BuiltWidget(card: WidgetCard(id: id, title: breaksTitle, symbol: "cup.and.saucer", width: width, content: .timer(timer)), primary: .query("breaks"))
+        }
+        if breaks.enabled && schedule.isPaused(at: now) {
+            return BuiltWidget(card: WidgetCard(id: id, title: breaksTitle, symbol: "cup.and.saucer", width: width, content: .status(
+                title: String(localized: "Breaks Paused", comment: "Breaks widget while the owner has paused breaks"), subtitle: nil)), primary: .query("breaks"))
+        }
+        return BuiltWidget(card: WidgetCard(id: id, title: focusTitle, symbol: "scope", width: width, content: .status(
+            title: String(localized: "Nothing Running", comment: "Focus widget when no Focus session or break timer runs"),
+            subtitle: String(localized: "Press Return to start a Focus session.", comment: "Focus widget: how to start a session"))), primary: .query("focus"))
+    }
+
+    /// The notes edited most recently, newest first.
+    static func notes(_ notes: [Note], width: WidgetWidth) -> BuiltWidget {
+        let recent = notes.sorted { $0.modified > $1.modified }.prefix(WidgetLimits.maximumItems)
+        var items: [String: WidgetCommand] = [:]
+        let rows = recent.map { note -> WidgetListItem in
+            items[note.id] = .openNote(note.id)
+            return WidgetListItem(id: note.id, title: note.title, symbol: "doc.text",
+                                  accessory: note.modified.formatted(.relative(presentation: .numeric, unitsStyle: .narrow)))
+        }
+        var card = WidgetCard(id: WidgetKind.notes.rawValue, title: notesTitle, symbol: WidgetKind.notes.symbol, width: width, content: .list(Array(rows)))
+        card.emptyTitle = String(localized: "No Notes Yet", comment: "Recent Notes widget when there are no notes")
+        card.emptySubtitle = String(localized: "Type note in the launcher to write one.", comment: "Recent Notes widget: how to start a note; note is a typed command and stays in English")
+        return BuiltWidget(card: card, primary: .query("note "), items: items)
+    }
+
+    /// A meeting's start and end, in the Mac's time format.
+    static func timeRange(_ event: EventEntry) -> String {
+        "\(event.start.formatted(date: .omitted, time: .shortened)) – \(event.end.formatted(date: .omitted, time: .shortened))"
+    }
+
+    /// "Now" for a meeting under way, "in 12 min" within the hour, otherwise nothing.
+    static func soon(_ event: EventEntry, now: Date) -> String? {
+        if event.start <= now { return String(localized: "Now", comment: "Next Meeting widget: the meeting has started") }
+        guard event.start.timeIntervalSince(now) < 3600 else { return nil }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: event.start, relativeTo: now)
+    }
+
+    /// The calendar state the widget can show without asking for anything.
+    static func calendarState(_ status: EKAuthorizationStatus) -> WidgetCalendarState? {
+        switch status {
+        case .fullAccess: nil
+        case .notDetermined: .notDetermined
+        default: .denied
+        }
+    }
+
+    /// Whether the owner hasn't yet answered Volant's location request.
+    static func locationUndecided(_ status: CLAuthorizationStatus) -> Bool { status == .notDetermined }
+}

@@ -41,8 +41,8 @@ struct LauncherView: View {
             if model.config.statusBar.sources.contains("ai-chat") {
                 ACPActivityStrip(conversations: model.conversations, open: model.selectConversation)
             }
-            if model.query.isEmpty && !model.widgetCards.isEmpty {
-                WidgetRowView(cards: model.widgetCards, selectedCardID: model.selectedWidgetID)
+            if model.showsWidgetRow {
+                WidgetRowView(cards: model.widgetCards, selectedCardID: model.selectedWidgetID, activate: model.activateWidget)
             }
             if model.showingAppleShortcuts {
                 HStack {
@@ -135,13 +135,14 @@ struct LauncherView: View {
         .onChange(of: model.actionTarget?.id) { old, new in if old != nil && new == nil { requestSearchFocus() } }
         .onChange(of: model.showingAppMenu) { old, new in if old && !new { requestSearchFocus() } }
         .onChange(of: model.searchFocusRequest) { _, _ in requestSearchFocus() }
-        .onKeyPress(.downArrow) { if model.showingCatalog { model.catalog.moveSelection(1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.showingEmoji { model.moveEmojiSelection(LauncherModel.emojiColumns) } else { model.moveSelection(1) }; return .handled }
-        .onKeyPress(.upArrow) { if model.showingCatalog { model.catalog.moveSelection(-1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.showingEmoji { model.moveEmojiSelection(-LauncherModel.emojiColumns) } else { model.moveSelection(-1) }; return .handled }
-        .onKeyPress(.leftArrow) { guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(-1); return .handled }
-        .onKeyPress(.rightArrow) { guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(1); return .handled }
+        .onKeyPress(.downArrow) { if model.showingCatalog { model.catalog.moveSelection(1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.selectedWidgetID != nil { model.selectedWidgetID = nil; return .handled }; if model.showingEmoji { model.moveEmojiSelection(LauncherModel.emojiColumns) } else { model.moveSelection(1) }; return .handled }
+        .onKeyPress(.upArrow) { if model.showingCatalog { model.catalog.moveSelection(-1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.selectedWidgetID != nil || model.selectWidgetRow() { return .handled }; if model.showingEmoji { model.moveEmojiSelection(-LauncherModel.emojiColumns) } else { model.moveSelection(-1) }; return .handled }
+        .onKeyPress(.leftArrow) { if model.selectedWidgetID != nil { model.moveWidgetSelection(-1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(-1); return .handled }
+        .onKeyPress(.rightArrow) { if model.selectedWidgetID != nil { model.moveWidgetSelection(1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(1); return .handled }
         .onKeyPress(.escape) {
             if model.showingAppMenu { closeAppMenu(); return .handled }
             if model.actionTarget != nil { closeActions(); return .handled }
+            if model.selectedWidgetID != nil { model.selectedWidgetID = nil; return .handled }
             if model.dictation.isListening { model.cancelDictation(); return .handled }
             if model.entryForm != nil { model.cancelEntryForm(); return .handled }
             if model.worktreeRemoval != nil { model.cancelWorktreeRemoval(); return .handled }
@@ -159,6 +160,7 @@ struct LauncherView: View {
                 return .handled
             }
             guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }
+            if let card = model.selectedWidgetID { model.activateWidget(WidgetActivation(cardID: card, itemID: nil)); return .handled }
             if press.modifiers.contains(.command) && press.modifiers.contains(.shift) { model.activateSwap() }
             else if press.modifiers.contains(.command) { model.activateSecondary() } else { model.activateSelection() }
             return .handled
@@ -544,6 +546,7 @@ private extension CoreCommand {
         case .focus: return Color(red: 0.0, green: 0.55, blue: 0.5)
         case .breaks: return Color(red: 0.2, green: 0.6, blue: 0.3)
         case .welcome: return .yellow
+        case .widgets: return .orange
         }
     }
 }

@@ -1,0 +1,186 @@
+import CoreLocation
+import CryptoKit
+import EventKit
+import VolantCore
+import XCTest
+@testable import Volant
+
+/// The launcher's built-in widgets: the cards each state builds, the controller that keeps them current
+/// only while the launcher is shown, and the launcher's widget keys. The calendar, location and forecasts
+/// are fakes, Focus never hides an app, and every note is fictional, so no test reads the owner's data.
+@MainActor
+final class WidgetControllerTests: XCTestCase {
+    private var root: URL!
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    override func setUpWithError() throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("widgets-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root) }
+
+    private func focusController() -> FocusController {
+        FocusController(stateURL: root.appendingPathComponent("focus-\(UUID().uuidString).json"),
+                        defaults: UserDefaults(suiteName: "widgets-\(UUID().uuidString)")!, clock: { [now] in now },
+                        hide: { _ in false }, frontmost: { nil }, automaticTimer: false, restore: false, browserQueue: nil)
+    }
+
+    private func breakController(_ preferences: BreakPreferences = BreakPreferences()) -> BreakController {
+        BreakController(preferences: preferences, stateURL: root.appendingPathComponent("breaks-\(UUID().uuidString).json"), clock: { [now] in now },
+                        idleSeconds: { 0 }, inCall: { false }, microphoneApps: { [] }, automaticTimer: false, restore: false)
+    }
+
+    private func event(_ id: String, _ title: String, startsIn minutes: Double, length: Double = 30, join: Bool = false) -> EventEntry {
+        let start = now.addingTimeInterval(minutes * 60)
+        return EventEntry(id: id, title: title, start: start, end: start.addingTimeInterval(length * 60), isAllDay: false,
+                          joinURL: join ? URL(string: "https://meet.example.com/fixture") : nil, calendar: "Fixture")
+    }
+
+    func testCalendarCardListsTodaysRemainingMeetingsWithHowSoon() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let events = [event("past", "Over already", startsIn: -90), event("now", "Design review", startsIn: -5, join: true),
+                      event("soon", "Lunch", startsIn: 20), event("later", "Planning", startsIn: 120)]
+        let built = WidgetCards.calendar(.events(events), width: .half, now: now, calendar: calendar)
+        guard case .list(let items) = built.card.content else { return XCTFail("expected a list") }
+        XCTAssertEqual(items.map(\.id), ["now", "soon", "later"])
+        XCTAssertEqual(items[0].accessory, WidgetCards.soon(events[1], now: now))
+        XCTAssertEqual(items[0].symbol, "video")
+        XCTAssertNotNil(items[1].accessory)
+        XCTAssertNil(items[2].accessory)
+        XCTAssertEqual(built.items["soon"], .openEvent(events[2]))
+        XCTAssertEqual(built.primary, .openCalendar)
+    }
+
+    func testCalendarCardAsksOrExplainsInsteadOfReading() {
+        XCTAssertEqual(WidgetCards.calendar(.notDetermined, width: .half, now: now).primary, .requestCalendarAccess)
+        XCTAssertEqual(WidgetCards.calendar(.denied, width: .half, now: now).primary, .openCalendarPrivacy)
+        XCTAssertTrue(WidgetCards.calendar(.loading, width: .half, now: now).card.isLoading)
+        XCTAssertNil(WidgetCards.calendarState(.fullAccess))
+        XCTAssertEqual(WidgetCards.calendarState(.denied), .denied)
+    }
+
+    func testEmptyCalendarNamesTomorrowsFirstMeeting() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let tomorrow = calendar.startOfDay(for: now).addingTimeInterval(86_400 + 9 * 3600)
+        let entry = EventEntry(id: "t", title: "Standup", start: tomorrow, end: tomorrow.addingTimeInterval(900), isAllDay: false, joinURL: nil, calendar: "Fixture")
+        let card = WidgetCards.calendar(.events([entry]), width: .half, now: now, calendar: calendar).card
+        XCTAssertTrue(card.isEmpty)
+        XCTAssertNotNil(card.emptyTitle)
+        XCTAssertTrue(card.emptySubtitle?.contains("Standup") == true)
+    }
+
+    func testFocusCardShowsTheSessionThenBreaksThenNothing() {
+        let focus = focusController()
+        let breaks = breakController(BreakPreferences(enabled: true, mode: .clockTime, intervalMinutes: 45))
+        let idle = WidgetCards.focus(session: nil, schedule: breaks.schedule, breaks: breaks.preferences, width: .quarter, now: now)
+        guard case .timer(let next) = idle.card.content else { return XCTFail("expected the next break") }
+        XCTAssertEqual(next.endsAt, now.addingTimeInterval(45 * 60))
+        XCTAssertEqual(idle.primary, .query("breaks"))
+
+        focus.start(FocusSetup(goal: "Write the brief", minutes: 25))
+        let running = WidgetCards.focus(session: focus.session, schedule: breaks.schedule, breaks: breaks.preferences, width: .quarter, now: now.addingTimeInterval(60))
+        guard case .timer(let timer) = running.card.content else { return XCTFail("expected a Focus timer") }
+        XCTAssertEqual(timer.title, "Write the brief")
+        XCTAssertEqual(timer.seconds(at: now.addingTimeInterval(60)), 24 * 60, accuracy: 0.5)
+        XCTAssertEqual(running.primary, .query("focus"))
+
+        let nothing = WidgetCards.focus(session: nil, schedule: BreakSchedule(at: now), breaks: BreakPreferences(), width: .quarter, now: now)
+        guard case .status = nothing.card.content else { return XCTFail("expected a status") }
+    }
+
+    func testNotesCardListsNewestFirstAndOpensByIdentity() {
+        let notes = [Note(id: "a", url: root.appendingPathComponent("a.md"), text: "# Older", modified: now.addingTimeInterval(-3600)),
+                     Note(id: "b", url: root.appendingPathComponent("b.md"), text: "# Newer", modified: now.addingTimeInterval(-60))]
+        let built = WidgetCards.notes(notes, width: .third)
+        XCTAssertEqual(built.card.visibleListItems.map(\.title), ["Newer", "Older"])
+        XCTAssertEqual(built.items["a"], .openNote("a"))
+    }
+
+    func testControllerBuildsOnlyWhileShownAndReadsTheCalendarOnlyWhenAllowed() {
+        var loads = 0
+        var status = EKAuthorizationStatus.notDetermined
+        let events = [event("e1", "Design review", startsIn: 10)]
+        let controller = WidgetController(focus: focusController(), breaks: breakController(), notes: NotesStore(directory: root.appendingPathComponent("Notes")),
+                                          calendarStatus: { status }, loadEvents: { loads += 1; $0(events) },
+                                          requestCalendar: { status = .fullAccess; $0(true) }, locationStatus: { .denied }, now: { [now] in now })
+        var received: [[WidgetCard]] = []
+        controller.onChange = { received.append($0) }
+        controller.update(WidgetPreferences(placements: [WidgetPlacement(id: "calendar", width: .half)]))
+        XCTAssertTrue(received.isEmpty)
+
+        controller.start()
+        XCTAssertEqual(loads, 0)
+        XCTAssertEqual(controller.command(for: WidgetActivation(cardID: "calendar", itemID: nil)), .requestCalendarAccess)
+
+        controller.requestCalendarAccess()
+        XCTAssertEqual(loads, 1)
+        XCTAssertEqual(received.last?.first?.visibleListItems.map(\.id), ["e1"])
+        XCTAssertEqual(controller.command(for: WidgetActivation(cardID: "calendar", itemID: "e1")), .openEvent(events[0]))
+
+        controller.stop()
+        controller.requestCalendarAccess()
+        XCTAssertEqual(loads, 1)
+    }
+
+    func testWeatherWaitsForTheOwnerBeforeLocating() {
+        var locates = 0
+        let weather = WeatherStore(fetch: { _, _, done in done(nil, nil) }, locate: { locates += 1; $0(nil) })
+        let controller = WidgetController(focus: focusController(), breaks: breakController(), notes: NotesStore(directory: root.appendingPathComponent("Notes")),
+                                          weather: weather, calendarStatus: { .denied }, loadEvents: { $0([]) }, requestCalendar: { $0(false) },
+                                          locationStatus: { .notDetermined }, now: { [now] in now })
+        controller.update(WidgetPreferences(placements: [WidgetPlacement(id: "weather", width: .quarter)]))
+        controller.start()
+        XCTAssertEqual(controller.command(for: WidgetActivation(cardID: "weather", itemID: nil)), .useLocation)
+        RunLoop.main.run(until: Date().addingTimeInterval(WeatherStore.pause + 0.2))
+        XCTAssertEqual(locates, 0)
+
+        controller.useLocation()
+        RunLoop.main.run(until: Date().addingTimeInterval(WeatherStore.pause + 0.3))
+        XCTAssertEqual(locates, 1)
+        XCTAssertEqual(controller.command(for: WidgetActivation(cardID: "weather", itemID: nil)), .openSettings)
+    }
+
+    func testLauncherKeysSelectAWidgetAndOpenItsItemsByNumber() throws {
+        let notesDirectory = root.appendingPathComponent("Notes")
+        try FileManager.default.createDirectory(at: notesDirectory, withIntermediateDirectories: true)
+        try "# Trip checklist\n".write(to: notesDirectory.appendingPathComponent("Trip checklist.md"), atomically: true, encoding: .utf8)
+        var opened: [String] = []
+        var config = Preferences()
+        config.widgets = WidgetPreferences(placements: [WidgetPlacement(id: "focus", width: .quarter), WidgetPlacement(id: "notes", width: .third)])
+        let model = LauncherModel(index: AppIndex(entries: []),
+                                  clipboard: ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clips.sqlite"), encryptionKey: SymmetricKey(size: .bits256)),
+                                  notes: NotesStore(directory: notesDirectory), config: config,
+                                  usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
+                                  focus: focusController(), breaks: breakController()) { action in
+            if case .open(let id) = action { opened.append(id) }
+        }
+        model.searchesSecondarySources = false
+        model.dismiss = {}
+        model.isPresented = true
+        XCTAssertEqual(model.widgetCards.map(\.id), ["focus", "notes"])
+        XCTAssertTrue(model.showsWidgetRow)
+
+        XCTAssertTrue(model.selectWidgetRow())
+        XCTAssertEqual(model.selectedWidgetID, "focus")
+        model.moveWidgetSelection(1)
+        model.moveWidgetSelection(1)
+        XCTAssertEqual(model.selectedWidgetID, "notes")
+        XCTAssertFalse(model.activateWidgetItem(number: 2))
+        XCTAssertTrue(model.activateWidgetItem(number: 1))
+        XCTAssertEqual(opened.count, 1)
+        XCTAssertNil(model.selectedWidgetID)
+
+        XCTAssertTrue(model.selectWidgetRow())
+        model.activateWidget(WidgetActivation(cardID: "focus", itemID: nil))
+        XCTAssertEqual(model.query, "focus")
+        XCTAssertFalse(model.showsWidgetRow)
+        XCTAssertFalse(model.selectWidgetRow())
+
+        model.query = ""
+        model.isPresented = false
+        XCTAssertNil(model.selectedWidgetID)
+    }
+}

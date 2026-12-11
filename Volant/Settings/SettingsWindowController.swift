@@ -214,6 +214,7 @@ private struct SettingsView: View {
         case .dictation: DictationSettingsView(config: state.config, access: dictationAccess, apply: apply, configURL: configURL)
         case .extensions: ExtensionSettingsView(configURL: configURL, onChange: onChange)
         case .fileSearch: FileSearchSettingsView(config: state.config, apply: apply, configURL: configURL)
+        case .widgets: WidgetSettingsView(config: state.config, configURL: configURL, apply: apply)
         case .statusBar: statusBar
         }
     }
