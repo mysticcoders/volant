@@ -280,4 +280,38 @@ final class WidgetControllerTests: XCTestCase {
         else { return XCTFail("expected a status while disconnected") }
         XCTAssertTrue(WidgetCards.herdr(WidgetHerdrState(connected: false, busy: true, message: "", sessions: []), width: .third).card.isLoading)
     }
+
+    func testWidgetActionsOfferOnlyWhatFitsAndRefuseStaleEntries() throws {
+        let configURL = root.appendingPathComponent("config.json")
+        try Data(#"{"widgets":{"placements":[{"id":"focus","width":3},{"id":"notes","width":6}]}}"#.utf8).write(to: configURL)
+        let config = try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL))
+        var copied: [String] = []
+        let model = LauncherModel(index: AppIndex(entries: []),
+                                  clipboard: ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clips.sqlite"), encryptionKey: SymmetricKey(size: .bits256)),
+                                  notes: NotesStore(directory: root.appendingPathComponent("Notes")), config: config,
+                                  usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
+                                  focus: focusController(), breaks: breakController()) { _ in }
+        model.actionConfigURL = configURL
+        model.copyText = { copied.append($0) }
+        model.searchesSecondarySources = false
+        model.dismiss = {}
+        model.isPresented = true
+        XCTAssertTrue(model.selectWidgetRow())
+        model.toggleWidgetActions()
+        XCTAssertTrue(model.widgetActionsOpen)
+        XCTAssertEqual(model.widgetMenu(for: "focus").map(\.id), ["open", "move-right", "larger", "configure", "remove"])
+        XCTAssertEqual(model.widgetMenu(for: "notes").map(\.id), ["open", "move-left", "smaller", "larger", "configure", "remove"])
+
+        model.performWidgetAction(.moveRight, cardID: "focus")
+        XCTAssertFalse(model.widgetActionsOpen)
+        XCTAssertEqual(model.config.widgets.placements.map(\.id), ["notes", "focus"])
+        model.performWidgetAction(.resize(.third, larger: true), cardID: "focus")
+        XCTAssertEqual(model.config.widgets.placements.last?.width, .third)
+        model.performWidgetAction(.moveRight, cardID: "focus")
+        XCTAssertEqual(model.config.widgets.placements.map(\.id), ["notes", "focus"], "a move the menu no longer offers is refused")
+        model.performWidgetAction(.remove, cardID: "notes")
+        XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)).widgets.placements.map(\.id), ["focus"])
+        XCTAssertNil(model.selectedWidgetID)
+        XCTAssertTrue(copied.isEmpty)
+    }
 }

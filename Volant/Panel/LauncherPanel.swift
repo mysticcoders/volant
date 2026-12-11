@@ -418,7 +418,13 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
             model.dismissWidgetIntro()
             return true
         }
-        if modifiers == .command, model.selectedWidgetID != nil, let digit = event.charactersIgnoringModifiers.flatMap(Int.init), (1...9).contains(digit) {
+        if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "k",
+           let widget = model.selectedWidgetID, widget != LauncherModel.widgetIntroID {
+            model.toggleWidgetActions()
+            if !model.widgetActionsOpen { model.searchFocusRequest = UUID() }
+            return true
+        }
+        if modifiers == .command, model.selectedWidgetID != nil, !model.widgetActionsOpen, let digit = event.charactersIgnoringModifiers.flatMap(Int.init), (1...9).contains(digit) {
             _ = model.activateWidgetItem(number: digit)
             return true
         }

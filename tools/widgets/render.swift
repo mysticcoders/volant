@@ -131,6 +131,20 @@ for mode in ["light", "dark"] {
         try captureWindow("\(name)-\(mode)")
         print("Rendered \(name)-\(mode)")
     }
+    model.query = ""
+    var actionsConfig = Preferences()
+    actionsConfig.widgets = WidgetPreferences(placements: [WidgetPlacement(id: "calendar", width: .half), WidgetPlacement(id: "weather", width: .quarter),
+                                                           WidgetPlacement(id: "focus", width: .quarter)], introDismissed: true)
+    model.config = actionsConfig
+    model.widgetCards = [calendar, weather, focus].map { card in var colored = card; colored.color = WidgetKind(rawValue: card.id)?.color; return colored }
+    model.selectedWidgetID = "calendar"
+    model.widgetActionsOpen = true
+    precondition(model.widgetMenu(for: "calendar").contains(.configure), "actions: the menu has no Configure entry")
+    try captureWindow("actions-\(mode)")
+    model.widgetActionsOpen = false
+    model.selectedWidgetID = nil
+    model.config = dismissedIntro
+    print("Rendered actions-\(mode)")
     model.widgetCards = [calendar, weather, focus]
     model.query = "saf"
     RunLoop.main.run(until: Date().addingTimeInterval(0.3))

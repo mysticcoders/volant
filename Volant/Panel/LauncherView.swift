@@ -13,7 +13,7 @@ struct LauncherView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     /// Whether item actions or the Volant menu are open; either one owns arrow keys and Return.
-    private var popoverOpen: Bool { model.actionTarget != nil || model.showingAppMenu }
+    private var popoverOpen: Bool { model.actionTarget != nil || model.showingAppMenu || model.widgetActionsOpen }
     /// Whether a form below the search field owns arrow keys and Return.
     private var formOpen: Bool { model.wifiJoin != nil || model.worktreeRemoval != nil || model.entryForm != nil }
     private var fadesEdges: Bool { !reduceMotion && !reduceTransparency }
@@ -119,6 +119,16 @@ struct LauncherView: View {
                 }
             }
         }
+        .overlay(alignment: .bottomTrailing) {
+            if model.widgetActionsOpen, let card = model.widgetCards.first(where: { $0.id == model.selectedWidgetID }) {
+                ZStack(alignment: .bottomTrailing) {
+                    Button { closeWidgetActions() } label: { Color.clear.contentShape(Rectangle()) }
+                        .buttonStyle(.plain).accessibilityLabel("Close actions")
+                    WidgetActionsView(model: model, card: card, close: closeWidgetActions)
+                        .id(card.id).padding(.trailing, 12).padding(.bottom, 48)
+                }
+            }
+        }
         .overlay(alignment: .bottomLeading) {
             if model.showingAppMenu {
                 ZStack(alignment: .bottomLeading) {
@@ -142,11 +152,12 @@ struct LauncherView: View {
         .onChange(of: model.searchFocusRequest) { _, _ in requestSearchFocus() }
         .onKeyPress(.downArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.selectedWidgetID != nil { model.selectedWidgetID = nil; return .handled }; if model.showingEmoji { model.moveEmojiSelection(LauncherModel.emojiColumns) } else { model.moveSelection(1) }; return .handled }
         .onKeyPress(.upArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(-3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(-1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.selectedWidgetID != nil || model.selectWidgetRow() { return .handled }; if model.showingEmoji { model.moveEmojiSelection(-LauncherModel.emojiColumns) } else { model.moveSelection(-1) }; return .handled }
-        .onKeyPress(.leftArrow) { if model.showingWidgetGallery { model.moveGallerySelection(-1); return .handled }; if model.selectedWidgetID != nil { model.moveWidgetSelection(-1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(-1); return .handled }
-        .onKeyPress(.rightArrow) { if model.showingWidgetGallery { model.moveGallerySelection(1); return .handled }; if model.selectedWidgetID != nil { model.moveWidgetSelection(1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(1); return .handled }
+        .onKeyPress(.leftArrow) { if model.showingWidgetGallery { model.moveGallerySelection(-1); return .handled }; if model.selectedWidgetID != nil && !popoverOpen { model.moveWidgetSelection(-1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(-1); return .handled }
+        .onKeyPress(.rightArrow) { if model.showingWidgetGallery { model.moveGallerySelection(1); return .handled }; if model.selectedWidgetID != nil && !popoverOpen { model.moveWidgetSelection(1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(1); return .handled }
         .onKeyPress(.escape) {
             if model.showingAppMenu { closeAppMenu(); return .handled }
             if model.actionTarget != nil { closeActions(); return .handled }
+            if model.widgetActionsOpen { closeWidgetActions(); return .handled }
             if model.showingWidgetGallery { model.closeWidgetGallery(); return .handled }
             if let widget = model.selectedWidgetID, widget != LauncherModel.widgetIntroID { model.selectedWidgetID = nil; return .handled }
             if model.dictation.isListening { model.cancelDictation(); return .handled }
@@ -175,6 +186,11 @@ struct LauncherView: View {
             else if press.modifiers.contains(.command) { model.activateSecondary() } else { model.activateSelection() }
             return .handled
         }
+    }
+
+    private func closeWidgetActions() {
+        model.widgetActionsOpen = false
+        requestSearchFocus()
     }
 
     private func closeActions() {
@@ -429,6 +445,10 @@ struct LauncherView: View {
                     Text("Open Widget", comment: "Launcher footer while a widget card is selected").font(.system(size: 13, weight: .medium))
                     KeyCap("↩")
                 }
+                Button { model.toggleWidgetActions() } label: {
+                    HStack(spacing: 5) { Text("Actions"); KeyCap("⌘"); KeyCap("K") }
+                }
+                .buttonStyle(.plain)
             } else if let row = model.selectedRow {
                 HStack(spacing: 8) {
                     Text(row.primaryAction).font(.system(size: 13, weight: .medium))
