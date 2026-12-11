@@ -59,6 +59,57 @@ struct WidgetRowView: View {
     }
 }
 
+extension WidgetColor {
+    /// The SwiftUI color: a named system color, which adapts to light and dark, or the exact sRGB one.
+    var color: Color {
+        switch self {
+        case .red: .red
+        case .orange: .orange
+        case .yellow: .yellow
+        case .green: .green
+        case .mint: .mint
+        case .teal: .teal
+        case .cyan: .cyan
+        case .blue: .blue
+        case .indigo: .indigo
+        case .purple: .purple
+        case .pink: .pink
+        case .gray: .gray
+        case .rgb(let red, let green, let blue): Color(.sRGB, red: red, green: green, blue: blue)
+        }
+    }
+}
+
+private struct WidgetTintKey: EnvironmentKey {
+    static let defaultValue: Color? = nil
+}
+
+extension EnvironmentValues {
+    /// The card's color, for its timers, rings, sparklines and item symbols.
+    var widgetTint: Color? {
+        get { self[WidgetTintKey.self] }
+        set { self[WidgetTintKey.self] = newValue }
+    }
+}
+
+/// A widget's symbol on a small square of its color, white on top, as Settings draws its section icons.
+struct WidgetIcon: View {
+    let symbol: String
+    let color: Color?
+    var size: CGFloat = 16
+
+    var body: some View {
+        if let color {
+            Image(systemName: symbol).font(.system(size: size * 0.56, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: size, height: size)
+                .background(LinearGradient(colors: [color.opacity(0.85), color], startPoint: .top, endPoint: .bottom),
+                            in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
+        } else {
+            Image(systemName: symbol).font(.system(size: size * 0.62, weight: .semibold))
+        }
+    }
+}
+
 /// One widget card: a header with the widget's symbol and name, then its template.
 struct WidgetCardView: View {
     let card: WidgetCard
@@ -72,8 +123,8 @@ struct WidgetCardView: View {
         let (primary, secondary) = theme.textStyles
         VStack(alignment: .leading, spacing: 7) {
             if showsHeader {
-                HStack(spacing: 5) {
-                    Image(systemName: card.symbol).font(.system(size: 10, weight: .semibold))
+                HStack(spacing: 6) {
+                    WidgetIcon(symbol: card.symbol, color: card.color?.color)
                     Text(verbatim: card.title).font(.system(size: 11, weight: .medium)).lineLimit(1)
                     Spacer(minLength: 0)
                 }
@@ -95,6 +146,8 @@ struct WidgetCardView: View {
         .padding(.vertical, 9)
         .frame(height: WidgetRowView.height, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(theme.card(selected: selected)))
+        .background { wash }
+        .environment(\.widgetTint, card.color?.color)
         .overlay {
             if selected {
                 RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(theme.accent ?? .accentColor, lineWidth: 1.5)
@@ -104,6 +157,17 @@ struct WidgetCardView: View {
         .onTapGesture { activate(WidgetActivation(cardID: card.id, itemID: nil)) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: card.title))
+    }
+
+    /// A faint gradient of the card's color from its top corner; a sky for forecasts.
+    @ViewBuilder private var wash: some View {
+        if let color = card.color?.color {
+            let forecast = if case .forecast = card.content { true } else { false }
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(LinearGradient(colors: forecast ? [color.opacity(0.42), Color.cyan.opacity(0.16)] : [color.opacity(0.16), color.opacity(0.02)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .allowsHitTesting(false)
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -129,6 +193,7 @@ private struct WidgetListView: View {
     let selected: Bool
     let activate: (WidgetActivation) -> Void
     @Environment(\.volantTheme) private var theme
+    @Environment(\.widgetTint) private var tint
 
     var body: some View {
         let shortcuts = card.numberShortcuts
@@ -138,7 +203,8 @@ private struct WidgetListView: View {
                 Button { activate(WidgetActivation(cardID: card.id, itemID: item.id)) } label: {
                     HStack(spacing: 6) {
                         if let symbol = item.symbol {
-                            Image(systemName: symbol).font(.system(size: 11)).foregroundStyle(secondary).frame(width: 14)
+                            Image(systemName: symbol).font(.system(size: symbol == "circle.fill" ? 7 : 11))
+                                .foregroundStyle((item.color?.color ?? tint).map(AnyShapeStyle.init) ?? secondary).frame(width: 14)
                         }
                         Text(verbatim: item.title).font(.system(size: 12.5, weight: .medium)).lineLimit(1).layoutPriority(1)
                         if let subtitle = item.subtitle {
@@ -165,6 +231,7 @@ private struct WidgetListView: View {
 private struct WidgetStatsView: View {
     let stats: [WidgetStat]
     @Environment(\.volantTheme) private var theme
+    @Environment(\.widgetTint) private var tint
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -173,7 +240,7 @@ private struct WidgetStatsView: View {
                     if let fraction = stat.fraction {
                         ZStack {
                             Circle().stroke(theme.separator(0.16), lineWidth: 4)
-                            Circle().trim(from: 0, to: fraction).stroke(theme.accent ?? .accentColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                            Circle().trim(from: 0, to: fraction).stroke(tint ?? theme.accent ?? .accentColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                         }
                         .frame(width: 30, height: 30)
@@ -195,6 +262,7 @@ private struct WidgetTimerView: View {
     let timer: WidgetTimer
     let wide: Bool
     @Environment(\.volantTheme) private var theme
+    @Environment(\.widgetTint) private var tint
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: timer.pausedAt == nil ? 1 : 3600)) { context in
@@ -210,7 +278,7 @@ private struct WidgetTimerView: View {
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
                             Capsule().fill(theme.separator(0.10))
-                            Capsule().fill(theme.accent ?? .accentColor).frame(width: max(4, proxy.size.width * progress))
+                            Capsule().fill(tint ?? theme.accent ?? .accentColor).frame(width: max(4, proxy.size.width * progress))
                         }
                     }
                     .frame(height: 4)
@@ -234,6 +302,7 @@ private struct WidgetForecastView: View {
     let wide: Bool
     @Environment(\.volantTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.widgetTint) private var tint
 
     var body: some View {
         let secondary = theme.textStyles.1
@@ -244,7 +313,7 @@ private struct WidgetForecastView: View {
                 }
                 Text(verbatim: forecast.temperature).font(.system(size: 26, weight: .semibold)).monospacedDigit().lineLimit(1)
                 if wide, forecast.hourly.count > 1 {
-                    WidgetSparkline(values: forecast.hourly).stroke(theme.accent ?? .accentColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    WidgetSparkline(values: forecast.hourly).stroke(tint ?? theme.accent ?? .accentColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                         .frame(height: 22).padding(.leading, 4)
                 }
             }

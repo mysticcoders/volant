@@ -27,6 +27,9 @@ final class WidgetController {
     private let focus: FocusController
     private let breaks: BreakController
     private let notes: NotesStore
+    private let servers: ServersModel
+    private let worktrees: WorktreesModel
+    private let worktreeFolders: () -> [String]
     private let weather: WeatherStore
     private let calendarStatus: () -> EKAuthorizationStatus
     private let loadEvents: (@escaping ([EventEntry]) -> Void) -> Void
@@ -34,7 +37,9 @@ final class WidgetController {
     private let locationStatus: () -> CLAuthorizationStatus
     private let now: () -> Date
 
-    init(focus: FocusController, breaks: BreakController, notes: NotesStore, weather: WeatherStore = WeatherStore(),
+    init(focus: FocusController, breaks: BreakController, notes: NotesStore,
+         servers: ServersModel = ServersModel(), worktrees: WorktreesModel = WorktreesModel(), worktreeFolders: @escaping () -> [String] = { [] },
+         weather: WeatherStore = WeatherStore(),
          calendarStatus: @escaping () -> EKAuthorizationStatus = { CalendarAgenda.accessStatus },
          loadEvents: @escaping (@escaping ([EventEntry]) -> Void) -> Void,
          requestCalendar: @escaping (@escaping (Bool) -> Void) -> Void,
@@ -43,6 +48,9 @@ final class WidgetController {
         self.focus = focus
         self.breaks = breaks
         self.notes = notes
+        self.servers = servers
+        self.worktrees = worktrees
+        self.worktreeFolders = worktreeFolders
         self.weather = weather
         self.calendarStatus = calendarStatus
         self.loadEvents = loadEvents
@@ -58,6 +66,7 @@ final class WidgetController {
         self.preferences = preferences
         guard presented || galleryOpen else { return }
         if (contains(.calendar) || galleryOpen) && events == nil { readCalendar() }
+        readHelpers()
         rebuild()
     }
 
@@ -68,6 +77,7 @@ final class WidgetController {
         guard open != galleryOpen else { return }
         galleryOpen = open
         if open && presented && events == nil { readCalendar() }
+        if open && presented { readHelpers() }
         if !open { gallery = []; onGalleryChange([]) }
         rebuild()
     }
@@ -81,11 +91,14 @@ final class WidgetController {
         breaks.$preferences.removeDuplicates().dropFirst().sink { [weak self] _ in self?.rebuildSoon() }.store(in: &subscriptions)
         notes.objectWillChange.debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in self?.rebuild() }.store(in: &subscriptions)
+        Publishers.Merge(servers.objectWillChange, worktrees.objectWillChange).debounce(for: .milliseconds(200), scheduler: DispatchQueue.main)
+            .sink { [weak self] _ in self?.rebuild() }.store(in: &subscriptions)
         // Active Time breaks stop counting while the owner is idle, so the countdown is rechecked now and then.
-        let timer = Timer(timeInterval: 15, repeats: true) { [weak self] _ in self?.rebuild() }
+        let timer = Timer(timeInterval: 15, repeats: true) { [weak self] _ in self?.readHelpers(); self?.rebuild() }
         RunLoop.main.add(timer, forMode: .common)
         tick = timer
         if contains(.calendar) { readCalendar() }
+        readHelpers()
         rebuild()
     }
 
@@ -134,12 +147,27 @@ final class WidgetController {
         }
     }
 
+    /// Asks the agent helper for servers and worktrees, only for widgets in the row or previewed in the
+    /// gallery, and only while the launcher is shown. Each model throttles its own reads.
+    private func readHelpers() {
+        guard presented else { return }
+        if contains(.servers) || galleryOpen { servers.refresh() }
+        if contains(.worktrees) || galleryOpen { worktrees.refresh(folders: worktreeFolders()) }
+    }
+
     private func rebuildSoon() {
         Task { @MainActor [weak self] in self?.rebuild() }
     }
 
-    /// One widget's card at a width, from the state held now.
+    /// One widget's card at a width, in the widget's color unless the builder chose another.
     private func build(_ kind: WidgetKind, width: WidgetWidth, at date: Date) -> BuiltWidget {
+        var built = buildUncolored(kind, width: width, at: date)
+        if built.card.color == nil { built.card.color = kind.color }
+        return built
+    }
+
+    /// One widget's card at a width, from the state held now.
+    private func buildUncolored(_ kind: WidgetKind, width: WidgetWidth, at date: Date) -> BuiltWidget {
         switch kind {
         case .calendar:
             let state = WidgetCards.calendarState(calendarStatus()) ?? events.map(WidgetCalendarState.events) ?? .loading
@@ -153,6 +181,11 @@ final class WidgetController {
             return WidgetCards.focus(session: focus.session, schedule: breaks.schedule, breaks: breaks.preferences, width: width, now: date)
         case .notes:
             return WidgetCards.notes(notes.notes, width: width)
+        case .servers:
+            return WidgetCards.servers(servers.servers, loading: servers.loading && servers.servers.isEmpty, width: width)
+        case .worktrees:
+            return WidgetCards.worktrees(worktrees.worktrees, sizes: worktrees.sizes, measuring: worktrees.measuring,
+                                         loading: worktrees.loading && worktrees.worktrees.isEmpty, width: width)
         }
     }
 

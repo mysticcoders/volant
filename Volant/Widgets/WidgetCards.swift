@@ -14,6 +14,8 @@ enum WidgetCommand: Equatable {
     case useLocation
     case openNote(String)
     case openSettings
+    /// Opens a listening server's localhost address in the default browser.
+    case openURL(URL)
 }
 
 /// A card and what each part of it opens: `primary` for the card, `items` by item identity.
@@ -39,6 +41,8 @@ enum WidgetCards {
     static let focusTitle = String(localized: "Focus", comment: "Launcher widget title while a Focus session runs, or when nothing runs")
     static let breaksTitle = String(localized: "Breaks", comment: "Launcher widget title while counting to the next break or during one")
     static let notesTitle = String(localized: "Recent Notes", comment: "Launcher widget title: the notes edited most recently")
+    static let serversTitle = String(localized: "Servers", comment: "Launcher widget title: the owner's listening dev servers")
+    static let worktreesTitle = String(localized: "Worktrees", comment: "Launcher widget title: the owner's linked git worktrees")
 
     /// The widget's name, as Manage Widgets lists it.
     static func title(_ kind: WidgetKind) -> String {
@@ -47,7 +51,43 @@ enum WidgetCards {
         case .weather: weatherTitle
         case .focus: String(localized: "Focus and Breaks", comment: "Manage Widgets: the widget showing a running Focus session or the next break")
         case .notes: notesTitle
+        case .servers: serversTitle
+        case .worktrees: worktreesTitle
         }
+    }
+
+    /// The owner's dev servers and other listening apps, runtimes first and never macOS's own
+    /// services; each opens its localhost address.
+    static func servers(_ servers: [ListeningServer], loading: Bool, width: WidgetWidth) -> BuiltWidget {
+        let shown = ListeningServers.arrange(servers).filter { $0.kind != .system }.prefix(WidgetLimits.maximumItems)
+        var items: [String: WidgetCommand] = [:]
+        let rows = shown.map { server -> WidgetListItem in
+            items[server.id] = .openURL(server.url)
+            return WidgetListItem(id: server.id, title: server.folderName ?? server.process, subtitle: server.displayName,
+                                  symbol: "circle.fill", accessory: ":\(server.port)", color: .green)
+        }
+        var card = WidgetCard(id: WidgetKind.servers.rawValue, title: serversTitle, symbol: WidgetKind.servers.symbol, width: width,
+                              content: .list(Array(rows)), isLoading: loading)
+        card.emptyTitle = String(localized: "No Servers Running", comment: "Servers widget when nothing of the owner's is listening")
+        card.emptySubtitle = String(localized: "Start a dev server and it shows here.", comment: "Servers widget: what it lists")
+        return BuiltWidget(card: card, primary: .query("servers"), items: items)
+    }
+
+    /// How many linked worktrees there are, the disk they use so far, and how many are stale; narrow cards drop the last.
+    static func worktrees(_ worktrees: [Worktree], sizes: [String: Int64], measuring: Bool, loading: Bool, width: WidgetWidth) -> BuiltWidget {
+        let live = worktrees.filter { !$0.stale }
+        let bytes = live.compactMap { sizes[$0.path] }.reduce(0, +)
+        let disk = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+        let stats = worktrees.isEmpty ? [] : [
+            WidgetStat(id: "worktrees", title: worktreesTitle, value: "\(live.count)"),
+            WidgetStat(id: "disk", title: String(localized: "On Disk", comment: "Worktrees widget: disk space the worktrees use"), value: disk, isStale: measuring),
+            WidgetStat(id: "stale", title: String(localized: "Stale", comment: "Worktrees section: registered with git, folder gone"), value: "\(worktrees.count - live.count)"),
+        ]
+        var card = WidgetCard(id: WidgetKind.worktrees.rawValue, title: worktreesTitle, symbol: WidgetKind.worktrees.symbol, width: width,
+                              content: .stats(stats), isLoading: loading)
+        card.emptyTitle = String(localized: "No Worktrees", comment: "Worktrees widget when no linked git worktree was found")
+        card.emptySubtitle = String(localized: "Linked git worktrees show here.", comment: "Worktrees widget: what it counts")
+        return BuiltWidget(card: card, primary: .query("worktrees"))
     }
 
     /// Today's meetings still to come, soonest first, with how soon the next one starts.
@@ -72,7 +112,7 @@ enum WidgetCards {
             let rows = today.prefix(WidgetLimits.maximumItems).map { event -> WidgetListItem in
                 items[event.id] = .openEvent(event)
                 return WidgetListItem(id: event.id, title: event.title, subtitle: timeRange(event),
-                                      symbol: event.joinURL == nil ? "calendar" : "video", accessory: soon(event, now: now))
+                                      symbol: event.joinURL == nil ? "calendar" : "video", accessory: soon(event, now: now), color: event.color)
             }
             var card = WidgetCard(id: id, title: calendarTitle, symbol: symbol, width: width, content: .list(Array(rows)))
             if rows.isEmpty {
@@ -149,16 +189,16 @@ enum WidgetCards {
         if let remaining = schedule.breakRemaining(at: now) {
             let timer = WidgetTimer(title: String(localized: "On a break", comment: "Breaks widget: a break is running"),
                                     endsAt: now.addingTimeInterval(remaining), duration: TimeInterval(breaks.breakMinutes) * 60)
-            return BuiltWidget(card: WidgetCard(id: id, title: breaksTitle, symbol: "cup.and.saucer", width: width, content: .timer(timer)), primary: .query("breaks"))
+            return BuiltWidget(card: WidgetCard(id: id, title: breaksTitle, symbol: "cup.and.saucer", width: width, content: .timer(timer), color: .green), primary: .query("breaks"))
         }
         if let due = schedule.secondsUntilDue(at: now, settings: breaks) {
             let timer = WidgetTimer(title: String(localized: "Next break", comment: "Breaks widget: counting down to the next break"),
                                     endsAt: now.addingTimeInterval(due), duration: TimeInterval(breaks.intervalMinutes) * 60)
-            return BuiltWidget(card: WidgetCard(id: id, title: breaksTitle, symbol: "cup.and.saucer", width: width, content: .timer(timer)), primary: .query("breaks"))
+            return BuiltWidget(card: WidgetCard(id: id, title: breaksTitle, symbol: "cup.and.saucer", width: width, content: .timer(timer), color: .green), primary: .query("breaks"))
         }
         if breaks.enabled && schedule.isPaused(at: now) {
             return BuiltWidget(card: WidgetCard(id: id, title: breaksTitle, symbol: "cup.and.saucer", width: width, content: .status(
-                title: String(localized: "Breaks Paused", comment: "Breaks widget while the owner has paused breaks"), subtitle: nil)), primary: .query("breaks"))
+                title: String(localized: "Breaks Paused", comment: "Breaks widget while the owner has paused breaks"), subtitle: nil), color: .green), primary: .query("breaks"))
         }
         return BuiltWidget(card: WidgetCard(id: id, title: focusTitle, symbol: "scope", width: width, content: .status(
             title: String(localized: "Nothing Running", comment: "Focus widget when no Focus session or break timer runs"),

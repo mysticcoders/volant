@@ -33,6 +33,7 @@ Defined in VolantCore (`Core/Sources/VolantCore/Widgets`), Foundation only:
 - **Timer**: a countdown (`endsAt`, optional `duration` for a progress bar) or stopwatch (`startedAt`), with `pausedAt`. The view ticks it every second; producers update it only when its state changes.
 - **Forecast**: built-in only, because WeatherKit's attribution (the Apple Weather mark and the Data Sources link) travels with it and the card always draws both.
 - **Status**: one line of state with no items, such as "Set a place".
+- **Color** (`WidgetColor`): every card may carry a named system color (which adapts to light and dark) or an exact sRGB one. It colors the header icon's square, a faint wash across the card (a stronger sky gradient for forecasts), timers, rings, sparklines and item symbols; a list item may carry its own, such as a meeting's calendar color. Built-in widgets each have one (`WidgetKind.color`); Breaks is green whichever widget shows it.
 - Charts, gauges and media controls follow in later phases.
 
 `WidgetLimits.checked` applies the same limits to every producer: items past 12 are dropped, text is shortened, fractions are clamped and non-finite values ignored. Identity problems (an item that opens without an identity, duplicates, identities over 128 UTF-16 units) are refused rather than repaired, since a guessed identity could make a number shortcut open the wrong thing.
@@ -60,7 +61,9 @@ Moved to phase 2: AI Chat and Herdr activity as widgets, migrating their Status 
 
 ### Phase 2: more built-in widgets
 
-AI Chat and Herdr activity (migrating their Status Bar pins), ⌘K actions on a selected widget, Servers, stale Worktrees, AI Chat activity, and possibly Now Playing. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
+Built so far: **Servers** (the owner's listening dev servers and apps, never macOS services, through `ServersModel` and the agent helper; items open `http://localhost:<port>`) and **Worktrees** (linked worktrees, their measured disk use and stale ones, through `WorktreesModel`; Return types `worktrees`). Both read the agent helper only while the launcher is shown and the widget is in the row or previewed in the gallery, within each model's own throttle (2 s for servers, 10 s for worktrees, whose sizes are measured once per process).
+
+Still to come: AI Chat and Herdr activity as widgets (their Status Bar options stay as they are), ⌘K actions on a selected widget, stale Worktrees, AI Chat activity, and possibly Now Playing. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
 
 ### Phase 3: extension widgets
 
