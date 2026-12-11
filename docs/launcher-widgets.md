@@ -63,7 +63,9 @@ Moved to phase 2: AI Chat and Herdr activity as widgets, migrating their Status 
 
 Built so far: **Servers** (the owner's listening dev servers and apps, never macOS services, through `ServersModel` and the agent helper; items open `http://localhost:<port>`) and **Worktrees** (linked worktrees, their measured disk use and stale ones, through `WorktreesModel`; Return types `worktrees`). Both read the agent helper only while the launcher is shown and the widget is in the row or previewed in the gallery, within each model's own throttle (2 s for servers, 10 s for worktrees, whose sizes are measured once per process).
 
-Still to come: AI Chat and Herdr activity as widgets (their Status Bar options stay as they are), ⌘K actions on a selected widget, stale Worktrees, AI Chat activity, and possibly Now Playing. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
+Also built: **AI Chat** (running conversations, the ones waiting for a permission first and marked "Needs you"; an item opens that conversation, found again by identity, and Return opens AI Chat) and **Herdr** (agent panes, waiting ones first, colored orange, working green; an item focuses its pane through `AgentsModel.focus`, which the agent helper revalidates). The Herdr widget connects to Herdr while the launcher is shown, as the footer status does, and the launcher's hide disconnects it; the unit-test host never connects. Their Status Bar options stay as they are.
+
+Still to come: ⌘K actions on a selected widget, stale Worktrees, AI Chat activity, and possibly Now Playing. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
 
 ### Phase 3: extension widgets
 

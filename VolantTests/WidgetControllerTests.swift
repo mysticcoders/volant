@@ -257,4 +257,27 @@ final class WidgetControllerTests: XCTestCase {
         XCTAssertEqual(stats[2].value, "1")
         XCTAssertTrue(stats[1].isStale)
     }
+
+    func testAIChatAndHerdrCardsPutWhatNeedsTheOwnerFirst() {
+        let quiet = NSObject(), asking = NSObject()
+        let conversations = [WidgetConversation(id: ObjectIdentifier(quiet), provider: "Claude", status: "Thinking…", needsPermission: false),
+                             WidgetConversation(id: ObjectIdentifier(asking), provider: "Codex", status: "Wants to edit a file", needsPermission: true)]
+        let chat = WidgetCards.aiChat(conversations, width: .third)
+        XCTAssertEqual(chat.card.visibleListItems.map(\.title), ["Codex", "Claude"])
+        XCTAssertEqual(chat.card.visibleListItems.first?.color, .orange)
+        XCTAssertEqual(chat.items[chat.card.visibleListItems[0].id], .openConversation(ObjectIdentifier(asking)))
+        XCTAssertEqual(WidgetCards.aiChat([], width: .third).primary, .openAIChat)
+
+        func pane(_ status: String, _ id: String) -> AgentSession {
+            AgentSession(agent: "claude", agentStatus: status, paneID: "w1:p" + id, terminalID: "fixture-" + id, cwd: "/fictional/project-" + id)
+        }
+        let sessions = [pane("working", "1"), pane("idle", "2"), pane("blocked", "3")]
+        let herdr = WidgetCards.herdr(WidgetHerdrState(connected: true, busy: false, message: "", sessions: sessions), width: .third)
+        XCTAssertEqual(herdr.card.visibleListItems.map(\.title), ["project-3", "project-1"])
+        XCTAssertEqual(herdr.card.visibleListItems.map(\.color), [.orange, .green])
+        XCTAssertEqual(herdr.items[sessions[2].id], .focusPane(sessions[2]))
+        guard case .status = WidgetCards.herdr(WidgetHerdrState(connected: false, busy: false, message: "Connect first.", sessions: []), width: .third).card.content
+        else { return XCTFail("expected a status while disconnected") }
+        XCTAssertTrue(WidgetCards.herdr(WidgetHerdrState(connected: false, busy: true, message: "", sessions: []), width: .third).card.isLoading)
+    }
 }

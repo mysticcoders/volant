@@ -81,6 +81,16 @@ let worktreesCard = WidgetCards.worktrees([
 let breaks = WidgetCard(id: "breaks", title: "Breaks", symbol: "cup.and.saucer", width: .third, content: .timer(WidgetTimer(
     title: "Next break", subtitle: "Every 50 min", endsAt: now.addingTimeInterval(18 * 60 + 40), duration: 50 * 60)))
 
+let chatOwner = NSObject(), otherChat = NSObject()
+let agentChat = WidgetCards.aiChat([
+    WidgetConversation(id: ObjectIdentifier(chatOwner), provider: "Claude", status: "Wants to run the test suite", needsPermission: true),
+    WidgetConversation(id: ObjectIdentifier(otherChat), provider: "Codex", status: "Reading the design doc…", needsPermission: false),
+], width: .half).card
+let herdrCard = WidgetCards.herdr(WidgetHerdrState(connected: true, busy: false, message: "", sessions: [
+    AgentSession(agent: "claude", agentStatus: "blocked", paneID: "w1:p1", terminalID: "fixture-1", cwd: "/fictional/orbit"),
+    AgentSession(agent: "codex", agentStatus: "working", paneID: "w1:p2", terminalID: "fixture-2", cwd: "/fictional/atlas"),
+    AgentSession(agent: "claude", agentStatus: "working", paneID: "w1:p3", terminalID: "fixture-3", cwd: "/fictional/nova"),
+]), width: .half).card
 let loadingCalendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([]), isLoading: true)
 let locationOff = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter,
                              content: .status(title: "Set a place", subtitle: "Choose a city in Configure Widget"))
@@ -95,6 +105,7 @@ let scenarios: [(String, [WidgetCard], String?)] = [
     ("selected", [calendar, weather, focus], "calendar"),
     ("developer", [recentNotes, servers, breaks], nil),
     ("tools", [servers, worktreesCard, breaks], nil),
+    ("agents", [agentChat, herdrCard], nil),
     ("states", [loadingCalendar, locationOff, buildStatus], nil),
     ("empty", [noMeetings, weather, focus], nil),
 ]
@@ -113,7 +124,7 @@ for mode in ["light", "dark"] {
         model.query = ""
         model.selection = 0
         let palette: [String: WidgetColor] = ["calendar": .red, "calendar-empty": .red, "weather": .blue, "focus": .teal, "notes": .yellow,
-                                              "servers": .indigo, "worktrees": .orange, "breaks": .green, "extension:fixture/build": .purple]
+                                              "servers": .indigo, "worktrees": .orange, "breaks": .green, "extension:fixture/build": .purple, "ai-chat": .pink, "herdr": .purple]
         model.widgetCards = cards.map { card in var colored = card; colored.color = card.color ?? palette[card.id]; return colored }
         model.selectedWidgetID = selected
         precondition(WidgetLayout.fits(cards.map(\.width)), "\(name): the cards overflow the row")
