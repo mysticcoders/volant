@@ -6,13 +6,27 @@ public enum WidgetKind: String, CaseIterable, Sendable {
     case weather
     case focus
     case notes
+    case servers
+    case worktrees
 
     /// The width a newly added widget of this kind asks for.
     public var preferredWidth: WidgetWidth {
         switch self {
         case .calendar: .half
         case .weather, .focus: .quarter
-        case .notes: .third
+        case .notes, .servers, .worktrees: .third
+        }
+    }
+
+    /// The widget's color on its card and in Manage Widgets.
+    public var color: WidgetColor {
+        switch self {
+        case .calendar: .red
+        case .weather: .blue
+        case .focus: .teal
+        case .notes: .yellow
+        case .servers: .indigo
+        case .worktrees: .orange
         }
     }
 
@@ -23,6 +37,8 @@ public enum WidgetKind: String, CaseIterable, Sendable {
         case .weather: "cloud.sun"
         case .focus: "scope"
         case .notes: "note.text"
+        case .servers: "server.rack"
+        case .worktrees: "arrow.triangle.branch"
         }
     }
 }

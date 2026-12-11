@@ -24,6 +24,14 @@ public enum WidgetWidth: Int, Codable, CaseIterable, Comparable, Sendable {
     }
 }
 
+/// A widget's color: one of the system's named colors, which adapt to light and dark, or an exact
+/// sRGB color such as a calendar's own. Cards use it for their icon, a faint wash, timers and rings.
+public enum WidgetColor: Hashable, Sendable {
+    case red, orange, yellow, green, mint, teal, cyan, blue, indigo, purple, pink, gray
+    /// Components from 0 to 1.
+    case rgb(Double, Double, Double)
+}
+
 /// One line in a list widget: a meeting, a note, a server.
 public struct WidgetListItem: Equatable, Sendable, Identifiable {
     public var id: String
@@ -35,8 +43,12 @@ public struct WidgetListItem: Equatable, Sendable, Identifiable {
     public var accessory: String?
     /// Whether the item can be opened, so it takes a number shortcut when its card is selected.
     public var opens: Bool
+    /// The symbol's color, such as a meeting's calendar color; nil uses the card's.
+    public var color: WidgetColor?
 
-    public init(id: String, title: String, subtitle: String? = nil, symbol: String? = nil, accessory: String? = nil, opens: Bool = true) {
+    public init(id: String, title: String, subtitle: String? = nil, symbol: String? = nil, accessory: String? = nil, opens: Bool = true,
+                color: WidgetColor? = nil) {
+        self.color = color
         self.id = id
         self.title = title
         self.subtitle = subtitle
@@ -154,9 +166,12 @@ public struct WidgetCard: Equatable, Sendable, Identifiable {
     public var emptySubtitle: String?
     /// Still waiting for the first content since the launcher was summoned.
     public var isLoading: Bool
+    /// The widget's color; nil keeps the card neutral and uses the theme's accent.
+    public var color: WidgetColor?
 
     public init(id: String, title: String, symbol: String, width: WidgetWidth, content: WidgetContent,
-                emptyTitle: String? = nil, emptySubtitle: String? = nil, isLoading: Bool = false) {
+                emptyTitle: String? = nil, emptySubtitle: String? = nil, isLoading: Bool = false, color: WidgetColor? = nil) {
+        self.color = color
         self.id = id
         self.title = title
         self.symbol = symbol

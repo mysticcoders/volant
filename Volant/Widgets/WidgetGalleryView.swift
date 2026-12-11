@@ -104,8 +104,11 @@ struct WidgetGalleryView: View {
     private func preview(_ card: WidgetCard, selected: Bool, disabled: Bool) -> some View {
         let kind = WidgetKind(rawValue: card.id)
         return VStack(alignment: .leading, spacing: 6) {
-            Label { Text(verbatim: kind.map(WidgetCards.title) ?? card.title) } icon: { Image(systemName: card.symbol) }
-                .font(.system(size: 12, weight: .medium)).foregroundStyle(theme.textStyles.1)
+            HStack(spacing: 7) {
+                WidgetIcon(symbol: card.symbol, color: card.color?.color, size: 18)
+                Text(verbatim: kind.map(WidgetCards.title) ?? card.title)
+            }
+            .font(.system(size: 12, weight: .medium)).foregroundStyle(theme.textStyles.1)
             WidgetCardView(card: card, selected: selected, activate: { _ in if !disabled { model.addWidget(card.id) } }, showsHeader: false)
                 .opacity(disabled ? 0.5 : 1)
         }

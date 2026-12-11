@@ -55,9 +55,9 @@ func captureWindow(_ name: String) throws {
 
 let now = Date()
 let calendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([
-    WidgetListItem(id: "e1", title: "Design review", subtitle: "10:30 – 11:00", symbol: "video", accessory: "in 12 min"),
-    WidgetListItem(id: "e2", title: "Lunch with Priya", subtitle: "12:30", symbol: "fork.knife", accessory: "12:30"),
-    WidgetListItem(id: "e3", title: "Release planning", subtitle: "3:00 – 3:45", symbol: "video", accessory: "3:00"),
+    WidgetListItem(id: "e1", title: "Design review", subtitle: "10:30 – 11:00", symbol: "video", accessory: "in 12 min", color: .rgb(0.2, 0.55, 0.95)),
+    WidgetListItem(id: "e2", title: "Lunch with Priya", subtitle: "12:30", symbol: "fork.knife", accessory: "12:30", color: .rgb(0.3, 0.75, 0.35)),
+    WidgetListItem(id: "e3", title: "Release planning", subtitle: "3:00 – 3:45", symbol: "video", accessory: "3:00", color: .rgb(0.2, 0.55, 0.95)),
 ]))
 let weather = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter, content: .forecast(WidgetForecast(
     place: "Harbor City", temperature: "64°", condition: "Partly Cloudy", symbol: "cloud.sun.fill", range: "H 68° L 55°",
@@ -69,10 +69,15 @@ let recentNotes = WidgetCard(id: "notes", title: "Recent Notes", symbol: "note.t
     WidgetListItem(id: "n1", title: "Trip checklist", symbol: "doc.text", accessory: "2m"),
     WidgetListItem(id: "n2", title: "Standup", symbol: "doc.text", accessory: "1h"),
 ]))
-let servers = WidgetCard(id: "servers", title: "Servers", symbol: "server.rack", width: .third, content: .list([
-    WidgetListItem(id: "s1", title: "orbit-web", subtitle: "node", symbol: "globe", accessory: ":3000"),
-    WidgetListItem(id: "s2", title: "atlas-api", subtitle: "python", symbol: "globe", accessory: ":8080"),
-]))
+let servers = WidgetCards.servers([
+    ListeningServer(pid: 41, port: 3000, process: "node", executable: "/usr/local/bin/node", directory: "/fictional/orbit-web", exposed: false),
+    ListeningServer(pid: 42, port: 8080, process: "python3", executable: "/usr/bin/python3", directory: "/fictional/atlas-api", exposed: false),
+], loading: false, width: .third).card
+let worktreesCard = WidgetCards.worktrees([
+    Worktree(repository: "/fictional/atlas", path: "/fictional/atlas-search", branch: "search", head: nil),
+    Worktree(repository: "/fictional/atlas", path: "/fictional/atlas-auth", branch: "auth", head: nil),
+    Worktree(repository: "/fictional/orbit", path: "/fictional/orbit-old", branch: "old", head: nil, stale: true),
+], sizes: ["/fictional/atlas-search": 1_400_000_000, "/fictional/atlas-auth": 820_000_000], measuring: false, loading: false, width: .third).card
 let breaks = WidgetCard(id: "breaks", title: "Breaks", symbol: "cup.and.saucer", width: .third, content: .timer(WidgetTimer(
     title: "Next break", subtitle: "Every 50 min", endsAt: now.addingTimeInterval(18 * 60 + 40), duration: 50 * 60)))
 
@@ -89,6 +94,7 @@ let scenarios: [(String, [WidgetCard], String?)] = [
     ("home", [calendar, weather, focus], nil),
     ("selected", [calendar, weather, focus], "calendar"),
     ("developer", [recentNotes, servers, breaks], nil),
+    ("tools", [servers, worktreesCard, breaks], nil),
     ("states", [loadingCalendar, locationOff, buildStatus], nil),
     ("empty", [noMeetings, weather, focus], nil),
 ]
@@ -106,7 +112,9 @@ for mode in ["light", "dark"] {
     for (name, cards, selected) in scenarios {
         model.query = ""
         model.selection = 0
-        model.widgetCards = cards
+        let palette: [String: WidgetColor] = ["calendar": .red, "calendar-empty": .red, "weather": .blue, "focus": .teal, "notes": .yellow,
+                                              "servers": .indigo, "worktrees": .orange, "breaks": .green, "extension:fixture/build": .purple]
+        model.widgetCards = cards.map { card in var colored = card; colored.color = card.color ?? palette[card.id]; return colored }
         model.selectedWidgetID = selected
         precondition(WidgetLayout.fits(cards.map(\.width)), "\(name): the cards overflow the row")
         try captureWindow("\(name)-\(mode)")

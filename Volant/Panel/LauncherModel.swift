@@ -2676,6 +2676,7 @@ final class LauncherModel: ObservableObject {
     lazy var widgets: WidgetController = {
         let controller = WidgetController(
             focus: focus, breaks: breaks, notes: notes,
+            servers: servers, worktrees: worktrees, worktreeFolders: { [weak self] in self?.agentFolders.map(\.folder) ?? [] },
             loadEvents: { [agenda] done in agenda.upcoming { outcome in if case .events(let events) = outcome { done(events) } else { done([]) } } },
             requestCalendar: { [agenda] done in agenda.requestAccess(completion: done) })
         controller.onChange = { [weak self] cards in self?.receiveWidgetCards(cards) }
@@ -2827,6 +2828,9 @@ final class LauncherModel: ObservableObject {
         case .openSettings:
             dismiss()
             onNote(.widgetSettings)
+        case .openURL(let url):
+            dismiss()
+            openURL(url)
         }
     }
     func openAISettings() { dismiss(); onNote(.aiSettings) }

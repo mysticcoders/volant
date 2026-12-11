@@ -10,6 +10,8 @@ struct EventEntry: Identifiable, Hashable {
     let isAllDay: Bool
     let joinURL: URL?
     let calendar: String
+    /// The calendar's own color, for the Next Meeting widget.
+    var color: WidgetColor? = nil
 
 }
 
@@ -35,7 +37,7 @@ final class CalendarAgenda {
                 .map { e in
                     EventEntry(id: e.eventIdentifier ?? UUID().uuidString, title: e.title ?? "(untitled)",
                                start: e.startDate, end: e.endDate, isAllDay: e.isAllDay,
-                               joinURL: CalendarAgenda.joinLink(e), calendar: e.calendar.title)
+                               joinURL: CalendarAgenda.joinLink(e), calendar: e.calendar.title, color: CalendarAgenda.color(of: e.calendar))
                 }
             completion(.events(Array(events)))
         }
@@ -63,6 +65,12 @@ final class CalendarAgenda {
             if let url = entry.joinURL { try? await DefaultHandler.open(url, workspace: workspace) }
             else { try? await DefaultHandler.openCalendar(workspace: workspace) }
         }
+    }
+
+    /// A calendar's color as sRGB components, or nil when it has none.
+    static func color(of calendar: EKCalendar) -> WidgetColor? {
+        guard let rgb = calendar.color?.usingColorSpace(.sRGB) else { return nil }
+        return .rgb(Double(rgb.redComponent), Double(rgb.greenComponent), Double(rgb.blueComponent))
     }
 
     /// Whether Volant may read events now, without asking.

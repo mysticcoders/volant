@@ -79,7 +79,9 @@ struct WidgetSettingsView: View {
             }
             .buttonStyle(.borderless)
         } label: {
-            Label { Text(kind.map(WidgetCards.title) ?? placement.id) } icon: { Image(systemName: kind?.symbol ?? "puzzlepiece.extension") }
+            Label { Text(kind.map(WidgetCards.title) ?? placement.id) } icon: {
+                WidgetIcon(symbol: kind?.symbol ?? "puzzlepiece.extension", color: kind?.color.color, size: 20)
+            }
         }
         .accessibilityIdentifier("settings-widget-\(placement.id)")
     }

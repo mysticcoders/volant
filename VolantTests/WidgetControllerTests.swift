@@ -195,8 +195,9 @@ final class WidgetControllerTests: XCTestCase {
         controller.start()
         XCTAssertTrue(previews.isEmpty)
         controller.setGallery(true)
-        XCTAssertEqual(previews.last?.map(\.id), ["calendar", "weather", "focus"])
+        XCTAssertEqual(previews.last?.map(\.id), WidgetKind.allCases.map(\.rawValue).filter { $0 != "notes" })
         XCTAssertEqual(requests, 0)
+        XCTAssertEqual(previews.last?.map(\.color), WidgetKind.allCases.filter { $0 != .notes }.map { Optional($0.color) })
         controller.setGallery(false)
         XCTAssertEqual(previews.last, [])
     }
@@ -223,7 +224,7 @@ final class WidgetControllerTests: XCTestCase {
         model.moveGallerySelection(2)
         model.addSelectedGalleryWidget()
         XCTAssertEqual(model.widgetCards.map(\.id), ["focus"])
-        XCTAssertEqual(model.galleryCards.map(\.id), ["calendar", "weather", "notes"])
+        XCTAssertEqual(model.galleryCards.map(\.id), WidgetKind.allCases.map(\.rawValue).filter { $0 != "focus" })
         XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)).widgets.placements.map(\.id), ["focus"])
         model.removeWidget("focus")
         XCTAssertTrue(model.widgetCards.isEmpty)
@@ -236,5 +237,24 @@ final class WidgetControllerTests: XCTestCase {
         XCTAssertNil(model.selectedWidgetID)
         XCTAssertFalse(model.showsWidgetIntro)
         XCTAssertTrue(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)).widgets.introDismissed)
+    }
+
+    func testServersAndWorktreesCardsSummarizeWhatTheHelperFound() {
+        let servers = [ListeningServer(pid: 41, port: 3000, process: "node", executable: "/usr/local/bin/node", directory: "/fictional/orbit-web", exposed: false),
+                       ListeningServer(pid: 42, port: 5000, process: "ControlCenter", executable: "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter", directory: nil, exposed: true)]
+        let built = WidgetCards.servers(servers, loading: false, width: .third)
+        XCTAssertEqual(built.card.visibleListItems.map(\.title), ["orbit-web"])
+        XCTAssertEqual(built.card.visibleListItems.first?.accessory, ":3000")
+        XCTAssertEqual(built.items["41:3000"], .openURL(URL(string: "http://localhost:3000")!))
+        XCTAssertTrue(WidgetCards.servers([], loading: false, width: .third).card.isEmpty)
+
+        let trees = [Worktree(repository: "/fictional/atlas", path: "/fictional/atlas-a", branch: "a", head: nil, locked: false, stale: false),
+                     Worktree(repository: "/fictional/atlas", path: "/fictional/atlas-b", branch: "b", head: nil, locked: false, stale: true)]
+        guard case .stats(let stats) = WidgetCards.worktrees(trees, sizes: ["/fictional/atlas-a": 2_000_000], measuring: true, loading: false, width: .third).card.content
+        else { return XCTFail("expected stats") }
+        XCTAssertEqual(stats.map(\.id), ["worktrees", "disk", "stale"])
+        XCTAssertEqual(stats[0].value, "1")
+        XCTAssertEqual(stats[2].value, "1")
+        XCTAssertTrue(stats[1].isStale)
     }
 }
