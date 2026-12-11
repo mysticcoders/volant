@@ -8,7 +8,7 @@ import { DocFooterNav } from '@/components/doc-footer-nav';
 export const metadata: Metadata = {
   title: 'The launcher — Volant docs',
   description:
-    'Search apps, files, and contacts, calculate, convert units, check today’s agenda, and use prefixes to force a single source.',
+    'Search apps, files, and contacts, calculate, convert units, check today’s agenda, see widgets above your results, and use prefixes to force a single source.',
   alternates: { canonical: 'https://usevolant.com/docs/launcher' },
 };
 
@@ -134,6 +134,31 @@ export default function Launcher() {
         <code>3pm Lisbon in Tokyo</code>, <code>days until christmas</code>.
         Return copies the answer. See <a href="/docs/calculator">The
         calculator</a> for everything it understands.
+      </p>
+
+      <h2>Widgets</h2>
+      <p>
+        New in 0.4.12: while the search field is empty, up to four widgets sit
+        in one row above your results. Choose from Next Meeting, Weather, Focus
+        and Breaks, Recent Notes, Servers, Worktrees, AI Chat and Herdr, each in
+        its own color. Press <kbd>↑</kbd> to select one, <kbd>←</kbd> and{' '}
+        <kbd>→</kbd> to move between them, Return to open it, and{' '}
+        <kbd>⌘1</kbd>–<kbd>⌘9</kbd> to open its items, such as joining a
+        meeting or opening a server in your browser. <kbd>⌘K</kbd> on a
+        selected widget moves, resizes or removes it, or copies a
+        meeting&rsquo;s join link or a server&rsquo;s address.
+      </p>
+      <p>
+        Get Started with Widgets leads the results until you add one or
+        dismiss it with <kbd>⌃X</kbd>. It opens Add Widgets, a gallery of
+        previews you add with a click or Return; type <code>widgets</code> to
+        open it again, or arrange the row in Settings &rsaquo; Widgets.
+      </p>
+      <p>
+        Widgets read only while the launcher is open and keep what they show
+        in memory, never on disk. Next Meeting asks for calendar access when
+        you add it, and Weather asks for your location only when you press
+        Return on its card.
       </p>
 
       <h2>Weather</h2>

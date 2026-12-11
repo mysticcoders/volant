@@ -404,6 +404,15 @@ Added in 0.4.11:
 | --- | --- | --- | --- |
 | Breaks wait only for another app recording from the microphone (macOS 14 and later, CoreAudio per-process input); a camera alone and Volant's own dictation don't hold a break; the waiting status names the recording apps, read on use and never saved | Yes | #497; BreakControllerTests with fake readers (named status for one and two apps, process display names); a probe signed with the release sandbox entitlements read CoreAudio's process list and resolved `proc_name` for 39 of 45 processes. Not tested during real FaceTime, Zoom, Meet or Teams calls, nor FaceTime idle; before macOS 14 any running camera or microphone still counts | Focus and Breaks "New in 0.4.11", privacy page; never "detects every call" or names the camera's app |
 
+Added in 0.4.12:
+
+| Story | In 0.4.12 | Evidence and limits | Website treatment |
+| --- | --- | --- | --- |
+| Widgets above the launcher's results while the query is empty: up to four in one 12-unit row, chosen and sized by the owner; Next Meeting, Weather, Focus and Breaks, Recent Notes, Servers, Worktrees, AI Chat and Herdr, each in its own color | Yes | #500, #501, #503, #504; WidgetLayoutTests, WidgetPreferencesTests and WidgetControllerTests with fake calendar, location, forecasts and helpers; render-vm `--widgets` light and dark on macOS 27; the owner used it in Volant Dev on December 11, 2026. Not verified in the release-signed app: live WeatherKit forecasts in the widget, the Calendar prompt from Settings and whether events appear without a relaunch, real Herdr pane focus from a widget | Launcher "Widgets" (New in 0.4.12); never show or claim a live forecast in the widget as evidence; screens only from native renders with fictional data |
+| Keyboard: ↑ selects a widget, ← → move, Return opens, ⌘1–⌘9 open items; ⌘K Actions move, resize, remove, Copy Join Link, Copy URL | Yes | #501, #505; WidgetControllerTests (keys, menu entries offered per position and width, stale entries refused); the native UI suite in the VM | Launcher "Widgets" |
+| Get Started with Widgets row and the in-launcher Add Widgets gallery; `widgets` opens it; the Welcome window lists a widgets tip | Yes | #502; WidgetControllerTests (intro selected until added or dismissed, gallery adds and removes, previews ask for nothing); renders `intro`, `gallery`, `gallery-added` | Launcher "Widgets"; the intro row is selected by default, so Return opens the gallery until dismissed |
+| Widgets read only while the launcher is open, keep content in memory only, ask for Calendar on adding Next Meeting and Location only on Return on the Weather card | Yes | ADR 0016; WidgetControllerTests (no reads while hidden, calendar read only when allowed, no locating before the owner asks); the unit-test host never connects Herdr | Launcher "Widgets" privacy paragraph; never "no permissions needed" |
+
 Website, not tied to an app release:
 
 | Story | Live | Evidence and limits | Website treatment |
