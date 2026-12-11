@@ -122,4 +122,17 @@ final class ListeningServerTests: XCTestCase {
         close(local.socket)
         XCTAssertNil(ListeningServers.scan().first { $0.pid == getpid() && $0.port == local.port }, "A closed socket is gone on the next scan")
     }
+
+    func testASocketSeveralProcessesHoldIsListedOnceForTheProcessThatBoundIt() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func server(_ pid: Int32, _ port: Int, startedAfter seconds: TimeInterval) -> ListeningServer {
+            ListeningServer(pid: pid, port: port, process: "python3.12", executable: "/fictional/runway/.venv/bin/python", directory: "/fictional/runway",
+                            exposed: false, started: start.addingTimeInterval(seconds))
+        }
+        let reloader = server(98327, 8000, startedAfter: 0), worker = server(82184, 8000, startedAfter: 30)
+        let other = server(90000, 8000, startedAfter: 60)
+        let collapsed = ListeningServers.collapsingSharedSockets([(worker, [0xA, 0xB]), (reloader, [0xA, 0xB]), (other, [0xC])])
+        XCTAssertEqual(collapsed.map(\.pid), [90000, 98327], "the worker sharing the reloader's sockets is dropped; a separate socket stays")
+        XCTAssertEqual(ListeningServers.collapsingSharedSockets([(worker, []), (reloader, [])]).count, 2, "without socket identities nothing is merged")
+    }
 }

@@ -148,26 +148,44 @@ public enum ListeningServers {
             .sorted { (rank($0), $0.port, $0.pid) < (rank($1), $1.port, $1.pid) }
     }
 
+    /// One entry per listening socket, not per process holding it: a socket several processes hold,
+    /// such as an auto-reloading dev server's parent and the worker that inherits its port, is listed
+    /// once, for the process that started first, which bound it. `sockets` are the kernel's socket
+    /// identities for each entry; entries that share one are merged, and those that share none stay.
+    public static func collapsingSharedSockets(_ entries: [(server: ListeningServer, sockets: Set<UInt64>)]) -> [ListeningServer] {
+        let ordered = entries.sorted {
+            ($0.server.started ?? .distantFuture, $0.server.pid, $0.server.port) < ($1.server.started ?? .distantFuture, $1.server.pid, $1.server.port)
+        }
+        var claimed = Set<UInt64>()
+        var kept: [ListeningServer] = []
+        for entry in ordered {
+            if !entry.sockets.isEmpty && entry.sockets.isSubset(of: claimed) { continue }
+            claimed.formUnion(entry.sockets)
+            kept.append(entry.server)
+        }
+        return kept.sorted { ($0.port, $0.pid) < ($1.port, $1.pid) }
+    }
+
     #if canImport(Darwin)
     /// Every TCP port in the listening state held by a process owned by `uid`, one entry per process
-    /// and port however many addresses it is bound to, at most `maximumServers`. Processes whose
-    /// descriptors can't be read are skipped. Reads only the kernel's process table, descriptor and
-    /// socket records, executable path and working folder.
+    /// and port however many addresses it is bound to, and one per socket however many processes hold
+    /// it, at most `maximumServers`. Processes whose descriptors can't be read are skipped. Reads only
+    /// the kernel's process table, descriptor and socket records, executable path and working folder.
     public static func scan(uid: uid_t = getuid()) -> [ListeningServer] {
-        var found: [String: ListeningServer] = [:]
+        var found: [String: (server: ListeningServer, sockets: Set<UInt64>)] = [:]
         for pid in pids(uid: uid) {
             let ports = listeningPorts(pid)
             guard !ports.isEmpty else { continue }
             let executable = path(pid)
             let process = executable.map { ($0 as NSString).lastPathComponent } ?? name(pid)
             let directory = workingDirectory(pid), started = startTime(pid)
-            for (port, exposed) in ports {
-                found["\(pid):\(port)"] = ListeningServer(pid: pid, port: port, process: process, executable: executable,
-                                                         directory: directory, exposed: exposed, started: started)
+            for (port, exposed, sockets) in ports {
+                found["\(pid):\(port)"] = (ListeningServer(pid: pid, port: port, process: process, executable: executable,
+                                                          directory: directory, exposed: exposed, started: started), sockets)
             }
-            if found.count >= maximumServers { break }
+            if found.count >= maximumServers * 2 { break }
         }
-        return Array(found.values.sorted { ($0.port, $0.pid) < ($1.port, $1.pid) }.prefix(maximumServers))
+        return Array(collapsingSharedSockets(Array(found.values)).prefix(maximumServers))
     }
 
     /// Names of the processes owned by `uid` whose working folder is `folder` or inside it, other than
@@ -193,13 +211,14 @@ public enum ListeningServers {
     }
 
     /// The process's listening TCP ports, each with whether any of its bindings is non-loopback.
-    static func listeningPorts(_ pid: pid_t) -> [(port: Int, exposed: Bool)] {
+    static func listeningPorts(_ pid: pid_t) -> [(port: Int, exposed: Bool, sockets: Set<UInt64>)] {
         let bytes = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
         guard bytes > 0 else { return [] }
         var fds = [proc_fdinfo](repeating: proc_fdinfo(), count: Int(bytes) / MemoryLayout<proc_fdinfo>.stride)
         let read = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, &fds, bytes)
         guard read > 0 else { return [] }
         var ports: [Int: Bool] = [:]
+        var sockets: [Int: Set<UInt64>] = [:]
         for fd in fds.prefix(Int(read) / MemoryLayout<proc_fdinfo>.stride) where fd.proc_fdtype == PROX_FDTYPE_SOCKET {
             var info = socket_fdinfo()
             let size = Int32(MemoryLayout<socket_fdinfo>.size)
@@ -209,8 +228,9 @@ public enum ListeningServers {
             let port = Int(UInt16(bigEndian: UInt16(truncatingIfNeeded: address.insi_lport)))
             guard port > 0 else { continue }
             ports[port] = (ports[port] ?? false) || !isLoopback(address)
+            sockets[port, default: []].insert(info.psi.soi_so)
         }
-        return ports.map { ($0.key, $0.value) }
+        return ports.map { ($0.key, $0.value, sockets[$0.key] ?? []) }
     }
 
     /// Whether a socket's local address is loopback only: 127.0.0.0/8 or ::1.
