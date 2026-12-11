@@ -101,7 +101,7 @@ export default function FocusAndBreaks() {
         <li>
           A break waits while another app is recording from your microphone,
           so it won&rsquo;t interrupt a call, and a running Focus session
-          pauses for the break. New in 0.4.11: a camera on its own, such as
+          pauses for the break. A camera on its own, such as
           FaceTime open with no call, no longer holds a break, and the Breaks
           status names the app using the microphone, such as &ldquo;Waiting
           for the microphone, in use by Zoom&rdquo;. On macOS before 14, any
