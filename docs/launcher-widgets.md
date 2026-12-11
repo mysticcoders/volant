@@ -39,20 +39,22 @@ Defined in VolantCore (`Core/Sources/VolantCore/Widgets`), Foundation only:
 
 ## Phases
 
-### Phase 1: the row and four built-in widgets
+### Phase 1: the row and four built-in widgets (built)
 
-- A widget registry replaces the Status Bar sources list, which `docs/launcher-window-and-status.md` said should become a registry before a third source. Each entry has an ID, name, symbol, preferred width, a settings view, and a producer that owns its refresh, permission prompt, unavailable state and cancellation. AI Chat activity and Herdr move in as widgets; their existing pins migrate.
-- `widgets` in config.json: an ordered list of `{ "id", "width" }` placements plus per-widget options, patched narrowly with unknown fields kept. Per-Mac and never in `SettingsSync.keys`: Calendar and Location grants are per-Mac, and a widget that needs a permission on another Mac would sit there broken.
-- **Next Meeting** (`CalendarAgenda`): calendar access is requested when the owner adds the widget, never at startup. ⌘-numbers open an event's join link when it has one, else the calendar app. Event titles are never logged.
-- **Weather**: the place the owner sets, or their location only after they add the widget and grant it. Forecasts come through `VolantWeatherHost` exactly as the `weather` command does; the card always shows the Apple Weather mark and Data Sources link.
-- **Focus and Breaks**: the running session or the next break as a timer; Return opens its controls, and its actions pause, skip or end it through the controllers' own paths.
-- **Recent Notes**: the last notes edited, opened by identity.
-- Manage Widgets in Settings, and a `widgets` launcher command, to add, remove, reorder and resize.
-- Selecting a widget clears the results' highlight, so only one thing looks selected; Return and ⌘K act on the widget.
+- `widgets` in config.json (`WidgetPreferences`): an ordered list of `{ "id", "width" }` placements and the Weather widget's `weatherPlace`. Decoding drops unknown widths, duplicates and anything that would overflow the row. `Preferences.updateWidgets` patches against an expected snapshot and keeps unknown keys in the block and unknown fields inside each placement that stays. Per-Mac and never in `SettingsSync.keys`: Calendar and Location grants are per-Mac, and a widget that needs a permission on another Mac would sit there broken.
+- `WidgetController` (`Volant/Widgets`) builds the cards with `WidgetCards`, only while the launcher is shown: it follows the Focus session, the break schedule and settings, and the notes store, rechecks every 15 seconds (Active Time breaks stop counting while the owner is idle), and stops when the launcher hides. Cards stay in memory for the next summon.
+- **Next Meeting** (`CalendarAgenda`): reads events only when access is already granted. Adding the widget in Settings asks for access then; otherwise the card says how to allow it (Return asks, or opens Privacy & Security when it was declined). It lists today's timed meetings still to come, including one under way, with "Now" or "in 12 min" within the hour; with none left it names tomorrow's first. Items open the meeting's join link, else the calendar app. Event titles are never logged.
+- **Weather**: the place set in Settings › Widgets, or the Mac's location. With no place and no answer yet to Volant's location request, the card asks first and only Return starts the request. Forecasts come from the widget's own `WeatherStore`, through `VolantWeatherHost` like the `weather` command, kept ten minutes in memory; the card always shows the Apple Weather mark and Data Sources link. Return types the matching `weather` query.
+- **Focus and Breaks**: the running Focus session (countdown, stopwatch for an untimed session, held while paused), else the running break, else the countdown to the next break, else "Nothing Running". Return types `focus` or `breaks`, whose rows hold the controls.
+- **Recent Notes**: the notes edited most recently, opened by identity.
+- **Keys:** ↑ from the first result (or with no results) selects the first card and clears the results' highlight; ← and → move between cards; Return opens the card; ⌘1–⌘9 open its numbered items; ↓, Escape or typing leave the row.
+- **Settings › Widgets** adds, removes, reorders and resizes widgets (only widths that fit are offered) and sets the Weather place. The **Manage Widgets** command (`widgets`) opens it.
+
+Moved to phase 2: AI Chat and Herdr activity as widgets, migrating their Status Bar pins, and ⌘K actions on a widget.
 
 ### Phase 2: more built-in widgets
 
-Servers, stale Worktrees, AI Chat activity, and possibly Now Playing. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
+AI Chat and Herdr activity (migrating their Status Bar pins), ⌘K actions on a selected widget, Servers, stale Worktrees, AI Chat activity, and possibly Now Playing. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
 
 ### Phase 3: extension widgets
 
@@ -66,4 +68,5 @@ Servers, stale Worktrees, AI Chat activity, and possibly Now Playing. Now Playin
 
 - `swift test --package-path Core --filter WidgetLayoutTests` covers row fitting, resize choices, new-widget widths, number shortcuts, limits and timer arithmetic.
 - `python3 tools/render-vm.py --widgets` renders the shipping SwiftUI views inside the real launcher with fictional cards, in light and dark, on macOS 27 in the headless render VM. The scenarios are `home`, `selected`, `developer`, `states`, `empty` and `typing`. The fixture has no Apple Weather mark data, so the Weather card shows only the Data Sources link; the live card draws both.
-- Nothing in production fills the row yet: `LauncherModel.widgetCards` is empty until phase 1's registry, so this change draws nothing for the owner.
+- Phase 1: `swift test --package-path Core --filter Widget` (layout, limits, timers, settings decoding and the narrow patch) and `WidgetControllerTests` (each card's states, the controller reading the calendar only when allowed and nothing while hidden, Weather waiting for the owner before locating, and the launcher's widget keys) with fake calendar, location, forecasts and fictional notes.
+- Not verified by these: real EventKit and Location prompts, live WeatherKit forecasts in the widget, and the row in the signed installed app. Those need the installed app.

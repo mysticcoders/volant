@@ -15,6 +15,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     case dictation = "Dictation"
     case extensions = "Extensions"
     case fileSearch = "File Search"
+    case widgets = "Widgets"
     case statusBar = "Status Bar"
 
     var id: String { rawValue }
@@ -32,10 +33,11 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .dictation: String(localized: "Dictation", comment: "Settings sidebar section")
         case .extensions: String(localized: "Extensions", comment: "Settings sidebar section")
         case .fileSearch: String(localized: "File Search", comment: "Settings sidebar section")
+        case .widgets: String(localized: "Widgets", comment: "Settings sidebar section for the launcher's widget row")
         case .statusBar: String(localized: "Status Bar", comment: "Settings sidebar section")
         }
     }
-    var isFeature: Bool { [.ai, .dictation, .extensions, .fileSearch, .statusBar].contains(self) }
+    var isFeature: Bool { [.ai, .dictation, .extensions, .fileSearch, .widgets, .statusBar].contains(self) }
 
     var symbol: String {
         switch self {
@@ -51,6 +53,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .dictation: "mic.fill"
         case .extensions: "puzzlepiece.extension.fill"
         case .fileSearch: "doc.text.magnifyingglass"
+        case .widgets: "rectangle.3.group.fill"
         case .statusBar: "menubar.rectangle"
         }
     }
@@ -67,6 +70,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .dictation: .red
         case .extensions: .green
         case .fileSearch: .cyan
+        case .widgets: .yellow
         case .statusBar: .orange
         }
     }
@@ -85,6 +89,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .dictation: ["microphone", "speech", "voice", "type", "filler", "accessibility", "sound", "volume", "vocabulary", "words", "dictionary"]
         case .extensions: ["catalog", "community", "network", "hosts", "install", "wasm"]
         case .fileSearch: ["fsearch", "spotlight", "files", "disk"]
+        case .widgets: ["widget", "launcher", "calendar", "meeting", "weather", "focus", "breaks", "notes", "glance"]
         case .statusBar: ["herdr", "rex", "agents", "footer", "ai chat", "activity"]
         }
     }

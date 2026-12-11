@@ -65,6 +65,13 @@ final class CalendarAgenda {
         }
     }
 
+    /// Whether Volant may read events now, without asking.
+    static var accessStatus: EKAuthorizationStatus { EKEventStore.authorizationStatus(for: .event) }
+
+    /// Asks for calendar access when it hasn't been decided, from an owner's explicit choice such as
+    /// adding the Next Meeting widget; reports whether access is granted.
+    func requestAccess(completion: @escaping (Bool) -> Void) { ensureAccess(completion) }
+
     private func ensureAccess(_ completion: @escaping (Bool) -> Void) {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: completion(true)

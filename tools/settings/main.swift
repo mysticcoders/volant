@@ -13,7 +13,7 @@ let language = CommandLine.arguments.first { $0.hasPrefix("language=") }.map { S
 let root = FileManager.default.temporaryDirectory.appendingPathComponent("volant-settings-" + UUID().uuidString)
 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 let configURL = root.appendingPathComponent("config.json")
-try Data(#"{"aliases":{"safari":"/Applications/Safari.app"},"appHotKeys":[],"syncSettingsWithICloud":true}"#.utf8).write(to: configURL)
+try Data(#"{"aliases":{"safari":"/Applications/Safari.app"},"appHotKeys":[],"syncSettingsWithICloud":true,"widgets":{"placements":[{"id":"calendar","width":6},{"id":"weather","width":3},{"id":"focus","width":3}],"weatherPlace":"Harbor City"}}"#.utf8).write(to: configURL)
 let apps = [AppEntry(id: "/System/Applications/Calculator.app", name: "Calculator", url: URL(fileURLWithPath: "/System/Applications/Calculator.app"), lastUsed: nil), AppEntry(id: "/Applications/Safari.app", name: "Safari", url: URL(fileURLWithPath: "/Applications/Safari.app"), lastUsed: nil)]
 /// Stands in for the input helper so the preview never launches it or prompts for Accessibility.
 /// It reports Accessibility as not allowed until `trusted` is set, answering at once: the renders run

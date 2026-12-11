@@ -146,6 +146,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var panel: LauncherPanel = LauncherPanel(index: index, clipboard: clipboardStore, notes: notesStore, config: config, focus: focus, breaks: breaks) { [weak self] action in
         switch action {
         case .settings: self?.showSettings()
+        case .widgetSettings:
+            self?.showSettings()
+            self?.settingsPanel.state.section = .widgets
         case .extensionSettings:
             self?.showSettings()
             self?.settingsPanel.state.section = .extensions
