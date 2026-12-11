@@ -464,6 +464,7 @@ final class LauncherModel: ObservableObject {
             prefixBranch = nil
             if !isPresented { clipboard.endSearchSession() }
             if isPresented {
+                connectHerdrForWidgets()
                 widgets.start()
                 if showsWidgetIntro { selectedWidgetID = Self.widgetIntroID }
             } else {
@@ -2677,6 +2678,20 @@ final class LauncherModel: ObservableObject {
         let controller = WidgetController(
             focus: focus, breaks: breaks, notes: notes,
             servers: servers, worktrees: worktrees, worktreeFolders: { [weak self] in self?.agentFolders.map(\.folder) ?? [] },
+            conversations: { [weak self] in
+                (self?.conversations.live ?? []).map {
+                    WidgetConversation(id: ObjectIdentifier($0), provider: $0.providerTitle, status: $0.state.status, needsPermission: !$0.state.permissions.isEmpty)
+                }
+            },
+            herdr: { [weak self] in
+                guard let agents = self?.agents else { return WidgetHerdrState(connected: false, busy: false, message: "", sessions: []) }
+                return WidgetHerdrState(connected: agents.connected, busy: agents.busy, message: agents.message, sessions: agents.sessions)
+            },
+            agentChanges: Publishers.Merge3(
+                conversations.objectWillChange.map { _ in () },
+                agents.objectWillChange.map { _ in () },
+                conversations.$all.map { models in Publishers.MergeMany(models.map { $0.objectWillChange.map { _ in () } }) }.switchToLatest()
+            ).eraseToAnyPublisher(),
             loadEvents: { [agenda] done in agenda.upcoming { outcome in if case .events(let events) = outcome { done(events) } else { done([]) } } },
             requestCalendar: { [agenda] done in agenda.requestAccess(completion: done) })
         controller.onChange = { [weak self] cards in self?.receiveWidgetCards(cards) }
@@ -2707,12 +2722,22 @@ final class LauncherModel: ObservableObject {
         if saveWidgets(next), selectedWidgetID == Self.widgetIntroID { selectedWidgetID = nil }
     }
 
+    /// Connects to Herdr for the Herdr widget while the launcher is shown, as the footer status does;
+    /// hiding the launcher disconnects it. The gallery's preview connects too, since opening it is the owner's choice.
+    /// The unit-test host never connects: that would start the agent helper on the owner's desktop.
+    private func connectHerdrForWidgets(previewing: Bool = false) {
+        guard previewing || config.widgets.contains(WidgetKind.herdr.rawValue), !agents.connected, !agents.busy,
+              ProcessInfo.processInfo.environment["VOLANT_UNIT_TESTING"] != "1" else { return }
+        agents.connect()
+    }
+
     /// Shows the Add Widgets gallery in place of the results.
     func openWidgetGallery() {
         query = ""
         selectedWidgetID = nil
         gallerySelection = 0
         showingWidgetGallery = true
+        connectHerdrForWidgets(previewing: true)
         widgets.setGallery(true)
     }
 
@@ -2831,6 +2856,12 @@ final class LauncherModel: ObservableObject {
         case .openURL(let url):
             dismiss()
             openURL(url)
+        case .openConversation(let id):
+            if let conversation = conversations.all.first(where: { ObjectIdentifier($0) == id }) { selectConversation(conversation) }
+        case .openAIChat:
+            presentAIChat()
+        case .focusPane(let session):
+            agents.focus(session)
         }
     }
     func openAISettings() { dismiss(); onNote(.aiSettings) }

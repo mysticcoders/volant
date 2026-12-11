@@ -30,6 +30,9 @@ final class WidgetController {
     private let servers: ServersModel
     private let worktrees: WorktreesModel
     private let worktreeFolders: () -> [String]
+    private let conversations: () -> [WidgetConversation]
+    private let herdr: () -> WidgetHerdrState
+    private let agentChanges: AnyPublisher<Void, Never>
     private let weather: WeatherStore
     private let calendarStatus: () -> EKAuthorizationStatus
     private let loadEvents: (@escaping ([EventEntry]) -> Void) -> Void
@@ -39,6 +42,9 @@ final class WidgetController {
 
     init(focus: FocusController, breaks: BreakController, notes: NotesStore,
          servers: ServersModel = ServersModel(), worktrees: WorktreesModel = WorktreesModel(), worktreeFolders: @escaping () -> [String] = { [] },
+         conversations: @escaping () -> [WidgetConversation] = { [] },
+         herdr: @escaping () -> WidgetHerdrState = { WidgetHerdrState(connected: false, busy: false, message: "", sessions: []) },
+         agentChanges: AnyPublisher<Void, Never> = Empty().eraseToAnyPublisher(),
          weather: WeatherStore = WeatherStore(),
          calendarStatus: @escaping () -> EKAuthorizationStatus = { CalendarAgenda.accessStatus },
          loadEvents: @escaping (@escaping ([EventEntry]) -> Void) -> Void,
@@ -51,6 +57,9 @@ final class WidgetController {
         self.servers = servers
         self.worktrees = worktrees
         self.worktreeFolders = worktreeFolders
+        self.conversations = conversations
+        self.herdr = herdr
+        self.agentChanges = agentChanges
         self.weather = weather
         self.calendarStatus = calendarStatus
         self.loadEvents = loadEvents
@@ -93,6 +102,9 @@ final class WidgetController {
             .sink { [weak self] _ in self?.rebuild() }.store(in: &subscriptions)
         Publishers.Merge(servers.objectWillChange, worktrees.objectWillChange).debounce(for: .milliseconds(200), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in self?.rebuild() }.store(in: &subscriptions)
+        // AI Chat streams status text and Herdr refreshes every few seconds, so their changes are throttled.
+        agentChanges.throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true)
+            .sink { [weak self] in self?.rebuildSoon() }.store(in: &subscriptions)
         // Active Time breaks stop counting while the owner is idle, so the countdown is rechecked now and then.
         let timer = Timer(timeInterval: 15, repeats: true) { [weak self] _ in self?.readHelpers(); self?.rebuild() }
         RunLoop.main.add(timer, forMode: .common)
@@ -183,6 +195,10 @@ final class WidgetController {
             return WidgetCards.notes(notes.notes, width: width)
         case .servers:
             return WidgetCards.servers(servers.servers, loading: servers.loading && servers.servers.isEmpty, width: width)
+        case .aiChat:
+            return WidgetCards.aiChat(conversations(), width: width)
+        case .herdr:
+            return WidgetCards.herdr(herdr(), width: width)
         case .worktrees:
             return WidgetCards.worktrees(worktrees.worktrees, sizes: worktrees.sizes, measuring: worktrees.measuring,
                                          loading: worktrees.loading && worktrees.worktrees.isEmpty, width: width)

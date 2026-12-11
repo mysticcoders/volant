@@ -16,6 +16,12 @@ enum WidgetCommand: Equatable {
     case openSettings
     /// Opens a listening server's localhost address in the default browser.
     case openURL(URL)
+    /// Shows one AI Chat conversation, found again by identity when opened.
+    case openConversation(ObjectIdentifier)
+    /// Opens AI Chat as the `ai` command does.
+    case openAIChat
+    /// Focuses a Herdr pane, revalidated by the agent helper as the `herdr` list does.
+    case focusPane(AgentSession)
 }
 
 /// A card and what each part of it opens: `primary` for the card, `items` by item identity.
@@ -23,6 +29,22 @@ struct BuiltWidget: Equatable {
     var card: WidgetCard
     var primary: WidgetCommand?
     var items: [String: WidgetCommand] = [:]
+}
+
+/// What the AI Chat widget shows of one running conversation.
+struct WidgetConversation: Equatable {
+    let id: ObjectIdentifier
+    let provider: String
+    let status: String
+    let needsPermission: Bool
+}
+
+/// What the Herdr widget knows: whether it's connected, still connecting, and the panes it reported.
+struct WidgetHerdrState: Equatable {
+    var connected: Bool
+    var busy: Bool
+    var message: String
+    var sessions: [AgentSession]
 }
 
 /// Whether the calendar can be read, and what it held when it last was.
@@ -43,6 +65,8 @@ enum WidgetCards {
     static let notesTitle = String(localized: "Recent Notes", comment: "Launcher widget title: the notes edited most recently")
     static let serversTitle = String(localized: "Servers", comment: "Launcher widget title: the owner's listening dev servers")
     static let worktreesTitle = String(localized: "Worktrees", comment: "Launcher widget title: the owner's linked git worktrees")
+    static let aiChatTitle = String(localized: "AI Chat", comment: "Launcher widget title: the owner's running AI Chat conversations")
+    static let herdrTitle = String(localized: "Herdr", comment: "Launcher widget title: coding agent panes in Herdr; Herdr is a product name")
 
     /// The widget's name, as Manage Widgets lists it.
     static func title(_ kind: WidgetKind) -> String {
@@ -53,7 +77,54 @@ enum WidgetCards {
         case .notes: notesTitle
         case .servers: serversTitle
         case .worktrees: worktreesTitle
+        case .aiChat: aiChatTitle
+        case .herdr: herdrTitle
         }
+    }
+
+    /// Running AI Chat conversations, the ones waiting for a permission first.
+    static func aiChat(_ conversations: [WidgetConversation], width: WidgetWidth) -> BuiltWidget {
+        let ordered = conversations.enumerated().sorted { ($0.element.needsPermission ? 0 : 1, $0.offset) < ($1.element.needsPermission ? 0 : 1, $1.offset) }.map(\.element)
+        var items: [String: WidgetCommand] = [:]
+        let rows = ordered.prefix(WidgetLimits.maximumItems).map { conversation -> WidgetListItem in
+            let id = "conversation-\(UInt(bitPattern: conversation.id))"
+            items[id] = .openConversation(conversation.id)
+            return WidgetListItem(id: id, title: conversation.provider, subtitle: conversation.status,
+                                  symbol: conversation.needsPermission ? "hand.raised.fill" : "bubble.left.fill",
+                                  accessory: conversation.needsPermission ? String(localized: "Needs you", comment: "AI Chat widget: a conversation waits for the owner's permission") : nil,
+                                  color: conversation.needsPermission ? .orange : nil)
+        }
+        var card = WidgetCard(id: WidgetKind.aiChat.rawValue, title: aiChatTitle, symbol: WidgetKind.aiChat.symbol, width: width, content: .list(Array(rows)))
+        card.emptyTitle = String(localized: "No Conversations", comment: "AI Chat widget when no conversation is running")
+        card.emptySubtitle = String(localized: "Press Return to start one.", comment: "AI Chat widget: how to start a conversation")
+        return BuiltWidget(card: card, primary: .openAIChat, items: items)
+    }
+
+    /// Herdr's agent panes, the waiting ones first, colored by state; each focuses its pane.
+    static func herdr(_ state: WidgetHerdrState, width: WidgetWidth) -> BuiltWidget {
+        let id = WidgetKind.herdr.rawValue, symbol = WidgetKind.herdr.symbol
+        guard state.connected else {
+            if state.busy {
+                return BuiltWidget(card: WidgetCard(id: id, title: herdrTitle, symbol: symbol, width: width, content: .list([]), isLoading: true), primary: .query("herdr"))
+            }
+            return BuiltWidget(card: WidgetCard(id: id, title: herdrTitle, symbol: symbol, width: width, content: .status(
+                title: String(localized: "Not Connected", comment: "Herdr widget when Volant isn't connected to Herdr"), subtitle: state.message)),
+                               primary: .query("herdr"))
+        }
+        let rank: (AgentSession) -> Int = { $0.agentStatus == "blocked" ? 0 : $0.agentStatus == "working" ? 1 : 2 }
+        let ordered = state.sessions.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
+        var items: [String: WidgetCommand] = [:]
+        let rows = ordered.prefix(WidgetLimits.maximumItems).map { session -> WidgetListItem in
+            items[session.id] = .focusPane(session)
+            let waiting = session.agentStatus == "blocked"
+            return WidgetListItem(id: session.id, title: session.project, subtitle: session.agent, symbol: "circle.fill",
+                                  accessory: waiting ? String(localized: "Waiting", comment: "Herdr widget: an agent pane waits for the owner") : nil,
+                                  color: waiting ? .orange : session.agentStatus == "working" ? .green : .gray)
+        }
+        var card = WidgetCard(id: id, title: herdrTitle, symbol: symbol, width: width, content: .list(Array(rows)))
+        card.emptyTitle = String(localized: "No Agent Panes", comment: "Herdr widget when Herdr reports no coding agent panes")
+        card.emptySubtitle = String(localized: "Coding agents running in Herdr show here.", comment: "Herdr widget: what it lists; Herdr is a product name")
+        return BuiltWidget(card: card, primary: .query("herdr"), items: items)
     }
 
     /// The owner's dev servers and other listening apps, runtimes first and never macOS's own
