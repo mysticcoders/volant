@@ -17,9 +17,16 @@ let clipboard = ClipboardStore(retention: 10, storageURL: root.appendingPathComp
 let usage = UsageStore(url: root.appendingPathComponent("usage.sqlite"))
 let notesDirectory = root.appendingPathComponent("Notes")
 try FileManager.default.createDirectory(at: notesDirectory, withIntermediateDirectories: true)
+try "# Trip checklist\n\nPack the blue bag.\n".write(to: notesDirectory.appendingPathComponent("Trip checklist.md"), atomically: true, encoding: .utf8)
+try "# Standup\n\nFictional notes.\n".write(to: notesDirectory.appendingPathComponent("Standup.md"), atomically: true, encoding: .utf8)
 let notes = NotesStore(directory: notesDirectory)
 let model = LauncherModel(index: AppIndex(), clipboard: clipboard, notes: notes, config: Preferences(), usage: usage) { _ in }
 model.searchesSecondarySources = false
+var dismissedIntro = Preferences()
+dismissedIntro.widgets.introDismissed = true
+model.config = dismissedIntro
+model.actionConfigURL = root.appendingPathComponent("config.json")
+try Data("{}".utf8).write(to: model.actionConfigURL)
 
 let host = NSHostingView(rootView: ThemedRoot { ThemedLauncher(model: model) })
 let window = NSWindow(contentRect: NSRect(origin: .zero, size: LauncherPanel.size), styleMask: [.borderless], backing: .buffered, defer: false)
@@ -110,6 +117,26 @@ for mode in ["light", "dark"] {
     RunLoop.main.run(until: Date().addingTimeInterval(0.3))
     try captureWindow("typing-\(mode)")
     print("Rendered typing-\(mode)")
+
+    model.query = ""
+    model.config = Preferences()
+    model.widgetCards = []
+    model.selectedWidgetID = LauncherModel.widgetIntroID
+    precondition(model.showsWidgetIntro, "intro: Get Started with Widgets is not offered")
+    try captureWindow("intro-\(mode)")
+    model.openWidgetGallery()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    precondition(model.galleryCards.count == WidgetKind.allCases.count, "gallery: expected a preview of every widget")
+    try captureWindow("gallery-\(mode)")
+    model.addWidget("notes")
+    model.addWidget("focus")
+    RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+    try captureWindow("gallery-added-\(mode)")
+    model.closeWidgetGallery()
+    try Data("{}".utf8).write(to: model.actionConfigURL)
+    model.config = dismissedIntro
+    model.widgetCards = []
+    print("Rendered intro and gallery-\(mode)")
 }
-print("PASS: rendered \(scenarios.count + 1) widget scenarios in light and dark")
+print("PASS: rendered \(scenarios.count + 4) widget scenarios in light and dark")
 exit(0)
