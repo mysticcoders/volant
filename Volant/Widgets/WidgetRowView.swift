@@ -15,6 +15,8 @@ struct WidgetRowView: View {
     let cards: [WidgetCard]
     /// The card the owner moved to with ↑, which shows its number shortcuts.
     var selectedCardID: String?
+    /// The row highlighted inside the selected card with ↓ and ↑.
+    var selectedItemID: String?
     var activate: (WidgetActivation) -> Void = { _ in }
     /// In the Add Widgets gallery, takes a card out of the row; nil hides the remove buttons.
     var remove: ((String) -> Void)?
@@ -33,6 +35,7 @@ struct WidgetRowView: View {
             HStack(alignment: .top, spacing: Self.spacing) {
                 ForEach(cards) { card in
                     WidgetCardView(card: card, selected: card.id == selectedCardID, activate: activate,
+                                   selectedItemID: card.id == selectedCardID ? selectedItemID : nil,
                                    page: card.clampedPage(pages[card.id] ?? 0), turnPage: turnPage.map { turn in { turn(card.id, $0) } })
                         .frame(width: unit * CGFloat(card.width.rawValue))
                         .overlay(alignment: .topTrailing) {
@@ -122,6 +125,8 @@ struct WidgetCardView: View {
     let activate: (WidgetActivation) -> Void
     /// The gallery names each preview above its card, so the card leaves out its own header there.
     var showsHeader = true
+    /// The row highlighted with ↓ and ↑.
+    var selectedItemID: String?
     /// The page of items or figures shown.
     var page = 0
     /// Shows another page when a page dot is clicked.
@@ -185,7 +190,7 @@ struct WidgetCardView: View {
     @ViewBuilder private var content: some View {
         switch card.content {
         case .list:
-            WidgetListView(card: card, page: page, selected: selected, activate: activate)
+            WidgetListView(card: card, page: page, selected: selected, highlighted: selectedItemID, activate: activate)
         case .stats:
             WidgetStatsView(stats: card.stats(page: page))
         case .timer(let timer):
@@ -204,6 +209,7 @@ private struct WidgetListView: View {
     let card: WidgetCard
     let page: Int
     let selected: Bool
+    let highlighted: String?
     let activate: (WidgetActivation) -> Void
     @Environment(\.volantTheme) private var theme
     @Environment(\.widgetTint) private var tint
@@ -232,6 +238,10 @@ private struct WidgetListView: View {
                         }
                     }
                     .frame(height: 20)
+                    .padding(.horizontal, 4)
+                    .background(RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(item.id == highlighted ? theme.selection : AnyShapeStyle(Color.clear)))
+                    .padding(.horizontal, -4)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

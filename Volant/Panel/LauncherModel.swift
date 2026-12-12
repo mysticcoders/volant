@@ -374,7 +374,9 @@ final class LauncherModel: ObservableObject {
     @Published var widgetCards: [WidgetCard] = []
     /// The widget card the owner moved to with ↑, which shows its ⌘-number shortcuts. While one is
     /// selected the results show no highlight, so only one thing looks selected.
-    @Published var selectedWidgetID: String? { didSet { if oldValue != selectedWidgetID { widgetActionsOpen = false; publishSelection() } } }
+    @Published var selectedWidgetID: String? { didSet { if oldValue != selectedWidgetID { widgetActionsOpen = false; selectedWidgetItemID = nil; publishSelection() } } }
+    /// The row highlighted inside the selected card with ↓ and ↑; nil while the card itself is selected.
+    @Published private(set) var selectedWidgetItemID: String?
     /// The selected widget's Actions menu (⌘K).
     @Published var widgetActionsOpen = false
     /// The page each widget card shows, by card identity, while the launcher is open; a card not listed
@@ -2832,6 +2834,7 @@ final class LauncherModel: ObservableObject {
               let index = widgetCards.firstIndex(where: { $0.id == selected }) else { return }
         let next = min(max(0, index + delta), widgetCards.count - 1)
         selectedWidgetID = widgetCards[next].id
+        selectedWidgetItemID = nil
     }
 
     /// Opens a card (Return or a click) or one of its items (⌘-number or a click).
@@ -2898,6 +2901,57 @@ final class LauncherModel: ObservableObject {
     func showWidgetPage(_ cardID: String, _ page: Int) {
         guard let card = widgetCards.first(where: { $0.id == cardID }) else { return }
         widgetPages[cardID] = card.clampedPage(page)
+        if cardID == selectedWidgetID { selectedWidgetItemID = nil }
+    }
+
+    /// ↓ and ↑ while a widget is selected. ↓ highlights the card's first row, then moves down its rows,
+    /// turning to the next page at the bottom of one and leaving for the results past the last row; ↑
+    /// moves up, turning back a page at the top of one, and from the first row returns to the whole card.
+    /// With no row highlighted on a later page, such as after turning pages with ⌘⇧↓ or after the row
+    /// moved to another page when the card refreshed, ↑ goes back a page to its last row.
+    /// A card without rows (a timer, forecast or figures) leaves for the results on ↓. Returns false when
+    /// no widget is selected.
+    func moveWidgetItem(_ delta: Int) -> Bool {
+        guard let selected = selectedWidgetID, selected != Self.widgetIntroID,
+              let card = widgetCards.first(where: { $0.id == selected }) else { return false }
+        let page = widgetPage(selected)
+        let rows = card.listItems(page: page)
+        guard !rows.isEmpty else {
+            if delta > 0 { selectedWidgetID = nil }
+            return true
+        }
+        guard let current = selectedWidgetItemID, let index = rows.firstIndex(where: { $0.id == current }) else {
+            if delta > 0 {
+                selectedWidgetItemID = rows[0].id
+            } else if page > 0 {
+                widgetPages[selected] = page - 1
+                selectedWidgetItemID = card.listItems(page: page - 1).last?.id
+            }
+            return true
+        }
+        let next = index + delta
+        if rows.indices.contains(next) {
+            selectedWidgetItemID = rows[next].id
+        } else if delta > 0 {
+            if page + 1 < card.pageCount {
+                widgetPages[selected] = page + 1
+                selectedWidgetItemID = card.listItems(page: page + 1).first?.id
+            } else {
+                selectedWidgetID = nil
+            }
+        } else if page > 0 {
+            widgetPages[selected] = page - 1
+            selectedWidgetItemID = card.listItems(page: page - 1).last?.id
+        } else {
+            selectedWidgetItemID = nil
+        }
+        return true
+    }
+
+    /// Return while a widget is selected: the highlighted row, or the card itself when none is.
+    func activateSelectedWidget() {
+        guard let selected = selectedWidgetID else { return }
+        activateWidget(WidgetActivation(cardID: selected, itemID: selectedWidgetItemID))
     }
 
     /// ⌘⇧↓ and ⌘⇧↑ on the selected card: its next or previous page. Returns false when nothing is selected.
