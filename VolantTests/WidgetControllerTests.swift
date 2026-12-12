@@ -380,4 +380,26 @@ final class WidgetControllerTests: XCTestCase {
         guard case .forecast = cards.last?.first?.content else { return XCTFail("the forecast was dropped while asking again") }
         XCTAssertFalse(cards.last?.first?.isLoading ?? true)
     }
+
+    func testSelectedCardTurnsPagesWithinItsItemsAndStartsOverEachSummon() {
+        let model = LauncherModel(index: AppIndex(entries: []),
+                                  clipboard: ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clips.sqlite"), encryptionKey: SymmetricKey(size: .bits256)),
+                                  notes: NotesStore(directory: root.appendingPathComponent("Notes")), config: Preferences(),
+                                  usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
+                                  focus: focusController(), breaks: breakController()) { _ in }
+        model.searchesSecondarySources = false
+        let items = (1...5).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
+        model.widgetCards = [WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(items))]
+        XCTAssertFalse(model.turnWidgetPage(1), "nothing is selected")
+        model.selectedWidgetID = "rex"
+        XCTAssertTrue(model.turnWidgetPage(1))
+        XCTAssertEqual(model.widgetPage("rex"), 1)
+        XCTAssertTrue(model.turnWidgetPage(5))
+        XCTAssertEqual(model.widgetPage("rex"), 2, "pages stop at the last")
+        model.showWidgetPage("rex", -3)
+        XCTAssertEqual(model.widgetPage("rex"), 0)
+        model.showWidgetPage("rex", 2)
+        model.isPresented = true
+        XCTAssertEqual(model.widgetPage("rex"), 0, "each summon starts on the first page")
+    }
 }

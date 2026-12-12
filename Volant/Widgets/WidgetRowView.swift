@@ -18,6 +18,10 @@ struct WidgetRowView: View {
     var activate: (WidgetActivation) -> Void = { _ in }
     /// In the Add Widgets gallery, takes a card out of the row; nil hides the remove buttons.
     var remove: ((String) -> Void)?
+    /// The page each card shows, by card identity.
+    var pages: [String: Int] = [:]
+    /// Shows a card's page when its page dots are clicked; nil leaves the dots as a display.
+    var turnPage: ((String, Int) -> Void)?
 
     static let height: CGFloat = 104
     static let spacing: CGFloat = 8
@@ -28,7 +32,8 @@ struct WidgetRowView: View {
             let unit = Self.unitWidth(total: proxy.size.width, cards: cards.count)
             HStack(alignment: .top, spacing: Self.spacing) {
                 ForEach(cards) { card in
-                    WidgetCardView(card: card, selected: card.id == selectedCardID, activate: activate)
+                    WidgetCardView(card: card, selected: card.id == selectedCardID, activate: activate,
+                                   page: card.clampedPage(pages[card.id] ?? 0), turnPage: turnPage.map { turn in { turn(card.id, $0) } })
                         .frame(width: unit * CGFloat(card.width.rawValue))
                         .overlay(alignment: .topTrailing) {
                             if let remove {
@@ -117,6 +122,10 @@ struct WidgetCardView: View {
     let activate: (WidgetActivation) -> Void
     /// The gallery names each preview above its card, so the card leaves out its own header there.
     var showsHeader = true
+    /// The page of items or figures shown.
+    var page = 0
+    /// Shows another page when a page dot is clicked.
+    var turnPage: ((Int) -> Void)?
     @Environment(\.volantTheme) private var theme
 
     var body: some View {
@@ -127,6 +136,9 @@ struct WidgetCardView: View {
                     WidgetIcon(symbol: card.symbol, color: card.color?.color)
                     Text(verbatim: card.title).font(.system(size: 11, weight: .medium)).lineLimit(1)
                     Spacer(minLength: 0)
+                    if card.pageCount > 1 {
+                        WidgetPageDots(count: card.pageCount, page: page, color: card.color?.color, turn: turnPage)
+                    }
                 }
                 .foregroundStyle(secondary)
             }
@@ -173,9 +185,9 @@ struct WidgetCardView: View {
     @ViewBuilder private var content: some View {
         switch card.content {
         case .list:
-            WidgetListView(card: card, selected: selected, activate: activate)
-        case .stats(let stats):
-            WidgetStatsView(stats: Array(stats.prefix(card.width.visibleItems)))
+            WidgetListView(card: card, page: page, selected: selected, activate: activate)
+        case .stats:
+            WidgetStatsView(stats: card.stats(page: page))
         case .timer(let timer):
             WidgetTimerView(timer: timer, wide: card.width >= .half)
         case .forecast(let forecast):
@@ -190,16 +202,17 @@ struct WidgetCardView: View {
 /// ⌘-number while its card is selected.
 private struct WidgetListView: View {
     let card: WidgetCard
+    let page: Int
     let selected: Bool
     let activate: (WidgetActivation) -> Void
     @Environment(\.volantTheme) private var theme
     @Environment(\.widgetTint) private var tint
 
     var body: some View {
-        let shortcuts = card.numberShortcuts
+        let shortcuts = card.numberShortcuts(page: page)
         let secondary = theme.textStyles.1
         VStack(alignment: .leading, spacing: 3) {
-            ForEach(card.visibleListItems) { item in
+            ForEach(card.listItems(page: page)) { item in
                 Button { activate(WidgetActivation(cardID: card.id, itemID: item.id)) } label: {
                     HStack(spacing: 6) {
                         if item.indented { Color.clear.frame(width: 10) }
@@ -225,6 +238,29 @@ private struct WidgetListView: View {
                 .disabled(!item.opens)
             }
         }
+    }
+}
+
+/// A card's pages as small dots, the current one in the card's color. Each dot shows its page when
+/// clicked, if the card allows it.
+private struct WidgetPageDots: View {
+    let count: Int
+    let page: Int
+    let color: Color?
+    let turn: ((Int) -> Void)?
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<count, id: \.self) { index in
+                Button { turn?(index) } label: {
+                    Circle().fill(index == page ? AnyShapeStyle(color ?? .accentColor) : AnyShapeStyle(Color.secondary.opacity(0.35)))
+                        .frame(width: 5, height: 5).padding(2).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).disabled(turn == nil)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Page \(page + 1, specifier: "%lld") of \(count, specifier: "%lld")", comment: "Widget card: which page of its items is shown"))
     }
 }
 

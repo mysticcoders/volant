@@ -377,6 +377,9 @@ final class LauncherModel: ObservableObject {
     @Published var selectedWidgetID: String? { didSet { if oldValue != selectedWidgetID { widgetActionsOpen = false; publishSelection() } } }
     /// The selected widget's Actions menu (⌘K).
     @Published var widgetActionsOpen = false
+    /// The page each widget card shows, by card identity, while the launcher is open; a card not listed
+    /// shows its first page.
+    @Published private(set) var widgetPages: [String: Int] = [:]
     /// The selection identity of the Get Started with Widgets row, which sits in the widget row's place.
     static let widgetIntroID = "widget-intro"
     /// The Add Widgets gallery, shown in place of the results.
@@ -465,6 +468,7 @@ final class LauncherModel: ObservableObject {
             guard isPresented != oldValue else { return }
             prefixBranch = nil
             if !isPresented { clipboard.endSearchSession() }
+            widgetPages = [:]
             if isPresented {
                 connectHerdrForWidgets()
                 widgets.start()
@@ -2851,7 +2855,7 @@ final class LauncherModel: ObservableObject {
         let width = placements[index].width
         let allowed = WidgetLayout.allowedWidths(at: index, in: placements.map(\.width))
         var menu: [WidgetMenuAction] = [.open]
-        menu += widgets.copies(for: cardID).map { WidgetMenuAction.copy(itemID: $0.itemID, item: $0.item, text: $0.text, link: $0.link) }
+        menu += widgets.copies(for: cardID, page: widgetPage(cardID)).map { WidgetMenuAction.copy(itemID: $0.itemID, item: $0.item, text: $0.text, link: $0.link) }
         if index > 0 { menu.append(.moveLeft) }
         if index < placements.count - 1 { menu.append(.moveRight) }
         if let smaller = allowed.filter({ $0 < width }).max() { menu.append(.resize(smaller, larger: false)) }
@@ -2884,10 +2888,29 @@ final class LauncherModel: ObservableObject {
         }
     }
 
+    /// The page a widget card shows, kept within its pages as its items change.
+    func widgetPage(_ cardID: String) -> Int {
+        guard let card = widgetCards.first(where: { $0.id == cardID }) else { return 0 }
+        return card.clampedPage(widgetPages[cardID] ?? 0)
+    }
+
+    /// Shows another page of a card: a click on its page dots, or ⌘⇧↓ and ⌘⇧↑ on the selected card.
+    func showWidgetPage(_ cardID: String, _ page: Int) {
+        guard let card = widgetCards.first(where: { $0.id == cardID }) else { return }
+        widgetPages[cardID] = card.clampedPage(page)
+    }
+
+    /// ⌘⇧↓ and ⌘⇧↑ on the selected card: its next or previous page. Returns false when nothing is selected.
+    func turnWidgetPage(_ delta: Int) -> Bool {
+        guard let selected = selectedWidgetID, selected != Self.widgetIntroID, widgetCards.contains(where: { $0.id == selected }) else { return false }
+        showWidgetPage(selected, widgetPage(selected) + delta)
+        return true
+    }
+
     /// ⌘1–⌘9 on the selected card: opens the item showing that number. Returns false when nothing has it.
     func activateWidgetItem(number: Int) -> Bool {
         guard let selected = selectedWidgetID, let card = widgetCards.first(where: { $0.id == selected }),
-              let item = card.numberShortcuts.first(where: { $0.value == number })?.key else { return false }
+              let item = card.numberShortcuts(page: widgetPage(selected)).first(where: { $0.value == number })?.key else { return false }
         activateWidget(WidgetActivation(cardID: selected, itemID: item))
         return true
     }

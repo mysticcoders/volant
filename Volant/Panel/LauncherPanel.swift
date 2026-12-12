@@ -418,6 +418,10 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
             model.dismissWidgetIntro()
             return true
         }
+        if modifiers == [.command, .shift], event.keyCode == 125 || event.keyCode == 126, !model.widgetActionsOpen,
+           model.turnWidgetPage(event.keyCode == 125 ? 1 : -1) {
+            return true
+        }
         if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "k", model.selectedWidgetID == LauncherModel.widgetIntroID {
             return true
         }
