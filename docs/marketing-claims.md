@@ -428,6 +428,12 @@ Added in 0.4.14:
 | Pages inside a widget: up to 4 pages of items per list or stats card, ⌘⇧↓/↑ or clickable page dots, ⌘-numbers per page, Rex groups kept on one page | Yes | #510; WidgetLayoutTests (pages, group-preserving breaks) and WidgetControllerTests (turning, clamping, reset each summon); render-vm `paged`; the owner used it in Volant Dev on December 11, 2026 | Launcher "Widgets" (New in 0.4.14) |
 | Arrow keys through a widget's items: ↓/↑ highlight and move across pages, Return opens, ↑ from the top returns to the card, ↓ past the end returns to the results | Yes | #511; WidgetControllerTests including ↑ from a later page with nothing highlighted, a gap the owner found and that is fixed; render-vm `rows`; the owner used it in Volant Dev | Launcher "Widgets" (New in 0.4.14) |
 
+Added in 0.4.15:
+
+| Story | In 0.4.15 | Evidence and limits | Website treatment |
+| --- | --- | --- | --- |
+| Extension widgets: a list extension's own list for a query as a card, with row tones as colored dots; same approvals as the launcher, refresh every few minutes while open, memory only; Service Status 0.1.2 is the first | Yes | #513; ExtensionWidgetTests, ExtensionWidgetRunTests (readiness, refresh through plan/fetch/render without the launcher's run slot, card states, interval); volant-extensions #31 status tone tests; render-vm `extension` with fictional services; Service Status 0.1.2 published in catalog sequence 70. An owner's run waiting for a widget refresh goes through the real helper and isn't covered by fixtures | Launcher "Widgets" (New in 0.4.15); never claim live service status in screenshots of real services |
+
 Website, not tied to an app release:
 
 | Story | Live | Evidence and limits | Website treatment |
