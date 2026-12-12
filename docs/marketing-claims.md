@@ -421,6 +421,13 @@ Added in 0.4.13:
 | Servers lists each listening socket once (an auto-reloading server's parent and worker no longer show twice) | Yes | #507; ListeningServerTests; a real scan on the owner's Mac returned one row for a `--reload` server on port 8000 where `lsof` showed two processes sharing one socket. `SO_REUSEPORT` listeners with separate sockets still show separately | Release notes only |
 | Widget fixes: Weather keeps its last forecast while refreshing; keys keep working after a widget action; recurring meetings get their own shortcuts; edits never replace an unreadable config and retry against changed settings | Yes | #508; WidgetControllerTests and WidgetPreferencesTests for each; an independent code review found the bugs | Release notes only |
 
+Added in 0.4.14:
+
+| Story | In 0.4.14 | Evidence and limits | Website treatment |
+| --- | --- | --- | --- |
+| Pages inside a widget: up to 4 pages of items per list or stats card, ⌘⇧↓/↑ or clickable page dots, ⌘-numbers per page, Rex groups kept on one page | Yes | #510; WidgetLayoutTests (pages, group-preserving breaks) and WidgetControllerTests (turning, clamping, reset each summon); render-vm `paged`; the owner used it in Volant Dev on December 11, 2026 | Launcher "Widgets" (New in 0.4.14) |
+| Arrow keys through a widget's items: ↓/↑ highlight and move across pages, Return opens, ↑ from the top returns to the card, ↓ past the end returns to the results | Yes | #511; WidgetControllerTests including ↑ from a later page with nothing highlighted, a gap the owner found and that is fixed; render-vm `rows`; the owner used it in Volant Dev | Launcher "Widgets" (New in 0.4.14) |
+
 Website, not tied to an app release:
 
 | Story | Live | Evidence and limits | Website treatment |
