@@ -436,5 +436,11 @@ final class WidgetControllerTests: XCTestCase {
         _ = model.moveWidgetItem(1)
         _ = model.moveWidgetItem(1)
         XCTAssertNil(model.selectedWidgetID, "past the last row of the last page the row is left")
+        model.selectedWidgetID = "rex"
+        model.showWidgetPage("rex", 1)
+        XCTAssertNil(model.selectedWidgetItemID)
+        _ = model.moveWidgetItem(-1)
+        XCTAssertEqual(model.widgetPage("rex"), 0, "up with nothing highlighted on a later page goes back a page")
+        XCTAssertEqual(model.selectedWidgetItemID, "i2")
     }
 }

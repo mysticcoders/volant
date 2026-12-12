@@ -2907,6 +2907,8 @@ final class LauncherModel: ObservableObject {
     /// ↓ and ↑ while a widget is selected. ↓ highlights the card's first row, then moves down its rows,
     /// turning to the next page at the bottom of one and leaving for the results past the last row; ↑
     /// moves up, turning back a page at the top of one, and from the first row returns to the whole card.
+    /// With no row highlighted on a later page, such as after turning pages with ⌘⇧↓ or after the row
+    /// moved to another page when the card refreshed, ↑ goes back a page to its last row.
     /// A card without rows (a timer, forecast or figures) leaves for the results on ↓. Returns false when
     /// no widget is selected.
     func moveWidgetItem(_ delta: Int) -> Bool {
@@ -2919,7 +2921,12 @@ final class LauncherModel: ObservableObject {
             return true
         }
         guard let current = selectedWidgetItemID, let index = rows.firstIndex(where: { $0.id == current }) else {
-            if delta > 0 { selectedWidgetItemID = rows[0].id }
+            if delta > 0 {
+                selectedWidgetItemID = rows[0].id
+            } else if page > 0 {
+                widgetPages[selected] = page - 1
+                selectedWidgetItemID = card.listItems(page: page - 1).last?.id
+            }
             return true
         }
         let next = index + delta
