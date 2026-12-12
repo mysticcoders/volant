@@ -232,7 +232,8 @@ public struct Preferences: Codable {
     /// `widgets` block and unknown fields inside each placement that stays, matched by id, so an edit made
     /// from a stale copy is refused and nothing a newer Volant wrote is lost.
     public static func updateWidgets(_ widgets: WidgetPreferences, expected: WidgetPreferences, at url: URL = configURL) throws {
-        let data = (try? Data(contentsOf: url)) ?? Data("{}".utf8)
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch CocoaError.fileReadNoSuchFile { data = Data("{}".utf8) }
         guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw CocoaError(.fileReadCorruptFile)
         }

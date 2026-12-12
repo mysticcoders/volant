@@ -20,7 +20,10 @@ let dark = CommandLine.arguments.contains("dark")
 /// renders carry the language as a suffix for layout review.
 let language = CommandLine.arguments.first { $0.hasPrefix("language=") }.map { String($0.dropFirst("language=".count)) }
 app.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+/// The scenarios test the results and their Actions, so Get Started with Widgets starts dismissed
+/// instead of leading the home results.
 var preferences = Preferences()
+preferences.widgets.introDismissed = true
 if CommandLine.arguments.contains("compact") { preferences.appearance.scale = 0.8 }
 if CommandLine.arguments.contains("large") { preferences.appearance.scale = 1.4 }
 /// Only the launcher panel follows the scale setting. At compact and large sizes the fixture runs only

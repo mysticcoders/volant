@@ -45,10 +45,13 @@ public struct WidgetListItem: Equatable, Sendable, Identifiable {
     public var opens: Bool
     /// The symbol's color, such as a meeting's calendar color; nil uses the card's.
     public var color: WidgetColor?
+    /// Whether the item sits under the one before it, such as a waiting terminal under its Rex session.
+    public var indented: Bool
 
     public init(id: String, title: String, subtitle: String? = nil, symbol: String? = nil, accessory: String? = nil, opens: Bool = true,
-                color: WidgetColor? = nil) {
+                color: WidgetColor? = nil, indented: Bool = false) {
         self.color = color
+        self.indented = indented
         self.id = id
         self.title = title
         self.subtitle = subtitle

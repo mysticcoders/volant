@@ -202,6 +202,7 @@ private struct WidgetListView: View {
             ForEach(card.visibleListItems) { item in
                 Button { activate(WidgetActivation(cardID: card.id, itemID: item.id)) } label: {
                     HStack(spacing: 6) {
+                        if item.indented { Color.clear.frame(width: 10) }
                         if let symbol = item.symbol {
                             Image(systemName: symbol).font(.system(size: symbol == "circle.fill" ? 7 : 11))
                                 .foregroundStyle((item.color?.color ?? tint).map(AnyShapeStyle.init) ?? secondary).frame(width: 14)

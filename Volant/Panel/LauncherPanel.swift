@@ -418,6 +418,9 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
             model.dismissWidgetIntro()
             return true
         }
+        if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "k", model.selectedWidgetID == LauncherModel.widgetIntroID {
+            return true
+        }
         if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "k",
            let widget = model.selectedWidgetID, widget != LauncherModel.widgetIntroID {
             model.toggleWidgetActions()
