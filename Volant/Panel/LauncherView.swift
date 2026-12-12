@@ -148,6 +148,7 @@ struct LauncherView: View {
         .onChange(of: model.showingEmoji) { _, _ in if !focused { requestSearchFocus() } }
         .onChange(of: model.selectedRow?.id) { _, _ in model.actionTarget = nil }
         .onChange(of: model.actionTarget?.id) { old, new in if old != nil && new == nil { requestSearchFocus() } }
+        .onChange(of: model.widgetActionsOpen) { old, new in if old && !new { requestSearchFocus() } }
         .onChange(of: model.showingAppMenu) { old, new in if old && !new { requestSearchFocus() } }
         .onChange(of: model.searchFocusRequest) { _, _ in requestSearchFocus() }
         .onKeyPress(.downArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.selectedWidgetID != nil { model.selectedWidgetID = nil; return .handled }; if model.showingEmoji { model.moveEmojiSelection(LauncherModel.emojiColumns) } else { model.moveSelection(1) }; return .handled }

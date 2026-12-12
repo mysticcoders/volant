@@ -91,6 +91,12 @@ let herdrCard = WidgetCards.herdr(WidgetHerdrState(connected: true, busy: false,
     AgentSession(agent: "codex", agentStatus: "working", paneID: "w1:p2", terminalID: "fixture-2", cwd: "/fictional/atlas"),
     AgentSession(agent: "claude", agentStatus: "working", paneID: "w1:p3", terminalID: "fixture-3", cwd: "/fictional/nova"),
 ]), width: .half).card
+let rexPanes = try JSONDecoder().decode([RexPane].self, from: Data(#"""
+[{"sessionID":"s1","sessionLabel":"orbit","blockID":"b1","label":"agent","cwd":"/fictional/orbit","status":{"state":"blocked","app":"claude-code"}},
+ {"sessionID":"s1","sessionLabel":"orbit","blockID":"b2","label":"tests","cwd":"/fictional/atlas","status":{"state":"working","app":"codex"}},
+ {"sessionID":"s2","sessionLabel":"nova","blockID":"b3","label":"shell","cwd":"/fictional/nova"}]
+"""#.utf8))
+let rexCard = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: nil, panes: rexPanes), width: .third).card
 let loadingCalendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([]), isLoading: true)
 let locationOff = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter,
                              content: .status(title: "Set a place", subtitle: "Choose a city in Configure Widget"))
@@ -106,6 +112,7 @@ let scenarios: [(String, [WidgetCard], String?)] = [
     ("developer", [recentNotes, servers, breaks], nil),
     ("tools", [servers, worktreesCard, breaks], nil),
     ("agents", [agentChat, herdrCard], nil),
+    ("rex", [rexCard, servers, worktreesCard], nil),
     ("states", [loadingCalendar, locationOff, buildStatus], nil),
     ("empty", [noMeetings, weather, focus], nil),
 ]
@@ -124,7 +131,7 @@ for mode in ["light", "dark"] {
         model.query = ""
         model.selection = 0
         let palette: [String: WidgetColor] = ["calendar": .red, "calendar-empty": .red, "weather": .blue, "focus": .teal, "notes": .yellow,
-                                              "servers": .indigo, "worktrees": .orange, "breaks": .green, "extension:fixture/build": .purple, "ai-chat": .pink, "herdr": .purple]
+                                              "servers": .indigo, "worktrees": .orange, "breaks": .green, "extension:fixture/build": .purple, "ai-chat": .pink, "herdr": .purple, "rex": .mint]
         model.widgetCards = cards.map { card in var colored = card; colored.color = card.color ?? palette[card.id]; return colored }
         model.selectedWidgetID = selected
         precondition(WidgetLayout.fits(cards.map(\.width)), "\(name): the cards overflow the row")

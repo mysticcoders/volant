@@ -21,6 +21,8 @@ final class WidgetController {
     private var presented = false
     private var events: [EventEntry]?
     private var locationRequested = false
+    /// The last forecast or message per place, shown while the store asks again after its own entry expires.
+    private var lastWeather: [String: WeatherStore.Answer] = [:]
     private var subscriptions: Set<AnyCancellable> = []
     private var tick: Timer?
 
@@ -32,6 +34,7 @@ final class WidgetController {
     private let worktreeFolders: () -> [String]
     private let conversations: () -> [WidgetConversation]
     private let herdr: () -> WidgetHerdrState
+    private let rex: () -> WidgetRexState
     private let agentChanges: AnyPublisher<Void, Never>
     private let weather: WeatherStore
     private let calendarStatus: () -> EKAuthorizationStatus
@@ -44,6 +47,7 @@ final class WidgetController {
          servers: ServersModel = ServersModel(), worktrees: WorktreesModel = WorktreesModel(), worktreeFolders: @escaping () -> [String] = { [] },
          conversations: @escaping () -> [WidgetConversation] = { [] },
          herdr: @escaping () -> WidgetHerdrState = { WidgetHerdrState(connected: false, busy: false, message: "", sessions: []) },
+         rex: @escaping () -> WidgetRexState = { WidgetRexState(connected: false, loading: false, problem: nil, panes: []) },
          agentChanges: AnyPublisher<Void, Never> = Empty().eraseToAnyPublisher(),
          weather: WeatherStore = WeatherStore(),
          calendarStatus: @escaping () -> EKAuthorizationStatus = { CalendarAgenda.accessStatus },
@@ -59,6 +63,7 @@ final class WidgetController {
         self.worktreeFolders = worktreeFolders
         self.conversations = conversations
         self.herdr = herdr
+        self.rex = rex
         self.agentChanges = agentChanges
         self.weather = weather
         self.calendarStatus = calendarStatus
@@ -91,7 +96,9 @@ final class WidgetController {
         rebuild()
     }
 
-    /// Starts following state for a launcher that was just shown.
+    /// Starts following state for a launcher that was just shown. AI Chat streams status text and Herdr
+    /// and Rex refresh every few seconds, so their changes are throttled; Active Time breaks stop counting
+    /// while the owner is idle, so every card is rechecked every 15 seconds.
     func start() {
         guard !presented else { return }
         presented = true
@@ -102,10 +109,8 @@ final class WidgetController {
             .sink { [weak self] _ in self?.rebuild() }.store(in: &subscriptions)
         Publishers.Merge(servers.objectWillChange, worktrees.objectWillChange).debounce(for: .milliseconds(200), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in self?.rebuild() }.store(in: &subscriptions)
-        // AI Chat streams status text and Herdr refreshes every few seconds, so their changes are throttled.
         agentChanges.throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] in self?.rebuildSoon() }.store(in: &subscriptions)
-        // Active Time breaks stop counting while the owner is idle, so the countdown is rechecked now and then.
         let timer = Timer(timeInterval: 15, repeats: true) { [weak self] _ in self?.readHelpers(); self?.rebuild() }
         RunLoop.main.add(timer, forMode: .common)
         tick = timer
@@ -199,7 +204,9 @@ final class WidgetController {
         case .weather:
             let place = preferences.weatherPlace.trimmingCharacters(in: .whitespacesAndNewlines)
             let undecided = place.isEmpty && WidgetCards.locationUndecided(locationStatus()) && !locationRequested
-            let answer = undecided || !presented ? nil : weather.answer(for: place.isEmpty ? .here : .place(place))
+            let key = place.isEmpty ? "" : place.lowercased()
+            var answer = undecided || !presented ? nil : weather.answer(for: place.isEmpty ? .here : .place(place))
+            if let fresh = answer { lastWeather[key] = fresh } else if !undecided { answer = lastWeather[key] }
             return WidgetCards.weather(answer, place: place, locationUndecided: undecided, width: width)
         case .focus:
             return WidgetCards.focus(session: focus.session, schedule: breaks.schedule, breaks: breaks.preferences, width: width, now: date)
@@ -211,6 +218,8 @@ final class WidgetController {
             return WidgetCards.aiChat(conversations(), width: width)
         case .herdr:
             return WidgetCards.herdr(herdr(), width: width)
+        case .rex:
+            return WidgetCards.rex(rex(), width: width)
         case .worktrees:
             return WidgetCards.worktrees(worktrees.worktrees, sizes: worktrees.sizes, measuring: worktrees.measuring,
                                          loading: worktrees.loading && worktrees.worktrees.isEmpty, width: width)

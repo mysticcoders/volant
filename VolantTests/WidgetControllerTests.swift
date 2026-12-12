@@ -44,12 +44,12 @@ final class WidgetControllerTests: XCTestCase {
                       event("soon", "Lunch", startsIn: 20), event("later", "Planning", startsIn: 120)]
         let built = WidgetCards.calendar(.events(events), width: .half, now: now, calendar: calendar)
         guard case .list(let items) = built.card.content else { return XCTFail("expected a list") }
-        XCTAssertEqual(items.map(\.id), ["now", "soon", "later"])
+        XCTAssertEqual(items.map { $0.id.components(separatedBy: "@")[0] }, ["now", "soon", "later"])
         XCTAssertEqual(items[0].accessory, WidgetCards.soon(events[1], now: now))
         XCTAssertEqual(items[0].symbol, "video")
         XCTAssertNotNil(items[1].accessory)
         XCTAssertNil(items[2].accessory)
-        XCTAssertEqual(built.items["soon"], .openEvent(events[2]))
+        XCTAssertEqual(built.items[items[1].id], .openEvent(events[2]))
         XCTAssertEqual(built.primary, .openCalendar)
     }
 
@@ -117,8 +117,8 @@ final class WidgetControllerTests: XCTestCase {
 
         controller.requestCalendarAccess()
         XCTAssertEqual(loads, 1)
-        XCTAssertEqual(received.last?.first?.visibleListItems.map(\.id), ["e1"])
-        XCTAssertEqual(controller.command(for: WidgetActivation(cardID: "calendar", itemID: "e1")), .openEvent(events[0]))
+        XCTAssertEqual(received.last?.first?.visibleListItems.map(\.title), ["Design review"])
+        XCTAssertEqual(controller.command(for: WidgetActivation(cardID: "calendar", itemID: received.last?.first?.visibleListItems.first?.id)), .openEvent(events[0]))
 
         controller.stop()
         controller.requestCalendarAccess()
@@ -313,5 +313,68 @@ final class WidgetControllerTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)).widgets.placements.map(\.id), ["focus"])
         XCTAssertNil(model.selectedWidgetID)
         XCTAssertTrue(copied.isEmpty)
+    }
+
+    func testRexCardPutsWaitingPanesFirstAndFocusesByIdentity() throws {
+        let json = #"""
+        [{"sessionID":"s1","sessionLabel":"orbit","blockID":"b1","label":"shell","cwd":"/fictional/orbit"},
+         {"sessionID":"s1","sessionLabel":"orbit","blockID":"b2","label":"agent","cwd":"/fictional/atlas","status":{"state":"blocked","app":"claude-code"}},
+         {"sessionID":"s2","sessionLabel":"nova","blockID":"b3","label":"build","cwd":"/fictional/nova","status":{"state":"working"}}]
+        """#
+        let panes = try JSONDecoder().decode([RexPane].self, from: Data(json.utf8))
+        let built = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: nil, panes: panes), width: .half)
+        XCTAssertEqual(built.card.visibleListItems.map(\.title), ["atlas", "nova", "orbit"])
+        XCTAssertEqual(built.card.visibleListItems.map(\.color), [.orange, .green, .gray])
+        XCTAssertEqual(built.card.visibleListItems.first?.subtitle, "Claude Code")
+        XCTAssertEqual(built.items["s1/b2"], .focusRexPane(panes[1]))
+        XCTAssertTrue(WidgetCards.rex(WidgetRexState(connected: false, loading: false, problem: nil, panes: []), width: .third).card.isLoading)
+        guard case .status = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: "Rex isn't running.", panes: []), width: .third).card.content
+        else { return XCTFail("expected a status for a problem") }
+    }
+
+    func testRecurringOccurrencesGetTheirOwnRowsAndShortcuts() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let first = event("standup", "Standup", startsIn: 30), second = event("standup", "Standup", startsIn: 240)
+        let card = WidgetCards.calendar(.events([first, second]), width: .half, now: now, calendar: calendar).card
+        XCTAssertEqual(Set(card.visibleListItems.map(\.id)).count, 2)
+        XCTAssertEqual(card.numberShortcuts.values.sorted(), [1, 2])
+    }
+
+    func testWidgetEditsRetryAgainstSettingsAnotherWindowChanged() throws {
+        let configURL = root.appendingPathComponent("config.json")
+        try Data(#"{"widgets":{"placements":[{"id":"focus","width":3}]}}"#.utf8).write(to: configURL)
+        let model = LauncherModel(index: AppIndex(entries: []),
+                                  clipboard: ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clips.sqlite"), encryptionKey: SymmetricKey(size: .bits256)),
+                                  notes: NotesStore(directory: root.appendingPathComponent("Notes")),
+                                  config: try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)),
+                                  usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
+                                  focus: focusController(), breaks: breakController()) { _ in }
+        model.actionConfigURL = configURL
+        model.searchesSecondarySources = false
+        try Data(#"{"widgets":{"placements":[{"id":"focus","width":3},{"id":"notes","width":4}]}}"#.utf8).write(to: configURL)
+        model.addWidget("servers")
+        XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)).widgets.placements.map(\.id), ["focus", "notes", "servers"])
+        XCTAssertEqual(model.config.widgets.placements.map(\.id), ["focus", "notes", "servers"])
+    }
+
+    func testWeatherKeepsItsLastForecastWhileAskingAgain() throws {
+        var clock = Date()
+        let report = WeatherReport(forecast: ExtensionItemForecast(place: "Harbor City", condition: "Clear", temperature: 18))
+        var fetches = 0
+        let weather = WeatherStore(fetch: { _, _, done in fetches += 1; done(try? JSONEncoder().encode(report), nil) }, locate: { $0(nil) }, now: { clock })
+        let controller = WidgetController(focus: focusController(), breaks: breakController(), notes: NotesStore(directory: root.appendingPathComponent("Notes")),
+                                          weather: weather, calendarStatus: { .denied }, loadEvents: { $0([]) }, requestCalendar: { $0(false) },
+                                          locationStatus: { .denied }, now: { clock })
+        var cards: [[WidgetCard]] = []
+        controller.onChange = { cards.append($0) }
+        controller.update(WidgetPreferences(placements: [WidgetPlacement(id: "weather", width: .quarter)], weatherPlace: "Harbor City"))
+        controller.start()
+        RunLoop.main.run(until: Date().addingTimeInterval(WeatherStore.pause + 0.3))
+        guard case .forecast = cards.last?.first?.content else { return XCTFail("expected a forecast") }
+        clock = clock.addingTimeInterval(WeatherStore.lifetime + 1)
+        controller.rebuild()
+        guard case .forecast = cards.last?.first?.content else { return XCTFail("the forecast was dropped while asking again") }
+        XCTAssertFalse(cards.last?.first?.isLoading ?? true)
     }
 }

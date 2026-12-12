@@ -2689,12 +2689,24 @@ final class LauncherModel: ObservableObject {
                 guard let agents = self?.agents else { return WidgetHerdrState(connected: false, busy: false, message: "", sessions: []) }
                 return WidgetHerdrState(connected: agents.connected, busy: agents.busy, message: agents.message, sessions: agents.sessions)
             },
-            agentChanges: Publishers.Merge3(
+            rex: { [weak self] in
+                guard let rex = self?.rex else { return WidgetRexState(connected: false, loading: false, problem: nil, panes: []) }
+                return WidgetRexState(connected: rex.connected, loading: rex.loading, problem: rex.problem, panes: rex.panes)
+            },
+            agentChanges: Publishers.Merge4(
                 conversations.objectWillChange.map { _ in () },
                 agents.objectWillChange.map { _ in () },
+                rex.objectWillChange.map { _ in () },
                 conversations.$all.map { models in Publishers.MergeMany(models.map { $0.objectWillChange.map { _ in () } }) }.switchToLatest()
             ).eraseToAnyPublisher(),
-            loadEvents: { [agenda] done in agenda.upcoming { outcome in if case .events(let events) = outcome { done(events) } else { done([]) } } },
+            loadEvents: { [agenda] done in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    agenda.upcoming { outcome in
+                        let events = if case .events(let events) = outcome { events } else { [EventEntry]() }
+                        Task { @MainActor in done(events) }
+                    }
+                }
+            },
             requestCalendar: { [agenda] done in agenda.requestAccess(completion: done) })
         controller.onChange = { [weak self] cards in self?.receiveWidgetCards(cards) }
         controller.onGalleryChange = { [weak self] cards in
@@ -2719,18 +2731,18 @@ final class LauncherModel: ObservableObject {
 
     /// Hides Get Started with Widgets on this Mac for good; Manage Widgets still opens the gallery.
     func dismissWidgetIntro() {
-        var next = config.widgets
-        next.introDismissed = true
-        if saveWidgets(next), selectedWidgetID == Self.widgetIntroID { selectedWidgetID = nil }
+        if saveWidgets({ widgets in var next = widgets; next.introDismissed = true; return next }), selectedWidgetID == Self.widgetIntroID {
+            selectedWidgetID = nil
+        }
     }
 
-    /// Connects to Herdr for the Herdr widget while the launcher is shown, as the footer status does;
+    /// Connects to Herdr and starts reading Rex panes for their widgets while the launcher is shown, as the footer statuses do;
     /// hiding the launcher disconnects it. The gallery's preview connects too, since opening it is the owner's choice.
     /// The unit-test host never connects: that would start the agent helper on the owner's desktop.
     private func connectHerdrForWidgets(previewing: Bool = false) {
-        guard previewing || config.widgets.contains(WidgetKind.herdr.rawValue), !agents.connected, !agents.busy,
-              ProcessInfo.processInfo.environment["VOLANT_UNIT_TESTING"] != "1" else { return }
-        agents.connect()
+        guard ProcessInfo.processInfo.environment["VOLANT_UNIT_TESTING"] != "1" else { return }
+        if previewing || config.widgets.contains(WidgetKind.herdr.rawValue), !agents.connected, !agents.busy { agents.connect() }
+        if previewing || config.widgets.contains(WidgetKind.rex.rawValue), !rex.connected { rex.connect() }
     }
 
     /// Shows the Add Widgets gallery in place of the results.
@@ -2754,13 +2766,13 @@ final class LauncherModel: ObservableObject {
     /// Adds a widget from the gallery at its preferred width or the largest that fits. Adding Next
     /// Meeting asks for calendar access then, since the owner just chose it.
     func addWidget(_ id: String) {
-        guard let kind = WidgetKind(rawValue: id), let next = config.widgets.adding(kind), saveWidgets(next) else { return }
+        guard let kind = WidgetKind(rawValue: id), saveWidgets({ $0.adding(kind) }) else { return }
         if kind == .calendar { widgets.requestCalendarAccess() }
     }
 
     /// Takes a widget out of the row.
     func removeWidget(_ id: String) {
-        _ = saveWidgets(config.widgets.removing(id))
+        saveWidgets { $0.removing(id) }
     }
 
     /// Arrow keys in the gallery's three-column grid.
@@ -2775,19 +2787,22 @@ final class LauncherModel: ObservableObject {
         addWidget(galleryCards[gallerySelection].id)
     }
 
-    /// Patches `widgets` against the settings this launcher holds, and retries once against the file's
-    /// latest settings when another window changed them first. Reports a failure in the footer.
+    /// Applies `change` to the widget settings and patches `widgets` against the settings it started
+    /// from. When another window changed them first, it applies the change again to the file's latest
+    /// settings and retries once; a change that no longer applies, or a second refusal, is reported.
     @discardableResult
-    private func saveWidgets(_ next: WidgetPreferences) -> Bool {
-        do {
-            try Preferences.updateWidgets(next, expected: config.widgets, at: actionConfigURL)
+    private func saveWidgets(_ change: (WidgetPreferences) -> WidgetPreferences?) -> Bool {
+        if let next = change(config.widgets), (try? Preferences.updateWidgets(next, expected: config.widgets, at: actionConfigURL)) != nil {
             config.widgets = next
             return true
-        } catch {
-            actionFeedback = String(localized: "Couldn’t save widgets. Check config.json.", comment: "Launcher message when the widget row can't be saved")
-            if let latest = try? JSONDecoder().decode(Preferences.self, from: Data(contentsOf: actionConfigURL)) { config = latest }
-            return false
         }
+        if let latest = try? JSONDecoder().decode(Preferences.self, from: Data(contentsOf: actionConfigURL)).widgets,
+           let next = change(latest), (try? Preferences.updateWidgets(next, expected: latest, at: actionConfigURL)) != nil {
+            config.widgets = next
+            return true
+        }
+        actionFeedback = String(localized: "Couldn’t save widgets. Check config.json.", comment: "Launcher message when the widget row can't be saved")
+        return false
     }
 
     private func receiveWidgetCards(_ cards: [WidgetCard]) {
@@ -2856,11 +2871,11 @@ final class LauncherModel: ObservableObject {
             actionFeedback = link ? String(localized: "Link copied.", comment: "Launcher feedback after copying a meeting's join link")
                                   : String(localized: "URL copied.")
         case .moveLeft:
-            if let next = config.widgets.moving(cardID, by: -1) { saveWidgets(next) }
+            saveWidgets { $0.moving(cardID, by: -1) }
         case .moveRight:
-            if let next = config.widgets.moving(cardID, by: 1) { saveWidgets(next) }
+            saveWidgets { $0.moving(cardID, by: 1) }
         case .resize(let width, _):
-            if let next = config.widgets.resizing(cardID, to: width) { saveWidgets(next) }
+            saveWidgets { $0.resizing(cardID, to: width) }
         case .configure:
             openWidgetSettings()
         case .remove:
@@ -2906,11 +2921,16 @@ final class LauncherModel: ObservableObject {
             dismiss()
             openURL(url)
         case .openConversation(let id):
-            if let conversation = conversations.all.first(where: { ObjectIdentifier($0) == id }) { selectConversation(conversation) }
+            if let conversation = conversations.live.first(where: { ObjectIdentifier($0) == id }) { selectConversation(conversation) }
         case .openAIChat:
             presentAIChat()
         case .focusPane(let session):
             agents.focus(session)
+        case .focusRexPane(let pane):
+            rex.focus(pane) { [weak self] error in
+                guard let self else { return }
+                if let error { self.actionFeedback = error } else { self.dismiss() }
+            }
         }
     }
     func openAISettings() { dismiss(); onNote(.aiSettings) }

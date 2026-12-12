@@ -66,4 +66,13 @@ import Testing
         #expect(placements.map { $0["id"] as? String } == ["calendar", "weather"])
         #expect(throws: CocoaError.self) { try Preferences.updateWidgets(current, expected: current, at: url) }
     }
+
+    @Test func updateRefusesAConfigItCannotReadRatherThanStartingOver() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("widgets-dir-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        #expect(throws: (any Error).self) { try Preferences.updateWidgets(WidgetPreferences(introDismissed: true), expected: WidgetPreferences(), at: folder) }
+        let missing = FileManager.default.temporaryDirectory.appendingPathComponent("widgets-missing-\(UUID().uuidString).json")
+        try Preferences.updateWidgets(WidgetPreferences(introDismissed: true), expected: WidgetPreferences(), at: missing)
+        #expect(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: missing)).widgets.introDismissed)
+    }
 }

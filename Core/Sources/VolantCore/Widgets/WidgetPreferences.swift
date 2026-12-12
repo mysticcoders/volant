@@ -10,13 +10,14 @@ public enum WidgetKind: String, CaseIterable, Sendable {
     case worktrees
     case aiChat = "ai-chat"
     case herdr
+    case rex
 
     /// The width a newly added widget of this kind asks for.
     public var preferredWidth: WidgetWidth {
         switch self {
         case .calendar: .half
         case .weather, .focus: .quarter
-        case .notes, .servers, .worktrees, .aiChat, .herdr: .third
+        case .notes, .servers, .worktrees, .aiChat, .herdr, .rex: .third
         }
     }
 
@@ -31,6 +32,7 @@ public enum WidgetKind: String, CaseIterable, Sendable {
         case .worktrees: .orange
         case .aiChat: .pink
         case .herdr: .purple
+        case .rex: .mint
         }
     }
 
@@ -45,6 +47,7 @@ public enum WidgetKind: String, CaseIterable, Sendable {
         case .worktrees: "arrow.triangle.branch"
         case .aiChat: "bubble.left.and.bubble.right"
         case .herdr: "terminal"
+        case .rex: "rectangle.split.2x2"
         }
     }
 }

@@ -22,6 +22,8 @@ enum WidgetCommand: Equatable {
     case openAIChat
     /// Focuses a Herdr pane, revalidated by the agent helper as the `herdr` list does.
     case focusPane(AgentSession)
+    /// Focuses a Rex pane by session and block, revalidated in the helper's script as the `rex` list does.
+    case focusRexPane(RexPane)
 }
 
 /// A card and what each part of it opens: `primary` for the card, `items` by item identity.
@@ -47,6 +49,15 @@ struct WidgetHerdrState: Equatable {
     var sessions: [AgentSession]
 }
 
+/// What the Rex widget knows: whether it's reading, still loading, a problem to show, and the panes.
+/// Only pane identity, folder, program and state; never screen text.
+struct WidgetRexState: Equatable {
+    var connected: Bool
+    var loading: Bool
+    var problem: String?
+    var panes: [RexPane]
+}
+
 /// Whether the calendar can be read, and what it held when it last was.
 enum WidgetCalendarState: Equatable {
     case loading
@@ -67,6 +78,7 @@ enum WidgetCards {
     static let worktreesTitle = String(localized: "Worktrees", comment: "Launcher widget title: the owner's linked git worktrees")
     static let aiChatTitle = String(localized: "AI Chat", comment: "Launcher widget title: the owner's running AI Chat conversations")
     static let herdrTitle = String(localized: "Herdr", comment: "Launcher widget title: coding agent panes in Herdr; Herdr is a product name")
+    static let rexTitle = String(localized: "Rex", comment: "Launcher widget title: terminal panes in Rex; Rex is a product name")
 
     /// The widget's name, as Manage Widgets lists it.
     static func title(_ kind: WidgetKind) -> String {
@@ -79,7 +91,40 @@ enum WidgetCards {
         case .worktrees: worktreesTitle
         case .aiChat: aiChatTitle
         case .herdr: herdrTitle
+        case .rex: rexTitle
         }
+    }
+
+    /// Rex panes, the ones waiting for the owner first, then failed, finished, working and idle, colored
+    /// by state; each focuses its pane.
+    static func rex(_ state: WidgetRexState, width: WidgetWidth) -> BuiltWidget {
+        let id = WidgetKind.rex.rawValue, symbol = WidgetKind.rex.symbol
+        if let problem = state.problem {
+            return BuiltWidget(card: WidgetCard(id: id, title: rexTitle, symbol: symbol, width: width, content: .status(
+                title: String(localized: "Rex Unavailable", comment: "Rex widget when its panes can't be read; Rex is a product name"), subtitle: problem)),
+                               primary: .query("rex"))
+        }
+        if state.loading && state.panes.isEmpty || !state.connected {
+            return BuiltWidget(card: WidgetCard(id: id, title: rexTitle, symbol: symbol, width: width, content: .list([]), isLoading: true), primary: .query("rex"))
+        }
+        let ordered = state.panes.enumerated().sorted { ($0.element.state, $0.offset) < ($1.element.state, $1.offset) }.map(\.element)
+        var items: [String: WidgetCommand] = [:]
+        let rows = ordered.prefix(WidgetLimits.maximumItems).map { pane -> WidgetListItem in
+            items[pane.id] = .focusRexPane(pane)
+            let color: WidgetColor = switch pane.state {
+            case .blocked: .orange
+            case .error: .red
+            case .done: .blue
+            case .working: .green
+            case .idle: .gray
+            }
+            return WidgetListItem(id: pane.id, title: pane.project, subtitle: pane.program ?? pane.label, symbol: "circle.fill",
+                                  accessory: [.blocked, .error].contains(pane.state) ? pane.state.title : nil, color: color)
+        }
+        var card = WidgetCard(id: id, title: rexTitle, symbol: symbol, width: width, content: .list(Array(rows)))
+        card.emptyTitle = String(localized: "No Rex Panes", comment: "Rex widget when Rex has no panes open; Rex is a product name")
+        card.emptySubtitle = String(localized: "Panes open in Rex show here.", comment: "Rex widget: what it lists; Rex is a product name")
+        return BuiltWidget(card: card, primary: .query("rex"), items: items)
     }
 
     /// Running AI Chat conversations, the ones waiting for a permission first.
@@ -161,7 +206,8 @@ enum WidgetCards {
         return BuiltWidget(card: card, primary: .query("worktrees"))
     }
 
-    /// Today's meetings still to come, soonest first, with how soon the next one starts.
+    /// Today's meetings still to come, soonest first, with how soon the next one starts. Occurrences of a
+    /// recurring event share its identifier, so each row's identity adds the occurrence's start.
     static func calendar(_ state: WidgetCalendarState, width: WidgetWidth, now: Date, calendar: Calendar = .current) -> BuiltWidget {
         let id = WidgetKind.calendar.rawValue, symbol = WidgetKind.calendar.symbol
         switch state {
@@ -181,8 +227,9 @@ enum WidgetCards {
             let today = events.filter { !$0.isAllDay && $0.end > now && ($0.start <= now || calendar.isDate($0.start, inSameDayAs: now)) }
             var items: [String: WidgetCommand] = [:]
             let rows = today.prefix(WidgetLimits.maximumItems).map { event -> WidgetListItem in
-                items[event.id] = .openEvent(event)
-                return WidgetListItem(id: event.id, title: event.title, subtitle: timeRange(event),
+                let id = "\(event.id)@\(Int(event.start.timeIntervalSince1970))"
+                items[id] = .openEvent(event)
+                return WidgetListItem(id: id, title: event.title, subtitle: timeRange(event),
                                       symbol: event.joinURL == nil ? "calendar" : "video", accessory: soon(event, now: now), color: event.color)
             }
             var card = WidgetCard(id: id, title: calendarTitle, symbol: symbol, width: width, content: .list(Array(rows)))
