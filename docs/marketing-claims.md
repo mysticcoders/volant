@@ -413,6 +413,14 @@ Added in 0.4.12:
 | Get Started with Widgets row and the in-launcher Add Widgets gallery; `widgets` opens it; the Welcome window lists a widgets tip | Yes | #502; WidgetControllerTests (intro selected until added or dismissed, gallery adds and removes, previews ask for nothing); renders `intro`, `gallery`, `gallery-added` | Launcher "Widgets"; the intro row is selected by default, so Return opens the gallery until dismissed |
 | Widgets read only while the launcher is open, keep content in memory only, ask for Calendar on adding Next Meeting and Location only on Return on the Weather card | Yes | ADR 0016; WidgetControllerTests (no reads while hidden, calendar read only when allowed, no locating before the owner asks); the unit-test host never connects Herdr | Launcher "Widgets" privacy paragraph; never "no permissions needed" |
 
+Added in 0.4.13:
+
+| Story | In 0.4.13 | Evidence and limits | Website treatment |
+| --- | --- | --- | --- |
+| Rex widget: sessions with pane counts, waiting or failed terminals indented under their session by their own titles, sessions needing the owner first; focus a terminal by click or ⌘-number; never screen text; reads only while the launcher is open | Yes | #508; WidgetControllerTests (grouping, colors, focus commands, loading and problem states); render-vm `--widgets` `rex` scenario; the owner used it in Volant Dev on December 11, 2026. Live focus from the widget in the release-signed app not separately recorded | Launcher "Widgets" (New in 0.4.13); never "reads your terminals" |
+| Servers lists each listening socket once (an auto-reloading server's parent and worker no longer show twice) | Yes | #507; ListeningServerTests; a real scan on the owner's Mac returned one row for a `--reload` server on port 8000 where `lsof` showed two processes sharing one socket. `SO_REUSEPORT` listeners with separate sockets still show separately | Release notes only |
+| Widget fixes: Weather keeps its last forecast while refreshing; keys keep working after a widget action; recurring meetings get their own shortcuts; edits never replace an unreadable config and retry against changed settings | Yes | #508; WidgetControllerTests and WidgetPreferencesTests for each; an independent code review found the bugs | Release notes only |
+
 Website, not tied to an app release:
 
 | Story | Live | Evidence and limits | Website treatment |
