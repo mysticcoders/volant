@@ -145,8 +145,8 @@ export default function Launcher() {
         for you underneath, by their own titles. Press <kbd>↑</kbd> to select
         one, <kbd>←</kbd> and <kbd>→</kbd> to move between them, Return to open
         it, and <kbd>⌘1</kbd>–<kbd>⌘9</kbd> to open its items, such as joining
-        a meeting or opening a server in your browser. New in 0.4.14: press{' '}
-        <kbd>↓</kbd> to move through a widget&rsquo;s items and Return to open
+        a meeting or opening a server in your browser. Press <kbd>↓</kbd> to
+        move through a widget&rsquo;s items and Return to open
         one, and when a widget has more items than fit, page through them with{' '}
         <kbd>⌘⇧↓</kbd> and <kbd>⌘⇧↑</kbd> or the dots in its corner. <kbd>⌘K</kbd> on a
         selected widget moves, resizes or removes it, or copies a
@@ -157,6 +157,14 @@ export default function Launcher() {
         dismiss it with <kbd>⌃X</kbd>. It opens Add Widgets, a gallery of
         previews you add with a click or Return; type <code>widgets</code> to
         open it again, or arrange the row in Settings &rsaquo; Widgets.
+      </p>
+      <p>
+        New in 0.4.15: extensions can offer widgets too. Install or update
+        Service Status from the Extension Catalog to see Claude, OpenAI, GitHub
+        and Cloudflare at a glance, each with a green, orange or red dot, then
+        add it from Add Widgets. An extension widget runs the extension under
+        the same approvals as the launcher, refreshes every few minutes while
+        the launcher is open, and keeps its rows in memory.
       </p>
       <p>
         Widgets read only while the launcher is open and keep what they show
