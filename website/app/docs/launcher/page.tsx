@@ -141,11 +141,14 @@ export default function Launcher() {
         While the search field is empty, up to four widgets sit in one row
         above your results. Choose from Next Meeting, Weather, Focus and Breaks,
         Recent Notes, Servers, Worktrees, AI Chat, Herdr and Rex, each in its own
-        color. New in 0.4.13: the Rex widget shows each Rex session with the
-        terminals waiting for you underneath, by their own titles. Press <kbd>↑</kbd> to select one, <kbd>←</kbd> and{' '}
-        <kbd>→</kbd> to move between them, Return to open it, and{' '}
-        <kbd>⌘1</kbd>–<kbd>⌘9</kbd> to open its items, such as joining a
-        meeting or opening a server in your browser. <kbd>⌘K</kbd> on a
+        color. The Rex widget shows each Rex session with the terminals waiting
+        for you underneath, by their own titles. Press <kbd>↑</kbd> to select
+        one, <kbd>←</kbd> and <kbd>→</kbd> to move between them, Return to open
+        it, and <kbd>⌘1</kbd>–<kbd>⌘9</kbd> to open its items, such as joining
+        a meeting or opening a server in your browser. New in 0.4.14: press{' '}
+        <kbd>↓</kbd> to move through a widget&rsquo;s items and Return to open
+        one, and when a widget has more items than fit, page through them with{' '}
+        <kbd>⌘⇧↓</kbd> and <kbd>⌘⇧↑</kbd> or the dots in its corner. <kbd>⌘K</kbd> on a
         selected widget moves, resizes or removes it, or copies a
         meeting&rsquo;s join link or a server&rsquo;s address.
       </p>
