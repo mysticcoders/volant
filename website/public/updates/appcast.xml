@@ -4,16 +4,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Volant</title>
         <item>
-            <title>0.4.12</title>
-            <pubDate>Fri, 11 Dec 2026 14:13:42 -0800</pubDate>
-            <sparkle:version>66</sparkle:version>
-            <sparkle:shortVersionString>0.4.12</sparkle:shortVersionString>
+            <title>0.4.13</title>
+            <pubDate>Fri, 11 Dec 2026 16:47:25 -0800</pubDate>
+            <sparkle:version>67</sparkle:version>
+            <sparkle:shortVersionString>0.4.13</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://usevolant.com/updates/Volant-0.4.12.dmg" length="21177971" type="application/octet-stream" sparkle:edSignature="c330cjhKkTiOBRuMfjxhPA+5ILYdtx6FUkv7xztLSUZJBGVo5e21TluZSEv6455CjnPwgcbAGxeMp0ub/sBOBg=="></enclosure>
+            <enclosure url="https://usevolant.com/updates/Volant-0.4.13.dmg" length="21211272" type="application/octet-stream" sparkle:edSignature="UURpR34blvNcJNQYapx2mJOOn7ZWyEnzVMx8mrlhKCgana4ZFJ8lfzyPK225Q07TuntTBDS5cW4oYuIIuK7nAg=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: fcUwGwdq0SvHr53Hf13NuMrgRXh8YCzrm4r86FqALqEOTJVYswa57qe70IYGu/w0ADFMPs4xdJMWfBpxWN2fAw==
+edSignature: 8OFmoG9V858agcOi27eRm6giELMDbjhRswGTuWoapZP+lnnTX+VQt/xAzC+3yGl0UoRG2DfzCSb04NswNdWKDQ==
 length: 1089
 -->

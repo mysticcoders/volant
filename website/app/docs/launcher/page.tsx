@@ -138,10 +138,11 @@ export default function Launcher() {
 
       <h2>Widgets</h2>
       <p>
-        New in 0.4.12: while the search field is empty, up to four widgets sit
-        in one row above your results. Choose from Next Meeting, Weather, Focus
-        and Breaks, Recent Notes, Servers, Worktrees, AI Chat and Herdr, each in
-        its own color. Press <kbd>↑</kbd> to select one, <kbd>←</kbd> and{' '}
+        While the search field is empty, up to four widgets sit in one row
+        above your results. Choose from Next Meeting, Weather, Focus and Breaks,
+        Recent Notes, Servers, Worktrees, AI Chat, Herdr and Rex, each in its own
+        color. New in 0.4.13: the Rex widget shows each Rex session with the
+        terminals waiting for you underneath, by their own titles. Press <kbd>↑</kbd> to select one, <kbd>←</kbd> and{' '}
         <kbd>→</kbd> to move between them, Return to open it, and{' '}
         <kbd>⌘1</kbd>–<kbd>⌘9</kbd> to open its items, such as joining a
         meeting or opening a server in your browser. <kbd>⌘K</kbd> on a

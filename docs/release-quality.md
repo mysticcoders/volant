@@ -972,3 +972,16 @@ Later the same day the owner installed a reader from Settings → Catalog in the
 - **Feed:** the signed build-66 appcast generated with this DMG passes `sign_update --verify`.
 
 **Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.13 build 67 — December 11, 2026
+
+**What's in it.** See the [release notes](releases/0.4.13.md).
+
+**Build.** Built from `e2baa5e` on `release/0.4.13` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `bb037839-f7c3-4e47-bbb0-b84523e72ece` and DMG submission `aed1e903-bd38-467a-af46-c01481bcd2ee`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.13, build 67, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `36f05e6da22a4af2494433ded5ec3771985507a9fc3b012e281f86c73522042d` (21211272 bytes).
+- **Feed:** the signed build-67 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
