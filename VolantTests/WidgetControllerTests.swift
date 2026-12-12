@@ -402,4 +402,39 @@ final class WidgetControllerTests: XCTestCase {
         model.isPresented = true
         XCTAssertEqual(model.widgetPage("rex"), 0, "each summon starts on the first page")
     }
+
+    func testArrowsMoveThroughACardsRowsAcrossPagesAndBackOut() {
+        let model = LauncherModel(index: AppIndex(entries: []),
+                                  clipboard: ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clips.sqlite"), encryptionKey: SymmetricKey(size: .bits256)),
+                                  notes: NotesStore(directory: root.appendingPathComponent("Notes")), config: Preferences(),
+                                  usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
+                                  focus: focusController(), breaks: breakController()) { _ in }
+        model.searchesSecondarySources = false
+        let items = (1...3).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
+        let timer = WidgetCard(id: "focus", title: "Focus", symbol: "scope", width: .quarter, content: .timer(WidgetTimer(title: "Deep work", startedAt: now)))
+        model.widgetCards = [WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(items)), timer]
+        model.selectedWidgetID = "rex"
+        XCTAssertTrue(model.moveWidgetItem(1))
+        XCTAssertEqual(model.selectedWidgetItemID, "i1")
+        _ = model.moveWidgetItem(1)
+        _ = model.moveWidgetItem(1)
+        XCTAssertEqual(model.widgetPage("rex"), 1, "past the page's last row the next page opens")
+        XCTAssertEqual(model.selectedWidgetItemID, "i3")
+        _ = model.moveWidgetItem(-1)
+        XCTAssertEqual(model.widgetPage("rex"), 0)
+        XCTAssertEqual(model.selectedWidgetItemID, "i2", "back across the page to its last row")
+        _ = model.moveWidgetItem(-1)
+        _ = model.moveWidgetItem(-1)
+        XCTAssertNil(model.selectedWidgetItemID, "above the first row the whole card is selected again")
+        XCTAssertEqual(model.selectedWidgetID, "rex")
+        model.moveWidgetSelection(1)
+        XCTAssertEqual(model.selectedWidgetID, "focus")
+        _ = model.moveWidgetItem(1)
+        XCTAssertNil(model.selectedWidgetID, "a card without rows leaves for the results")
+        model.selectedWidgetID = "rex"
+        model.showWidgetPage("rex", 1)
+        _ = model.moveWidgetItem(1)
+        _ = model.moveWidgetItem(1)
+        XCTAssertNil(model.selectedWidgetID, "past the last row of the last page the row is left")
+    }
 }

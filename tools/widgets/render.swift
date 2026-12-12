@@ -151,6 +151,11 @@ for mode in ["light", "dark"] {
     model.selectedWidgetID = "rex"
     model.showWidgetPage("rex", 1)
     try captureWindow("paged-\(mode)")
+    model.showWidgetPage("rex", 0)
+    _ = model.moveWidgetItem(1)
+    _ = model.moveWidgetItem(1)
+    precondition(model.selectedWidgetItemID != nil, "rows: no row is highlighted")
+    try captureWindow("rows-\(mode)")
     model.selectedWidgetID = nil
     print("Rendered paged-\(mode)")
 
