@@ -28,7 +28,7 @@ The row shows only while the query is empty. Typing hides it, so search results 
 
 Defined in VolantCore (`Core/Sources/VolantCore/Widgets`), Foundation only:
 
-- **List**: up to 12 items, each with an identity, title, optional subtitle, symbol and short accessory ("in 12 min", ":3000"). Items that open get ⌘-numbers by visible position; items that don't keep their place without a number (`WidgetCard.numberShortcuts`).
+- **List**: up to 12 items, each with an identity, title, optional subtitle, symbol, short accessory and an indent that sets it under the item before it ("in 12 min", ":3000"). Items that open get ⌘-numbers by visible position; items that don't keep their place without a number (`WidgetCard.numberShortcuts`).
 - **Stats**: figures with an optional 0–1 ring, and a stale flag that dims an old reading.
 - **Timer**: a countdown (`endsAt`, optional `duration` for a progress bar) or stopwatch (`startedAt`), with `pausedAt`. The view ticks it every second; producers update it only when its state changes.
 - **Forecast**: built-in only, because WeatherKit's attribution (the Apple Weather mark and the Data Sources link) travels with it and the card always draws both.
@@ -65,7 +65,7 @@ Built so far: **Servers** (the owner's listening dev servers and apps, never mac
 
 Also built: **AI Chat** (running conversations, the ones waiting for a permission first and marked "Needs you"; an item opens that conversation, found again by identity, and Return opens AI Chat) and **Herdr** (agent panes, waiting ones first, colored orange, working green; an item focuses its pane through `AgentsModel.focus`, which the agent helper revalidates). The Herdr widget connects to Herdr while the launcher is shown, as the footer status does, and the launcher's hide disconnects it; the unit-test host never connects. Their Status Bar options stay as they are.
 
-**Rex** (mint): Rex panes through `RexModel`, the ones waiting for the owner first, then failed, finished, working and idle, colored by state, with folder and program only, never screen text. An item focuses its pane through `RexModel.focus`, whose script revalidates the session and block first. The widget starts reading only while the launcher is shown (or its gallery preview is open), as the footer status does, and the launcher's hide stops the watcher; the unit-test host never connects.
+**Rex** (mint): Rex sessions through `RexModel`, each as one row with its pane count, colored by its most urgent pane, and under it, indented, each terminal that waits for the owner or failed, with the terminal's own title and program, never screen text. Sessions with something pending come first. A session row focuses its most urgent pane and a terminal row that terminal through `RexModel.focus`, whose script revalidates the session and block first. The widget starts reading only while the launcher is shown (or its gallery preview is open), as the footer status does, and the launcher's hide stops the watcher; the unit-test host never connects.
 
 **Fixes after review (0.4.13):** the Weather card keeps its last forecast or message while its store asks again; the calendar is read off the main thread; recurring meetings get one row and shortcut per occurrence; focus returns to the search field after a widget action; ⌘K does nothing while Get Started is selected; an edit refused because another window changed the settings is applied again to the latest settings once; `Preferences.updateWidgets` starts from `{}` only when config.json doesn't exist; AI Chat items open only a live conversation.
 

@@ -315,7 +315,7 @@ final class WidgetControllerTests: XCTestCase {
         XCTAssertTrue(copied.isEmpty)
     }
 
-    func testRexCardPutsWaitingPanesFirstAndFocusesByIdentity() throws {
+    func testRexCardGroupsPanesBySessionWithPendingTerminalsUnderneath() throws {
         let json = #"""
         [{"sessionID":"s1","sessionLabel":"orbit","blockID":"b1","label":"shell","cwd":"/fictional/orbit"},
          {"sessionID":"s1","sessionLabel":"orbit","blockID":"b2","label":"agent","cwd":"/fictional/atlas","status":{"state":"blocked","app":"claude-code"}},
@@ -323,9 +323,12 @@ final class WidgetControllerTests: XCTestCase {
         """#
         let panes = try JSONDecoder().decode([RexPane].self, from: Data(json.utf8))
         let built = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: nil, panes: panes), width: .half)
-        XCTAssertEqual(built.card.visibleListItems.map(\.title), ["atlas", "nova", "orbit"])
-        XCTAssertEqual(built.card.visibleListItems.map(\.color), [.orange, .green, .gray])
-        XCTAssertEqual(built.card.visibleListItems.first?.subtitle, "Claude Code")
+        XCTAssertEqual(built.card.visibleListItems.map(\.title), ["orbit", "agent", "nova"])
+        XCTAssertEqual(built.card.visibleListItems.map(\.indented), [false, true, false])
+        XCTAssertEqual(built.card.visibleListItems.map(\.color), [.orange, .orange, .green])
+        XCTAssertEqual(built.card.visibleListItems[1].subtitle, "Claude Code")
+        XCTAssertEqual(built.card.visibleListItems[1].accessory, RexState.blocked.title)
+        XCTAssertEqual(built.items["session:s1"], .focusRexPane(panes[1]), "a session row focuses its most urgent pane")
         XCTAssertEqual(built.items["s1/b2"], .focusRexPane(panes[1]))
         XCTAssertTrue(WidgetCards.rex(WidgetRexState(connected: false, loading: false, problem: nil, panes: []), width: .third).card.isLoading)
         guard case .status = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: "Rex isn't running.", panes: []), width: .third).card.content

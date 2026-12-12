@@ -95,8 +95,9 @@ enum WidgetCards {
         }
     }
 
-    /// Rex panes, the ones waiting for the owner first, then failed, finished, working and idle, colored
-    /// by state; each focuses its pane.
+    /// Rex sessions, each as one row with its pane count, and under it, indented, each of its terminals
+    /// that waits for the owner or failed, with the terminal's own title. Sessions with something pending
+    /// come first; a session row focuses its most urgent pane, a terminal row that terminal.
     static func rex(_ state: WidgetRexState, width: WidgetWidth) -> BuiltWidget {
         let id = WidgetKind.rex.rawValue, symbol = WidgetKind.rex.symbol
         if let problem = state.problem {
@@ -107,21 +108,39 @@ enum WidgetCards {
         if state.loading && state.panes.isEmpty || !state.connected {
             return BuiltWidget(card: WidgetCard(id: id, title: rexTitle, symbol: symbol, width: width, content: .list([]), isLoading: true), primary: .query("rex"))
         }
-        let ordered = state.panes.enumerated().sorted { ($0.element.state, $0.offset) < ($1.element.state, $1.offset) }.map(\.element)
-        var items: [String: WidgetCommand] = [:]
-        let rows = ordered.prefix(WidgetLimits.maximumItems).map { pane -> WidgetListItem in
-            items[pane.id] = .focusRexPane(pane)
-            let color: WidgetColor = switch pane.state {
+        func color(_ state: RexState) -> WidgetColor {
+            switch state {
             case .blocked: .orange
             case .error: .red
             case .done: .blue
             case .working: .green
             case .idle: .gray
             }
-            return WidgetListItem(id: pane.id, title: pane.project, subtitle: pane.program ?? pane.label, symbol: "circle.fill",
-                                  accessory: [.blocked, .error].contains(pane.state) ? pane.state.title : nil, color: color)
         }
-        var card = WidgetCard(id: id, title: rexTitle, symbol: symbol, width: width, content: .list(Array(rows)))
+        var sessions: [(id: String, label: String, panes: [RexPane])] = []
+        for pane in state.panes {
+            if let index = sessions.firstIndex(where: { $0.id == pane.sessionID }) { sessions[index].panes.append(pane) }
+            else { sessions.append((pane.sessionID, pane.sessionLabel, [pane])) }
+        }
+        let ranked = sessions.enumerated().map { offset, session in
+            (session, session.panes.enumerated().sorted { ($0.element.state, $0.offset) < ($1.element.state, $1.offset) }.map(\.element), offset)
+        }.sorted { ($0.1.first?.state ?? .idle, $0.2) < ($1.1.first?.state ?? .idle, $1.2) }
+        var items: [String: WidgetCommand] = [:]
+        var rows: [WidgetListItem] = []
+        for (session, panes, _) in ranked {
+            guard let urgent = panes.first else { continue }
+            let rowID = "session:" + session.id
+            items[rowID] = .focusRexPane(urgent)
+            rows.append(WidgetListItem(id: rowID, title: session.label,
+                                       subtitle: String(localized: "Panes: \(panes.count, specifier: "%lld")", comment: "Rex widget: how many panes a session has"),
+                                       symbol: "circle.fill", color: color(urgent.state)))
+            for pane in panes where [.blocked, .error].contains(pane.state) {
+                items[pane.id] = .focusRexPane(pane)
+                rows.append(WidgetListItem(id: pane.id, title: pane.label, subtitle: pane.program ?? pane.project, symbol: "circle.fill",
+                                           accessory: pane.state.title, color: color(pane.state), indented: true))
+            }
+        }
+        var card = WidgetCard(id: id, title: rexTitle, symbol: symbol, width: width, content: .list(Array(rows.prefix(WidgetLimits.maximumItems))))
         card.emptyTitle = String(localized: "No Rex Panes", comment: "Rex widget when Rex has no panes open; Rex is a product name")
         card.emptySubtitle = String(localized: "Panes open in Rex show here.", comment: "Rex widget: what it lists; Rex is a product name")
         return BuiltWidget(card: card, primary: .query("rex"), items: items)

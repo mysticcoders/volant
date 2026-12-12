@@ -94,9 +94,10 @@ let herdrCard = WidgetCards.herdr(WidgetHerdrState(connected: true, busy: false,
 let rexPanes = try JSONDecoder().decode([RexPane].self, from: Data(#"""
 [{"sessionID":"s1","sessionLabel":"orbit","blockID":"b1","label":"agent","cwd":"/fictional/orbit","status":{"state":"blocked","app":"claude-code"}},
  {"sessionID":"s1","sessionLabel":"orbit","blockID":"b2","label":"tests","cwd":"/fictional/atlas","status":{"state":"working","app":"codex"}},
+ {"sessionID":"s1","sessionLabel":"orbit","blockID":"b4","label":"review","cwd":"/fictional/orbit","status":{"state":"error","app":"codex"}},
  {"sessionID":"s2","sessionLabel":"nova","blockID":"b3","label":"shell","cwd":"/fictional/nova"}]
 """#.utf8))
-let rexCard = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: nil, panes: rexPanes), width: .third).card
+let rexCard = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: nil, panes: rexPanes), width: .half).card
 let loadingCalendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([]), isLoading: true)
 let locationOff = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter,
                              content: .status(title: "Set a place", subtitle: "Choose a city in Configure Widget"))
@@ -112,7 +113,7 @@ let scenarios: [(String, [WidgetCard], String?)] = [
     ("developer", [recentNotes, servers, breaks], nil),
     ("tools", [servers, worktreesCard, breaks], nil),
     ("agents", [agentChat, herdrCard], nil),
-    ("rex", [rexCard, servers, worktreesCard], nil),
+    ("rex", [rexCard, worktreesCard], nil),
     ("states", [loadingCalendar, locationOff, buildStatus], nil),
     ("empty", [noMeetings, weather, focus], nil),
 ]
