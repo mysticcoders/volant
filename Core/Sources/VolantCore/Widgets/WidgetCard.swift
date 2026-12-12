@@ -194,19 +194,79 @@ public struct WidgetCard: Equatable, Sendable, Identifiable {
         }
     }
 
-    /// The items a card of its width shows, in order.
-    public var visibleListItems: [WidgetListItem] {
-        guard case .list(let items) = content else { return [] }
-        return Array(items.prefix(width.visibleItems))
+    /// The most pages a card's items spread across; items past the last page are dropped.
+    public static let maximumPages = 4
+
+    /// How many items or figures the content holds.
+    private var itemCount: Int {
+        switch content {
+        case .list(let items): items.count
+        case .stats(let stats): stats.count
+        case .timer, .forecast, .status: 0
+        }
     }
 
-    /// The ⌘1–⌘9 shortcut for each visible item that opens, by position. Items that don't open keep
-    /// their place but get no number, so the numbers match what the owner sees.
-    public var numberShortcuts: [String: Int] {
+    /// How many pages the content needs at this width, at least one and at most `maximumPages`.
+    public var pageCount: Int {
+        if case .list = content { return max(1, listPages.count) }
+        let perPage = width.visibleItems
+        return min(Self.maximumPages, max(1, (itemCount + perPage - 1) / perPage))
+    }
+
+    /// The list split into pages of at most `width.visibleItems`, breaking before an indented item only
+    /// when its group can't move whole to the next page, so a waiting terminal stays with its session.
+    private var listPages: [[WidgetListItem]] {
+        guard case .list(let items) = content else { return [] }
+        let perPage = width.visibleItems
+        var pages: [[WidgetListItem]] = []
+        var current: [WidgetListItem] = []
+        for item in items {
+            if current.count == perPage {
+                if item.indented, let start = current.lastIndex(where: { !$0.indented }), start > 0 {
+                    pages.append(Array(current[..<start]))
+                    current = Array(current[start...])
+                    if current.count == perPage { pages.append(current); current = [] }
+                } else {
+                    pages.append(current)
+                    current = []
+                }
+            }
+            current.append(item)
+        }
+        if !current.isEmpty { pages.append(current) }
+        return Array(pages.prefix(Self.maximumPages))
+    }
+
+    /// A page number kept within the card's pages.
+    public func clampedPage(_ page: Int) -> Int { min(max(0, page), pageCount - 1) }
+
+    /// The list items on one page, in order.
+    public func listItems(page: Int) -> [WidgetListItem] {
+        let pages = listPages
+        guard !pages.isEmpty else { return [] }
+        return pages[clampedPage(page)]
+    }
+
+    /// The figures on one page, in order.
+    public func stats(page: Int) -> [WidgetStat] {
+        guard case .stats(let stats) = content else { return [] }
+        let start = clampedPage(page) * width.visibleItems
+        return Array(stats.dropFirst(start).prefix(width.visibleItems))
+    }
+
+    /// The items on the first page.
+    public var visibleListItems: [WidgetListItem] { listItems(page: 0) }
+
+    /// The ⌘1–⌘9 shortcut for each item on a page that opens, by position on that page. Items that
+    /// don't open keep their place but get no number, so the numbers match what the owner sees.
+    public func numberShortcuts(page: Int) -> [String: Int] {
         var shortcuts: [String: Int] = [:]
-        for (index, item) in visibleListItems.enumerated() where item.opens && index < 9 {
+        for (index, item) in listItems(page: page).enumerated() where item.opens && index < 9 {
             shortcuts[item.id] = index + 1
         }
         return shortcuts
     }
+
+    /// The shortcuts on the first page.
+    public var numberShortcuts: [String: Int] { numberShortcuts(page: 0) }
 }

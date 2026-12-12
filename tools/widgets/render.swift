@@ -140,6 +140,20 @@ for mode in ["light", "dark"] {
         print("Rendered \(name)-\(mode)")
     }
     model.query = ""
+    model.config = dismissedIntro
+    let busyRex = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: nil, panes: rexPanes + rexPanes.map {
+        RexPane(sessionID: $0.sessionID + "-2", sessionLabel: $0.sessionLabel == "orbit" ? "atlas" : "comet", blockID: $0.blockID, label: $0.label, cwd: $0.cwd, status: $0.status)
+    }), width: .half).card
+    var pagedRex = busyRex
+    pagedRex.color = .mint
+    model.widgetCards = [pagedRex, worktreesCard].map { card in var colored = card; colored.color = colored.color ?? .orange; return colored }
+    precondition(pagedRex.pageCount > 1, "paged: the busy Rex card has one page")
+    model.selectedWidgetID = "rex"
+    model.showWidgetPage("rex", 1)
+    try captureWindow("paged-\(mode)")
+    model.selectedWidgetID = nil
+    print("Rendered paged-\(mode)")
+
     var actionsConfig = Preferences()
     actionsConfig.widgets = WidgetPreferences(placements: [WidgetPlacement(id: "calendar", width: .half), WidgetPlacement(id: "weather", width: .quarter),
                                                            WidgetPlacement(id: "focus", width: .quarter)], introDismissed: true)

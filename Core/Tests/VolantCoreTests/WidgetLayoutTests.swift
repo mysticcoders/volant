@@ -71,4 +71,29 @@ import Testing
         #expect(stopwatch.seconds(at: start.addingTimeInterval(61)) == 61)
         #expect(stopwatch.progress(at: start) == nil)
     }
+
+    @Test func itemsSpreadAcrossAtMostFourPagesWithShortcutsPerPage() {
+        let items = (1...12).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
+        let card = WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(items))
+        #expect(card.pageCount == 4)
+        #expect(card.listItems(page: 1).map(\.id) == ["i3", "i4"])
+        #expect(card.listItems(page: 9).map(\.id) == ["i7", "i8"])
+        #expect(card.numberShortcuts(page: 2) == ["i5": 1, "i6": 2])
+        let short = WidgetCard(id: "notes", title: "Notes", symbol: "note", width: .half, content: .list(Array(items.prefix(2))))
+        #expect(short.pageCount == 1)
+        let empty = WidgetCard(id: "focus", title: "Focus", symbol: "scope", width: .quarter, content: .status(title: "Idle", subtitle: nil))
+        #expect(empty.pageCount == 1)
+        let stats = WidgetCard(id: "worktrees", title: "Worktrees", symbol: "branch", width: .third,
+                               content: .stats([WidgetStat(id: "a", title: "A", value: "1"), WidgetStat(id: "b", title: "B", value: "2"), WidgetStat(id: "c", title: "C", value: "3")]))
+        #expect(stats.pageCount == 2)
+        #expect(stats.stats(page: 1).map(\.id) == ["c"])
+    }
+
+    @Test func pageBreaksKeepIndentedItemsWithTheirGroup() {
+        let items = [WidgetListItem(id: "a", title: "A"), WidgetListItem(id: "b", title: "B"), WidgetListItem(id: "b1", title: "B1", indented: true),
+                     WidgetListItem(id: "c", title: "C"), WidgetListItem(id: "c1", title: "C1", indented: true), WidgetListItem(id: "c2", title: "C2", indented: true),
+                     WidgetListItem(id: "c3", title: "C3", indented: true)]
+        let card = WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(items))
+        #expect((0..<card.pageCount).map { card.listItems(page: $0).map(\.id) } == [["a"], ["b", "b1"], ["c", "c1"], ["c2", "c3"]])
+    }
 }

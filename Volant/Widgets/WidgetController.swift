@@ -138,10 +138,10 @@ final class WidgetController {
         return widget.items[item]
     }
 
-    /// What each visible item of a card lets the owner copy: a meeting's join link or a server's address.
-    func copies(for cardID: String) -> [(itemID: String, item: String, text: String, link: Bool)] {
+    /// What each item on a card's page lets the owner copy: a meeting's join link or a server's address.
+    func copies(for cardID: String, page: Int = 0) -> [(itemID: String, item: String, text: String, link: Bool)] {
         guard let widget = built.first(where: { $0.card.id == cardID }) else { return [] }
-        return widget.card.visibleListItems.compactMap { item in
+        return widget.card.listItems(page: page).compactMap { item in
             switch widget.items[item.id] {
             case .openEvent(let event)?: event.joinURL.map { (item.id, item.title, $0.absoluteString, true) }
             case .openURL(let url)?: (item.id, item.title, url.absoluteString, false)

@@ -45,7 +45,8 @@ struct LauncherView: View {
                 WidgetIntroRow(selected: model.selectedWidgetID == LauncherModel.widgetIntroID, open: model.openWidgetGallery)
             }
             if model.showsWidgetRow {
-                WidgetRowView(cards: model.widgetCards, selectedCardID: model.selectedWidgetID, activate: model.activateWidget)
+                WidgetRowView(cards: model.widgetCards, selectedCardID: model.selectedWidgetID, activate: model.activateWidget,
+                              pages: model.widgetPages, turnPage: model.showWidgetPage)
             }
             if model.showingAppleShortcuts {
                 HStack {
@@ -445,6 +446,12 @@ struct LauncherView: View {
                 HStack(spacing: 8) {
                     Text("Open Widget", comment: "Launcher footer while a widget card is selected").font(.system(size: 13, weight: .medium))
                     KeyCap("↩")
+                }
+                if let card = model.widgetCards.first(where: { $0.id == model.selectedWidgetID }), card.pageCount > 1 {
+                    Button { _ = model.turnWidgetPage(model.widgetPage(card.id) == card.pageCount - 1 ? -(card.pageCount - 1) : 1) } label: {
+                        HStack(spacing: 5) { Text("Next Page", comment: "Launcher footer: show the selected widget's next page of items"); KeyCap("⌘"); KeyCap("⇧"); KeyCap("↓") }
+                    }
+                    .buttonStyle(.plain)
                 }
                 Button { model.toggleWidgetActions() } label: {
                     HStack(spacing: 5) { Text("Actions"); KeyCap("⌘"); KeyCap("K") }
