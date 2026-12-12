@@ -187,11 +187,15 @@ public struct ExtensionItem: Codable, Hashable {
     public var image: ExtensionItemImage?
     /// A weather forecast the launcher draws as a card in place of the row (see `ExtensionItemForecast`).
     public var forecast: ExtensionItemForecast?
+    /// How the row reads at a glance (see `ExtensionItemTone`), such as `positive` for a service that's up;
+    /// an unknown tone is dropped.
+    public var tone: String?
 
     public init(title: String, subtitle: String? = nil, url: String? = nil, secondaryURL: String? = nil, secondaryTitle: String? = nil,
                 actions: [ExtensionItemAction]? = nil, onOpen: Bool? = nil, primaryAction: String? = nil, symbol: String? = nil,
                 badges: [ExtensionItemBadge]? = nil, copy: ExtensionItemCopy? = nil, image: ExtensionItemImage? = nil,
-                forecast: ExtensionItemForecast? = nil) {
+                forecast: ExtensionItemForecast? = nil, tone: String? = nil) {
+        self.tone = tone
         self.title = title; self.subtitle = subtitle; self.url = url; self.secondaryURL = secondaryURL; self.secondaryTitle = secondaryTitle
         self.actions = actions; self.onOpen = onOpen; self.primaryAction = primaryAction; self.symbol = symbol; self.badges = badges
         self.copy = copy; self.image = image; self.forecast = forecast
@@ -222,7 +226,7 @@ public struct ExtensionItem: Codable, Hashable {
                              badges: badges.isEmpty ? nil : Array(badges),
                              copy: copyHosts.flatMap { hosts in copy?.sanitized(hosts: hosts) },
                              image: imageHosts.flatMap { hosts in image?.sanitized(hosts: hosts) },
-                             forecast: forecast?.sanitized())
+                             forecast: forecast?.sanitized(), tone: tone.flatMap(ExtensionItemTone.init(rawValue:))?.rawValue)
     }
 }
 

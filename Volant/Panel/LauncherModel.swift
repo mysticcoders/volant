@@ -472,6 +472,7 @@ final class LauncherModel: ObservableObject {
             if !isPresented { clipboard.endSearchSession() }
             widgetPages = [:]
             if isPresented {
+                refreshWidgetExtensionSources()
                 connectHerdrForWidgets()
                 widgets.start()
                 if showsWidgetIntro { selectedWidgetID = Self.widgetIntroID }
@@ -2699,6 +2700,12 @@ final class LauncherModel: ObservableObject {
                 guard let rex = self?.rex else { return WidgetRexState(connected: false, loading: false, problem: nil, panes: []) }
                 return WidgetRexState(connected: rex.connected, loading: rex.loading, problem: rex.problem, panes: rex.panes)
             },
+            extensionSources: { [weak self] in self?.widgetExtensionSources ?? [] },
+            runExtension: { [weak self] source, done in
+                guard let self, ProcessInfo.processInfo.environment["VOLANT_UNIT_TESTING"] != "1",
+                      let ext = self.extensions.extensions.first(where: { $0.id == source.extensionID }) else { return false }
+                return self.extensions.runWidget(ext, query: source.widget.runQuery, completion: done)
+            },
             agentChanges: Publishers.Merge4(
                 conversations.objectWillChange.map { _ in () },
                 agents.objectWillChange.map { _ in () },
@@ -2758,6 +2765,7 @@ final class LauncherModel: ObservableObject {
         gallerySelection = 0
         showingWidgetGallery = true
         connectHerdrForWidgets(previewing: true)
+        refreshWidgetExtensionSources()
         widgets.setGallery(true)
     }
 
@@ -2772,8 +2780,24 @@ final class LauncherModel: ObservableObject {
     /// Adds a widget from the gallery at its preferred width or the largest that fits. Adding Next
     /// Meeting asks for calendar access then, since the owner just chose it.
     func addWidget(_ id: String) {
+        if ExtensionWidget.parse(placementID: id) != nil {
+            saveWidgets { $0.adding(placementID: id) }
+            return
+        }
         guard let kind = WidgetKind(rawValue: id), saveWidgets({ $0.adding(kind) }) else { return }
         if kind == .calendar { widgets.requestCalendarAccess() }
+    }
+
+    /// The extension widgets the owner may place, read when the launcher opens, the gallery opens or
+    /// settings change, so building cards never reads manifests or approvals.
+    private(set) var widgetExtensionSources: [WidgetExtensionSource] = []
+
+    /// Reads which extensions offer widgets and whether each can run now.
+    func refreshWidgetExtensionSources() {
+        widgetExtensionSources = extensions.widgetSources().map { source in
+            WidgetExtensionSource(placementID: source.widget.placementID(extensionID: source.ext.id), extensionID: source.ext.id,
+                                  extensionName: source.ext.name, widget: source.widget, ready: extensions.widgetReady(source.ext))
+        }
     }
 
     /// Takes a widget out of the row.
@@ -3003,6 +3027,11 @@ final class LauncherModel: ObservableObject {
             presentAIChat()
         case .focusPane(let session):
             agents.focus(session)
+        case .openExtension(let id, let query):
+            if let ext = extensions.extensions.first(where: { $0.id == id }) { enterScope(ext, input: query) }
+        case .openExtensionSettings:
+            dismiss()
+            onNote(.extensionSettings)
         case .focusRexPane(let pane):
             rex.focus(pane) { [weak self] error in
                 guard let self else { return }

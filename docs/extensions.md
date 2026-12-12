@@ -95,6 +95,10 @@ Events never hold the query, clipboard text, rows, headers, tokens, URL paths or
 
 **Settings › Extensions › Activity…** (#68, November 25, 2026) shows that history newest first: what each event was in Volant's own words ("Request to news.example.com", "Clipboard read", "Showing results"), its outcome, the extension (when showing all), the time, the duration and the run number. It filters by extension, including extensions uninstalled since Volant started, and to problems (anything not completed). Choosing an extension shows its access as its Settings row describes it, with Turn Off. A warning appears once older events were dropped. Clear forgets the history after confirming; Export… writes exactly the events on screen as JSON, through a Save panel to a file the owner names, with the dropped count and each event's fields (no others). The owner chose to keep the history in memory only, so nothing persists across launches and there is no retention setting. `ExtensionActivityLogTests` covers the filters and the export; the sheet's light and dark rendering is a native fixture, not live Settings evidence.
 
+## Widgets
+
+A list extension may declare up to two `widgets` for the launcher's widget row: its own list for a `query`, refreshed every `intervalMinutes` (at least 5) while the launcher is open and drawn as a card, in one of the named `color`s. Rows may carry a `tone` (`positive`, `warning`, `critical`, `info`) drawn as a colored dot. Widgets ask for no new access and are outside the approval fingerprint. See docs/launcher-widgets.md.
+
 ## Preferences
 
 List extensions, and text extensions with `"input": "json"`, can declare `preferences` (toggles, one-line text, dropdowns and numbers) that the owner sets from the extension's **Preferences…** button in Settings › Extensions. Volant sends the chosen values, or the defaults, as `preferences` with every list request. They are the owner's own settings, grant no access, and never hold secrets. See [extension preferences](extension-preferences.md).

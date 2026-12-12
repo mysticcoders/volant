@@ -73,13 +73,16 @@ Also built: **AI Chat** (running conversations, the ones waiting for a permissio
 
 Still to come: possibly Now Playing, which needs the owner's decision. Now Playing has no public API on macOS for the system-wide player (MediaRemote is private), so it would ask Music and Spotify through Apple Events, which needs entitlement exceptions and the owner's Automation grant, or it doesn't ship. Rex panes waiting for input may belong in Agent Desk rather than here.
 
-### Phase 3: extension widgets
+### Phase 3: extension widgets (built)
 
-- A list extension declares `"widgets": [{ "name", "title", "interval" }]` in its manifest, part of the approval fingerprint. Adding one never enables the extension; a disabled or blocked extension's card shows a set-up state.
-- A new `widget` request phase returns one template as JSON. Volant decodes it against the template types, runs `WidgetLimits.checked`, and drops replies for a placement that has since changed. No new WASM imports.
-- Network access works as it does for list extensions: the module plans URLs, Volant checks approved hosts, `VolantFetchHost` fetches. Refresh happens only while the launcher is shown, no more often than the manifest's `interval` (minimum 5 minutes), with backoff after failures.
-- Row actions are limited to what list rows already allow: open an http(s) or declared app link, copy, or run the extension's own command. No forms, no navigation inside the card.
-- A Hello World widget ships with the bundled Hello World extension.
+A list extension's widget is its own list for a query, drawn as a list card, rather than the new `widget` request phase this plan first described. That needs no new protocol or WASM import, keeps every check a launcher run has, and lets any list extension offer a widget with one manifest entry; richer templates (stats, charts) can come later as optional row fields.
+
+- **Manifest:** `"widgets": [{ "name", "title", "query", "intervalMinutes", "color" }]`, at most two, list extensions only (`ExtensionWidget`). Presentation only: the same module, hosts and approvals, so it is outside the approval fingerprint, like `mode` and `filters`, and adding a widget in an update never turns an extension off.
+- **Rows:** an optional `tone` (`positive`, `warning`, `critical`, `info`; `ExtensionItemTone`) says what a row means; Volant draws it as a green, orange, red or blue dot. Cards show each row's title, subtitle and first badge, and open its link.
+- **Refresh:** `ExtensionManager.runWidget` runs the list through the same plan, fetch and render steps and checks (enabled, not blocked or revoked, hosts approved, secrets given) without taking the launcher's run slot, with no clipboard or location. It never starts while another module runs; an owner's launcher run that starts during a widget refresh waits for it instead of failing. The controller refreshes one widget at a time, only while the launcher is shown, when it has no rows yet or they are older than the widget's interval (at least 5 minutes, 15 by default). Rows stay in memory only; a failed refresh keeps the last rows, a cancelled one tries again later.
+- **States:** an extension that's off, blocked or missing approvals shows Set Up Extension (Return opens Settings › Extensions); a removed one shows Extension Not Installed; a failure with no rows says Couldn't Refresh. Return on the card enters the extension's list with the widget's query.
+- **Adding:** the gallery lists ready extension widgets with what they come from and how often they refresh, without running them; Settings › Widgets lists them in Add Widget.
+- **First extension widget:** Service Status (volant-extensions 0.1.2) declares a green Service Status widget refreshing every 5 minutes and gives each service, incident and component a tone.
 
 ## Evidence so far
 

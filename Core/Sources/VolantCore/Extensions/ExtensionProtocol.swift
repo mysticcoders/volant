@@ -51,7 +51,11 @@ public struct ExtensionManifest: Codable, Hashable {
     /// (see `ExtensionPreference`). The owner's own choices, giving no new access, so not part of the
     /// fingerprint.
     public var preferences: [ExtensionPreference]?
+    /// Widgets a list extension offers for the launcher's widget row (see `ExtensionWidget`). Presentation
+    /// only, the same list under the same approvals, so not part of the fingerprint.
+    public var widgets: [ExtensionWidget]?
 
+    public var declaredWidgets: [ExtensionWidget] { widgets ?? [] }
     public var declaredSecrets: [ExtensionSecret] { secrets ?? [] }
     public var declaredAppLinks: [String] { appLinks ?? [] }
     public var declaredPermissions: [String] { permissions ?? [] }
@@ -92,7 +96,9 @@ public struct ExtensionManifest: Codable, Hashable {
               placeholder.map({ (1...Self.maximumPlaceholderLength).contains($0.count) && listsItems }) ?? true,
               filters == nil || (listsItems && (2...ExtensionFilter.maximumCount).contains(declaredFilters.count)),
               declaredFilters.allSatisfy(\.isValid), Set(declaredFilters.map(\.id)).count == declaredFilters.count,
-              ExtensionPreferences.isValid(declaredPreferences, receivesRequests: receivesRequests) else {
+              ExtensionPreferences.isValid(declaredPreferences, receivesRequests: receivesRequests),
+              widgets == nil || (listsItems && (1...ExtensionWidget.maximumPerExtension).contains(declaredWidgets.count)),
+              declaredWidgets.allSatisfy(\.isValid), Set(declaredWidgets.map(\.name)).count == declaredWidgets.count else {
             throw ExtensionValidationError.invalidManifest
         }
     }
@@ -134,7 +140,8 @@ public struct ExtensionManifest: Codable, Hashable {
                 hosts: [String]? = nil, output: String? = nil, icon: String? = nil, iconSha256: String? = nil, storage: Bool? = nil,
                 secrets: [ExtensionSecret]? = nil, appLinks: [String]? = nil, permissions: [String]? = nil,
                 mode: String? = nil, placeholder: String? = nil, filters: [ExtensionFilter]? = nil, preferences: [ExtensionPreference]? = nil,
-                input: String? = nil) {
+                input: String? = nil, widgets: [ExtensionWidget]? = nil) {
+        self.widgets = widgets
         self.preferences = preferences
         self.input = input
         self.abiVersion = abiVersion
