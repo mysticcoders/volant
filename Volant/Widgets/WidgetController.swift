@@ -4,6 +4,16 @@ import EventKit
 import Foundation
 import VolantCore
 
+/// An extension widget the owner may place: which extension and widget, its placement id, and whether
+/// it can refresh now.
+struct WidgetExtensionSource: Equatable {
+    var placementID: String
+    var extensionID: String
+    var extensionName: String
+    var widget: ExtensionWidget
+    var ready: Bool
+}
+
 /// Keeps the launcher's widget cards current while the launcher is shown. Built-in widgets read state
 /// Volant already holds (the Focus and Break controllers, the notes store); Next Meeting reads the
 /// calendar only once access is granted, and Weather asks its own `WeatherStore`. Nothing is fetched
@@ -35,6 +45,13 @@ final class WidgetController {
     private let conversations: () -> [WidgetConversation]
     private let herdr: () -> WidgetHerdrState
     private let rex: () -> WidgetRexState
+    private let extensionSources: () -> [WidgetExtensionSource]
+    private let runExtension: (WidgetExtensionSource, @escaping (Result<[ExtensionItem], Error>) -> Void) -> Bool
+    /// Each extension widget's last rows and when they arrived, in memory only.
+    private var extensionResults: [String: (items: [ExtensionItem], at: Date)] = [:]
+    private var extensionFailures: [String: String] = [:]
+    /// The extension widget refreshing now; only one runs at a time.
+    private var extensionInFlight: String?
     private let agentChanges: AnyPublisher<Void, Never>
     private let weather: WeatherStore
     private let calendarStatus: () -> EKAuthorizationStatus
@@ -48,6 +65,8 @@ final class WidgetController {
          conversations: @escaping () -> [WidgetConversation] = { [] },
          herdr: @escaping () -> WidgetHerdrState = { WidgetHerdrState(connected: false, busy: false, message: "", sessions: []) },
          rex: @escaping () -> WidgetRexState = { WidgetRexState(connected: false, loading: false, problem: nil, panes: []) },
+         extensionSources: @escaping () -> [WidgetExtensionSource] = { [] },
+         runExtension: @escaping (WidgetExtensionSource, @escaping (Result<[ExtensionItem], Error>) -> Void) -> Bool = { _, _ in false },
          agentChanges: AnyPublisher<Void, Never> = Empty().eraseToAnyPublisher(),
          weather: WeatherStore = WeatherStore(),
          calendarStatus: @escaping () -> EKAuthorizationStatus = { CalendarAgenda.accessStatus },
@@ -64,6 +83,8 @@ final class WidgetController {
         self.conversations = conversations
         self.herdr = herdr
         self.rex = rex
+        self.extensionSources = extensionSources
+        self.runExtension = runExtension
         self.agentChanges = agentChanges
         self.weather = weather
         self.calendarStatus = calendarStatus
@@ -182,6 +203,42 @@ final class WidgetController {
         guard presented else { return }
         if contains(.servers) || galleryOpen { servers.refresh() }
         if contains(.worktrees) || galleryOpen { worktrees.refresh(folders: worktreeFolders()) }
+        refreshExtensionWidgets()
+    }
+
+    /// Starts the next extension widget refresh that is due: one never refreshed, or older than its
+    /// interval. One runs at a time, and none starts while another extension runs; the next waits for
+    /// this one to finish or for the next 15-second check. A cancelled refresh is tried again later.
+    private func refreshExtensionWidgets() {
+        guard presented, extensionInFlight == nil else { return }
+        let date = now()
+        let sources = extensionSources()
+        let placed = preferences.placements.compactMap { placement in sources.first { $0.placementID == placement.id } }
+        guard let due = placed.first(where: { source in
+            guard source.ready else { return false }
+            guard let result = extensionResults[source.placementID] else { return true }
+            return date.timeIntervalSince(result.at) >= TimeInterval(source.widget.refreshMinutes * 60)
+        }) else { return }
+        extensionInFlight = due.placementID
+        let started = runExtension(due) { [weak self] result in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.extensionInFlight = nil
+                switch result {
+                case .success(let items):
+                    self.extensionResults[due.placementID] = (items, self.now())
+                    self.extensionFailures[due.placementID] = nil
+                case .failure(ExtensionManager.ExtensionError.cancelled):
+                    break
+                case .failure(let error):
+                    self.extensionFailures[due.placementID] = error.localizedDescription
+                    if let previous = self.extensionResults[due.placementID] { self.extensionResults[due.placementID] = (previous.items, self.now()) }
+                }
+                self.rebuild()
+                self.refreshExtensionWidgets()
+            }
+        }
+        if !started { extensionInFlight = nil }
     }
 
     private func rebuildSoon() {
@@ -226,19 +283,38 @@ final class WidgetController {
         }
     }
 
+    /// An extension widget's card from what its source and last refresh hold.
+    private func buildExtension(placementID: String, width: WidgetWidth, sources: [WidgetExtensionSource]) -> BuiltWidget {
+        let state = sources.first { $0.placementID == placementID }.map { source in
+            WidgetExtensionState(extensionID: source.extensionID, extensionName: source.extensionName, widget: source.widget, ready: source.ready,
+                                 items: extensionResults[placementID]?.items, failure: extensionFailures[placementID])
+        }
+        return WidgetCards.extensionWidget(state, placementID: placementID, width: width)
+    }
+
     /// Builds every placed widget in row order, and the gallery's previews while it is open, and
     /// reports whichever changed.
     func rebuild() {
         let date = now()
-        let next = preferences.placements.compactMap { placement in
-            WidgetKind(rawValue: placement.id).map { build($0, width: placement.width, at: date) }
+        let sources = extensionSources()
+        let next = preferences.placements.compactMap { placement -> BuiltWidget? in
+            if let kind = WidgetKind(rawValue: placement.id) { return build(kind, width: placement.width, at: date) }
+            guard ExtensionWidget.parse(placementID: placement.id) != nil else { return nil }
+            return buildExtension(placementID: placement.id, width: placement.width, sources: sources)
         }
         if next != built {
             built = next
             onChange(next.map(\.card))
         }
         guard galleryOpen else { return }
-        let previews = WidgetKind.allCases.filter { !contains($0) }.map { build($0, width: $0.preferredWidth, at: date).card }
+        let builtIn = WidgetKind.allCases.filter { !contains($0) }.map { build($0, width: $0.preferredWidth, at: date).card }
+        let extensions = sources.filter { $0.ready && !preferences.contains($0.placementID) }.map { source in
+            WidgetCard(id: source.placementID, title: source.widget.title, symbol: "puzzlepiece.extension", width: .third, content: .status(
+                title: String(localized: "From \(source.extensionName, format: .verbatim)", comment: "Add Widgets gallery: the extension a widget comes from"),
+                subtitle: String(localized: "Refreshes every \(source.widget.refreshMinutes, specifier: "%lld") minutes while the launcher is open.",
+                                 comment: "Add Widgets gallery: how often an extension widget refreshes")), color: source.widget.widgetColor)
+        }
+        let previews = builtIn + extensions
         if previews != gallery {
             gallery = previews
             onGalleryChange(previews)

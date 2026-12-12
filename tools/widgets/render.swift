@@ -98,6 +98,14 @@ let rexPanes = try JSONDecoder().decode([RexPane].self, from: Data(#"""
  {"sessionID":"s2","sessionLabel":"nova","blockID":"b3","label":"shell","cwd":"/fictional/nova"}]
 """#.utf8))
 let rexCard = WidgetCards.rex(WidgetRexState(connected: true, loading: false, problem: nil, panes: rexPanes), width: .half).card
+let statusCard = WidgetCards.extensionWidget(WidgetExtensionState(
+    extensionID: "community.fictional.status", extensionName: "Fictional Status",
+    widget: ExtensionWidget(name: "services", title: "Service Status", color: "green"), ready: true,
+    items: [ExtensionItem(title: "Orbit API", subtitle: "All Systems Operational", url: "https://status.example.com", tone: "positive"),
+            ExtensionItem(title: "Atlas Search", subtitle: "Partially Degraded Service", url: "https://status.example.com/atlas",
+                          badges: [ExtensionItemBadge(text: "1 incident")], tone: "warning"),
+            ExtensionItem(title: "Nova Storage", subtitle: "All Systems Operational", url: "https://status.example.com/nova", tone: "positive")],
+    failure: nil), placementID: "extension:community.fictional.status/services", width: .half).card
 let loadingCalendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([]), isLoading: true)
 let locationOff = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter,
                              content: .status(title: "Set a place", subtitle: "Choose a city in Configure Widget"))
@@ -114,6 +122,7 @@ let scenarios: [(String, [WidgetCard], String?)] = [
     ("tools", [servers, worktreesCard, breaks], nil),
     ("agents", [agentChat, herdrCard], nil),
     ("rex", [rexCard, worktreesCard], nil),
+    ("extension", [statusCard, focus, weather], nil),
     ("states", [loadingCalendar, locationOff, buildStatus], nil),
     ("empty", [noMeetings, weather, focus], nil),
 ]

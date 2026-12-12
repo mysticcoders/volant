@@ -120,6 +120,16 @@ public struct WidgetPreferences: Codable, Equatable, Sendable {
         return copy
     }
 
+    /// The row with an extension widget added at the end at a third of the row or the largest width that
+    /// fits, or nil when it is already there or the row is full.
+    public func adding(placementID id: String) -> WidgetPreferences? {
+        guard !contains(id), ExtensionWidget.parse(placementID: id) != nil,
+              let width = WidgetLayout.widthForNewWidget(preferring: .third, after: placements.map(\.width)) else { return nil }
+        var copy = self
+        copy.placements.append(WidgetPlacement(id: id, width: width))
+        return copy
+    }
+
     /// The row without the widget.
     public func removing(_ id: String) -> WidgetPreferences {
         var copy = self

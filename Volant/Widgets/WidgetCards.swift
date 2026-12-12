@@ -24,6 +24,10 @@ enum WidgetCommand: Equatable {
     case focusPane(AgentSession)
     /// Focuses a Rex pane by session and block, revalidated in the helper's script as the `rex` list does.
     case focusRexPane(RexPane)
+    /// Enters an extension's list in the launcher, with the widget's query.
+    case openExtension(id: String, query: String)
+    /// Opens Settings › Extensions, where an extension is turned on or its hosts approved.
+    case openExtensionSettings
 }
 
 /// A card and what each part of it opens: `primary` for the card, `items` by item identity.
@@ -56,6 +60,17 @@ struct WidgetRexState: Equatable {
     var loading: Bool
     var problem: String?
     var panes: [RexPane]
+}
+
+/// What an extension widget knows: the extension and widget it comes from, whether they can run now,
+/// and the rows its last refresh returned, kept in memory only.
+struct WidgetExtensionState: Equatable {
+    var extensionID: String
+    var extensionName: String
+    var widget: ExtensionWidget
+    var ready: Bool
+    var items: [ExtensionItem]?
+    var failure: String?
 }
 
 /// Whether the calendar can be read, and what it held when it last was.
@@ -93,6 +108,52 @@ enum WidgetCards {
         case .herdr: herdrTitle
         case .rex: rexTitle
         }
+    }
+
+    /// An extension widget: the extension's rows as a list card, each with its tone as a colored dot and its
+    /// first badge at the end, opening its link. Until the extension is ready, the card says how to set
+    /// it up; a refresh that failed keeps the last rows, or says so when there are none.
+    static func extensionWidget(_ state: WidgetExtensionState?, placementID: String, width: WidgetWidth) -> BuiltWidget {
+        let symbol = "puzzlepiece.extension"
+        guard let state else {
+            return BuiltWidget(card: WidgetCard(id: placementID, title: String(localized: "Extension Widget", comment: "Widget title when its extension isn't installed"),
+                                                symbol: symbol, width: width, content: .status(
+                title: String(localized: "Extension Not Installed", comment: "Extension widget whose extension was removed"),
+                subtitle: String(localized: "Install it again from the Extension Catalog, or remove this widget.", comment: "Extension widget: what to do when its extension is gone"))),
+                               primary: .openExtensionSettings)
+        }
+        let title = state.widget.title
+        let primary = WidgetCommand.openExtension(id: state.extensionID, query: state.widget.runQuery)
+        guard state.ready else {
+            return BuiltWidget(card: WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .status(
+                title: String(localized: "Set Up Extension", comment: "Extension widget whose extension is off or needs approvals"),
+                subtitle: String(localized: "Turn on \(state.extensionName, format: .verbatim) and approve its sites in Settings › Extensions.",
+                                 comment: "Extension widget: how to let its extension run; the value is the extension's name")),
+                color: state.widget.widgetColor), primary: .openExtensionSettings)
+        }
+        guard let rows = state.items else {
+            if let failure = state.failure {
+                return BuiltWidget(card: WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .status(
+                    title: String(localized: "Couldn’t Refresh", comment: "Extension widget whose refresh failed"), subtitle: failure),
+                    color: state.widget.widgetColor), primary: primary)
+            }
+            return BuiltWidget(card: WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .list([]), isLoading: true,
+                                                color: state.widget.widgetColor), primary: primary)
+        }
+        var items: [String: WidgetCommand] = [:]
+        var seen = Set<String>()
+        let list = rows.prefix(WidgetLimits.maximumItems).enumerated().map { index, row -> WidgetListItem in
+            var id = "row:" + (row.url ?? row.title)
+            if !seen.insert(id).inserted { id += "#\(index)" }
+            let url = row.url.flatMap(URL.init(string:))
+            if let url { items[id] = .openURL(url) }
+            let tone = row.tone.flatMap(ExtensionItemTone.init(rawValue:))
+            return WidgetListItem(id: id, title: row.title, subtitle: row.subtitle, symbol: tone == nil ? nil : "circle.fill",
+                                  accessory: row.badges?.first?.text, opens: url != nil, color: tone?.widgetColor)
+        }
+        var card = WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .list(Array(list)), color: state.widget.widgetColor)
+        card.emptyTitle = String(localized: "Nothing to Show", comment: "Extension widget whose extension returned no rows")
+        return BuiltWidget(card: card, primary: primary, items: items)
     }
 
     /// Rex sessions, each as one row with its pane count, and under it, indented, each of its terminals

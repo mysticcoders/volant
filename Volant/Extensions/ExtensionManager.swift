@@ -85,6 +85,10 @@ final class ExtensionManager {
     /// Where host-observed activity goes; tests use their own.
     var activity: ExtensionActivityRecorder = .shared
     private static var running = false
+    /// Whether the module running now is a widget refresh, which an owner's run waits for instead of failing.
+    private static var runningInBackground = false
+    /// Owner's runs waiting for a widget refresh to finish, started in order when it does.
+    private static var waitingForBackground: [() -> Void] = []
     private static weak var activeExecution: ExtensionExecution?
     /// `roots` lists extension folders to load instead of the bundled example and the Extensions folder.
     /// `directory` replaces the Extensions folder, which is also where the catalog installs.
@@ -473,8 +477,48 @@ final class ExtensionManager {
         }
     }
 
-    /// One list run, so cancelling it can stop it between steps.
-    final class ItemsRun { var cancelled = false }
+    /// One list run, so cancelling it can stop it between steps. A widget refresh is `background`.
+    final class ItemsRun {
+        var cancelled = false
+        var background = false
+    }
+
+    /// Whether any extension module is running now, so a widget refresh can wait for a quieter moment.
+    static var isRunning: Bool { running }
+
+    /// The extensions offering widgets that can run now: enabled, not blocked or revoked, with every host
+    /// approved and every secret given. Loads the extension folders if they haven't been read yet.
+    func widgetSources() -> [(ext: InstalledExtension, widget: ExtensionWidget)] {
+        loadIfNeeded()
+        return extensions.filter { $0.manifest.listsItems && !$0.manifest.declaredWidgets.isEmpty }.flatMap { ext in
+            ext.manifest.declaredWidgets.map { (ext, $0) }
+        }
+    }
+
+    /// Whether a widget of `ext` may refresh now: enabled, not blocked or revoked, hosts approved and secrets given.
+    func widgetReady(_ ext: InstalledExtension) -> Bool {
+        !isBlocked(ext) && ExtensionApproval.enabled(ext.manifest, at: configURL) && revocation(for: ext.manifest, in: ext.directory) == nil &&
+            missingHosts(ext).isEmpty && missingSecrets(ext).isEmpty
+    }
+
+    /// Refreshes a widget: the extension's list for the widget's query, under every check a launcher run
+    /// has, but never in the launcher's run slot, so a widget never cancels the owner's run or is cancelled
+    /// by a newer query. It gets no clipboard and no location. Returns false without starting when another
+    /// module is running or the extension isn't ready, so the widget tries again later.
+    @discardableResult
+    func runWidget(_ ext: InstalledExtension, query: String, now: Date = Date(),
+                   fetch: @escaping ([ExtensionRequest], [String], @escaping ([ExtensionNetwork.Response]) -> Void) -> Void = ExtensionFetcher.fetch,
+                   completion: @escaping (Result<[ExtensionItem], Error>) -> Void) -> Bool {
+        guard !Self.running, widgetReady(ext), !ext.manifest.wantsLocation else { return false }
+        let run = ItemsRun()
+        run.background = true
+        let sequence = beginRun(ext)
+        runItems(ext, query: query, filter: nil, now: now, location: nil, clipboard: nil, run: run, sequence: sequence, fetch: fetch) { [weak self] result in
+            if case .failure(let error) = result { self?.recordRefusal(error, ext, sequence, .fetch) }
+            completion(result)
+        }
+        return true
+    }
 
     /// Stops the list run in progress, for a newer query or leaving the extension. Fetches in flight stop
     /// at once and no further module call starts; a module already running finishes within its time limit
@@ -802,7 +846,8 @@ final class ExtensionManager {
             self?.record(ext, invocation, .module, outcome, detail: phase, since: start)
             completion(result)
         }
-        if let invokeOverride { invokeOverride(ext, input, finish) } else { run(ext, input: input, invocation: invocation, completion: finish) }
+        if let invokeOverride { invokeOverride(ext, input, finish) }
+        else { run(ext, input: input, invocation: invocation, background: itemsRun?.background == true, completion: finish) }
     }
 
     /// How a module call ended, for activity. A helper that stopped once its time limit had passed was
@@ -818,7 +863,14 @@ final class ExtensionManager {
         }
     }
 
-    func run(_ ext: InstalledExtension, input: String, invocation: Int = 0, completion: @escaping (Result<String, Error>) -> Void) {
+    func run(_ ext: InstalledExtension, input: String, invocation: Int = 0, background: Bool = false, completion: @escaping (Result<String, Error>) -> Void) {
+        if Self.running && Self.runningInBackground && !background {
+            Self.waitingForBackground.append { [weak self] in
+                guard let self else { return completion(.failure(ExtensionError.cancelled)) }
+                self.run(ext, input: input, invocation: invocation, background: background, completion: completion)
+            }
+            return
+        }
         do {
             guard !isBlocked(ext) else { throw ExtensionError.communityDisabled }
             guard ExtensionApproval.enabled(ext.manifest, at: configURL) else { throw ExtensionError.disabled }
@@ -827,12 +879,16 @@ final class ExtensionManager {
             guard input.utf8.count <= ExtensionLimits.maximumInputBytes else { throw ExtensionError.runtime(String(localized: "Extension input exceeds \(ExtensionLimits.inputDescription).", comment: "Extension error; the value is a size such as 1 MiB")) }
             let module = try verifiedModule(ext)
             Self.running = true
+            Self.runningInBackground = background
             let callback: (ExtensionActivity.Operation, ExtensionActivity.Outcome) -> Void = { [weak self] operation, outcome in
                 self?.record(ext, invocation, operation, outcome)
             }
             let execution = ExtensionExecution(manifest: ext.manifest, configURL: configURL, isCommunity: ext.isCommunity, onLog: onLog,
                                                onActivity: callback) { [self] result in
-                Self.running = false; Self.activeExecution = nil; self.execution = nil; completion(result)
+                Self.running = false; Self.runningInBackground = false; Self.activeExecution = nil; self.execution = nil; completion(result)
+                let waiting = Self.waitingForBackground
+                Self.waitingForBackground = []
+                waiting.forEach { $0() }
             }
             self.execution = execution
             Self.activeExecution = execution

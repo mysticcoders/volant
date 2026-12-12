@@ -10,6 +10,8 @@ struct WidgetSettingsView: View {
     let configURL: URL
     let apply: (() throws -> Void) -> Void
     @State private var place = ""
+    /// Widgets that extensions offer, read when the view appears: placement id, title and extension name.
+    @State private var extensionWidgets: [(id: String, title: String, extensionName: String, color: WidgetColor?)] = []
 
     var body: some View {
         let widgets = config.widgets
@@ -26,11 +28,21 @@ struct WidgetSettingsView: View {
                         Button { add(kind, to: widgets) } label: { Label(WidgetCards.title(kind), systemImage: kind.symbol) }
                             .disabled(widgets.adding(kind) == nil)
                     }
+                    let available = extensionWidgets.filter { !widgets.contains($0.id) }
+                    if !available.isEmpty {
+                        Divider()
+                        ForEach(available, id: \.id) { source in
+                            Button { if let next = widgets.adding(placementID: source.id) { save(next, expected: widgets) } } label: {
+                                Label { Text(verbatim: "\(source.title) · \(source.extensionName)") } icon: { Image(systemName: "puzzlepiece.extension") }
+                            }
+                            .disabled(widgets.adding(placementID: source.id) == nil)
+                        }
+                    }
                 } label: {
                     Text("Add Widget", comment: "Settings › Widgets: menu of widgets to add to the launcher")
                 }
                 .fixedSize()
-                .disabled(WidgetKind.allCases.allSatisfy { widgets.adding($0) == nil })
+                .disabled(WidgetKind.allCases.allSatisfy { widgets.adding($0) == nil } && extensionWidgets.allSatisfy { widgets.adding(placementID: $0.id) == nil })
                 .accessibilityIdentifier("settings-widgets-add")
             } header: {
                 Text("Launcher Widgets", comment: "Settings › Widgets section header")
@@ -50,7 +62,12 @@ struct WidgetSettingsView: View {
             }
         }
         .formStyle(.settings)
-        .onAppear { place = widgets.weatherPlace }
+        .onAppear {
+            place = widgets.weatherPlace
+            extensionWidgets = ExtensionManager(configURL: configURL).widgetSources().map { source in
+                (source.widget.placementID(extensionID: source.ext.id), source.widget.title, source.ext.name, source.widget.widgetColor)
+            }
+        }
         .onChange(of: widgets.weatherPlace) { _, new in place = new }
     }
 
@@ -79,8 +96,9 @@ struct WidgetSettingsView: View {
             }
             .buttonStyle(.borderless)
         } label: {
-            Label { Text(kind.map(WidgetCards.title) ?? placement.id) } icon: {
-                WidgetIcon(symbol: kind?.symbol ?? "puzzlepiece.extension", color: kind?.color.color, size: 20)
+            let source = extensionWidgets.first { $0.id == placement.id }
+            Label { Text(kind.map(WidgetCards.title) ?? source?.title ?? placement.id) } icon: {
+                WidgetIcon(symbol: kind?.symbol ?? "puzzlepiece.extension", color: kind?.color.color ?? source?.color?.color, size: 20)
             }
         }
         .accessibilityIdentifier("settings-widget-\(placement.id)")
