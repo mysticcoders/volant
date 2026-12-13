@@ -680,6 +680,7 @@ private struct RowView: View {
         case .core(let command): return command.title
         case .systemAction(let action): return action.title
         case .systemToggle(let toggle, _): return toggle.title
+        case .appSetting(let toggle, _): return toggle.title
         case .pickedColor(let color, let format): return color.value(format)
         case .pickAnotherColor: return String(localized: "Pick Another Color", comment: "Launcher row title after a color was picked: open the loupe again")
         case .privacySettings(let pane): return pane.title
@@ -728,6 +729,7 @@ private struct RowView: View {
         case .menuItemsOff: return String(localized: "Off in Settings. Lets Volant read and press the menus of the app you were using.", comment: "Launcher row subtitle while Search Menu Items is off")
         case .systemAction(let action): return action.detail
         case .systemToggle(let toggle, let on): return toggle.detail(on: on)
+        case .appSetting(let toggle, let on): return toggle.detail(on: on)
         case .pickedColor(_, let format): return format.label
         case .pickAnotherColor: return String(localized: "Open the loupe again", comment: "Launcher row subtitle for Pick Another Color")
         case .privacySettings(let pane): return pane.detail
@@ -795,6 +797,12 @@ private struct RowView: View {
         case .pickAnotherColor: CommandTile(symbol: CoreCommand.colorPicker.symbol, tint: CoreCommand.colorPicker.tint)
         case .systemAction(let action): CommandTile(symbol: action.symbol, tint: action.tint)
         case .systemToggle(let toggle, _): CommandTile(symbol: toggle.symbol, tint: .indigo)
+        case .appSetting(let toggle, _):
+            if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: toggle.domain) {
+                Image(nsImage: state.icon(forFile: app.path)).resizable()
+            } else {
+                CommandTile(symbol: toggle.symbol, tint: .indigo)
+            }
         case .pickedColor(let color, _): ColorSwatchTile(color: color)
         case .privacySettings(let pane): CommandTile(symbol: pane.symbol, tint: .gray)
         case .caffeinate: CommandTile(symbol: "cup.and.saucer", tint: CoreCommand.caffeinate.tint)

@@ -271,6 +271,9 @@ private struct SettingsView: View {
                 GlobalShortcutRow(title: String(localized: "Lock Screen", comment: "Keyboard Shortcuts settings row"), key: "lockScreenHotKey", value: state.config.lockScreenHotKey, configURL: configURL, onChange: onChange)
                 GlobalShortcutRow(title: String(localized: "Sleep Displays", comment: "Keyboard Shortcuts settings row"), key: "sleepDisplaysHotKey", value: state.config.sleepDisplaysHotKey, configURL: configURL, onChange: onChange)
                 GlobalShortcutRow(title: String(localized: "Toggle Focus Session", comment: "Keyboard Shortcuts settings row: start a Focus session with the last setup, or end the running one"), key: "focusHotKey", value: state.config.focusHotKey, configURL: configURL, onChange: onChange)
+                if !state.config.streamConnectionHotKey.isEmpty || NSWorkspace.shared.urlForApplication(withBundleIdentifier: AppSettingToggle.streamConnection.domain) != nil {
+                    GlobalShortcutRow(title: AppSettingToggle.streamConnection.title, key: AppSettingToggle.streamConnection.hotKeyConfigurationKey, value: state.config.streamConnectionHotKey, configURL: configURL, onChange: onChange)
+                }
             } footer: {
                 SettingsFooter(String(localized: "Click a shortcut and press a new combination; it saves immediately. Hold Dictate Text while you speak, or tap it to start and again to stop."))
             }

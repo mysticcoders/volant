@@ -283,6 +283,190 @@
         }
       }
     },
+    "%@ hasn’t saved this setting on this Mac. Open %@ once, then try again.": {
+      "comment": "Launcher message when another app has not saved the setting Volant would change; the value is the app's name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ hasn’t saved this setting on this Mac. Open %2$@ once, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ no ha guardado este ajuste en este Mac. Abre %@ una vez y vuelve a intentarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ hat diese Einstellung auf diesem Mac nicht gespeichert. Öffne %@ einmal und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ n’a pas enregistré ce réglage sur ce Mac. Ouvrez %@ une fois, puis réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ non ha salvato questa impostazione su questo Mac. Apri %@ una volta, poi riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ はこの Mac でこの設定を保存していません。%@ を一度開いてから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 尚未在此 Mac 上存储此设置。请打开 %@ 一次，然后重试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O %@ não salvou este ajuste neste Mac. Abra o %@ uma vez e tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O %@ não guardou esta definição neste Mac. Abra o %@ uma vez e tente novamente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@이(가) 이 Mac에 이 설정을 저장하지 않았습니다. %@을(를) 한 번 연 다음 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ heeft deze instelling niet op deze Mac bewaard. Open %@ één keer en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ nie zapisał tego ustawienia na tym Macu. Otwórz %@ raz i spróbuj ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ не сохранил эту настройку на этом Mac. Откройте %@ один раз и повторите попытку."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ не зберіг це налаштування на цьому Mac. Відкрийте %@ один раз і спробуйте ще раз."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ bu ayarı bu Mac’e kaydetmedi. %@ uygulamasını bir kez açıp yeniden deneyin."
+          }
+        }
+      }
+    },
+    "macOS didn’t save the change to %@’s settings.": {
+      "comment": "Launcher message when writing another app's setting failed; the value is the app's name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS no guardó el cambio en los ajustes de %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS hat die Änderung an den Einstellungen von %@ nicht gesichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS n’a pas enregistré la modification des réglages de %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS non ha salvato la modifica alle impostazioni di %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS は %@ の設定への変更を保存しませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS 未存储对 %@ 设置的更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O macOS não salvou a alteração nos ajustes do %@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O macOS não guardou a alteração nas definições do %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS가 %@ 설정의 변경 사항을 저장하지 않았습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS heeft de wijziging in de instellingen van %@ niet bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS nie zapisał zmiany w ustawieniach %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS не сохранила изменение в настройках %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS не зберегла зміну в налаштуваннях %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS, %@ ayarlarındaki değişikliği kaydetmedi."
+          }
+        }
+      }
+    },
     "%@ %@ was withdrawn from the catalog and can’t be installed.": {
       "comment": "Extension catalog error; the values are the extension name and version",
       "localizations": {

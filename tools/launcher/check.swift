@@ -1077,6 +1077,12 @@ final class FixtureCamera: CameraAccess {
     var requests = 0
     func requestAccess(_ completion: @escaping (Bool) -> Void) { requests += 1; completion(false) }
 }
+/// Fictional saved preferences for app setting toggles, so the fixture never reads or writes a real app's settings.
+final class FixtureAppPreferences: AppPreferencesAccessing {
+    var values: [String: Any] = ["com.sandbar.dock/connectionEnabled": true]
+    func value(forKey key: String, domain: String) -> Any? { values[domain + "/" + key] }
+    func setValue(_ value: Bool, forKey key: String, domain: String) -> Bool { values[domain + "/" + key] = value; return true }
+}
 final class FixtureSystemEvents: SystemEventsRunning {
     var values = ["aprp/thme": false, "dpas/dahm": false]
     var refuses = false
@@ -1143,9 +1149,19 @@ fixtureEvents.refuses = true
 corePanel.model.activate(rowID: "system-toggle:menuBar")
 verify(corePanel.model.selectedRow?.id == "privacy:automation" && fixtureEvents.values["dpas/dahm"] == false, "Refused Automation offers its privacy pane")
 try renderCore("automation-denied")
+let fixturePreferences = FixtureAppPreferences()
+corePanel.model.appSettings = AppSettingToggleService(access: fixturePreferences)
+corePanel.model.query = "toggle stream"
+verify(waitUntil { corePanel.model.selectedRow?.id == "app-setting:streamConnection" }, "Toggle stream selects the Stream connection row")
+try renderCore("stream-connection")
+verify(corePanel.makeFirstResponder(coreSearchField(in: corePanel.contentView!)!))
+sendCoreKey("\r", code: 36)
+verify(fixturePreferences.values["com.sandbar.dock/connectionEnabled"] as? Bool == false && corePanel.isVisible, "Return turns the Stream connection off and keeps the launcher open")
+verify(corePanel.model.selectedRow?.primaryAction == AppSettingToggle.streamConnection.actionTitle(on: false), "The row offers turning the connection back on")
+try renderCore("stream-connection-off")
 corePanel.model.query = ""
 corePanel.model.copyText = { copiedEmoji.append($0) }
-print("PASS: Pick Color, Open Camera and System Events toggles, including denied permissions")
+print("PASS: Pick Color, Open Camera, System Events toggles and app setting toggles, including denied permissions")
 // Fictional Apple Shortcuts: native Return uses stable IDs and late catalogs keep selection.
 let recipe = AppleShortcut(id: "11111111-1111-4111-8111-111111111111", name: "Leftover Recipes")
 let volumeShortcut = AppleShortcut(id: "22222222-2222-4222-8222-222222222222", name: "Set Volume to 50%")

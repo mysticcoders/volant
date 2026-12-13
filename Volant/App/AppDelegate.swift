@@ -499,6 +499,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         focus.start(setup)
     }
 
+    /// An app setting toggle's shortcut flips the setting without showing Volant; the app shows
+    /// its own state, as Stream's indicator does, and a failed change beeps.
+    private func toggleAppSetting(_ toggle: AppSettingToggle) {
+        if case .failure = AppSettingToggleService().toggle(toggle) { NSSound.beep() }
+    }
+
     private func registerHotKeys() {
         updateDictationEscape(listening: false)
         HotKeyCenter.shared.unregisterAll()
@@ -532,6 +538,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let combo = KeyCombo(parsing: config.focusHotKey) {
             if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.toggleFocus() }) == nil {
                 failures.append(String(localized: "Toggle Focus Session shortcut unavailable: \(KeyCombo.display(config.focusHotKey))", comment: "Settings error when a global shortcut can't be registered; the value is the key combination"))
+            }
+        }
+        if let combo = KeyCombo(parsing: config.streamConnectionHotKey) {
+            let toggle = AppSettingToggle.streamConnection
+            if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.toggleAppSetting(toggle) }) == nil {
+                failures.append(String(localized: "\(toggle.title) shortcut unavailable: \(KeyCombo.display(config.streamConnectionHotKey))", comment: "Settings error when a global shortcut can't be registered; the values are the command name and the key combination"))
             }
         }
         for (value, action) in [(config.lockScreenHotKey, SystemAction.lockScreen), (config.sleepDisplaysHotKey, .sleepDisplays)] {
