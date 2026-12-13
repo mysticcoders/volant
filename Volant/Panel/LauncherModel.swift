@@ -35,6 +35,8 @@ enum ResultRow: Identifiable, Hashable {
     case systemAction(SystemAction)
     /// Appearance or menu bar hiding, with its current state when it could be read.
     case systemToggle(SystemToggle, on: Bool?)
+    /// A setting another app saved in its preferences, listed only when its saved state is known.
+    case appSetting(AppSettingToggle, on: Bool)
     /// The last color picked from the screen, in one format.
     case pickedColor(PickedColor, PickedColor.Format)
     /// Opens the loupe again, listed after the picked color's formats.
@@ -96,6 +98,7 @@ enum ResultRow: Identifiable, Hashable {
         case .core(let command): return "core:" + command.rawValue
         case .systemAction(let action): return "system-action:" + action.rawValue
         case .systemToggle(let toggle, _): return "system-toggle:" + toggle.rawValue
+        case .appSetting(let toggle, _): return "app-setting:" + toggle.rawValue
         case .pickedColor(_, let format): return "picked-color:" + format.rawValue
         case .pickAnotherColor: return "picked-color:another"
         case .privacySettings(let pane): return "privacy:" + pane.rawValue
@@ -142,7 +145,7 @@ enum ResultRow: Identifiable, Hashable {
                 : String(localized: "Local", comment: "Server row label: only this Mac can connect")
         case .worktree(_, let label, _): return label
         case .menuItem(let entry): return entry.item.shortcut?.display ?? String(localized: "Menu Item", comment: "Result row kind label for a menu item without a keyboard shortcut")
-        case .core, .caffeinate, .focus, .breaks, .systemAction, .systemToggle, .menuItemsOff: return String(localized: "Command", comment: "Result row kind label")
+        case .core, .caffeinate, .focus, .breaks, .systemAction, .systemToggle, .appSetting, .menuItemsOff: return String(localized: "Command", comment: "Result row kind label")
         case .pickedColor: return String(localized: "Color", comment: "Result row kind label: a color picked from the screen")
         case .pickAnotherColor: return String(localized: "Command", comment: "Result row kind label")
         case .privacySettings: return String(localized: "System Settings", comment: "Result row kind label")
@@ -177,7 +180,7 @@ enum ResultRow: Identifiable, Hashable {
 
     var isCoreCommand: Bool {
         switch self {
-        case .core, .caffeinate, .focus, .breaks, .settings, .reloadConfig, .agents, .volume, .audioRoute, .connectivity, .systemSettings, .systemAction, .systemToggle, .pickedColor, .pickAnotherColor, .privacySettings, .menuItemsOff: return true
+        case .core, .caffeinate, .focus, .breaks, .settings, .reloadConfig, .agents, .volume, .audioRoute, .connectivity, .systemSettings, .systemAction, .systemToggle, .appSetting, .pickedColor, .pickAnotherColor, .privacySettings, .menuItemsOff: return true
         default: return false
         }
     }
@@ -195,6 +198,7 @@ enum ResultRow: Identifiable, Hashable {
         case .core: return String(localized: "Open Command", comment: "Footer and Actions label for Return")
         case .systemAction(let action): return action.title.replacingOccurrences(of: "…", with: "")
         case .systemToggle(let toggle, let on): return toggle.actionTitle(on: on)
+        case .appSetting(let toggle, let on): return toggle.actionTitle(on: on)
         case .pickedColor(_, let format): return String(localized: "Copy as \(format.label, format: .verbatim)", comment: "Footer and Actions label for Return on a picked color; the value is a format such as HEX or RGB")
         case .pickAnotherColor: return String(localized: "Pick Color", comment: "Footer and Actions label for Return on Pick Another Color")
         case .privacySettings: return String(localized: "Open Settings", comment: "Footer and Actions label for Return")
@@ -436,6 +440,8 @@ final class LauncherModel: ObservableObject {
     /// States written by a toggle this session, preferred over the global preferences, which can
     /// lag a moment behind System Events.
     private var systemToggleStates: [SystemToggle: Bool] = [:]
+    /// Other apps' saved settings the launcher can flip; tests supply fake preferences.
+    var appSettings = AppSettingToggleService()
     /// A fresh read of the global preferences domain, for the toggles' row descriptions.
     var globalDefaults: () -> [String: Any]? = { UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain) }
     let appleShortcuts = AppleShortcutsModel()
@@ -1736,6 +1742,7 @@ final class LauncherModel: ObservableObject {
         let defaults = toggles.isEmpty ? nil : globalDefaults()
         let actions = SystemAction.search(q).map(ResultRow.systemAction)
             + toggles.map { ResultRow.systemToggle($0, on: systemToggleStates[$0] ?? $0.state(inGlobalDefaults: defaults)) }
+            + AppSettingToggle.search(q).compactMap { toggle in appSettings.state(toggle).map { ResultRow.appSetting(toggle, on: $0) } }
         if !actions.isEmpty { immediate.append(ResultSection(title: String(localized: "System", comment: "Launcher section title for system actions such as Lock Screen"), rows: actions)) }
         let panes = SystemSettingsDestination.search(q).map { ResultRow.systemSettings($0) }
         if !panes.isEmpty { immediate.append(ResultSection(title: String(localized: "System Settings", comment: "Launcher section title for System Settings panes"), rows: panes)) }
@@ -2285,6 +2292,7 @@ final class LauncherModel: ObservableObject {
         case .weather: openWeatherApp(); return
         case .systemAction(let action): onNote(.systemAction(action)); return
         case .systemToggle(let toggle, _): toggleSystemSetting(toggle); return
+        case .appSetting(let toggle, _): toggleAppSetting(toggle); return
         case .pickedColor(let color, let format): copy(color.value(format))
         case .pickAnotherColor: pickColor(); return
         case .privacySettings(let pane): openURL(pane.url)
@@ -2486,6 +2494,21 @@ final class LauncherModel: ObservableObject {
                 if failure.needsPrivacySettings { self.showPrivacyProblem(.automation, message: failure.message) }
                 else { self.actionFeedback = failure.message }
             }
+        }
+    }
+
+    /// Flips another app's saved setting and keeps the launcher open with the row showing the
+    /// new state, or explains why nothing changed.
+    func toggleAppSetting(_ toggle: AppSettingToggle) {
+        switch appSettings.toggle(toggle) {
+        case .success(let on):
+            replaceRows { row in
+                if case .appSetting(let shown, _) = row, shown == toggle { return .appSetting(toggle, on: on) }
+                return row
+            }
+            actionFeedback = toggle.confirmation(on: on)
+        case .failure(let failure):
+            actionFeedback = failure.message(for: toggle)
         }
     }
 

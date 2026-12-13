@@ -12,6 +12,8 @@ public struct Preferences: Codable {
     public var sleepDisplaysHotKey: String = ""
     /// Starts a Focus session with the remembered setup, or ends the running one.
     public var focusHotKey: String = ""
+    /// Flips Sandbar Stream's connection to this Mac (`AppSettingToggle.streamConnection`). Per-Mac.
+    public var streamConnectionHotKey: String = ""
     public var appHotKeys: [AppHotKey] = []
     public var clipboardRetention: Int = 500
     public var showOnLaunch: Bool = true
@@ -82,7 +84,7 @@ public struct Preferences: Codable {
     public var help: String = "Edit and choose Reload Configuration in Settings. Hotkeys: cmd|ctrl|option|shift|meh|hyper + key. App hotkeys use the bundle identifier. Snippets: {date} {isodate} {time} {datetime} {clipboard} {uuid}. Quicklinks: {query}. Aliases map a word to an app name or query. Appearance: theme system|light|dark, colorTheme system|volant|catppuccin-mocha|nord|…|custom-<name> (named themes set their own light or dark; customThemes holds imported Raycast themes), scale 0.8–1.4, opacity 0.5–1.0."
 
     public enum CodingKeys: String, CodingKey {
-        case favoriteApps, summonHotKey, notesHotKey, emojiHotKey, talkHotKey, lockScreenHotKey, sleepDisplaysHotKey, focusHotKey, appHotKeys, clipboardRetention, showOnLaunch, showInDock, caffeinateKeepsDisplayAwake, caffeinateWhileRunning, dictationLowersVolume, dictationOutput, dictationEngine, dictationTypesWhileSpeaking, dictationRemovesFillers, dictationFormatsSpokenText, dictationCleansUpWithAppleIntelligence, dictationPlaysSounds, dictationVocabulary, dictationFixesCloseMatches, fileSearchUsesFSearch, syncSettingsWithICloud, rexPanePreviews, extensionUpdateChecks, welcomeCompleted, searchMenuItems, statusBar, focus, breaks, widgets, mcpServer, snippets, quicklinks, aliases, appearance
+        case favoriteApps, summonHotKey, notesHotKey, emojiHotKey, talkHotKey, lockScreenHotKey, sleepDisplaysHotKey, focusHotKey, streamConnectionHotKey, appHotKeys, clipboardRetention, showOnLaunch, showInDock, caffeinateKeepsDisplayAwake, caffeinateWhileRunning, dictationLowersVolume, dictationOutput, dictationEngine, dictationTypesWhileSpeaking, dictationRemovesFillers, dictationFormatsSpokenText, dictationCleansUpWithAppleIntelligence, dictationPlaysSounds, dictationVocabulary, dictationFixesCloseMatches, fileSearchUsesFSearch, syncSettingsWithICloud, rexPanePreviews, extensionUpdateChecks, welcomeCompleted, searchMenuItems, statusBar, focus, breaks, widgets, mcpServer, snippets, quicklinks, aliases, appearance
         case help = "_help"
     }
 
@@ -108,6 +110,7 @@ public struct Preferences: Codable {
         lockScreenHotKey = try c.decodeIfPresent(String.self, forKey: .lockScreenHotKey) ?? d.lockScreenHotKey
         sleepDisplaysHotKey = try c.decodeIfPresent(String.self, forKey: .sleepDisplaysHotKey) ?? d.sleepDisplaysHotKey
         focusHotKey = try c.decodeIfPresent(String.self, forKey: .focusHotKey) ?? d.focusHotKey
+        streamConnectionHotKey = try c.decodeIfPresent(String.self, forKey: .streamConnectionHotKey) ?? d.streamConnectionHotKey
         emojiHotKey = try c.decodeIfPresent(String.self, forKey: .emojiHotKey) ?? d.emojiHotKey
         appHotKeys = try c.decodeIfPresent([AppHotKey].self, forKey: .appHotKeys) ?? d.appHotKeys
         clipboardRetention = try c.decodeIfPresent(Int.self, forKey: .clipboardRetention) ?? d.clipboardRetention

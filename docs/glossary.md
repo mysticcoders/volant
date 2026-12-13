@@ -125,6 +125,7 @@ The main app is sandboxed and has no network entitlement. The two unsandboxed he
 - **Search Menu Items**: searches and presses the frontmost app's menu bar items (`menus`), through `VolantInputHost`.
 - **Servers**: lists this user's listening TCP ports (`servers`, `ports`). It acts on nothing.
 - **System controls**: audio devices, volume, Bluetooth, Wi-Fi, appearance, menu bar, Pick Color, camera.
+- **App setting toggle**: a launcher row and optional shortcut that flip one boolean another app saved in its own macOS preferences, such as Stream's connection (`AppSettingToggle`, [ADR 0017](adr/0017-app-setting-toggles.md)). Not a system toggle, which goes through System Events, and not extension preferences.
 
 ## Builds, releases and evidence
 
