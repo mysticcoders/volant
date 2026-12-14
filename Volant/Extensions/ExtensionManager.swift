@@ -21,16 +21,17 @@ struct InstalledExtension: Identifiable, Hashable {
     var accessDescription: String {
         Self.accessDescription(capabilities: manifest.capabilities, hosts: manifest.declaredHosts, storage: manifest.usesStorage, secrets: manifest.declaredSecrets,
                                appLinks: manifest.declaredAppLinks, location: manifest.wantsLocation, clipboard: manifest.wantsClipboard,
-                               clipboardWrite: manifest.wantsClipboardWrite, rowImages: manifest.wantsRowImages)
+                               clipboardWrite: manifest.wantsClipboardWrite, rowImages: manifest.wantsRowImages, servers: manifest.declaredServers)
     }
     static func accessDescription(capabilities: [String], hosts: [String], storage: Bool = false, secrets: [ExtensionSecret] = [],
                                   appLinks: [String] = [], location: Bool = false, clipboard: Bool = false, clipboardWrite: Bool = false,
-                                  rowImages: Bool = false) -> String {
+                                  rowImages: Bool = false, servers: [ExtensionServer] = []) -> String {
         var access: [String] = capabilities.sorted().map { $0 == "clipboard.write" ? String(localized: "Write to clipboard", comment: "Extension permission summary item, joined with commas") : String(localized: "Send diagnostic messages", comment: "Extension permission summary item, joined with commas") }
         if clipboard { access.append(String(localized: "Read your clipboard’s text when you run it", comment: "Extension permission summary item, joined with commas")) }
         if clipboardWrite { access.append(Self.clipboardWriteDescription) }
         if rowImages { access.append(Self.rowImagesDescription) }
         if !hosts.isEmpty { access.append(String(localized: "Read \(hosts.joined(separator: ", "))", comment: "Extension permission summary item; the value lists the web hosts it reads")) }
+        access += servers.map { String(localized: "Reach your \($0.title)", comment: "Extension permission summary item; the value names a server the owner gives the address of, such as Home Assistant address") }
         if storage { access.append(String(localized: "Remember settings and lists on this Mac", comment: "Extension permission summary item, joined with commas")) }
         access += secrets.map { String(localized: "Uses your \($0.title)", comment: "Extension permission summary item; the value names an access token, such as GitHub token") }
         access += appLinks.map { String(localized: "Opens \($0): links", comment: "Extension permission summary item; the value is a URL scheme") }
@@ -196,8 +197,27 @@ final class ExtensionManager {
     func missingHosts(_ ext: InstalledExtension) -> [String] { ExtensionHostApprovals.missing(ext.manifest, at: configURL) }
     /// Ready to run without asking: enabled, every declared host allowed and every declared token saved.
     func isReady(_ ext: InstalledExtension) -> Bool {
-        ext.enabled && missingHosts(ext).isEmpty && missingSecrets(ext).isEmpty && !missingLocation(ext)
+        ext.enabled && missingHosts(ext).isEmpty && missingSecrets(ext).isEmpty && missingServers(ext).isEmpty && !missingLocation(ext)
     }
+
+    /// Declared servers the owner has not given an address for.
+    func missingServers(_ ext: InstalledExtension) -> [ExtensionServer] {
+        let addresses = serverAddresses(ext)
+        return ext.manifest.declaredServers.filter { addresses[$0.id] == nil }
+    }
+    /// The owner's server addresses for this extension, by server id.
+    func serverAddresses(_ ext: InstalledExtension) -> [String: String] { ExtensionServerAddresses.addresses(for: ext.id, at: configURL) }
+    /// Saves the server addresses the owner typed, refusing when they changed since `expected` was read.
+    func saveServerAddresses(_ ext: InstalledExtension, _ addresses: [String: String], expected: [String: String]) throws {
+        let declared = Set(ext.manifest.declaredServers.map(\.id))
+        try ExtensionServerAddresses.save(addresses.filter { declared.contains($0.key) }, for: ext.id, expected: expected, at: configURL)
+    }
+    /// Where this extension may send requests now: approved declared hosts and the owner's servers.
+    func reach(_ ext: InstalledExtension) -> ExtensionReach {
+        ExtensionReach.of(ext.manifest, approvedHosts: ExtensionHostApprovals.approved(at: configURL), addresses: serverAddresses(ext))
+    }
+    /// What still has to be given before a run: the titles of missing tokens and server addresses.
+    private func missingSetup(_ ext: InstalledExtension) -> [String] { missingServers(ext).map(\.title) + missingSecrets(ext).map(\.title) }
 
     /// Whether this extension asks for the owner's location and has not been allowed it yet.
     func missingLocation(_ ext: InstalledExtension) -> Bool { ExtensionLocationApprovals.missing(ext.manifest, at: configURL) }
@@ -282,12 +302,20 @@ final class ExtensionManager {
         for secret in ext.manifest.declaredSecrets { try secretStore.write(ExtensionSecretStore.account(ext.id, secret), nil) }
     }
 
-    /// The request Volant sends for a URL: the declared token for that exact host, if one is saved, as its
-    /// header. A token is never attached to any other host.
+    /// The request Volant sends for a URL: the declared token for that exact host, or for the server whose
+    /// address has this host and port, if one is saved, as its header. A token is never attached to any
+    /// other host or port.
     private func authorized(_ request: ExtensionRequest, for ext: InstalledExtension) -> ExtensionRequest {
         var request = request
         let host = request.url.host?.lowercased()
-        for secret in ext.manifest.declaredSecrets where secret.host == host {
+        let port = request.url.port ?? 443
+        let addresses = serverAddresses(ext)
+        func bound(_ secret: ExtensionSecret) -> Bool {
+            if let declared = secret.host { return declared == host && port == 443 }
+            guard let server = secret.server, let origin = addresses[server].flatMap(ExtensionOrigin.parse) else { return false }
+            return origin.host == host && origin.port == port
+        }
+        for secret in ext.manifest.declaredSecrets where bound(secret) {
             if let value = try? secretStore.read(ExtensionSecretStore.account(ext.id, secret)) { request.headers[secret.header] = secret.headerValue(value) }
         }
         return request
@@ -335,6 +363,7 @@ final class ExtensionManager {
         try? ExtensionPreferenceStore.forget(ext.id, at: configURL)
         try? forgetSecrets(ext)
         try? stopSharingLocation(ext)
+        try? ExtensionServerAddresses.forget(ext.id, at: configURL)
         reload()
         return try ExtensionHostApprovals.pruneAfterRemoving(ext.manifest, remaining: extensions.map(\.manifest), at: configURL)
     }
@@ -498,7 +527,7 @@ final class ExtensionManager {
     /// Whether a widget of `ext` may refresh now: enabled, not blocked or revoked, hosts approved and secrets given.
     func widgetReady(_ ext: InstalledExtension) -> Bool {
         !isBlocked(ext) && ExtensionApproval.enabled(ext.manifest, at: configURL) && revocation(for: ext.manifest, in: ext.directory) == nil &&
-            missingHosts(ext).isEmpty && missingSecrets(ext).isEmpty
+            missingHosts(ext).isEmpty && missingSecrets(ext).isEmpty && missingServers(ext).isEmpty
     }
 
     /// Refreshes a widget: the extension's list for the widget's query, under every check a launcher run
@@ -535,13 +564,13 @@ final class ExtensionManager {
                           run: ItemsRun, sequence: Int,
                           fetch: @escaping ([ExtensionRequest], [String], @escaping ([ExtensionNetwork.Response]) -> Void) -> Void,
                           completion: @escaping (Result<[ExtensionItem], Error>) -> Void) {
-        let hosts = ext.manifest.declaredHosts
+        let usesNetwork = ext.manifest.usesNetwork
         let storage = ext.manifest.usesStorage ? dataStore.load(ext.id) : nil
         let preferences = preferenceValues(ext)
-        func approvedHosts() -> Set<String> { Set(hosts).intersection(ExtensionHostApprovals.approved(at: configURL)) }
+        let servers = reach(ext).serverAddresses
         func fetchRound(_ planned: ExtensionNetwork.Fetch, round: Int) {
             let start = Date()
-            fetch(planned.urls.map { self.authorized(ExtensionRequest(url: $0), for: ext) }, Array(approvedHosts()).sorted()) { responses in
+            fetch(planned.requests.map { self.authorized($0, for: ext) }, reach(ext).helperAllowList) { responses in
                 self.recordResponses(responses, ext, sequence, .fetch, cancelled: run.cancelled, since: start)
                 guard !run.cancelled else { completion(.failure(ExtensionError.cancelled)); return }
                 let missing = self.missingHosts(ext)
@@ -551,9 +580,9 @@ final class ExtensionManager {
         }
         func render(_ responses: [ExtensionNetwork.Response], state: String?, round: Int) {
             do {
-                let input = try ExtensionNetwork.request(phase: "render", query: query, now: now, responses: hosts.isEmpty ? nil : responses,
+                let input = try ExtensionNetwork.request(phase: "render", query: query, now: now, responses: usesNetwork ? responses : nil,
                                                          storage: storage, state: state, location: location, filter: filter,
-                                                         preferences: preferences, clipboard: clipboard)
+                                                         preferences: preferences, clipboard: clipboard, servers: servers)
                 invoke(ext, input, phase: "render", invocation: sequence, run: run) { [self] result in
                     do {
                         let output = try result.get()
@@ -562,7 +591,7 @@ final class ExtensionManager {
                             guard let items = reply.items else { throw ExtensionNetworkError.malformedItems }
                             completion(.success(items)); return
                         }
-                        guard !hosts.isEmpty, let planned = try? ExtensionNetwork.plannedFetch(from: output, hosts: approvedHosts()) else {
+                        guard usesNetwork, let planned = try? ExtensionNetwork.plannedFetch(from: output, reach: self.reach(ext)) else {
                             throw ExtensionNetworkError.malformedItems
                         }
                         guard round < ExtensionNetwork.maximumRounds else { throw ExtensionNetworkError.tooManyRounds }
@@ -573,21 +602,22 @@ final class ExtensionManager {
                 }
             } catch { completion(.failure(error)) }
         }
-        guard !hosts.isEmpty else { render([], state: nil, round: 0); return }
+        guard usesNetwork else { render([], state: nil, round: 0); return }
         let missing = missingHosts(ext)
         guard missing.isEmpty else { completion(.failure(ExtensionNetworkError.hostsNotApproved(missing))); return }
-        let secrets = missingSecrets(ext)
-        guard secrets.isEmpty else { completion(.failure(ExtensionError.secretsMissing(secrets.map(\.title)))); return }
+        let setup = missingSetup(ext)
+        guard setup.isEmpty else { completion(.failure(ExtensionError.secretsMissing(setup))); return }
         do {
             invoke(ext, try ExtensionNetwork.request(phase: "plan", query: query, now: now, storage: storage, location: location, filter: filter,
-                                                     preferences: preferences, clipboard: clipboard), phase: "plan", invocation: sequence, run: run) { [self] result in
+                                                     preferences: preferences, clipboard: clipboard, servers: servers),
+                   phase: "plan", invocation: sequence, run: run) { [self] result in
                 do {
                     let output = try result.get()
                     if let reply = try? ExtensionNetwork.reply(from: output, for: ext.manifest), let items = reply.items {
                         try self.save(reply.storage, for: ext, run: sequence)
                         completion(.success(items)); return
                     }
-                    fetchRound(try ExtensionNetwork.plannedFetch(from: output, hosts: approvedHosts()), round: 1)
+                    fetchRound(try ExtensionNetwork.plannedFetch(from: output, reach: self.reach(ext)), round: 1)
                 } catch { completion(.failure(error)) }
             }
         } catch { completion(.failure(error)) }
@@ -616,6 +646,7 @@ final class ExtensionManager {
         let storage = ext.manifest.usesStorage ? dataStore.load(ext.id) : nil
         let preferences = preferenceValues(ext)
         let clipboard = runClipboard(ext, invocation: sequence)
+        let servers = reach(ext).serverAddresses
         func outcome(_ output: String) throws -> ActionOutcome {
             let reply = try ExtensionNetwork.reply(from: output, for: ext.manifest)
             try save(reply.storage, for: ext, run: sequence)
@@ -624,25 +655,25 @@ final class ExtensionManager {
         do {
             let input = try ExtensionNetwork.request(phase: action == nil ? "opened" : "action", query: query, now: now,
                                                      storage: storage, action: action, item: item, filter: filter, preferences: preferences,
-                                                     clipboard: clipboard)
+                                                     clipboard: clipboard, servers: servers)
             invoke(ext, input, phase: action == nil ? "opened" : "action", invocation: sequence) { [self] result in
                 do {
                     let output = try result.get()
                     if let done = try? outcome(output) { completion(.success(done)); return }
-                    guard action != nil, !ext.manifest.declaredHosts.isEmpty else { throw ExtensionNetworkError.malformedItems }
-                    let approved = Set(ext.manifest.declaredHosts).intersection(ExtensionHostApprovals.approved(at: configURL))
-                    let submitted = try ExtensionNetwork.submissions(from: output, hosts: approved)
+                    guard action != nil, ext.manifest.usesNetwork else { throw ExtensionNetworkError.malformedItems }
+                    let reach = reach(ext)
+                    let submitted = try ExtensionNetwork.submissions(from: output, reach: reach)
                     let missing = missingHosts(ext)
                     guard missing.isEmpty else { throw ExtensionNetworkError.hostsNotApproved(missing) }
-                    let secrets = missingSecrets(ext)
-                    guard secrets.isEmpty else { throw ExtensionError.secretsMissing(secrets.map(\.title)) }
+                    let setup = missingSetup(ext)
+                    guard setup.isEmpty else { throw ExtensionError.secretsMissing(setup) }
                     let start = Date()
-                    fetch(submitted.requests.map { self.authorized($0, for: ext) }, Array(approved).sorted()) { responses in
+                    fetch(submitted.requests.map { self.authorized($0, for: ext) }, reach.helperAllowList) { responses in
                         self.recordResponses(responses, ext, sequence, .post, cancelled: false, since: start)
                         do {
                             let render = try ExtensionNetwork.request(phase: "render", query: query, now: now, responses: responses,
                                                                       storage: storage, action: action, item: item, state: submitted.state,
-                                                                      filter: filter, preferences: preferences, clipboard: clipboard)
+                                                                      filter: filter, preferences: preferences, clipboard: clipboard, servers: servers)
                             self.invoke(ext, render, phase: "render", invocation: sequence) { result in completion(result.flatMap { output in Result { try outcome(output) } }) }
                         } catch { completion(.failure(error)) }
                     }

@@ -283,6 +283,94 @@
         }
       }
     },
+    "Enter an https address with a host name, such as https://home.example.com or https://home.example.com:8123.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Introduce una dirección https con un nombre de host, como https://home.example.com o https://home.example.com:8123."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gib eine https-Adresse mit einem Hostnamen ein, etwa https://home.example.com oder https://home.example.com:8123."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saisissez une adresse https avec un nom d’hôte, comme https://home.example.com ou https://home.example.com:8123."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inserisci un indirizzo https con un nome host, come https://home.example.com o https://home.example.com:8123."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "https://home.example.com や https://home.example.com:8123 のような、ホスト名を含む https アドレスを入力してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请输入带主机名的 https 地址，例如 https://home.example.com 或 https://home.example.com:8123。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Digite um endereço https com um nome de host, como https://home.example.com ou https://home.example.com:8123."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Introduza um endereço https com um nome de anfitrião, como https://home.example.com ou https://home.example.com:8123."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "https://home.example.com 또는 https://home.example.com:8123처럼 호스트 이름이 있는 https 주소를 입력하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voer een https-adres met een hostnaam in, zoals https://home.example.com of https://home.example.com:8123."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wpisz adres https z nazwą hosta, na przykład https://home.example.com lub https://home.example.com:8123."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Введите адрес https с именем хоста, например https://home.example.com или https://home.example.com:8123."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Введіть адресу https з іменем хоста, наприклад https://home.example.com або https://home.example.com:8123."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "https://home.example.com veya https://home.example.com:8123 gibi ana makine adı içeren bir https adresi girin."
+          }
+        }
+      }
+    },
     "%@ hasn’t saved this setting on this Mac. Open %@ once, then try again.": {
       "comment": "Launcher message when another app has not saved the setting Volant would change; the value is the app's name",
       "localizations": {
@@ -463,6 +551,273 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "macOS, %@ ayarlarındaki değişikliği kaydetmedi."
+          }
+        }
+      }
+    },
+    "Reach your %@": {
+      "comment": "Extension permission summary item; the value names a server the owner gives the address of, such as Home Assistant address",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Acceder a tu %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zugriff auf deine %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Joindre votre %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Raggiungere il tuo %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "あなたの %@ にアクセス"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "访问你的 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Acessar seu %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aceder ao seu %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "내 %@에 접근"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je %@ bereiken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Łączenie z Twoim adresem: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Доступ к вашему адресу: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Доступ до вашої адреси: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ adresinize erişim"
+          }
+        }
+      }
+    },
+    "%@ Volant lets only this extension reach this address, over https.": {
+      "comment": "Extension server field note; the value is the extension's own help text",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant permite que solo esta extensión acceda a esta dirección, mediante https."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant erlaubt nur dieser Erweiterung den Zugriff auf diese Adresse, über https."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant autorise uniquement cette extension à joindre cette adresse, en https."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant consente solo a questa estensione di raggiungere questo indirizzo, tramite https."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant は、この拡張機能だけが https でこのアドレスにアクセスできるようにします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant 仅允许此扩展通过 https 访问此地址。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ O Volant permite que apenas esta extensão acesse este endereço, via https."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ O Volant permite que apenas esta extensão aceda a este endereço, por https."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant는 이 확장 프로그램만 https로 이 주소에 접근하도록 허용합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant laat alleen deze extensie dit adres bereiken, via https."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant pozwala tylko temu rozszerzeniu łączyć się z tym adresem przez https."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant разрешает только этому расширению обращаться к этому адресу по https."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant дозволяє лише цьому розширенню звертатися до цієї адреси через https."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ Volant bu adrese yalnızca bu uzantının https üzerinden erişmesine izin verir."
+          }
+        }
+      }
+    },
+    "Volant lets only this extension reach this address, over https.": {
+      "comment": "Extension server field note",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant permite que solo esta extensión acceda a esta dirección, mediante https."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant erlaubt nur dieser Erweiterung den Zugriff auf diese Adresse, über https."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant autorise uniquement cette extension à joindre cette adresse, en https."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant consente solo a questa estensione di raggiungere questo indirizzo, tramite https."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant は、この拡張機能だけが https でこのアドレスにアクセスできるようにします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant 仅允许此扩展通过 https 访问此地址。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant permite que apenas esta extensão acesse este endereço, via https."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant permite que apenas esta extensão aceda a este endereço, por https."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant는 이 확장 프로그램만 https로 이 주소에 접근하도록 허용합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant laat alleen deze extensie dit adres bereiken, via https."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant pozwala tylko temu rozszerzeniu łączyć się z tym adresem przez https."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant разрешает только этому расширению обращаться к этому адресу по https."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant дозволяє лише цьому розширенню звертатися до цієї адреси через https."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant bu adrese yalnızca bu uzantının https üzerinden erişmesine izin verir."
           }
         }
       }
@@ -118322,6 +118677,95 @@
         }
       }
     },
+    "your %@": {
+      "comment": "Where an extension token is sent, completing 'adds it only to requests to …'; the value is a server's title, such as Home Assistant address",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "tu %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "deine %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "votre %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "il tuo %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "あなたの %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你的 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "seu %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "o seu %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "내 %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "je %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Twój adres: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ваш адрес: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "вашу адресу: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ adresiniz"
+          }
+        }
+      }
+    },
     "Your %lld installed community extensions come back as you left them.": {
       "comment": "Settings → Extensions, Allow community extensions detail; the value is a count",
       "localizations": {
@@ -118593,6 +119037,101 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "你已安装的%lld个社区扩展会恢复为你离开时的状态。"
+          }
+        }
+      }
+    },
+    "Your %@, only for %@": {
+      "comment": "Settings → Extensions server address detail; the values are the server's title and the extension's name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Your %1$@, only for %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu %1$@, solo para %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine %1$@, nur für %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre %1$@, uniquement pour %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il tuo %1$@, solo per %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%2$@ 専用のあなたの %1$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你的 %1$@，仅供 %2$@ 使用"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seu %1$@, só para %2$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O seu %1$@, só para %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%2$@ 전용 내 %1$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je %1$@, alleen voor %2$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Twój adres (%1$@), tylko dla %2$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ваш адрес (%1$@), только для %2$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ваша адреса (%1$@), лише для %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ adresiniz, yalnızca %2$@ için"
           }
         }
       }

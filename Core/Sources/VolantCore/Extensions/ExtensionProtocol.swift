@@ -24,6 +24,9 @@ public struct ExtensionManifest: Codable, Hashable {
     /// Tokens the owner gives once for some of the declared hosts (see `ExtensionSecret`). Part of the
     /// approval fingerprint when present.
     public var secrets: [ExtensionSecret]?
+    /// Servers the owner names an address for, such as their Home Assistant (see `ExtensionServer`). List
+    /// extensions only; part of the approval fingerprint when present.
+    public var servers: [ExtensionServer]?
     /// URL schemes of apps a row may open, such as `todoist`, so Return can open a task in its app. Part of
     /// the approval fingerprint when present; system and file schemes are never allowed.
     public var appLinks: [String]?
@@ -57,6 +60,9 @@ public struct ExtensionManifest: Codable, Hashable {
 
     public var declaredWidgets: [ExtensionWidget] { widgets ?? [] }
     public var declaredSecrets: [ExtensionSecret] { secrets ?? [] }
+    public var declaredServers: [ExtensionServer] { servers ?? [] }
+    /// Whether the extension reaches the network at all: declared hosts or servers.
+    public var usesNetwork: Bool { !declaredHosts.isEmpty || !declaredServers.isEmpty }
     public var declaredAppLinks: [String] { appLinks ?? [] }
     public var declaredPermissions: [String] { permissions ?? [] }
     public var wantsLocation: Bool { declaredPermissions.contains(ExtensionLocation.permission) }
@@ -87,7 +93,10 @@ public struct ExtensionManifest: Codable, Hashable {
               declaredHosts.isEmpty || listsItems, Self.isValidIcon(icon, sha256: iconSha256), !usesStorage || receivesRequests,
               [nil, "text", "json"].contains(input), input == nil || !listsItems,
               declaredSecrets.count <= ExtensionSecret.maximumPerExtension, Set(declaredSecrets.map(\.id)).count == declaredSecrets.count,
-              Set(declaredSecrets.map(\.host)).count == declaredSecrets.count, declaredSecrets.allSatisfy({ $0.isValid(hosts: declaredHosts) }),
+              Set(declaredSecrets.map(\.binding)).count == declaredSecrets.count,
+              declaredSecrets.allSatisfy({ $0.isValid(hosts: declaredHosts, servers: declaredServers.map(\.id)) }),
+              declaredServers.count <= ExtensionServer.maximumPerExtension, declaredServers.isEmpty || listsItems,
+              Set(declaredServers.map(\.id)).count == declaredServers.count, declaredServers.allSatisfy({ $0.isValid() }),
               declaredAppLinks.count <= Self.maximumAppLinks, Set(declaredAppLinks).count == declaredAppLinks.count,
               declaredAppLinks.allSatisfy(Self.isAllowedAppLink), declaredAppLinks.isEmpty || listsItems,
               Set(declaredPermissions).isSubset(of: Self.knownPermissions), Set(declaredPermissions).count == declaredPermissions.count,
@@ -138,7 +147,7 @@ public struct ExtensionManifest: Codable, Hashable {
 
     public init(abiVersion: Int? = 1, id: String, name: String, version: String, module: String, capabilities: [String], timeoutSeconds: Double? = nil, sha256: String? = nil,
                 hosts: [String]? = nil, output: String? = nil, icon: String? = nil, iconSha256: String? = nil, storage: Bool? = nil,
-                secrets: [ExtensionSecret]? = nil, appLinks: [String]? = nil, permissions: [String]? = nil,
+                secrets: [ExtensionSecret]? = nil, servers: [ExtensionServer]? = nil, appLinks: [String]? = nil, permissions: [String]? = nil,
                 mode: String? = nil, placeholder: String? = nil, filters: [ExtensionFilter]? = nil, preferences: [ExtensionPreference]? = nil,
                 input: String? = nil, widgets: [ExtensionWidget]? = nil) {
         self.widgets = widgets
@@ -158,6 +167,7 @@ public struct ExtensionManifest: Codable, Hashable {
         self.iconSha256 = iconSha256
         self.storage = storage
         self.secrets = secrets
+        self.servers = servers
         self.appLinks = appLinks
         self.permissions = permissions
         self.mode = mode
