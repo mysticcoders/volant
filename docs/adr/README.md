@@ -41,3 +41,4 @@ The first records document decisions already in force when the practice started 
 | [0015](0015-speech-model-download-helper.md) | Two speech helpers: one downloads the Parakeet model, one runs it | Proposed |
 | [0016](0016-widgets-are-data-in-memory-only.md) | Widgets are template data, kept in memory only | Proposed |
 | [0017](0017-app-setting-toggles.md) | Other apps' settings change only through a fixed list and the sandbox's preference exception | Proposed |
+| [0018](0018-app-settings-through-the-agent-helper.md) | Owner-enabled app settings, written by the agent helper (would supersede 0017) | Proposed |

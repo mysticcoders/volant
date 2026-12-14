@@ -31,4 +31,4 @@ Adding an app or a key is a code change and an entitlement change, reviewed like
 - If Stream adopts the App Sandbox its preferences move into its container, the read finds nothing and the row disappears; supporting it again needs a new decision.
 - Each supported app is a temporary exception Apple could tighten. Volant ships outside the Mac App Store, where these are allowed today.
 
-See [app setting toggles](../app-setting-toggles.md) for the supported settings and how they were verified.
+See [app setting toggles](../app-setting-toggles.md) for the supported settings and how they were verified. [ADR 0018](0018-app-settings-through-the-agent-helper.md) proposes replacing this with apps the owner enables.
