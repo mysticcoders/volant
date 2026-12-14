@@ -34,6 +34,14 @@ Kingdom's mixed system reads as metric).
    its time limit; its reply is dropped, storage included, and the new query runs after it. A row
    action is never cancelled, since its POST may already have reached the server.
 
+## Servers the owner names
+
+A list extension may also declare up to two `servers` whose address the owner types, such as their
+Home Assistant: https, a host name and an optional port, reachable by that extension only and kept per
+Mac in `extensionServers`. A secret may bind to a server instead of a host, and a server may declare
+exact `readPaths` that plan and render may POST JSON to. Requests carry the addresses as `servers`. See
+[extension servers](extension-servers.md) and [ADR 0019](adr/0019-extension-owner-servers.md).
+
 ## Tokens, changes and confirmations
 
 - **Tokens.** A manifest may declare up to four `secrets`, one per host it also declares:

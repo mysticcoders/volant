@@ -28,8 +28,8 @@ final class FetchHost: NSObject, VolantFetchHostProtocol, URLSessionDataDelegate
 
     func request(url: String, method: String, body: Data?, headers: [String: String], allowedHosts: [String], maximumBytes: Int,
                  reply: @escaping (Data?, Int, String?) -> Void) {
-        let hosts = Set(allowedHosts.filter(ExtensionNetwork.isValidHost))
-        guard let target = ExtensionNetwork.permittedURL(url, hosts: hosts) else {
+        let reach = ExtensionReach.fromHelperAllowList(allowedHosts)
+        guard let target = ExtensionNetwork.permittedURL(url, reach: reach) else {
             reply(nil, 0, "This URL is not on a host the extension may reach."); return
         }
         guard ExtensionRequest.isAllowed(method: method, body: body, headers: headers) else {

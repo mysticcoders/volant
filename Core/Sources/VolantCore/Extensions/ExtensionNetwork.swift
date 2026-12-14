@@ -35,12 +35,17 @@ public enum ExtensionNetwork {
 
     /// The URL a plan asked for, if Volant may fetch it for an extension allowed to reach `hosts`.
     public static func permittedURL(_ string: String, hosts: Set<String>) -> URL? {
+        permittedURL(string, reach: ExtensionReach(hosts: hosts))
+    }
+
+    /// The URL, if it is https without credentials or a fragment, and either on the default port to an
+    /// approved host or on the host and port of one of the owner's servers for this extension.
+    public static func permittedURL(_ string: String, reach: ExtensionReach) -> URL? {
         guard string.count <= maximumURLLength, let components = URLComponents(string: string),
-              components.scheme == "https", components.user == nil, components.password == nil,
-              components.port == nil || components.port == 443, components.fragment == nil,
-              let host = components.host?.lowercased(), hosts.contains(host),
-              let url = components.url else { return nil }
-        return url
+              components.scheme == "https", components.user == nil, components.password == nil, components.fragment == nil,
+              let host = components.host?.lowercased(), let url = components.url else { return nil }
+        if (components.port == nil || components.port == 443) && reach.hosts.contains(host) { return url }
+        return reach.server(for: components) == nil ? nil : url
     }
 
     /// The URLs from a plan's output, in order. Throws when the plan is malformed, asks for too many
@@ -49,25 +54,49 @@ public enum ExtensionNetwork {
         try plannedFetch(from: output, hosts: hosts).urls
     }
 
-    /// One round of fetching: the permitted URLs and the state to hand the render that follows.
+    /// One round of fetching: the permitted requests and the state to hand the render that follows.
+    /// Requests are GETs, apart from POSTs to a server's declared read paths.
     public struct Fetch: Equatable {
-        public let urls: [URL]
+        public let requests: [ExtensionRequest]
         public let state: String?
+        public var urls: [URL] { requests.map(\.url) }
     }
 
     /// The URLs and state from a plan, or from a render that asks for another round. A state longer
     /// than `maximumStateBytes` makes the whole plan malformed.
     public static func plannedFetch(from output: String, hosts: Set<String>) throws -> Fetch {
+        try plannedFetch(from: output, reach: ExtensionReach(hosts: hosts))
+    }
+
+    /// A plan's requests for an extension's reach. Each entry is a URL to GET, or an object
+    /// `{"url", "method", "json"}`: GET anywhere permitted, or POST with a JSON body of at most 64 KiB
+    /// only to one of a server's `readPaths` with no query. Any other entry makes the whole plan malformed.
+    public static func plannedFetch(from output: String, reach: ExtensionReach) throws -> Fetch {
         guard let data = output.data(using: .utf8), let plan = try? JSONDecoder().decode(Plan.self, from: data),
               (plan.state?.utf8.count ?? 0) <= maximumStateBytes else {
             throw ExtensionNetworkError.malformedPlan
         }
         guard plan.fetch.count <= maximumFetches else { throw ExtensionNetworkError.tooManyFetches }
-        let urls = try plan.fetch.map { requested in
-            guard let url = permittedURL(requested, hosts: hosts) else { throw ExtensionNetworkError.hostNotAllowed(requested) }
-            return url
+        let requests = try plan.fetch.map { entry -> ExtensionRequest in
+            guard let url = permittedURL(entry.url, reach: reach) else { throw ExtensionNetworkError.hostNotAllowed(entry.url) }
+            switch entry.method {
+            case "GET":
+                guard entry.json == nil else { throw ExtensionNetworkError.malformedPlan }
+                return ExtensionRequest(url: url)
+            case "POST":
+                guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false), components.query == nil,
+                      let server = reach.server(for: components), server.readPaths.contains(components.percentEncodedPath) else {
+                    throw ExtensionNetworkError.malformedPlan
+                }
+                let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
+                let body = try entry.json.map { try encoder.encode($0) }
+                guard (body?.count ?? 0) <= ExtensionRequest.maximumBodyBytes else { throw ExtensionNetworkError.malformedPlan }
+                return ExtensionRequest(url: url, method: "POST", body: body)
+            default:
+                throw ExtensionNetworkError.malformedPlan
+            }
         }
-        return Fetch(urls: urls, state: plan.state)
+        return Fetch(requests: requests, state: plan.state)
     }
 
     /// "us" when the owner's system uses US customary units, otherwise "metric". The United Kingdom's
@@ -83,11 +112,13 @@ public enum ExtensionNetwork {
     public static func request(phase: String, query: String, now: Date, responses: [Response]? = nil,
                                storage: JSONValue? = nil, action: String? = nil, item: ExtensionItem? = nil,
                                state: String? = nil, units: String = units(), location: ExtensionLocation? = nil,
-                               filter: String? = nil, preferences: [String: JSONValue]? = nil, clipboard: String? = nil) throws -> String {
+                               filter: String? = nil, preferences: [String: JSONValue]? = nil, clipboard: String? = nil,
+                               servers: [String: String]? = nil) throws -> String {
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
         let body = Request(phase: phase, query: query, now: Int(now.timeIntervalSince1970), responses: responses,
                            storage: storage, action: action, item: item, state: state, units: units, location: location, filter: filter,
-                           preferences: preferences.flatMap { $0.isEmpty ? nil : $0 }, clipboard: clipboard)
+                           preferences: preferences.flatMap { $0.isEmpty ? nil : $0 }, clipboard: clipboard,
+                           servers: servers.flatMap { $0.isEmpty ? nil : $0 })
         return String(decoding: try encoder.encode(body), as: UTF8.self)
     }
 
@@ -132,7 +163,27 @@ public enum ExtensionNetwork {
         return list.items.prefix(maximumItems).compactMap { $0.sanitized(appLinks: appLinks, copyHosts: copyHosts, imageHosts: imageHosts) }
     }
 
-    private struct Plan: Decodable { let fetch: [String]; let state: String? }
+    private struct Plan: Decodable { let fetch: [PlanEntry]; let state: String? }
+
+    /// A plan's fetch entry: a bare URL string, which is a GET, or an object with a method and JSON body.
+    private struct PlanEntry: Decodable {
+        let url: String
+        let method: String
+        let json: JSONValue?
+
+        init(from decoder: Decoder) throws {
+            if let url = try? decoder.singleValueContainer().decode(String.self) {
+                self.url = url; method = "GET"; json = nil
+                return
+            }
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            url = try container.decode(String.self, forKey: .url)
+            method = try container.decodeIfPresent(String.self, forKey: .method) ?? "GET"
+            json = try container.decodeIfPresent(JSONValue.self, forKey: .json)
+        }
+
+        private enum CodingKeys: String, CodingKey { case url, method, json }
+    }
     private struct ItemList: Decodable { let items: [ExtensionItem] }
     private struct RawReply: Decodable { let items: [ExtensionItem]?; let storage: JSONValue?; let notice: String?; let text: String? }
     private struct Request: Encodable {
@@ -149,6 +200,7 @@ public enum ExtensionNetwork {
         let filter: String?
         let preferences: [String: JSONValue]?
         let clipboard: String?
+        let servers: [String: String]?
     }
 
     /// One fetched URL as the module sees it. A failed fetch has status 0 and an empty body.

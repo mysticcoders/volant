@@ -1041,8 +1041,32 @@ func extensionSettingsScenario() throws {
     tokenSettings.layoutSubtreeIfNeeded(); settle()
     try render("extension-token-settings", view: tokenSettings)
     tokenWindow.orderOut(nil)
+    let (homeDirectory, homeManifest) = try copyExtension("home-server") { manifest in
+        manifest.id = "fixture.home"; manifest.name = "Fixture Home"; manifest.output = "items"; manifest.hosts = nil
+        manifest.servers = [ExtensionServer(id: "home", title: "Fictional Home address", help: "The https address you open Fictional Home at.",
+                                            placeholder: "https://home.example.com", readPaths: ["/api/template"])]
+        manifest.secrets = [ExtensionSecret(id: "token", title: "Fictional Home token", server: "home", header: "Authorization", prefix: "Bearer ")]
+    }
+    let homeManager = ExtensionManager(configURL: panel.model.actionConfigURL, roots: [homeDirectory], dataDirectory: storageData)
+    homeManager.secretStore = .memory(); homeManager.reload()
+    let homeItem = homeManager.extensions.first!
+    verify(homeManager.missingServers(homeItem).map(\.id) == ["home"], "The server fixture asks for its address")
+    let serverPrompt = NSHostingView(rootView: ExtensionPermissionView(
+        request: ExtensionPermissionRequest(extensionItem: homeItem, input: "", secrets: homeManifest.secrets ?? [],
+                                            servers: homeManager.missingServers(homeItem)), enable: { _ in }, cancel: {}))
+    serverPrompt.frame = NSRect(x: 0, y: 0, width: 390, height: 520); serverPrompt.layoutSubtreeIfNeeded(); settle()
+    try render("extension-server-prompt", view: serverPrompt)
+    try homeManager.setEnabled(homeItem, true)
+    try homeManager.saveServerAddresses(homeManager.extensions.first!, ["home": "https://home.example.com:8123"], expected: [:])
+    let (homeWindow, homeSettings) = hostWindow(ExtensionSettingsView(configURL: panel.model.actionConfigURL, onChange: {}, roots: [homeDirectory],
+                                                                      dataDirectory: storageData, catalogClient: ExtensionCatalogClient(fetchFile: { _, _, _ in }),
+                                                                      secretStore: .memory()),
+                                                width: 680, height: 1100)
+    homeSettings.layoutSubtreeIfNeeded(); settle()
+    try render("extension-server-settings", view: homeSettings)
+    homeWindow.orderOut(nil)
     try storageManager.setCommunityAllowed(false, expected: true)
-    print("PASS: extension Settings show Clear Data, a saved token and a location grant")
+    print("PASS: extension Settings show Clear Data, a saved token, a location grant and a server address")
 }
 
 /// The launcher's Extension Catalog: typing never fetches; Check Catalog loads a signed fictional

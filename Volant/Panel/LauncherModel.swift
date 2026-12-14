@@ -807,12 +807,17 @@ final class LauncherModel: ObservableObject {
         }
     }
 
-    /// Enables the extension the owner just approved, saving any tokens they typed first, and runs it.
-    func enablePendingExtension(secrets: [String: String] = [:]) {
+    /// Enables the extension the owner just approved, saving any tokens and server addresses they typed
+    /// first, and runs it.
+    func enablePendingExtension(secrets: [String: String] = [:], servers: [String: String] = [:]) {
         guard let request = pendingExtension else { return }
         pendingExtension = nil
         guard !extensionRunning else { notice = String(localized: "An extension is already running."); return }
         do {
+            if !servers.isEmpty {
+                let current = extensions.serverAddresses(request.extensionItem)
+                try extensions.saveServerAddresses(request.extensionItem, current.merging(servers) { $1 }, expected: current)
+            }
             try extensions.saveSecrets(request.extensionItem, secrets)
             if request.location { try extensions.allowLocation(request.extensionItem) }
             try extensions.setEnabled(request.extensionItem, true)
@@ -1559,6 +1564,7 @@ final class LauncherModel: ObservableObject {
                 self.query = ""
                 self.pendingExtension = ExtensionPermissionRequest(extensionItem: ext, input: "", hosts: self.extensions.missingHosts(ext),
                                                                    secrets: self.extensions.missingSecrets(ext),
+                                                                   servers: self.extensions.missingServers(ext),
                                                                    location: self.extensions.missingLocation(ext))
             }
             catalog.input = term; sections = []; return
@@ -2394,6 +2400,7 @@ final class LauncherModel: ObservableObject {
             if !extensions.isReady(ext) {
                 pendingExtension = ExtensionPermissionRequest(extensionItem: ext, input: input, hosts: extensions.missingHosts(ext),
                                                               secrets: extensions.missingSecrets(ext),
+                                                              servers: extensions.missingServers(ext),
                                                               location: extensions.missingLocation(ext))
             } else if ext.manifest.listsItems { enterScope(ext, input: input) } else { runExtension(ext, input: input) }
             return

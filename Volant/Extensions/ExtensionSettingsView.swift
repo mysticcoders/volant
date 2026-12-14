@@ -120,6 +120,13 @@ struct ExtensionSettingsView: View {
             return (ext, listing)
         }
     }
+    /// Server addresses the owner gave installed extensions, one entry per extension and server.
+    private var serverAddresses: [(ext: InstalledExtension, server: ExtensionServer, address: String)] {
+        installed.flatMap { ext in
+            let addresses = ExtensionServerAddresses.addresses(for: ext.id, at: configURL)
+            return ext.manifest.declaredServers.compactMap { server in addresses[server.id].map { (ext, server, $0) } }
+        }
+    }
     private func users(of host: String) -> [String] {
         installed.filter { $0.manifest.declaredHosts.contains(host) }.map(\.name)
     }
@@ -158,7 +165,7 @@ struct ExtensionSettingsView: View {
             } footer: {
                 SettingsFooter(String(localized: "Extensions start off and run only when you invoke them. An update keeps an extension on unless it asks for new access; other changed code needs enabling again. Turned-off extensions stay out of search; type ext and a name to find one. Uninstalling moves an extension to the Trash with its data and unused host access. Try Hello World: turn it on, then type hello Andrew", comment: "Footer in Settings → Extensions; ext and hello are typed launcher commands and stay in English"))
             }
-            if communityAllowed || !approvedHosts.isEmpty { networkAccessSection }
+            if communityAllowed || !approvedHosts.isEmpty || !serverAddresses.isEmpty { networkAccessSection }
             if communityAllowed || !locationSharing.isEmpty { locationSection }
         }
         .formStyle(.settings)
@@ -413,7 +420,27 @@ struct ExtensionSettingsView: View {
 
     @ViewBuilder private var networkAccessSection: some View {
             Section {
-                if approvedHosts.isEmpty { Text("No hosts allowed.").foregroundStyle(.secondary) }
+                let servers = serverAddresses
+                if approvedHosts.isEmpty && servers.isEmpty { Text("No hosts allowed.").foregroundStyle(.secondary) }
+                ForEach(servers, id: \.address) { entry in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(entry.address).font(.body.monospaced())
+                            Text(String(localized: "Your \(entry.server.title), only for \(entry.ext.name)", comment: "Settings → Extensions server address detail; the values are the server's title and the extension's name"))
+                                .font(.callout).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Remove") {
+                            do {
+                                var addresses = ExtensionServerAddresses.addresses(for: entry.ext.id, at: configURL)
+                                let expected = addresses
+                                addresses[entry.server.id] = nil
+                                try ExtensionServerAddresses.save(addresses, for: entry.ext.id, expected: expected, at: configURL)
+                                reload(); onChange()
+                            } catch { self.error = error.localizedDescription }
+                        }.controlSize(.small).accessibilityIdentifier("extension-server-remove-\(entry.ext.id)-\(entry.server.id)")
+                    }
+                }
                 ForEach(approvedHosts, id: \.self) { host in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -470,17 +497,28 @@ struct ExtensionPermissionRequest: Identifiable {
     var hosts: [String] = []
     /// Declared tokens not saved yet; the prompt asks for each before it can run.
     var secrets: [ExtensionSecret] = []
+    /// Declared servers without the owner's address yet; the prompt asks for each before it can run.
+    var servers: [ExtensionServer] = []
     /// The extension asks for the owner's location and has not been allowed it; Allow grants it to this
     /// extension only.
     var location = false
 }
 
+/// What the owner typed in the first-run prompt: tokens and server addresses, each by its declared id.
+struct ExtensionSetupValues {
+    var secrets: [String: String] = [:]
+    var servers: [String: String] = [:]
+}
+
 struct ExtensionPermissionView: View {
     let request: ExtensionPermissionRequest
-    let enable: ([String: String]) -> Void
+    let enable: (ExtensionSetupValues) -> Void
     let cancel: () -> Void
-    @State private var values: [String: String] = [:]
-    private var complete: Bool { request.secrets.allSatisfy { ExtensionSecret.isValidValue(values[$0.id, default: ""].trimmingCharacters(in: .whitespacesAndNewlines)) } }
+    @State private var values = ExtensionSetupValues()
+    private var complete: Bool {
+        request.secrets.allSatisfy { ExtensionSecret.isValidValue(values.secrets[$0.id, default: ""].trimmingCharacters(in: .whitespacesAndNewlines)) } &&
+            request.servers.allSatisfy { ExtensionOrigin.parse(values.servers[$0.id, default: ""]) != nil }
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(request.extensionItem.enabled ? "Allow \(request.extensionItem.name) to go online?" : "Enable \(request.extensionItem.name)?")
@@ -503,15 +541,19 @@ struct ExtensionPermissionView: View {
                       systemImage: "location").fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("extension-location-grant")
             }
+            ForEach(request.servers, id: \.id) { server in
+                ExtensionServerField(server: server, value: Binding(get: { values.servers[server.id, default: ""] }, set: { values.servers[server.id] = $0 }))
+            }
             ForEach(request.secrets, id: \.id) { secret in
-                ExtensionSecretField(secret: secret, value: Binding(get: { values[secret.id, default: ""] }, set: { values[secret.id] = $0 }))
+                ExtensionSecretField(secret: secret, servers: request.extensionItem.manifest.declaredServers,
+                                     value: Binding(get: { values.secrets[secret.id, default: ""] }, set: { values.secrets[secret.id] = $0 }))
             }
             Text("This extension will run now and stay enabled. You can turn it off, or remove its hosts, in Settings → Extensions.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
                 Button("Cancel", action: cancel).keyboardShortcut(.cancelAction)
-                Button(request.hosts.isEmpty && !request.location ? "Enable and Run" : "Allow and Run") { enable(values) }
+                Button(request.hosts.isEmpty && request.servers.isEmpty && !request.location ? "Enable and Run" : "Allow and Run") { enable(values) }
                     .keyboardShortcut(.defaultAction).disabled(!complete)
             }
         }.padding(24).frame(width: 390)
@@ -522,14 +564,44 @@ struct ExtensionPermissionView: View {
 /// One token field in the first-run prompt, with where the token goes and that the extension never sees it.
 struct ExtensionSecretField: View {
     let secret: ExtensionSecret
+    var servers: [ExtensionServer] = []
     @Binding var value: String
+    /// Where the token goes: the declared host, or the title of the server whose address the owner gives.
+    private var destination: String {
+        if let host = secret.host { return host }
+        let title = servers.first { $0.id == secret.server }?.title ?? ""
+        return String(localized: "your \(title)", comment: "Where an extension token is sent, completing 'adds it only to requests to …'; the value is a server's title, such as Home Assistant address")
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(secret.title).font(.headline)
             SecureField(secret.title, text: $value).textFieldStyle(.roundedBorder).labelsHidden()
                 .accessibilityIdentifier("extension-secret-\(secret.id)")
-            Text(secret.help.map { String(localized: "\($0) Volant keeps it in your Keychain and adds it only to requests to \(secret.host). The extension never sees it.", comment: "Extension token field note; the values are the extension's own help text and a web host") }
-                 ?? String(localized: "Volant keeps it in your Keychain and adds it only to requests to \(secret.host). The extension never sees it.", comment: "Extension token field note; the value is a web host"))
+            Text(secret.help.map { String(localized: "\($0) Volant keeps it in your Keychain and adds it only to requests to \(destination). The extension never sees it.", comment: "Extension token field note; the values are the extension's own help text and a web host") }
+                 ?? String(localized: "Volant keeps it in your Keychain and adds it only to requests to \(destination). The extension never sees it.", comment: "Extension token field note; the value is a web host"))
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// One server address field in the first-run prompt: the owner's https address for a server the
+/// extension declares, which only this extension may reach.
+struct ExtensionServerField: View {
+    let server: ExtensionServer
+    @Binding var value: String
+    private var refused: Bool { !value.trimmingCharacters(in: .whitespaces).isEmpty && ExtensionOrigin.parse(value) == nil }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(server.title).font(.headline)
+            TextField(server.title, text: $value, prompt: server.placeholder.map { Text(verbatim: $0) })
+                .textFieldStyle(.roundedBorder).labelsHidden().autocorrectionDisabled()
+                .accessibilityIdentifier("extension-server-\(server.id)")
+            if refused {
+                Text("Enter an https address with a host name, such as https://home.example.com or https://home.example.com:8123.")
+                    .font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
+            Text(server.help.map { String(localized: "\($0) Volant lets only this extension reach this address, over https.", comment: "Extension server field note; the value is the extension's own help text") }
+                 ?? String(localized: "Volant lets only this extension reach this address, over https.", comment: "Extension server field note"))
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
