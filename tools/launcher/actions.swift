@@ -691,6 +691,16 @@ func extensionRowsScenario() throws {
     try render("extension-row-progress")
     panel.orderOut(nil)
 
+    symbolManager.invokeOverride = { _, _, completion in
+        completion(.success(#"{"items":[{"title":"2026","subtitle":"Day 349 of 365","url":"https://progress.example.com/year","progress":0.954,"badges":[{"text":"95%"}],"boxes":{"total":365,"filled":348,"rows":7,"leading":4}},{"title":"Q4","subtitle":"Day 76 of 92","url":"https://progress.example.com/quarter","progress":0.815,"badges":[{"text":"82%"}],"boxes":{"total":92,"filled":75,"rows":7,"leading":3}},{"title":"December","url":"https://progress.example.com/month","progress":0.452,"badges":[{"text":"45%"}],"boxes":{"total":31,"filled":14,"columns":7,"leading":2}},{"title":"This week","url":"https://progress.example.com/week","progress":0.286,"badges":[{"text":"28%"}],"boxes":{"total":7,"filled":2}},{"title":"Today","url":"https://progress.example.com/day","progress":0.916,"badges":[{"text":"91%"}],"boxes":{"total":24,"filled":22}}]}"#))
+    }
+    panel.toggle(); panel.model.query = "Fixture Weather"; settle()
+    key("\r", 36); settle()
+    let boxRows = panel.model.rows.compactMap { row -> ExtensionItem? in if case .extensionItem(let item, _) = row { return item }; return nil }
+    verify(boxRows.map { $0.boxes?.total } == [365, 92, 31, 7, 24], "Rows keep their boxes")
+    try render("extension-row-boxes")
+    panel.orderOut(nil)
+
     let hours = [(9, 13.0, "cloud"), (10, 15.0, "cloud-sun"), (11, 16.0, "sun"), (12, 18.0, "sun"), (13, 19.0, "sun"), (14, 19.0, "sun"),
                  (15, 19.0, "cloud-sun"), (16, 18.0, "cloud"), (17, 16.0, "rain")]
         .map { #"{"time":"2026-11-14T\#(String(format: "%02d", $0.0)):00","temperature":\#($0.1),"symbol":"\#($0.2)"}"# }.joined(separator: ",")

@@ -22,8 +22,9 @@ public struct ExtensionWidget: Codable, Hashable, Sendable {
     public var intervalMinutes: Int?
     /// One of the named widget colors, such as `green`; anything else leaves the card neutral.
     public var color: String?
-    /// How Volant draws the rows: `list` (the default) or `stats`, each row a figure with a ring for its
-    /// `progress`. Presentation only, like the rest of the widget.
+    /// How Volant draws the rows: `list` (the default), `stats`, each row a figure with a ring for its
+    /// `progress`, or `boxes`, each row with `boxes` a figure drawn as its grid. Presentation only, like
+    /// the rest of the widget.
     public var template: String?
 
     public init(name: String, title: String, query: String? = nil, intervalMinutes: Int? = nil, color: String? = nil, template: String? = nil) {
@@ -38,6 +39,8 @@ public struct ExtensionWidget: Codable, Hashable, Sendable {
     public var runQuery: String { query ?? "" }
     /// Whether the rows are drawn as figures rather than a list.
     public var drawsStats: Bool { template == "stats" }
+    /// Whether the rows are drawn as grids of boxes.
+    public var drawsBoxes: Bool { template == "boxes" }
     public var refreshMinutes: Int { max(Self.minimumIntervalMinutes, intervalMinutes ?? Self.defaultIntervalMinutes) }
 
     /// The named color, or nil for one Volant doesn't know.
@@ -63,7 +66,7 @@ public struct ExtensionWidget: Codable, Hashable, Sendable {
         (1...32).contains(name.count) && name.allSatisfy { $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "-") } &&
             (1...Self.maximumTitleLength).contains(title.trimmingCharacters(in: .whitespaces).count) &&
             (query?.count ?? 0) <= Self.maximumQueryLength && (intervalMinutes.map { (1...1440).contains($0) } ?? true) &&
-            [nil, "list", "stats"].contains(template)
+            [nil, "list", "stats", "boxes"].contains(template)
     }
 
     /// The widget row's placement id for this widget of `extensionID`.

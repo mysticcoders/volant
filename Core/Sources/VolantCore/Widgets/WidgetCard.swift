@@ -27,6 +27,15 @@ public enum WidgetWidth: Int, Codable, CaseIterable, Comparable, Sendable {
         case .full: 6
         }
     }
+
+    /// The most figures drawn as boxes a card of this width shows on one page: a grid wants the room.
+    public var visibleBoxFigures: Int {
+        switch self {
+        case .quarter, .third, .half: 1
+        case .twoThirds, .threeQuarters: 2
+        case .full: 3
+        }
+    }
 }
 
 /// A widget's color: one of the system's named colors, which adapt to light and dark, or an exact
@@ -75,8 +84,11 @@ public struct WidgetStat: Equatable, Sendable, Identifiable {
     public var fraction: Double?
     /// The reading is old, such as the last value before a failed refresh.
     public var isStale: Bool
+    /// Boxes drawn in place of a ring, such as the days of the year (see `ProgressBoxes`).
+    public var boxes: ProgressBoxes?
 
-    public init(id: String, title: String, value: String, fraction: Double? = nil, isStale: Bool = false) {
+    public init(id: String, title: String, value: String, fraction: Double? = nil, isStale: Bool = false, boxes: ProgressBoxes? = nil) {
+        self.boxes = boxes
         self.id = id
         self.title = title
         self.value = value
@@ -214,7 +226,7 @@ public struct WidgetCard: Equatable, Sendable, Identifiable {
     /// How many pages the content needs at this width, at least one and at most `maximumPages`.
     public var pageCount: Int {
         if case .list = content { return max(1, listPages.count) }
-        let perPage = width.visibleFigures
+        let perPage = figuresPerPage
         return min(Self.maximumPages, max(1, (itemCount + perPage - 1) / perPage))
     }
 
@@ -252,11 +264,17 @@ public struct WidgetCard: Equatable, Sendable, Identifiable {
         return pages[clampedPage(page)]
     }
 
+    /// Figures to a page: fewer when they're drawn as boxes, which need more room than rings.
+    private var figuresPerPage: Int {
+        if case .stats(let stats) = content, stats.contains(where: { $0.boxes != nil }) { return width.visibleBoxFigures }
+        return width.visibleFigures
+    }
+
     /// The figures on one page, in order.
     public func stats(page: Int) -> [WidgetStat] {
         guard case .stats(let stats) = content else { return [] }
-        let start = clampedPage(page) * width.visibleFigures
-        return Array(stats.dropFirst(start).prefix(width.visibleFigures))
+        let start = clampedPage(page) * figuresPerPage
+        return Array(stats.dropFirst(start).prefix(figuresPerPage))
     }
 
     /// The items on the first page.
