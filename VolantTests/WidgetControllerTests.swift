@@ -274,8 +274,8 @@ final class WidgetControllerTests: XCTestCase {
         }
         let sessions = [pane("working", "1"), pane("idle", "2"), pane("blocked", "3")]
         let herdr = WidgetCards.herdr(WidgetHerdrState(connected: true, busy: false, message: "", sessions: sessions), width: .third)
-        XCTAssertEqual(herdr.card.visibleListItems.map(\.title), ["project-3", "project-1"])
-        XCTAssertEqual(herdr.card.visibleListItems.map(\.color), [.orange, .green])
+        XCTAssertEqual(herdr.card.visibleListItems.map(\.title), ["project-3", "project-1", "project-2"])
+        XCTAssertEqual(herdr.card.visibleListItems.map(\.color), [.orange, .green, .gray])
         XCTAssertEqual(herdr.items[sessions[2].id], .focusPane(sessions[2]))
         guard case .status = WidgetCards.herdr(WidgetHerdrState(connected: false, busy: false, message: "Connect first.", sessions: []), width: .third).card.content
         else { return XCTFail("expected a status while disconnected") }
@@ -389,7 +389,7 @@ final class WidgetControllerTests: XCTestCase {
                                   usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
                                   focus: focusController(), breaks: breakController()) { _ in }
         model.searchesSecondarySources = false
-        let items = (1...5).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
+        let items = (1...10).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
         model.widgetCards = [WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(items))]
         XCTAssertFalse(model.turnWidgetPage(1), "nothing is selected")
         model.selectedWidgetID = "rex"
@@ -411,21 +411,19 @@ final class WidgetControllerTests: XCTestCase {
                                   usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
                                   focus: focusController(), breaks: breakController()) { _ in }
         model.searchesSecondarySources = false
-        let items = (1...3).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
+        let items = (1...6).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
         let timer = WidgetCard(id: "focus", title: "Focus", symbol: "scope", width: .quarter, content: .timer(WidgetTimer(title: "Deep work", startedAt: now)))
         model.widgetCards = [WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(items)), timer]
         model.selectedWidgetID = "rex"
         XCTAssertTrue(model.moveWidgetItem(1))
         XCTAssertEqual(model.selectedWidgetItemID, "i1")
-        _ = model.moveWidgetItem(1)
-        _ = model.moveWidgetItem(1)
+        for _ in 0..<4 { _ = model.moveWidgetItem(1) }
         XCTAssertEqual(model.widgetPage("rex"), 1, "past the page's last row the next page opens")
-        XCTAssertEqual(model.selectedWidgetItemID, "i3")
+        XCTAssertEqual(model.selectedWidgetItemID, "i5")
         _ = model.moveWidgetItem(-1)
         XCTAssertEqual(model.widgetPage("rex"), 0)
-        XCTAssertEqual(model.selectedWidgetItemID, "i2", "back across the page to its last row")
-        _ = model.moveWidgetItem(-1)
-        _ = model.moveWidgetItem(-1)
+        XCTAssertEqual(model.selectedWidgetItemID, "i4", "back across the page to its last row")
+        for _ in 0..<4 { _ = model.moveWidgetItem(-1) }
         XCTAssertNil(model.selectedWidgetItemID, "above the first row the whole card is selected again")
         XCTAssertEqual(model.selectedWidgetID, "rex")
         model.moveWidgetSelection(1)
@@ -434,14 +432,13 @@ final class WidgetControllerTests: XCTestCase {
         XCTAssertNil(model.selectedWidgetID, "a card without rows leaves for the results")
         model.selectedWidgetID = "rex"
         model.showWidgetPage("rex", 1)
-        _ = model.moveWidgetItem(1)
-        _ = model.moveWidgetItem(1)
+        for _ in 0..<3 { _ = model.moveWidgetItem(1) }
         XCTAssertNil(model.selectedWidgetID, "past the last row of the last page the row is left")
         model.selectedWidgetID = "rex"
         model.showWidgetPage("rex", 1)
         XCTAssertNil(model.selectedWidgetItemID)
         _ = model.moveWidgetItem(-1)
         XCTAssertEqual(model.widgetPage("rex"), 0, "up with nothing highlighted on a later page goes back a page")
-        XCTAssertEqual(model.selectedWidgetItemID, "i2")
+        XCTAssertEqual(model.selectedWidgetItemID, "i4")
     }
 }

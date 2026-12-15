@@ -30,8 +30,8 @@ import Testing
     @Test func numberShortcutsFollowVisiblePositionAndSkipItemsThatDoNotOpen() {
         let items = (1...5).map { WidgetListItem(id: "i\($0)", title: "Item \($0)", opens: $0 != 2) }
         let card = WidgetCard(id: "notes", title: "Notes", symbol: "note.text", width: .half, content: .list(items))
-        #expect(card.visibleListItems.map(\.id) == ["i1", "i2", "i3"])
-        #expect(card.numberShortcuts == ["i1": 1, "i3": 3])
+        #expect(card.visibleListItems.map(\.id) == ["i1", "i2", "i3", "i4"])
+        #expect(card.numberShortcuts == ["i1": 1, "i3": 3, "i4": 4])
     }
 
     @Test func limitsTrimItemsTextAndFractions() throws {
@@ -73,12 +73,12 @@ import Testing
     }
 
     @Test func itemsSpreadAcrossAtMostFourPagesWithShortcutsPerPage() {
-        let items = (1...12).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
-        let card = WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(items))
-        #expect(card.pageCount == 4)
-        #expect(card.listItems(page: 1).map(\.id) == ["i3", "i4"])
-        #expect(card.listItems(page: 9).map(\.id) == ["i7", "i8"])
-        #expect(card.numberShortcuts(page: 2) == ["i5": 1, "i6": 2])
+        let items = (1...20).map { WidgetListItem(id: "i\($0)", title: "Item \($0)") }
+        let card = WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .quarter, content: .list(items))
+        #expect(card.pageCount == 4, "four rows a page at every width, at most four pages")
+        #expect(card.listItems(page: 1).map(\.id) == ["i5", "i6", "i7", "i8"])
+        #expect(card.listItems(page: 9).map(\.id) == ["i13", "i14", "i15", "i16"])
+        #expect(card.numberShortcuts(page: 2) == ["i9": 1, "i10": 2, "i11": 3, "i12": 4])
         let short = WidgetCard(id: "notes", title: "Notes", symbol: "note", width: .half, content: .list(Array(items.prefix(2))))
         #expect(short.pageCount == 1)
         let empty = WidgetCard(id: "focus", title: "Focus", symbol: "scope", width: .quarter, content: .status(title: "Idle", subtitle: nil))
@@ -98,6 +98,10 @@ import Testing
                      WidgetListItem(id: "c", title: "C"), WidgetListItem(id: "c1", title: "C1", indented: true), WidgetListItem(id: "c2", title: "C2", indented: true),
                      WidgetListItem(id: "c3", title: "C3", indented: true)]
         let card = WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(items))
-        #expect((0..<card.pageCount).map { card.listItems(page: $0).map(\.id) } == [["a"], ["b", "b1"], ["c", "c1"], ["c2", "c3"]])
+        #expect((0..<card.pageCount).map { card.listItems(page: $0).map(\.id) } == [["a", "b", "b1"], ["c", "c1", "c2", "c3"]])
+        let long = items + [WidgetListItem(id: "c4", title: "C4", indented: true), WidgetListItem(id: "d", title: "D")]
+        let split = WidgetCard(id: "rex", title: "Rex", symbol: "rectangle", width: .third, content: .list(long))
+        #expect((0..<split.pageCount).map { split.listItems(page: $0).map(\.id) } == [["a", "b", "b1"], ["c", "c1", "c2", "c3"], ["c4", "d"]],
+                "a group longer than a page breaks where it must")
     }
 }

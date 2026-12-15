@@ -46,7 +46,7 @@ struct LauncherView: View {
             }
             if model.showsWidgetRow {
                 WidgetRowView(cards: model.widgetCards, selectedCardID: model.selectedWidgetID, selectedItemID: model.selectedWidgetItemID, activate: model.activateWidget,
-                              pages: model.widgetPages, turnPage: model.showWidgetPage)
+                              pages: model.widgetPages, turnPage: model.showWidgetPage, presented: model.isPresented)
             }
             if model.showingAppleShortcuts {
                 HStack {

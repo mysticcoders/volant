@@ -53,7 +53,7 @@ struct WidgetGalleryView: View {
                     Text("Click a widget below to add it", comment: "Add Widgets gallery when the row is empty")
                         .font(.system(size: 12.5)).foregroundStyle(secondary)
                         .frame(maxWidth: .infinity).frame(height: WidgetRowView.height)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .background(RoundedRectangle(cornerRadius: WidgetCardView.cornerRadius, style: .continuous)
                             .strokeBorder(theme.separator(0.18), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
                         .padding(.horizontal, WidgetRowView.horizontalPadding).padding(.bottom, 8)
                 } else {
@@ -109,7 +109,7 @@ struct WidgetGalleryView: View {
                 Text(verbatim: kind.map(WidgetCards.title) ?? card.title)
             }
             .font(.system(size: 12, weight: .medium)).foregroundStyle(theme.textStyles.1)
-            WidgetCardView(card: card, selected: selected, activate: { _ in if !disabled { model.addWidget(card.id) } }, showsHeader: false)
+            WidgetCardView(card: card, selected: selected, activate: { _ in if !disabled { model.addWidget(card.id) } })
                 .opacity(disabled ? 0.5 : 1)
         }
         .accessibilityElement(children: .combine)
