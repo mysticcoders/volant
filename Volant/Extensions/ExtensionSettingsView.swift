@@ -690,10 +690,23 @@ struct ExtensionServerEditor: View {
     let target: Target
     let configURL: URL
     let done: () -> Void
-    @State private var values = ExtensionSetupValues()
-    @State private var expectedRemote: [String: String] = [:]
-    @State private var expectedLocal: [String: ExtensionLocalServer] = [:]
+    @State private var values: ExtensionSetupValues
+    private let expectedRemote: [String: String]
+    private let expectedLocal: [String: ExtensionLocalServer]
     @State private var failure: String?
+
+    /// Reads the saved addresses once, as the ones a save must still find.
+    init(target: Target, configURL: URL, done: @escaping () -> Void) {
+        self.target = target; self.configURL = configURL; self.done = done
+        let remote = ExtensionServerAddresses.addresses(for: target.ext.id, at: configURL)
+        let local = ExtensionLocalServers.servers(for: target.ext.id, at: configURL)
+        expectedRemote = remote; expectedLocal = local
+        var values = ExtensionSetupValues()
+        values.servers[target.server.id] = remote[target.server.id] ?? ""
+        values.localAddresses[target.server.id] = local[target.server.id]?.address ?? ""
+        values.localNetworks[target.server.id] = local[target.server.id]?.networks.joined(separator: ", ") ?? ""
+        _values = State(initialValue: values)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -712,15 +725,7 @@ struct ExtensionServerEditor: View {
             }
         }
         .padding(24).frame(width: 440)
-        .onAppear(perform: load)
-    }
-
-    private func load() {
-        expectedRemote = ExtensionServerAddresses.addresses(for: target.ext.id, at: configURL)
-        expectedLocal = ExtensionLocalServers.servers(for: target.ext.id, at: configURL)
-        values.servers[target.server.id] = expectedRemote[target.server.id] ?? ""
-        values.localAddresses[target.server.id] = expectedLocal[target.server.id]?.address ?? ""
-        values.localNetworks[target.server.id] = expectedLocal[target.server.id]?.networks.joined(separator: ", ") ?? ""
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 
     private func save() {
