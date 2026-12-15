@@ -577,6 +577,102 @@
         }
       }
     },
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Permission prompt macOS shows the first time Volant asks for this access.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volant connects to a server on your network, such as Home Assistant, only for extensions you gave its local address, and only while this Mac is on a home Wi-Fi network you chose."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant se conecta a un servidor de tu red, como Home Assistant, solo para las extensiones a las que diste su dirección local y solo mientras este Mac esté en una red Wi-Fi de casa que hayas elegido."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant verbindet sich nur für Erweiterungen, denen du seine lokale Adresse gegeben hast, mit einem Server in deinem Netzwerk, etwa Home Assistant, und nur, während dieser Mac mit einem von dir gewählten WLAN zu Hause verbunden ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant se connecte à un serveur de votre réseau, comme Home Assistant, uniquement pour les extensions auxquelles vous avez donné son adresse locale, et uniquement lorsque ce Mac est sur un réseau Wi-Fi domestique que vous avez choisi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant si connette a un server della tua rete, come Home Assistant, solo per le estensioni a cui hai dato il suo indirizzo locale e solo mentre questo Mac è su una rete Wi-Fi di casa che hai scelto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant は、ローカルアドレスを指定した拡張機能のためだけに、この Mac が選択した自宅の Wi-Fi ネットワークに接続している間だけ、Home Assistant などのネットワーク上のサーバに接続します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "仅对你提供了本地地址的扩展，且仅在此 Mac 连接到你选择的家庭 Wi-Fi 网络时，Volant 才会连接到你网络中的服务器（例如 Home Assistant）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant se conecta a um servidor da sua rede, como o Home Assistant, apenas para extensões às quais você deu o endereço local, e só enquanto este Mac estiver em uma rede Wi-Fi de casa que você escolheu."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant liga-se a um servidor da sua rede, como o Home Assistant, apenas para extensões a que deu o endereço local, e só enquanto este Mac estiver numa rede Wi-Fi de casa que escolheu."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant는 로컬 주소를 입력한 확장 프로그램에 한해, 이 Mac이 선택한 집 Wi-Fi 네트워크에 연결되어 있는 동안에만 Home Assistant 같은 네트워크의 서버에 연결합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant maakt alleen verbinding met een server in je netwerk, zoals Home Assistant, voor extensies waaraan je het lokale adres hebt gegeven, en alleen terwijl deze Mac op een door jou gekozen thuis-wifinetwerk zit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant łączy się z serwerem w Twojej sieci, takim jak Home Assistant, tylko dla rozszerzeń, którym podano jego adres lokalny, i tylko gdy ten Mac jest w wybranej przez Ciebie domowej sieci Wi-Fi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant подключается к серверу в вашей сети, например Home Assistant, только для расширений, которым вы указали его локальный адрес, и только пока этот Mac подключен к выбранной вами домашней сети Wi-Fi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant підключається до сервера у вашій мережі, наприклад Home Assistant, лише для розширень, яким ви вказали його локальну адресу, і лише поки цей Mac підключено до вибраної вами домашньої мережі Wi-Fi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant, ağınızdaki Home Assistant gibi bir sunucuya yalnızca yerel adresini verdiğiniz uzantılar için ve yalnızca bu Mac seçtiğiniz bir ev Wi-Fi ağındayken bağlanır."
+          }
+        }
+      }
+    },
     "NSLocationUsageDescription": {
       "comment": "Permission prompt macOS shows the first time Volant asks for this access.",
       "extractionState": "manual",

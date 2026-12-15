@@ -283,6 +283,277 @@
         }
       }
     },
+    "At home: %@ on %@": {
+      "comment": "Settings → Extensions server local address detail; the values are the local address and the home Wi-Fi network names",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "At home: %1$@ on %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En casa: %1$@ en %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zu Hause: %1$@ in %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À la maison : %1$@ sur %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A casa: %1$@ su %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自宅：%2$@ で %1$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在家：%2$@ 上的 %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Em casa: %1$@ em %2$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Em casa: %1$@ em %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "집에서: %2$@에서 %1$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thuis: %1$@ op %2$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "W domu: %1$@ w sieci %2$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Дома: %1$@ в сети %2$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Удома: %1$@ у мережі %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Evde: %2$@ üzerinde %1$@"
+          }
+        }
+      }
+    },
+    "At home (optional)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En casa (opcional)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zu Hause (optional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À la maison (facultatif)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A casa (facoltativo)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自宅（任意）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在家（可选）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Em casa (opcional)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Em casa (opcional)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "집에서(선택 사항)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thuis (optioneel)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "W domu (opcjonalnie)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Дома (необязательно)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Удома (необовʼязково)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Evde (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "Enter an address on your own network: a .local or .home.arpa name, or a private IP address such as 192.168.1.10.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Introduce una dirección de tu propia red: un nombre .local o .home.arpa, o una dirección IP privada como 192.168.1.10."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gib eine Adresse in deinem eigenen Netzwerk ein: einen .local- oder .home.arpa-Namen oder eine private IP-Adresse wie 192.168.1.10."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saisissez une adresse de votre propre réseau : un nom .local ou .home.arpa, ou une adresse IP privée comme 192.168.1.10."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inserisci un indirizzo della tua rete: un nome .local o .home.arpa, o un indirizzo IP privato come 192.168.1.10."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自分のネットワーク上のアドレスを入力してください：.local または .home.arpa の名前、または 192.168.1.10 のようなプライベート IP アドレス。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请输入你自己网络中的地址：.local 或 .home.arpa 名称，或私有 IP 地址，例如 192.168.1.10。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Digite um endereço da sua própria rede: um nome .local ou .home.arpa, ou um endereço IP privado como 192.168.1.10."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Introduza um endereço da sua própria rede: um nome .local ou .home.arpa, ou um endereço IP privado como 192.168.1.10."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "내 네트워크의 주소를 입력하세요: .local 또는 .home.arpa 이름, 또는 192.168.1.10 같은 사설 IP 주소."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voer een adres in je eigen netwerk in: een .local- of .home.arpa-naam, of een privé-IP-adres zoals 192.168.1.10."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wpisz adres w swojej sieci: nazwę .local lub .home.arpa albo prywatny adres IP, np. 192.168.1.10."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Введите адрес в своей сети: имя .local или .home.arpa либо частный IP-адрес, например 192.168.1.10."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Введіть адресу у своїй мережі: імʼя .local або .home.arpa чи приватну IP-адресу, наприклад 192.168.1.10."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kendi ağınızdaki bir adres girin: .local veya .home.arpa adı ya da 192.168.1.10 gibi özel bir IP adresi."
+          }
+        }
+      }
+    },
     "Enter an https address with a host name, such as https://home.example.com or https://home.example.com:8123.": {
       "localizations": {
         "es": {
@@ -466,6 +737,182 @@
         }
       }
     },
+    "Home Wi-Fi networks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Redes Wi-Fi de casa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "WLANs zu Hause"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réseaux Wi-Fi domestiques"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reti Wi-Fi di casa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自宅の Wi-Fi ネットワーク"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "家庭 Wi-Fi 网络"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Redes Wi-Fi de casa"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Redes Wi-Fi de casa"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "집 Wi-Fi 네트워크"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thuis-wifinetwerken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Domowe sieci Wi-Fi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Домашние сети Wi-Fi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Домашні мережі Wi-Fi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ev Wi-Fi ağları"
+          }
+        }
+      }
+    },
+    "Local address": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dirección local"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lokale Adresse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adresse locale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Indirizzo locale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ローカルアドレス"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "本地地址"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Endereço local"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Endereço local"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "로컬 주소"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lokaal adres"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adres lokalny"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Локальный адрес"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Локальна адреса"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yerel adres"
+          }
+        }
+      }
+    },
     "macOS didn’t save the change to %@’s settings.": {
       "comment": "Launcher message when writing another app's setting failed; the value is the app's name",
       "localizations": {
@@ -555,6 +1002,184 @@
         }
       }
     },
+    "macOS hides the Wi-Fi name without Location access. Allow Volant in System Settings › Privacy & Security › Location Services, or type the name.": {
+      "comment": "Shown when Use Current Network can't read the Wi-Fi name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS oculta el nombre de la Wi-Fi sin acceso a la ubicación. Permite Volant en Ajustes del Sistema › Privacidad y seguridad › Localización, o escribe el nombre."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS verbirgt den WLAN-Namen ohne Zugriff auf den Standort. Erlaube Volant in Systemeinstellungen › Datenschutz & Sicherheit › Ortungsdienste, oder gib den Namen ein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS masque le nom du réseau Wi-Fi sans accès à la localisation. Autorisez Volant dans Réglages Système › Confidentialité et sécurité › Service de localisation, ou saisissez le nom."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS nasconde il nome della rete Wi-Fi senza accesso alla posizione. Consenti Volant in Impostazioni di Sistema › Privacy e sicurezza › Localizzazione, oppure digita il nome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "位置情報へのアクセスがないと、macOS は Wi-Fi 名を表示しません。システム設定 › プライバシーとセキュリティ › 位置情報サービスで Volant を許可するか、名前を入力してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "没有位置访问权限时，macOS 会隐藏 Wi-Fi 名称。请在系统设置 › 隐私与安全性 › 定位服务中允许 Volant，或输入名称。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O macOS oculta o nome do Wi-Fi sem acesso à localização. Permita o Volant em Ajustes do Sistema › Privacidade e Segurança › Serviços de Localização, ou digite o nome."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O macOS oculta o nome do Wi-Fi sem acesso à localização. Permita o Volant em Definições do Sistema › Privacidade e segurança › Serviços de localização, ou escreva o nome."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "위치 접근 권한이 없으면 macOS가 Wi-Fi 이름을 숨깁니다. 시스템 설정 › 개인정보 보호 및 보안 › 위치 서비스에서 Volant를 허용하거나 이름을 입력하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zonder toegang tot locatie verbergt macOS de wifinaam. Sta Volant toe in Systeeminstellingen › Privacy en beveiliging › Locatievoorzieningen, of typ de naam."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bez dostępu do lokalizacji macOS ukrywa nazwę sieci Wi-Fi. Zezwól Volant w Ustawieniach systemowych › Prywatność i ochrona › Usługi lokalizacji albo wpisz nazwę."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Без доступа к геопозиции macOS скрывает название сети Wi-Fi. Разрешите Volant в Системных настройках › Конфиденциальность и безопасность › Службы геолокации или введите название."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Без доступу до геопозиції macOS приховує назву мережі Wi-Fi. Дозвольте Volant у Системних параметрах › Приватність і безпека › Служби локації або введіть назву."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konum erişimi olmadan macOS Wi-Fi adını gizler. Sistem Ayarları › Gizlilik ve Güvenlik › Konum Servisleri’nde Volant’a izin verin veya adı yazın."
+          }
+        }
+      }
+    },
+    "No remote address": {
+      "comment": "Settings → Extensions server row when only a local address is set",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sin dirección remota"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keine Remote-Adresse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune adresse distante"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nessun indirizzo remoto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "リモートアドレスなし"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "没有远程地址"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sem endereço remoto"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sem endereço remoto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "원격 주소 없음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geen extern adres"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Brak adresu zdalnego"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Нет удаленного адреса"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Немає віддаленої адреси"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uzak adres yok"
+          }
+        }
+      }
+    },
     "Reach your %@": {
       "comment": "Extension permission summary item; the value names a server the owner gives the address of, such as Home Assistant address",
       "localizations": {
@@ -640,6 +1265,361 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "%@ adresinize erişim"
+          }
+        }
+      }
+    },
+    "These addresses changed elsewhere. Close and open them again.": {
+      "comment": "Shown when saving server addresses finds they changed since the editor opened",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Estas direcciones cambiaron en otro lugar. Ciérralas y vuelve a abrirlas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese Adressen wurden an anderer Stelle geändert. Schließe sie und öffne sie erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ces adresses ont été modifiées ailleurs. Fermez-les et ouvrez-les à nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questi indirizzi sono stati modificati altrove. Chiudili e riaprili."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "これらのアドレスは別の場所で変更されました。閉じてもう一度開いてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "这些地址已在别处更改。请关闭后重新打开。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Estes endereços mudaram em outro lugar. Feche e abra-os novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Estes endereços foram alterados noutro local. Feche-os e abra-os novamente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 주소가 다른 곳에서 변경되었습니다. 닫았다가 다시 여세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze adressen zijn elders gewijzigd. Sluit ze en open ze opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Te adresy zmieniono w innym miejscu. Zamknij je i otwórz ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Эти адреса изменились в другом месте. Закройте и откройте их снова."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ці адреси змінено в іншому місці. Закрийте й відкрийте їх знову."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu adresler başka bir yerde değişti. Kapatıp yeniden açın."
+          }
+        }
+      }
+    },
+    "This Mac isn’t on a home network you chose for your %@, and it has no remote address. Connect to that network, or add a remote address in Settings → Extensions.": {
+      "comment": "Extension error when only a local server address is set and the Mac is away from home; the value is the server's title, such as Home Assistant address",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este Mac no está en una red de casa que elegiste para tu %@, y no tiene dirección remota. Conéctate a esa red o añade una dirección remota en Ajustes → Extensiones."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Mac ist in keinem Heimnetz, das du für deine %@ gewählt hast, und sie hat keine Remote-Adresse. Verbinde dich mit diesem Netz oder füge in Einstellungen → Erweiterungen eine Remote-Adresse hinzu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce Mac n’est pas sur un réseau domestique choisi pour votre %@, qui n’a pas d’adresse distante. Connectez-vous à ce réseau ou ajoutez une adresse distante dans Réglages → Extensions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo Mac non è su una rete di casa scelta per il tuo %@, che non ha un indirizzo remoto. Connettiti a quella rete o aggiungi un indirizzo remoto in Impostazioni → Estensioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この Mac は %@ 用に選んだ自宅のネットワークに接続しておらず、リモートアドレスもありません。そのネットワークに接続するか、設定 → 拡張機能でリモートアドレスを追加してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此 Mac 未连接到你为 %@ 选择的家庭网络，且它没有远程地址。请连接到该网络，或在设置 → 扩展中添加远程地址。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este Mac não está em uma rede de casa escolhida para seu %@, e ele não tem endereço remoto. Conecte-se a essa rede ou adicione um endereço remoto em Ajustes → Extensões."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este Mac não está numa rede de casa escolhida para o seu %@, e este não tem endereço remoto. Ligue-se a essa rede ou adicione um endereço remoto em Definições → Extensões."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 Mac은 %@에 대해 선택한 집 네트워크에 연결되어 있지 않고, 원격 주소도 없습니다. 해당 네트워크에 연결하거나 설정 → 확장 프로그램에서 원격 주소를 추가하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze Mac zit niet op een thuisnetwerk dat je voor je %@ hebt gekozen, en er is geen extern adres. Maak verbinding met dat netwerk of voeg een extern adres toe in Instellingen → Extensies."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ten Mac nie jest w sieci domowej wybranej dla: %@, a nie ma adresu zdalnego. Połącz się z tą siecią lub dodaj adres zdalny w Ustawieniach → Rozszerzenia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этот Mac не подключен к домашней сети, выбранной для: %@, а удаленного адреса нет. Подключитесь к этой сети или добавьте удаленный адрес в Настройках → Расширения."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Цей Mac не підключено до домашньої мережі, вибраної для: %@, а віддаленої адреси немає. Підключіться до цієї мережі або додайте віддалену адресу в Параметрах → Розширення."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu Mac, %@ için seçtiğiniz bir ev ağında değil ve uzak adres yok. O ağa bağlanın veya Ayarlar → Uzantılar’da bir uzak adres ekleyin."
+          }
+        }
+      }
+    },
+    "This Mac isn’t on a Wi-Fi network right now.": {
+      "comment": "Shown when Use Current Network finds no Wi-Fi network",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este Mac no está conectado a una red Wi-Fi en este momento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Mac ist gerade mit keinem WLAN verbunden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce Mac n’est connecté à aucun réseau Wi-Fi pour le moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo Mac non è connesso a una rete Wi-Fi al momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この Mac は現在 Wi-Fi ネットワークに接続されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此 Mac 当前未连接 Wi-Fi 网络。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este Mac não está em uma rede Wi-Fi no momento."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este Mac não está numa rede Wi-Fi neste momento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 Mac은 현재 Wi-Fi 네트워크에 연결되어 있지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze Mac zit nu niet op een wifinetwerk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ten Mac nie jest teraz połączony z siecią Wi-Fi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этот Mac сейчас не подключен к сети Wi-Fi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Цей Mac зараз не підключено до мережі Wi-Fi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu Mac şu anda bir Wi-Fi ağında değil."
+          }
+        }
+      }
+    },
+    "Use Current Network": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usar red actual"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktuelles Netzwerk verwenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Utiliser le réseau actuel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usa rete attuale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "現在のネットワークを使用"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "使用当前网络"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usar rede atual"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usar rede atual"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "현재 네트워크 사용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Huidig netwerk gebruiken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Użyj bieżącej sieci"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Использовать текущую сеть"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Використати поточну мережу"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geçerli Ağı Kullan"
           }
         }
       }
@@ -818,6 +1798,94 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Volant bu adrese yalnızca bu uzantının https üzerinden erişmesine izin verir."
+          }
+        }
+      }
+    },
+    "Volant uses this address, which may be plain http, only while this Mac is on one of these Wi-Fi networks, and the address above everywhere else. macOS shows Wi-Fi names only to apps with Location access.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant usa esta dirección, que puede ser http sin cifrar, solo mientras este Mac esté en una de estas redes Wi-Fi, y la dirección anterior en cualquier otro lugar. macOS solo muestra los nombres de las redes Wi-Fi a las apps con acceso a la ubicación."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant verwendet diese Adresse, die einfaches http sein kann, nur während dieser Mac in einem dieser WLANs ist, und überall sonst die Adresse darüber. macOS zeigt WLAN-Namen nur Apps mit Zugriff auf den Standort."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant utilise cette adresse, qui peut être en http simple, uniquement lorsque ce Mac est sur l’un de ces réseaux Wi-Fi, et l’adresse ci-dessus partout ailleurs. macOS n’affiche les noms des réseaux Wi-Fi qu’aux apps ayant accès à la localisation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant usa questo indirizzo, che può essere http semplice, solo mentre questo Mac è su una di queste reti Wi-Fi, e l’indirizzo sopra ovunque altrove. macOS mostra i nomi delle reti Wi-Fi solo alle app con accesso alla posizione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant はこのアドレス（暗号化されていない http の場合もあります）を、この Mac がこれらの Wi-Fi ネットワークに接続している間だけ使い、それ以外では上のアドレスを使います。macOS は位置情報へのアクセスを許可したアプリにのみ Wi-Fi 名を表示します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "仅当此 Mac 连接到这些 Wi-Fi 网络之一时，Volant 才使用此地址（可能是未加密的 http），其他情况下使用上面的地址。macOS 仅向具有位置访问权限的 App 显示 Wi-Fi 名称。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant usa este endereço, que pode ser http simples, só enquanto este Mac estiver em uma destas redes Wi-Fi, e o endereço acima em qualquer outro lugar. O macOS mostra nomes de redes Wi-Fi só para apps com acesso à localização."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant usa este endereço, que pode ser http simples, só enquanto este Mac estiver numa destas redes Wi-Fi, e o endereço acima em qualquer outro lugar. O macOS só mostra nomes de redes Wi-Fi a apps com acesso à localização."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant는 이 Mac이 이 Wi-Fi 네트워크 중 하나에 연결되어 있을 때만 이 주소(암호화되지 않은 http일 수 있음)를 사용하고, 그 외에는 위의 주소를 사용합니다. macOS는 위치 접근 권한이 있는 앱에만 Wi-Fi 이름을 보여 줍니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant gebruikt dit adres, dat gewoon http kan zijn, alleen terwijl deze Mac op een van deze wifinetwerken zit, en overal elders het adres hierboven. macOS toont wifinamen alleen aan apps met toegang tot locatie."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant używa tego adresu, który może być zwykłym http, tylko gdy ten Mac jest w jednej z tych sieci Wi-Fi, a wszędzie indziej adresu powyżej. macOS pokazuje nazwy sieci Wi-Fi tylko aplikacjom z dostępem do lokalizacji."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant использует этот адрес (это может быть обычный http), только пока этот Mac подключен к одной из этих сетей Wi-Fi, а в остальных случаях — адрес выше. macOS показывает названия сетей Wi-Fi только приложениям с доступом к геопозиции."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant використовує цю адресу (це може бути звичайний http), лише поки цей Mac підключено до однієї з цих мереж Wi-Fi, а в інших випадках — адресу вище. macOS показує назви мереж Wi-Fi лише програмам із доступом до геопозиції."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant bu adresi (düz http olabilir) yalnızca bu Mac bu Wi-Fi ağlarından birindeyken, diğer her yerde yukarıdaki adresi kullanır. macOS, Wi-Fi adlarını yalnızca konum erişimi olan uygulamalara gösterir."
           }
         }
       }
@@ -117258,6 +118326,94 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "全盘搜索结果，可容错拼写，并支持在/搜索中使用ext:swift等过滤条件。"
+          }
+        }
+      }
+    },
+    "Wi-Fi names, separated by commas": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nombres de Wi-Fi, separados por comas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "WLAN-Namen, durch Kommas getrennt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noms de réseaux Wi-Fi, séparés par des virgules"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nomi Wi-Fi, separati da virgole"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wi-Fi 名（カンマ区切り）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wi-Fi 名称，以逗号分隔"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nomes de Wi-Fi, separados por vírgulas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nomes de Wi-Fi, separados por vírgulas"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "쉼표로 구분한 Wi-Fi 이름"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wifinamen, gescheiden door komma’s"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nazwy sieci Wi-Fi, oddzielone przecinkami"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Названия сетей Wi-Fi через запятую"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Назви мереж Wi-Fi через кому"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Virgülle ayrılmış Wi-Fi adları"
           }
         }
       }

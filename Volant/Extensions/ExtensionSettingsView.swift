@@ -19,6 +19,7 @@ struct ExtensionSettingsView: View {
     @State private var communityAllowed = false
     @State private var approvedHosts: [String] = []
     @State private var confirmingHosts: InstalledExtension?
+    @State private var editingServer: ExtensionServerEditor.Target?
     @State private var confirmingUninstall: InstalledExtension?
     @State private var confirmingClear: InstalledExtension?
     @State private var editingPreferences: InstalledExtension?
@@ -120,11 +121,16 @@ struct ExtensionSettingsView: View {
             return (ext, listing)
         }
     }
-    /// Server addresses the owner gave installed extensions, one entry per extension and server.
-    private var serverAddresses: [(ext: InstalledExtension, server: ExtensionServer, address: String)] {
+    /// Server addresses the owner gave installed extensions, one entry per extension and server, with
+    /// the local address and its home networks when there is one.
+    private var serverAddresses: [(ext: InstalledExtension, server: ExtensionServer, address: String?, local: ExtensionLocalServer?)] {
         installed.flatMap { ext in
             let addresses = ExtensionServerAddresses.addresses(for: ext.id, at: configURL)
-            return ext.manifest.declaredServers.compactMap { server in addresses[server.id].map { (ext, server, $0) } }
+            let local = ExtensionLocalServers.servers(for: ext.id, at: configURL)
+            return ext.manifest.declaredServers.compactMap { server in
+                let home = server.allowsLocal ? local[server.id] : nil
+                return addresses[server.id] == nil && home == nil ? nil : (ext, server, addresses[server.id], home)
+            }
         }
     }
     private func users(of host: String) -> [String] {
@@ -185,6 +191,9 @@ struct ExtensionSettingsView: View {
         }
         .sheet(item: $editingPreferences) { ext in
             ExtensionPreferencesView(ext: ext, manager: manager) { editingPreferences = nil; reload() }
+        }
+        .sheet(item: $editingServer) { target in
+            ExtensionServerEditor(target: target, configURL: configURL) { editingServer = nil; reload(); onChange() }
         }
         .sheet(item: $confirmingHosts) { ext in
             VStack(alignment: .leading, spacing: 16) {
@@ -422,20 +431,31 @@ struct ExtensionSettingsView: View {
             Section {
                 let servers = serverAddresses
                 if approvedHosts.isEmpty && servers.isEmpty { Text("No hosts allowed.").foregroundStyle(.secondary) }
-                ForEach(servers, id: \.address) { entry in
+                ForEach(servers, id: \.ext.id) { entry in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.address).font(.body.monospaced())
+                            Text(entry.address ?? String(localized: "No remote address", comment: "Settings → Extensions server row when only a local address is set"))
+                                .font(.body.monospaced())
+                            if let local = entry.local {
+                                Text(String(localized: "At home: \(local.address, format: .verbatim) on \(local.networks.joined(separator: ", "), format: .verbatim)", comment: "Settings → Extensions server local address detail; the values are the local address and the home Wi-Fi network names"))
+                                    .font(.callout.monospaced()).foregroundStyle(.secondary)
+                            }
                             Text(String(localized: "Your \(entry.server.title), only for \(entry.ext.name)", comment: "Settings → Extensions server address detail; the values are the server's title and the extension's name"))
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                         Spacer()
+                        Button("Edit…") { editingServer = ExtensionServerEditor.Target(ext: entry.ext, server: entry.server) }
+                            .controlSize(.small).accessibilityIdentifier("extension-server-edit-\(entry.ext.id)-\(entry.server.id)")
                         Button("Remove") {
                             do {
                                 var addresses = ExtensionServerAddresses.addresses(for: entry.ext.id, at: configURL)
                                 let expected = addresses
                                 addresses[entry.server.id] = nil
                                 try ExtensionServerAddresses.save(addresses, for: entry.ext.id, expected: expected, at: configURL)
+                                var local = ExtensionLocalServers.servers(for: entry.ext.id, at: configURL)
+                                let expectedLocal = local
+                                local[entry.server.id] = nil
+                                try ExtensionLocalServers.save(local, for: entry.ext.id, expected: expectedLocal, at: configURL)
                                 reload(); onChange()
                             } catch { self.error = error.localizedDescription }
                         }.controlSize(.small).accessibilityIdentifier("extension-server-remove-\(entry.ext.id)-\(entry.server.id)")
@@ -508,6 +528,26 @@ struct ExtensionPermissionRequest: Identifiable {
 struct ExtensionSetupValues {
     var secrets: [String: String] = [:]
     var servers: [String: String] = [:]
+    /// Local addresses and their home networks, typed as one comma-separated list of Wi-Fi names.
+    var localAddresses: [String: String] = [:]
+    var localNetworks: [String: String] = [:]
+
+    /// The local servers to save: those with both an address and at least one network.
+    var localServers: [String: ExtensionLocalServer] {
+        Dictionary(uniqueKeysWithValues: localAddresses.compactMap { id, address -> (String, ExtensionLocalServer)? in
+            let names = (localNetworks[id] ?? "").split(separator: ",").map(String.init)
+            return ExtensionLocalServer(address: address, networks: names).normalized.map { (id, $0) }
+        })
+    }
+
+    /// Whether a server has a usable remote or local address, and no half-typed one.
+    func isComplete(_ server: ExtensionServer) -> Bool {
+        let remote = servers[server.id, default: ""].trimmingCharacters(in: .whitespaces)
+        let localText = localAddresses[server.id, default: ""].trimmingCharacters(in: .whitespaces)
+        let remoteOK = !remote.isEmpty && ExtensionOrigin.parse(remote) != nil
+        let localOK = server.allowsLocal && localServers[server.id] != nil
+        return (remote.isEmpty || remoteOK) && (localText.isEmpty || localOK) && (remoteOK || localOK)
+    }
 }
 
 struct ExtensionPermissionView: View {
@@ -517,7 +557,7 @@ struct ExtensionPermissionView: View {
     @State private var values = ExtensionSetupValues()
     private var complete: Bool {
         request.secrets.allSatisfy { ExtensionSecret.isValidValue(values.secrets[$0.id, default: ""].trimmingCharacters(in: .whitespacesAndNewlines)) } &&
-            request.servers.allSatisfy { ExtensionOrigin.parse(values.servers[$0.id, default: ""]) != nil }
+            request.servers.allSatisfy(values.isComplete)
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -543,6 +583,11 @@ struct ExtensionPermissionView: View {
             }
             ForEach(request.servers, id: \.id) { server in
                 ExtensionServerField(server: server, value: Binding(get: { values.servers[server.id, default: ""] }, set: { values.servers[server.id] = $0 }))
+                if server.allowsLocal {
+                    ExtensionLocalServerFields(server: server,
+                                               address: Binding(get: { values.localAddresses[server.id, default: ""] }, set: { values.localAddresses[server.id] = $0 }),
+                                               networks: Binding(get: { values.localNetworks[server.id, default: ""] }, set: { values.localNetworks[server.id] = $0 }))
+                }
             }
             ForEach(request.secrets, id: \.id) { secret in
                 ExtensionSecretField(secret: secret, servers: request.extensionItem.manifest.declaredServers,
@@ -580,6 +625,117 @@ struct ExtensionSecretField: View {
             Text(secret.help.map { String(localized: "\($0) Volant keeps it in your Keychain and adds it only to requests to \(destination). The extension never sees it.", comment: "Extension token field note; the values are the extension's own help text and a web host") }
                  ?? String(localized: "Volant keeps it in your Keychain and adds it only to requests to \(destination). The extension never sees it.", comment: "Extension token field note; the value is a web host"))
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// A server's optional local address and the home Wi-Fi networks it is used on, with a button that fills
+/// in the current network (asking for Location access the first time, since macOS hides Wi-Fi names
+/// without it).
+struct ExtensionLocalServerFields: View {
+    let server: ExtensionServer
+    @Binding var address: String
+    @Binding var networks: String
+    @State private var reader = HomeNetworkReader()
+    @State private var readFailure: String?
+    private var refused: Bool { !address.trimmingCharacters(in: .whitespaces).isEmpty && ExtensionOrigin.parseLocal(address) == nil }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("At home (optional)").font(.headline)
+            TextField("Local address", text: $address, prompt: Text(verbatim: "http://homeassistant.local:8123"))
+                .textFieldStyle(.roundedBorder).labelsHidden().autocorrectionDisabled()
+                .accessibilityIdentifier("extension-local-server-\(server.id)")
+            if refused {
+                Text("Enter an address on your own network: a .local or .home.arpa name, or a private IP address such as 192.168.1.10.")
+                    .font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                TextField("Home Wi-Fi networks", text: $networks, prompt: Text("Wi-Fi names, separated by commas"))
+                    .textFieldStyle(.roundedBorder).labelsHidden().autocorrectionDisabled()
+                    .accessibilityIdentifier("extension-local-networks-\(server.id)")
+                Button("Use Current Network") { useCurrentNetwork() }
+                    .accessibilityIdentifier("extension-local-current-network-\(server.id)")
+            }
+            if let readFailure { Text(readFailure).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            Text("Volant uses this address, which may be plain http, only while this Mac is on one of these Wi-Fi networks, and the address above everywhere else. macOS shows Wi-Fi names only to apps with Location access.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Adds the current Wi-Fi network to the list, asking for Location access the first time.
+    private func useCurrentNetwork() {
+        reader.read { outcome in
+            switch outcome {
+            case .network(let name):
+                readFailure = nil
+                let names = networks.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                if !names.contains(name) { networks = (names + [name]).joined(separator: ", ") }
+            case .denied:
+                readFailure = String(localized: "macOS hides the Wi-Fi name without Location access. Allow Volant in System Settings › Privacy & Security › Location Services, or type the name.", comment: "Shown when Use Current Network can't read the Wi-Fi name")
+            case .none:
+                readFailure = String(localized: "This Mac isn’t on a Wi-Fi network right now.", comment: "Shown when Use Current Network finds no Wi-Fi network")
+            }
+        }
+    }
+}
+
+/// Edits a server's remote and local addresses from Settings › Extensions › Network Access. Saving
+/// rereads both and refuses when either changed since the sheet opened.
+struct ExtensionServerEditor: View {
+    struct Target: Identifiable {
+        let ext: InstalledExtension
+        let server: ExtensionServer
+        var id: String { ext.id + "/" + server.id }
+    }
+    let target: Target
+    let configURL: URL
+    let done: () -> Void
+    @State private var values = ExtensionSetupValues()
+    @State private var expectedRemote: [String: String] = [:]
+    @State private var expectedLocal: [String: ExtensionLocalServer] = [:]
+    @State private var failure: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(target.server.title).font(.title2.bold())
+            ExtensionServerField(server: target.server, value: Binding(get: { values.servers[target.server.id, default: ""] }, set: { values.servers[target.server.id] = $0 }))
+            if target.server.allowsLocal {
+                ExtensionLocalServerFields(server: target.server,
+                                           address: Binding(get: { values.localAddresses[target.server.id, default: ""] }, set: { values.localAddresses[target.server.id] = $0 }),
+                                           networks: Binding(get: { values.localNetworks[target.server.id, default: ""] }, set: { values.localNetworks[target.server.id] = $0 }))
+            }
+            if let failure { Text(failure).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            HStack {
+                Spacer()
+                Button("Cancel", action: done).keyboardShortcut(.cancelAction)
+                Button("Save", action: save).keyboardShortcut(.defaultAction).disabled(!values.isComplete(target.server))
+            }
+        }
+        .padding(24).frame(width: 440)
+        .onAppear(perform: load)
+    }
+
+    private func load() {
+        expectedRemote = ExtensionServerAddresses.addresses(for: target.ext.id, at: configURL)
+        expectedLocal = ExtensionLocalServers.servers(for: target.ext.id, at: configURL)
+        values.servers[target.server.id] = expectedRemote[target.server.id] ?? ""
+        values.localAddresses[target.server.id] = expectedLocal[target.server.id]?.address ?? ""
+        values.localNetworks[target.server.id] = expectedLocal[target.server.id]?.networks.joined(separator: ", ") ?? ""
+    }
+
+    private func save() {
+        do {
+            var remote = expectedRemote
+            remote[target.server.id] = values.servers[target.server.id].flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+            try ExtensionServerAddresses.save(remote, for: target.ext.id, expected: expectedRemote, at: configURL)
+            if target.server.allowsLocal {
+                var local = expectedLocal
+                local[target.server.id] = values.localServers[target.server.id]
+                try ExtensionLocalServers.save(local, for: target.ext.id, expected: expectedLocal, at: configURL)
+            }
+            done()
+        } catch {
+            failure = String(localized: "These addresses changed elsewhere. Close and open them again.", comment: "Shown when saving server addresses finds they changed since the editor opened")
         }
     }
 }

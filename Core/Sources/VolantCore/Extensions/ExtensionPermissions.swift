@@ -13,7 +13,9 @@ extension ExtensionManifest {
             Set(declaredAppLinks).isSubset(of: previous.declaredAppLinks) &&
             Set(declaredPermissions).isSubset(of: previous.declaredPermissions) &&
             declaredServers.allSatisfy { server in
-                previous.declaredServers.first { $0.id == server.id }.map { Set(server.declaredReadPaths).isSubset(of: $0.declaredReadPaths) } ?? false
+                previous.declaredServers.first { $0.id == server.id }.map {
+                    Set(server.declaredReadPaths).isSubset(of: $0.declaredReadPaths) && (!server.allowsLocal || $0.allowsLocal)
+                } ?? false
             } &&
             (!usesStorage || previous.usesStorage)
     }

@@ -809,14 +809,19 @@ final class LauncherModel: ObservableObject {
 
     /// Enables the extension the owner just approved, saving any tokens and server addresses they typed
     /// first, and runs it.
-    func enablePendingExtension(secrets: [String: String] = [:], servers: [String: String] = [:]) {
+    func enablePendingExtension(secrets: [String: String] = [:], servers: [String: String] = [:], localServers: [String: ExtensionLocalServer] = [:]) {
         guard let request = pendingExtension else { return }
         pendingExtension = nil
         guard !extensionRunning else { notice = String(localized: "An extension is already running."); return }
         do {
             if !servers.isEmpty {
                 let current = extensions.serverAddresses(request.extensionItem)
-                try extensions.saveServerAddresses(request.extensionItem, current.merging(servers) { $1 }, expected: current)
+                let typed = servers.filter { ExtensionOrigin.parse($0.value) != nil }
+                try extensions.saveServerAddresses(request.extensionItem, current.merging(typed) { $1 }, expected: current)
+            }
+            if !localServers.isEmpty {
+                let current = extensions.localServers(request.extensionItem)
+                try extensions.saveLocalServers(request.extensionItem, current.merging(localServers) { $1 }, expected: current)
             }
             try extensions.saveSecrets(request.extensionItem, secrets)
             if request.location { try extensions.allowLocation(request.extensionItem) }

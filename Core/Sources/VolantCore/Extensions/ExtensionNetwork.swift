@@ -38,13 +38,14 @@ public enum ExtensionNetwork {
         permittedURL(string, reach: ExtensionReach(hosts: hosts))
     }
 
-    /// The URL, if it is https without credentials or a fragment, and either on the default port to an
-    /// approved host or on the host and port of one of the owner's servers for this extension.
+    /// The URL, if it has no credentials or fragment and is either https on the default port to an
+    /// approved host, or on the scheme, host and port of one of the owner's servers for this extension.
+    /// Plain http is possible only to a server's local address on a home network.
     public static func permittedURL(_ string: String, reach: ExtensionReach) -> URL? {
         guard string.count <= maximumURLLength, let components = URLComponents(string: string),
-              components.scheme == "https", components.user == nil, components.password == nil, components.fragment == nil,
+              components.user == nil, components.password == nil, components.fragment == nil,
               let host = components.host?.lowercased(), let url = components.url else { return nil }
-        if (components.port == nil || components.port == 443) && reach.hosts.contains(host) { return url }
+        if components.scheme == "https" && (components.port == nil || components.port == 443) && reach.hosts.contains(host) { return url }
         return reach.server(for: components) == nil ? nil : url
     }
 
