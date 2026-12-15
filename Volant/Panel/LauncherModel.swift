@@ -1563,6 +1563,7 @@ final class LauncherModel: ObservableObject {
             extensions.reload()
             catalog.manager = { [weak self] in self?.extensions ?? ExtensionManager() }
             catalog.openSettings = { [weak self] in self?.dismiss(); self?.onNote(.extensionSettings) }
+            catalog.checkForAppUpdates = { [weak self] in self?.dismiss(); self?.onNote(.checkForUpdates) }
             catalog.useExtension = { [weak self] name in self?.query = name + " "; self?.searchFocusRequest = UUID() }
             catalog.turnOn = { [weak self] ext in
                 guard let self else { return }

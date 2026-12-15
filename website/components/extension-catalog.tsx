@@ -93,6 +93,12 @@ export function ExtensionCatalog({ cards }: { cards: ExtensionCard[] }) {
                       ? 'No other permissions'
                       : card.permissions.join('; ')}
                 </dd>
+                {card.minimumVolant && (
+                  <>
+                    <dt>Needs</dt>
+                    <dd>Volant {card.minimumVolant} or later</dd>
+                  </>
+                )}
               </dl>
               <div className="extensions-links">
                 <a href={card.source}>

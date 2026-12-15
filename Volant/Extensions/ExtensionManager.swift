@@ -139,6 +139,9 @@ final class ExtensionManager {
         let candidates = folders.compactMap { dir -> InstalledExtension? in
             do {
                 let manifest = try readManifest(dir)
+                guard ExtensionCompatibility.isSupported(minimum: manifest.minimumVolant) else {
+                    throw ExtensionError.needsNewerVolant(manifest.name, manifest.minimumVolant ?? "")
+                }
                 return InstalledExtension(id: manifest.id, manifest: manifest, directory: dir,
                     enabled: ExtensionApproval.enabled(manifest, at: configURL),
                     communityBlocked: !Self.isBundled(dir) && !communityAllowed,
@@ -421,10 +424,19 @@ final class ExtensionManager {
     /// module hash, permissions and hosts all match the installed manifest.
     enum CatalogStatus: Hashable {
         case available, installed, update(from: String), bundled
+        /// Needs a newer Volant than this one, given as the version it needs; never offered to install.
+        case needsNewerVolant(String)
     }
-    static func catalogStatus(_ listing: ExtensionCatalog.Listing, installed: [InstalledExtension]) -> CatalogStatus {
-        guard let existing = installed.first(where: { $0.id == listing.id }) else { return .available }
-        guard existing.isCommunity else { return .bundled }
+    static func catalogStatus(_ listing: ExtensionCatalog.Listing, installed: [InstalledExtension],
+                              appVersion: String = ExtensionCompatibility.appVersion) -> CatalogStatus {
+        let existing = installed.first(where: { $0.id == listing.id })
+        if existing?.isCommunity == false { return .bundled }
+        let status = existingStatus(listing, existing)
+        guard status != .installed, !listing.isSupported(appVersion: appVersion), let minimum = listing.minimumVolant else { return status }
+        return .needsNewerVolant(minimum)
+    }
+    private static func existingStatus(_ listing: ExtensionCatalog.Listing, _ existing: InstalledExtension?) -> CatalogStatus {
+        guard let existing else { return .available }
         let manifest = existing.manifest
         let iconPresent = manifest.icon.map { FileManager.default.fileExists(atPath: existing.directory.appendingPathComponent($0).path) } ?? true
         let current = manifest.version == listing.version && manifest.sha256?.lowercased() == listing.moduleFile.sha256 &&
@@ -447,6 +459,7 @@ final class ExtensionManager {
     func install(_ listing: ExtensionCatalog.Listing, manifest manifestData: Data, module moduleData: Data, icon iconData: Data? = nil,
                  from catalog: ExtensionCatalog,
                  move: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) }) throws -> InstalledExtension {
+        guard listing.isSupported() else { throw ExtensionError.needsNewerVolant(listing.name, listing.minimumVolant ?? "") }
         let manifest = try listing.verify(manifest: manifestData, module: moduleData, icon: iconData, sha256: Integrity.sha256)
         if ExtensionCatalog.revocation(in: (catalog.revoked ?? []) + ExtensionCatalogState.revoked(at: catalogStateURL),
                                        id: listing.id, sha256: listing.moduleFile.sha256) != nil {
@@ -962,6 +975,7 @@ final class ExtensionManager {
     }
     enum ExtensionError: Error, LocalizedError {
         case missingModule, hashMismatch, changed, disabled, communityDisabled, secretsMissing([String]), locationNotAllowed, revoked(String, String?), cancelled, timedOut, stopped, runtime(String)
+        case needsNewerVolant(String, String)
         var errorDescription: String? {
             switch self {
             case .missingModule: return String(localized: "Extension module is missing, too large, or outside its folder.", comment: "Extension error")
@@ -980,6 +994,8 @@ final class ExtensionManager {
             case .stopped: return String(localized: "Extension stopped or exceeded its time limit.", comment: "Extension error")
             case .cancelled: return String(localized: "The extension stopped for a newer search.", comment: "Extension error after a newer query replaced its run")
             case .runtime(let message): return message
+            case .needsNewerVolant(let name, let version):
+                return String(localized: "\(name) needs Volant \(version) or later. Update Volant to use it.", comment: "Extension error; the values are the extension name and a Volant version")
             }
         }
         static func isCancellation(_ error: Error) -> Bool {

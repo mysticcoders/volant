@@ -32,6 +32,7 @@ async function fixture(privateKey: CryptoKey, sequence = 5, extra: Record<string
   if (withServer) entries.push(['community.fixture.home', [], []]);
   for (const [id, hosts, permissions] of entries) {
     const servers = id.endsWith('home') ? [{ id: 'home', title: 'Fictional Home address' }] : undefined;
+    const minimumVolant = id.endsWith('home') ? '0.4.16' : undefined;
     const manifest = encode(JSON.stringify({ id, version: '1.0.0', permissions, storage: id.endsWith('reader'), secrets: [], ...(servers ? { servers } : {}) }));
     const icon = webp(id.length);
     files.set(`packages/${id}/1.0.0/manifest.json`, manifest);
@@ -42,6 +43,7 @@ async function fixture(privateKey: CryptoKey, sequence = 5, extra: Record<string
       source: `https://github.com/fixture/extensions/tree/${'a'.repeat(40)}/${id}`,
       manifest: { sha256: await sha256Hex(manifest), size: manifest.length }, moduleFile: { sha256: 'b'.repeat(64), size: 10 },
       icon: 'icon.webp', iconFile: { sha256: await sha256Hex(icon), size: icon.length },
+      ...(minimumVolant ? { minimumVolant } : {}),
     });
   }
   const index = encode(JSON.stringify({ format: 1, sequence, generated: '2026-12-01T00:00:00Z', revision: 'c'.repeat(40), extensions: listings, ...extra }));
@@ -231,8 +233,10 @@ test('an extension that reaches your own server reads it, not nothing', async ()
   const { stored, catalog } = (await readCatalog(kv, 1000))!;
   const home = extensionCards(stored, catalog).find((card) => card.name === 'home')!;
   assert.deepEqual(home.servers, ['Your Fictional Home address']);
+  assert.equal(home.minimumVolant, '0.4.16', 'the card says which Volant it needs');
   assert.equal(home.readsWebsites, true, 'not listed as working offline');
   const offline = extensionCards(stored, catalog).find((card) => card.name === 'case')!;
   assert.deepEqual(offline.servers, []);
+  assert.equal(offline.minimumVolant, null);
   assert.equal(offline.readsWebsites, false);
 });
