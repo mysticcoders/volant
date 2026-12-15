@@ -7,10 +7,12 @@ The idea comes from Raycast's Widgets (December 2026), whose interaction design 
 ## What we keep from Raycast
 
 - **Templates, not views.** A widget supplies data for a fixed set of layouts; Volant draws every card. Cards look like one app, and an extension can't draw arbitrary UI over the launcher.
-- **A 12-unit row with owner-chosen widths** of 3, 4, 6, 8, 9 or 12 units. A widget never picks its own size. Narrow cards show fewer items, so producers order items by importance.
+- **A 12-unit row with owner-chosen widths** of 3, 4, 6, 8, 9 or 12 units. A widget never picks its own size. Every list card shows up to four rows a page and a narrow one shortens their text; stats cards show fewer figures when narrow (one at a quarter), so producers order items by importance.
 - **Keyboard flow.** From the search field with an empty query, ↑ selects the widget row (←/→ move between cards); the selected card shows ⌘1–⌘9 on its items, and Return opens the card's primary target. ↓ or typing returns to the results.
 - **No flicker.** A card keeps its last content while it refreshes and shows a loading state only before its first content in a launcher session.
 - **Up to four widgets**, in a Manage Widgets list that adds, removes, reorders and resizes them.
+- **No card headers.** As in Raycast's row, a card is its content: the widget's name is its accessibility label and hover help, the gallery prints it above each preview, and the loading skeleton shows it with the widget's icon until content arrives. Dropping the header leaves room for a fourth list row.
+- **Small, quick motion** (`WidgetRowView`): cards fade up in turn when the row appears; the selection outline slides from card to card and the row highlight from row to row; moves and resizes settle with a short spring; rows that arrive or leave on a refresh, and page turns, blur into one another; figures and timers roll to their new digits; rings draw in and sparklines trace; the current page's dot stretches. Everything stays under about a third of a second except a ring's first draw, and Reduce Motion turns it all off.
 
 ## What we do differently
 
@@ -19,7 +21,7 @@ The idea comes from Raycast's Widgets (December 2026), whose interaction design 
 | Saves the last card to disk and shows it after a restart | Cards stay in memory only; after a relaunch a card loads on first summon | Cards show meeting titles, note titles, server names and places; Volant never persists that kind of data outside its own store (ADR 0016) |
 | Runs widgets in the background on an `interval` while hidden | Built-in widgets read state that's already in memory; fetching widgets (Weather, extensions) refresh only when the launcher is shown, at most once per their interval | Matches Weather and Currency: nothing is fetched before the owner uses it. Background refresh may come later if first-summon latency shows up in use |
 | Widgets are React components in a long-running Node process | Built-in widgets are native SwiftUI fed by their controllers; extension widgets are WASM returning template JSON | No JavaScript runtime, no 30-second timeout; timers tick from the Focus and Break controllers themselves |
-| Up to 4 pages of overflow per card | The same: up to 4 pages per list or stats card, ⌘⇧↓ and ⌘⇧↑ on the selected card, page dots in its header (clickable), Next Page in the footer; ⌘-numbers follow the page shown; a page break never separates an indented item from its group unless the group can't fit on one page; every summon starts on the first page | Matches Raycast; added after the owner saw busy Rex sessions cut off |
+| Up to 4 pages of overflow per card | The same: up to 4 pages per list or stats card, ⌘⇧↓ and ⌘⇧↑ on the selected card, page dots down its trailing edge (clickable), Next Page in the footer; ⌘-numbers follow the page shown; a page break never separates an indented item from its group unless the group can't fit on one page; every summon starts on the first page | Matches Raycast; added after the owner saw busy Rex sessions cut off |
 | Wraps cards to more rows | Exactly one row, never more than 12 units | Keeps the results' height predictable; Manage Widgets offers only widths that fit (`WidgetLayout.allowedWidths`) |
 
 The row shows only while the query is empty. Typing hides it, so search results get the whole launcher, as `typing` in the renders shows.
@@ -33,7 +35,7 @@ Defined in VolantCore (`Core/Sources/VolantCore/Widgets`), Foundation only:
 - **Timer**: a countdown (`endsAt`, optional `duration` for a progress bar) or stopwatch (`startedAt`), with `pausedAt`. The view ticks it every second; producers update it only when its state changes.
 - **Forecast**: built-in only, because WeatherKit's attribution (the Apple Weather mark and the Data Sources link) travels with it and the card always draws both.
 - **Status**: one line of state with no items, such as "Set a place".
-- **Color** (`WidgetColor`): every card may carry a named system color (which adapts to light and dark) or an exact sRGB one. It colors the header icon's square, a faint wash across the card (a stronger sky gradient for forecasts), timers, rings, sparklines and item symbols; a list item may carry its own, such as a meeting's calendar color. Built-in widgets each have one (`WidgetKind.color`); Breaks is green whichever widget shows it.
+- **Color** (`WidgetColor`): every card may carry a named system color (which adapts to light and dark) or an exact sRGB one. It colors the loading skeleton's icon square, a faint wash across the card (a stronger sky gradient for forecasts), timers, rings, sparklines and item symbols; a list item may carry its own, such as a meeting's calendar color. Built-in widgets each have one (`WidgetKind.color`); Breaks is green whichever widget shows it.
 - Charts, gauges and media controls follow in later phases.
 
 `WidgetLimits.checked` applies the same limits to every producer: items past 12 are dropped, text is shortened, fractions are clamped and non-finite values ignored. Identity problems (an item that opens without an identity, duplicates, identities over 128 UTF-16 units) are refused rather than repaired, since a guessed identity could make a number shortcut open the wrong thing.

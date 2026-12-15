@@ -11,17 +11,10 @@ public enum WidgetWidth: Int, Codable, CaseIterable, Comparable, Sendable {
 
     public static func < (lhs: WidgetWidth, rhs: WidgetWidth) -> Bool { lhs.rawValue < rhs.rawValue }
 
-    /// The most items a card of this width shows on one page. Narrow cards drop trailing items,
-    /// so producers order items by importance.
-    public var visibleItems: Int {
-        switch self {
-        case .quarter: 2
-        case .third: 2
-        case .half: 3
-        case .twoThirds, .threeQuarters: 4
-        case .full: 6
-        }
-    }
+    /// The most list rows a card shows on one page. Cards have no header, so every width has room for
+    /// four rows; a narrow card shortens each row's text rather than dropping rows. Items past a page
+    /// go to the next one, so producers still order items by importance.
+    public var visibleItems: Int { 4 }
 
     /// The most figures a stats card of this width shows on one page. A figure is a ring beside a value
     /// and its title, so a quarter-width card has room for one.

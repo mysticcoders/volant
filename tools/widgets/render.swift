@@ -22,6 +22,7 @@ try "# Standup\n\nFictional notes.\n".write(to: notesDirectory.appendingPathComp
 let notes = NotesStore(directory: notesDirectory)
 let model = LauncherModel(index: AppIndex(), clipboard: clipboard, notes: notes, config: Preferences(), usage: usage) { _ in }
 model.searchesSecondarySources = false
+model.isPresented = true
 var dismissedIntro = Preferences()
 dismissedIntro.widgets.introDismissed = true
 model.config = dismissedIntro
@@ -40,7 +41,7 @@ let windowImage = dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage").map { 
 /// falling back to an offscreen render and saying so.
 func captureWindow(_ name: String) throws {
     window.orderFrontRegardless()
-    RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+    RunLoop.main.run(until: Date().addingTimeInterval(1.0))
     let url = URL(fileURLWithPath: "/tmp/volant-widgets-\(name).png")
     if let windowImage, let image = windowImage(.null, 1 << 3, UInt32(window.windowNumber), 1 | 8)?.takeRetainedValue() {
         try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!.write(to: url)
