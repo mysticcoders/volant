@@ -1001,6 +1001,8 @@ Later the same day the owner installed a reader from Settings → Catalog in the
 
 ## 0.4.15 build 69 — December 11, 2026
 
+**Not published.** Its release PR merged on December 14 after main had gained app changes (#515–#518), so `Scripts/ship.sh` stopped before deploying: the DMG no longer matched main. Its notes and website labels moved to 0.4.16, and its DMG and checksum line were removed.
+
 **What's in it.** See the [release notes](releases/0.4.15.md).
 
 **Build.** Built from `9ae00d2` on `release/0.4.15` by `Scripts/ship.sh`.

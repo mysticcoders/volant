@@ -84,8 +84,11 @@ export default function PrivacyAndSecurity() {
           <strong>Network extensions</strong> never reach the network
           themselves. An extension lists the exact hosts it reads; Volant shows
           them before you allow them, and a separate sandboxed fetch helper
-          requests only https pages on hosts you allowed, with no cookies and
-          no redirects. Allowed hosts are listed, and can be removed, in
+          requests only https pages on hosts you allowed, or on the address of
+          your own server that you gave one extension, with no cookies and no
+          redirects. Plain http goes only to a local address you gave, such as
+          your Home Assistant at home, and only while your Mac is on a home
+          Wi-Fi network you named. Allowed hosts are listed, and can be removed, in
           Settings → Extensions → Network Access. The same helper downloads
           the signed extension catalog from one fixed address, only when you
           check the catalog, browse it or choose Check for Updates, or once a

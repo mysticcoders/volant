@@ -39,6 +39,25 @@ const imageRow = `"permissions": ["row-images", "clipboard-write"]
  "copy": {"url": "https://icons.duckduckgo.com/ip3/example.com.ico",
           "type": "image", "title": "Copy Favicon"}}`;
 
+const serversManifest = `"servers": [
+  {
+    "id": "home",
+    "title": "Home Assistant address",
+    "placeholder": "https://abcd1234.ui.nabu.casa",
+    "readPaths": ["/api/template"],
+    "local": true
+  }
+],
+"secrets": [
+  {
+    "id": "token",
+    "title": "Long-lived access token",
+    "server": "home",
+    "header": "Authorization",
+    "prefix": "Bearer "
+  }
+]`;
+
 const preferencesManifest = `"preferences": [
   {"id": "hideDomains", "type": "text", "title": "Hidden sites",
    "placeholder": "example.com", "maxLength": 200},
@@ -193,9 +212,10 @@ export default async function Extensions() {
         <li>
           <strong>Only approved https hosts.</strong> A separate sandboxed
           fetch helper requests each URL only if its host is in the manifest
-          and allowed by you: https, no redirects, no cookies, and at most
+          and allowed by you, or is the address of your own server that you
+          gave the extension: https, no redirects, no cookies, and at most
           512&nbsp;KB per page. The only credential is a token you gave the
-          extension for that host, which Volant adds itself.
+          extension for that host or server, which Volant adds itself.
         </li>
         <li>
           <strong>Changes need an action.</strong> Listing only reads. An
@@ -219,6 +239,51 @@ export default async function Extensions() {
           needs.
         </li>
       </ul>
+
+      <h2>Your own server</h2>
+      <p>
+        New in 0.4.16: an extension can ask for a server only you know the
+        address of, such as your Home Assistant. You type its address when you
+        turn the extension on, and change it later on the extension&rsquo;s
+        Settings… page.
+      </p>
+      <ul>
+        <li>
+          <strong>That extension only.</strong> The address must be https on a
+          host name, with an optional port. Only the extension you gave it to
+          can reach it, and it stays on this Mac, never synced.
+        </li>
+        <li>
+          <strong>Its token goes there only.</strong> A token the extension
+          needs for its server is kept in your Keychain and added only to
+          requests for that address. The extension never sees it.
+        </li>
+        <li>
+          <strong>A local address at home.</strong> If the extension allows it,
+          you can also give a local address, such as{' '}
+          <code>http://homeassistant.local:8123</code> or a{' '}
+          <code>192.168.</code> address, and your home Wi-Fi names. Volant uses
+          it only while your Mac is on one of those networks, and the https
+          address everywhere else. It accepts only addresses on your own
+          network. Use Current Network fills in the Wi-Fi name; macOS asks for
+          Location access the first time, because it shows Wi-Fi names only to
+          apps that have it.
+        </li>
+        <li>
+          <strong>Reads stay reads.</strong> Listing may send a request with a
+          body only to the exact paths the manifest names for reading, such as
+          Home Assistant&rsquo;s <code>/api/template</code>. Changes still need
+          an action you choose.
+        </li>
+      </ul>
+      <p>
+        For extension authors, declare the server in{' '}
+        <code>manifest.json</code> and bind a token to it; every request then
+        carries the addresses as <code>servers</code>:
+      </p>
+      <pre>
+        <code>{serversManifest}</code>
+      </pre>
 
       <h2>Install from the catalog</h2>
       <p>
@@ -300,9 +365,10 @@ export default async function Extensions() {
       <p>
         A list extension, or a text command with JSON input, can offer
         settings, such as sites to hide, how many
-        stories to show or a default sort. Choose them from its{' '}
-        <strong>Preferences…</strong> button in Settings → Extensions; Restore
-        Defaults puts them back.
+        stories to show or a default sort. Choose them on its{' '}
+        <strong>Settings…</strong> page in Settings → Extensions, which also
+        holds its server addresses, tokens and widgets; Restore Defaults puts
+        them back.
       </p>
       <ul>
         <li>
