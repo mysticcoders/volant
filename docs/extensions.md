@@ -101,4 +101,8 @@ A list extension may declare up to two `widgets` for the launcher's widget row: 
 
 ## Preferences
 
-List extensions, and text extensions with `"input": "json"`, can declare `preferences` (toggles, one-line text, dropdowns and numbers) that the owner sets from the extension's **Preferences…** button in Settings › Extensions. Volant sends the chosen values, or the defaults, as `preferences` with every list request. They are the owner's own settings, grant no access, and never hold secrets. See [extension preferences](extension-preferences.md).
+List extensions, and text extensions with `"input": "json"`, can declare `preferences` (toggles, one-line text, dropdowns and numbers) that the owner sets on the extension's **Settings…** page in Settings › Extensions. Volant sends the chosen values, or the defaults, as `preferences` with every list request. They are the owner's own settings, grant no access, and never hold secrets. See [extension preferences](extension-preferences.md).
+
+## Each extension's settings page
+
+**Settings…** on an extension's row in Settings › Extensions opens one page for it (`ExtensionDetailView`): its server addresses, remote and local with home networks (see [extension servers](extension-servers.md)); its tokens, each shown as saved or not set, replaceable and removable one at a time; its preferences; the widgets it offers and whether each is in the launcher; and what it may reach. Clear Data and Uninstall are at the bottom and confirm from the list. Every change uses the same stale-checked writes as the rest of Settings. The row keeps its switch, Update and Uninstall.
