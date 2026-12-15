@@ -84,7 +84,7 @@ export function ExtensionCatalog({ cards }: { cards: ExtensionCard[] }) {
               {card.notes && <p className="extensions-notes">{card.notes}</p>}
               <dl>
                 <dt>Reads</dt>
-                <dd>{card.hosts.length === 0 ? 'No websites; works offline' : card.hosts.join(', ')}</dd>
+                <dd>{card.hosts.length + card.servers.length === 0 ? 'No websites; works offline' : [...card.hosts, ...card.servers].join(', ')}</dd>
                 <dt>May</dt>
                 <dd>
                   {card.permissions === null

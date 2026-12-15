@@ -50,7 +50,9 @@ export type Listing = {
 };
 export type Catalog = { format: number; sequence: number; generated: string; revision: string; extensions: Listing[]; revoked?: { id: string; sha256?: string }[] };
 /** What the site shows from a listing's manifest, which the signed index pins by SHA-256. */
-export type ManifestFacts = { permissions: string[]; storage: boolean; secrets: number };
+/** What a manifest declares: known permissions, storage, how many tokens, and the titles of servers whose
+ * address the owner gives, such as "Home Assistant address" (absent from copies stored before servers). */
+export type ManifestFacts = { permissions: string[]; storage: boolean; secrets: number; servers?: string[] };
 /** The verified index as fetched, with what was learned from its manifests and the SHA-256s of the icons
  * stored under `iconKey`. Copies stored before icons were mirrored have no `icons`. */
 export type StoredCatalog = { body: string; sequence: number; fetchedAt: number; manifests: Record<string, ManifestFacts>; icons?: string[] };
@@ -155,13 +157,16 @@ export function installable(catalog: Catalog): Listing[] {
 export const looksLikeWebP = (bytes: Uint8Array) =>
   bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP';
 
-/** Reads the permissions, storage and token use a manifest declares, keeping only names Volant knows. */
+/** Reads the permissions, storage, token use and servers a manifest declares, keeping only names Volant knows. */
 export function manifestFacts(text: string, listing: Listing): ManifestFacts | null {
   try {
-    const manifest = JSON.parse(text) as { id?: unknown; version?: unknown; permissions?: unknown; storage?: unknown; secrets?: unknown };
+    const manifest = JSON.parse(text) as { id?: unknown; version?: unknown; permissions?: unknown; storage?: unknown; secrets?: unknown; servers?: unknown };
     if (manifest.id !== listing.id || manifest.version !== listing.version) return null;
     const permissions = Array.isArray(manifest.permissions) ? manifest.permissions.filter((name): name is string => knownPermissions.has(name as string)) : [];
-    return { permissions: [...new Set(permissions)].sort(), storage: manifest.storage === true, secrets: Array.isArray(manifest.secrets) ? manifest.secrets.length : 0 };
+    const servers = Array.isArray(manifest.servers)
+      ? manifest.servers.map((server) => (server as { title?: unknown })?.title).filter((title): title is string => typeof title === 'string' && title.length > 0 && title.length <= 60)
+      : [];
+    return { permissions: [...new Set(permissions)].sort(), storage: manifest.storage === true, secrets: Array.isArray(manifest.secrets) ? manifest.secrets.length : 0, servers };
   } catch {
     return null;
   }

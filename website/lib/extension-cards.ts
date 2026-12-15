@@ -25,6 +25,8 @@ export type ExtensionCard = {
   publisher: string;
   license: string;
   hosts: string[];
+  /** Servers whose address you give it, such as "Your Home Assistant address". */
+  servers: string[];
   /** Plain-language permissions, or null when the manifest hasn't been read yet. */
   permissions: string[] | null;
   /** The icon's same-origin URL, or null when it isn't stored (the card shows a letter). */
@@ -45,6 +47,7 @@ export function extensionCards(stored: StoredCatalog, catalog: Catalog): Extensi
       const facts = stored.manifests[listing.manifest.sha256];
       const copies = listing.capabilities.includes('clipboard.write') || !!facts?.permissions.includes('clipboard-write');
       const reads = !!facts?.permissions.includes('clipboard');
+      const servers = (facts?.servers ?? []).map((title) => `Your ${title}`);
       const permissions = facts
         ? [
             ...(reads ? ['Reads the clipboard when you run it'] : []),
@@ -64,11 +67,12 @@ export function extensionCards(stored: StoredCatalog, catalog: Catalog): Extensi
         publisher: listing.publisher,
         license: listing.license,
         hosts: listing.hosts,
+        servers,
         permissions,
         icon: listing.iconFile && icons.has(listing.iconFile.sha256) ? `/extensions/icons/${listing.iconFile.sha256}.webp` : null,
         source: listing.source,
         tryIt: tryExtensionIDs.has(listing.id),
-        readsWebsites: listing.hosts.length > 0,
+        readsWebsites: listing.hosts.length > 0 || servers.length > 0,
         usesClipboard: reads || copies,
         search: [listing.name, listing.summary, listing.notes ?? '', listing.publisher, ...listing.hosts].join(' ').toLowerCase(),
       };

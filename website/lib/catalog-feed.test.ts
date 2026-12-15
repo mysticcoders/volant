@@ -25,11 +25,14 @@ async function throwawayKey() {
 }
 
 /** A fictional two-extension catalog, its manifests and icons, signed with `privateKey`. */
-async function fixture(privateKey: CryptoKey, sequence = 5, extra: Record<string, unknown> = {}) {
+async function fixture(privateKey: CryptoKey, sequence = 5, extra: Record<string, unknown> = {}, withServer = false) {
   const files = new Map<string, Uint8Array>();
   const listings = [];
-  for (const [id, hosts, permissions] of [['community.fixture.reader', ['news.example.com'], ['row-images']], ['community.fixture.case', [], ['clipboard']]] as const) {
-    const manifest = encode(JSON.stringify({ id, version: '1.0.0', permissions, storage: id.endsWith('reader'), secrets: [] }));
+  const entries: (readonly [string, readonly string[], readonly string[]])[] = [['community.fixture.reader', ['news.example.com'], ['row-images']], ['community.fixture.case', [], ['clipboard']]];
+  if (withServer) entries.push(['community.fixture.home', [], []]);
+  for (const [id, hosts, permissions] of entries) {
+    const servers = id.endsWith('home') ? [{ id: 'home', title: 'Fictional Home address' }] : undefined;
+    const manifest = encode(JSON.stringify({ id, version: '1.0.0', permissions, storage: id.endsWith('reader'), secrets: [], ...(servers ? { servers } : {}) }));
     const icon = webp(id.length);
     files.set(`packages/${id}/1.0.0/manifest.json`, manifest);
     files.set(`packages/${id}/1.0.0/icon.webp`, icon);
@@ -218,4 +221,18 @@ test('a copy stored before icons were mirrored still reads and gains icons on th
   assert.ok(extensionCards(read.stored, read.catalog).every((card) => card.icon === null), 'cards fall back to letters');
   await refreshCatalog(kv, upstream(files).fetcher, publicKey, 2000);
   assert.equal((await readCatalog(kv, 2000))!.stored.icons?.length, 2);
+});
+
+test('an extension that reaches your own server reads it, not nothing', async () => {
+  const { extensionCards } = await import('./extension-cards.ts');
+  const { privateKey, publicKey } = await throwawayKey();
+  const kv = memoryKV();
+  await refreshCatalog(kv, upstream(await fixture(privateKey, 5, {}, true)).fetcher, publicKey, 1000);
+  const { stored, catalog } = (await readCatalog(kv, 1000))!;
+  const home = extensionCards(stored, catalog).find((card) => card.name === 'home')!;
+  assert.deepEqual(home.servers, ['Your Fictional Home address']);
+  assert.equal(home.readsWebsites, true, 'not listed as working offline');
+  const offline = extensionCards(stored, catalog).find((card) => card.name === 'case')!;
+  assert.deepEqual(offline.servers, []);
+  assert.equal(offline.readsWebsites, false);
 });
