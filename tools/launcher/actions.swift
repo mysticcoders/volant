@@ -1064,6 +1064,10 @@ func extensionSettingsScenario() throws {
                                                                      configURL: panel.model.actionConfigURL, done: {}))
     serverEditor.frame = NSRect(x: 0, y: 0, width: 440, height: 560); serverEditor.layoutSubtreeIfNeeded(); settle()
     try render("extension-server-editor", view: serverEditor)
+    let homeDetail = NSHostingView(rootView: ExtensionDetailView(ext: homeManager.extensions.first!, manager: homeManager, changed: {},
+                                                                 clearData: {}, uninstall: {}, done: {}))
+    homeDetail.frame = NSRect(x: 0, y: 0, width: 560, height: 640); homeDetail.layoutSubtreeIfNeeded(); settle()
+    try render("extension-detail", view: homeDetail)
     let (homeWindow, homeSettings) = hostWindow(ExtensionSettingsView(configURL: panel.model.actionConfigURL, onChange: {}, roots: [homeDirectory],
                                                                       dataDirectory: storageData, catalogClient: ExtensionCatalogClient(fetchFile: { _, _, _ in }),
                                                                       secretStore: .memory()),

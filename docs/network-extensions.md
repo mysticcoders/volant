@@ -52,8 +52,8 @@ private IPv4 only), used only on the home Wi-Fi networks the owner names. See
   with a secure field. Volant keeps it in the Keychain (service `com.mysticcoders.volant.extensions`,
   account `<extension id>/<secret id>`, this device only), never in config.json, backups, iCloud
   sync, logs or any request to the module. The fetch helper adds it as that header only to requests
-  for that exact host. Secrets are part of the approval fingerprint. Settings → Extensions → Remove
-  Tokens deletes them, and so does uninstalling.
+  for that exact host. Secrets are part of the approval fingerprint. An extension's Settings… page in
+  Settings → Extensions shows whether each is saved and can replace or remove it; uninstalling deletes them.
 - **Changes.** Only the `action` phase, which the owner starts by choosing a row or an action, may
   reply `{"fetch":[{"url","method":"POST","json":{…}}],"state":"…"}`. Each URL must be https on a
   declared, approved host, at most 4 requests, each JSON body at most 64 KiB. Volant checks approval,

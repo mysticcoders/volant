@@ -22,7 +22,7 @@ struct ExtensionSettingsView: View {
     @State private var editingServer: ExtensionServerEditor.Target?
     @State private var confirmingUninstall: InstalledExtension?
     @State private var confirmingClear: InstalledExtension?
-    @State private var editingPreferences: InstalledExtension?
+    @State private var showingDetail: InstalledExtension?
     @State private var catalog: ExtensionCatalog?
     @State private var catalogLoading = false
     @State private var catalogError: String?
@@ -189,8 +189,11 @@ struct ExtensionSettingsView: View {
         .sheet(isPresented: $showingActivity) {
             ExtensionActivityView(extensions: installed, turnOff: { setEnabled($0, false) }, done: { showingActivity = false })
         }
-        .sheet(item: $editingPreferences) { ext in
-            ExtensionPreferencesView(ext: ext, manager: manager) { editingPreferences = nil; reload() }
+        .sheet(item: $showingDetail) { ext in
+            ExtensionDetailView(ext: ext, manager: manager, changed: { reload(); onChange() },
+                                clearData: { showingDetail = nil; Task { @MainActor in confirmingClear = ext } },
+                                uninstall: { showingDetail = nil; Task { @MainActor in confirmingUninstall = ext } },
+                                done: { showingDetail = nil; reload() })
         }
         .sheet(item: $editingServer) { target in
             ExtensionServerEditor(target: target, configURL: configURL) { editingServer = nil; reload(); onChange() }
@@ -238,9 +241,8 @@ struct ExtensionSettingsView: View {
     private func extensionRow(_ ext: InstalledExtension) -> some View {
         let manager = manager
         let update = updates.first { $0.ext.id == ext.id }?.listing
-        let hasData = ext.manifest.usesStorage && manager.hasStoredData(ext)
-        let hasSecrets = manager.hasSecrets(ext)
-        let hasPreferences = !ext.manifest.declaredPreferences.isEmpty
+        let hasSettings = !ext.manifest.declaredPreferences.isEmpty || !ext.manifest.declaredSecrets.isEmpty || !ext.manifest.declaredServers.isEmpty ||
+            !ext.manifest.declaredWidgets.isEmpty || ext.manifest.usesStorage || ext.manifest.usesNetwork
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 10) {
                 Group {
@@ -265,7 +267,7 @@ struct ExtensionSettingsView: View {
                     .font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 34).accessibilityIdentifier("extension-revoked-" + ext.id)
             }
-            if hasData || hasSecrets || hasPreferences || ext.isCommunity {
+            if hasSettings || ext.isCommunity || update != nil {
                 HStack(spacing: 8) {
                     if let update {
                         if installing == update.id {
@@ -276,19 +278,9 @@ struct ExtensionSettingsView: View {
                                 .accessibilityIdentifier("extension-update-" + ext.id)
                         }
                     }
-                    if hasPreferences {
-                        Button(String(localized: "Preferences…", comment: "Button opening an extension's preferences")) { editingPreferences = ext }
-                            .controlSize(.small).accessibilityIdentifier("extension-preferences-" + ext.id)
-                    }
-                    if hasData {
-                        Button("Clear Data…") { confirmingClear = ext }.controlSize(.small)
-                            .accessibilityIdentifier("extension-clear-data-" + ext.id)
-                    }
-                    if hasSecrets {
-                        Button("Remove Tokens") {
-                            do { try manager.forgetSecrets(ext); reload() } catch { problems = [error.localizedDescription] }
-                        }.controlSize(.small).help("Deletes this extension’s tokens from your Keychain; it asks again on next use.")
-                            .accessibilityIdentifier("extension-remove-tokens-" + ext.id)
+                    if hasSettings {
+                        Button(String(localized: "Settings…", comment: "Button opening one extension's settings page")) { showingDetail = ext }
+                            .controlSize(.small).accessibilityIdentifier("extension-settings-" + ext.id)
                     }
                     if ext.isCommunity {
                         Button("Uninstall…") { confirmingUninstall = ext }.controlSize(.small)
@@ -679,8 +671,9 @@ struct ExtensionLocalServerFields: View {
     }
 }
 
-/// Edits a server's remote and local addresses from Settings › Extensions › Network Access. Saving
-/// rereads both and refuses when either changed since the sheet opened.
+/// Edits a server's remote and local addresses: as a sheet from Settings › Extensions › Network Access,
+/// or `embedded` in an extension's settings page. Saving rereads both and refuses when either changed
+/// since they were last read here.
 struct ExtensionServerEditor: View {
     struct Target: Identifiable {
         let ext: InstalledExtension
@@ -689,43 +682,56 @@ struct ExtensionServerEditor: View {
     }
     let target: Target
     let configURL: URL
+    var embedded = false
     let done: () -> Void
     @State private var values: ExtensionSetupValues
-    private let expectedRemote: [String: String]
-    private let expectedLocal: [String: ExtensionLocalServer]
+    @State private var expectedRemote: [String: String]
+    @State private var expectedLocal: [String: ExtensionLocalServer]
     @State private var failure: String?
+    @State private var saved = false
 
     /// Reads the saved addresses once, as the ones a save must still find.
-    init(target: Target, configURL: URL, done: @escaping () -> Void) {
-        self.target = target; self.configURL = configURL; self.done = done
+    init(target: Target, configURL: URL, embedded: Bool = false, done: @escaping () -> Void) {
+        self.target = target; self.configURL = configURL; self.embedded = embedded; self.done = done
         let remote = ExtensionServerAddresses.addresses(for: target.ext.id, at: configURL)
         let local = ExtensionLocalServers.servers(for: target.ext.id, at: configURL)
-        expectedRemote = remote; expectedLocal = local
+        _expectedRemote = State(initialValue: remote); _expectedLocal = State(initialValue: local)
+        _values = State(initialValue: Self.values(target.server, remote: remote, local: local))
+    }
+
+    private static func values(_ server: ExtensionServer, remote: [String: String], local: [String: ExtensionLocalServer]) -> ExtensionSetupValues {
         var values = ExtensionSetupValues()
-        values.servers[target.server.id] = remote[target.server.id] ?? ""
-        values.localAddresses[target.server.id] = local[target.server.id]?.address ?? ""
-        values.localNetworks[target.server.id] = local[target.server.id]?.networks.joined(separator: ", ") ?? ""
-        _values = State(initialValue: values)
+        values.servers[server.id] = remote[server.id] ?? ""
+        values.localAddresses[server.id] = local[server.id]?.address ?? ""
+        values.localNetworks[server.id] = local[server.id]?.networks.joined(separator: ", ") ?? ""
+        return values
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(target.server.title).font(.title2.bold())
-            ExtensionServerField(server: target.server, value: Binding(get: { values.servers[target.server.id, default: ""] }, set: { values.servers[target.server.id] = $0 }))
+        let form = VStack(alignment: .leading, spacing: 16) {
+            if !embedded { Text(target.server.title).font(.title2.bold()) }
+            ExtensionServerField(server: target.server, value: Binding(get: { values.servers[target.server.id, default: ""] },
+                                                                       set: { values.servers[target.server.id] = $0; saved = false }))
             if target.server.allowsLocal {
                 ExtensionLocalServerFields(server: target.server,
-                                           address: Binding(get: { values.localAddresses[target.server.id, default: ""] }, set: { values.localAddresses[target.server.id] = $0 }),
-                                           networks: Binding(get: { values.localNetworks[target.server.id, default: ""] }, set: { values.localNetworks[target.server.id] = $0 }))
+                                           address: Binding(get: { values.localAddresses[target.server.id, default: ""] }, set: { values.localAddresses[target.server.id] = $0; saved = false }),
+                                           networks: Binding(get: { values.localNetworks[target.server.id, default: ""] }, set: { values.localNetworks[target.server.id] = $0; saved = false }))
             }
             if let failure { Text(failure).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             HStack {
+                if saved { Label("Saved", systemImage: "checkmark").foregroundStyle(.secondary) }
                 Spacer()
-                Button("Cancel", action: done).keyboardShortcut(.cancelAction)
-                Button("Save", action: save).keyboardShortcut(.defaultAction).disabled(!values.isComplete(target.server))
+                if !embedded { Button("Cancel", action: done).keyboardShortcut(.cancelAction) }
+                Button(embedded ? String(localized: "Save Addresses", comment: "Saves a server's addresses in an extension's settings") : String(localized: "Save"), action: save)
+                    .keyboardShortcut(embedded ? nil : .defaultAction).disabled(!values.isComplete(target.server))
+                    .accessibilityIdentifier("extension-server-save-\(target.server.id)")
             }
         }
-        .padding(24).frame(width: 440)
-        .background(Color(nsColor: .windowBackgroundColor))
+        if embedded {
+            form
+        } else {
+            form.padding(24).frame(width: 440).background(Color(nsColor: .windowBackgroundColor))
+        }
     }
 
     private func save() {
@@ -738,6 +744,9 @@ struct ExtensionServerEditor: View {
                 local[target.server.id] = values.localServers[target.server.id]
                 try ExtensionLocalServers.save(local, for: target.ext.id, expected: expectedLocal, at: configURL)
             }
+            expectedRemote = ExtensionServerAddresses.addresses(for: target.ext.id, at: configURL)
+            expectedLocal = ExtensionLocalServers.servers(for: target.ext.id, at: configURL)
+            failure = nil; saved = embedded
             done()
         } catch {
             failure = String(localized: "These addresses changed elsewhere. Close and open them again.", comment: "Shown when saving server addresses finds they changed since the editor opened")
