@@ -318,6 +318,15 @@ final class ExtensionManager {
         }
     }
 
+    /// Whether one declared token is saved and readable.
+    func hasSecret(_ ext: InstalledExtension, _ secret: ExtensionSecret) -> Bool {
+        (try? secretStore.read(ExtensionSecretStore.account(ext.id, secret))) != nil
+    }
+    /// Deletes one token; the extension asks for it again on its next run.
+    func forgetSecret(_ ext: InstalledExtension, _ secret: ExtensionSecret) throws {
+        try secretStore.write(ExtensionSecretStore.account(ext.id, secret), nil)
+    }
+
     /// Settings → Remove Tokens, and uninstall: deletes every token this extension declared.
     func forgetSecrets(_ ext: InstalledExtension) throws {
         for secret in ext.manifest.declaredSecrets { try secretStore.write(ExtensionSecretStore.account(ext.id, secret), nil) }
