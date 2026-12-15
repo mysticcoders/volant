@@ -154,8 +154,8 @@ struct LauncherView: View {
         .onChange(of: model.widgetActionsOpen) { old, new in if old && !new { requestSearchFocus() } }
         .onChange(of: model.showingAppMenu) { old, new in if old && !new { requestSearchFocus() } }
         .onChange(of: model.searchFocusRequest) { _, _ in requestSearchFocus() }
-        .onKeyPress(.downArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.isCollapsed && model.selectedWidgetID == nil { _ = model.selectWidgetRow(); return .handled }; if model.moveWidgetItem(1) { return .handled }; if model.showingEmoji { model.moveEmojiSelection(LauncherModel.emojiColumns) } else { model.moveSelection(1) }; return .handled }
-        .onKeyPress(.upArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(-3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(-1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.leaveCollapsedWidgetRow() || model.moveWidgetItem(-1) || model.selectedWidgetID != nil || model.selectWidgetRow() { return .handled }; if model.showingEmoji { model.moveEmojiSelection(-LauncherModel.emojiColumns) } else { model.moveSelection(-1) }; return .handled }
+        .onKeyPress(.downArrow) { pressDown() }
+        .onKeyPress(.upArrow) { pressUp() }
         .onKeyPress(.leftArrow) { if model.showingWidgetGallery { model.moveGallerySelection(-1); return .handled }; if model.selectedWidgetID != nil && !popoverOpen { model.moveWidgetSelection(-1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(-1); return .handled }
         .onKeyPress(.rightArrow) { if model.showingWidgetGallery { model.moveGallerySelection(1); return .handled }; if model.selectedWidgetID != nil && !popoverOpen { model.moveWidgetSelection(1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(1); return .handled }
         .onKeyPress(.escape) {
@@ -191,6 +191,50 @@ struct LauncherView: View {
             else if press.modifiers.contains(.command) { model.activateSecondary() } else { model.activateSelection() }
             return .handled
         }
+    }
+
+    /// ↓: the gallery's next row, the catalog's next entry, into the collapsed launcher's widget row,
+    /// down a widget card's rows, or the next result or emoji row. Kept out of `body` so the type
+    /// checker stays fast on CI.
+    private func pressDown() -> KeyPress.Result {
+        if model.showingWidgetGallery && !popoverOpen {
+            model.moveGallerySelection(3)
+            return .handled
+        }
+        if model.showingCatalog {
+            model.catalog.moveSelection(1)
+            return .handled
+        }
+        guard arrowsMoveResults else { return .ignored }
+        if model.isCollapsed && model.selectedWidgetID == nil {
+            _ = model.selectWidgetRow()
+            return .handled
+        }
+        if model.moveWidgetItem(1) { return .handled }
+        if model.showingEmoji { model.moveEmojiSelection(LauncherModel.emojiColumns) } else { model.moveSelection(1) }
+        return .handled
+    }
+
+    /// ↑: the mirror of `pressDown`, which also moves from the first result into the widget row and,
+    /// while collapsed, from a whole card back to the search field.
+    private func pressUp() -> KeyPress.Result {
+        if model.showingWidgetGallery && !popoverOpen {
+            model.moveGallerySelection(-3)
+            return .handled
+        }
+        if model.showingCatalog {
+            model.catalog.moveSelection(-1)
+            return .handled
+        }
+        guard arrowsMoveResults else { return .ignored }
+        if model.leaveCollapsedWidgetRow() || model.moveWidgetItem(-1) || model.selectedWidgetID != nil || model.selectWidgetRow() { return .handled }
+        if model.showingEmoji { model.moveEmojiSelection(-LauncherModel.emojiColumns) } else { model.moveSelection(-1) }
+        return .handled
+    }
+
+    /// Whether ↑ and ↓ move through the results and widgets rather than a menu, form or other screen.
+    private var arrowsMoveResults: Bool {
+        !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen
     }
 
     private func closeWidgetActions() {
