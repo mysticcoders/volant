@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import VolantCore
 
-/// Appearance, color theme, launcher size and launcher opacity. Sliders keep a local draft while dragging and write
+/// Appearance, color theme, launcher size, compact layout and launcher opacity. Sliders keep a local draft while dragging and write
 /// once on release, so a drag does not reload configuration and re-register hotkeys on every step.
 struct AppearanceSettingsView: View {
     let appearance: Appearance
@@ -87,6 +87,12 @@ struct AppearanceSettingsView: View {
                     Text("Opacity")
                     Text("\(Int((opacity * 100).rounded()))%")
                 }
+                Toggle(isOn: Binding(get: { appearance.compact }, set: { compact in save { $0.compact = compact } })) {
+                    Text("Compact")
+                    Text("Show only the search field and your widgets until you type. ↓ moves into the widgets.",
+                         comment: "Settings › Appearance: what the compact launcher does")
+                }
+                .accessibilityIdentifier("settings.launcher-compact")
                 if appearance.clampedScale != 1 || appearance.clampedOpacity != 1 {
                     LabeledContent("Launcher") {
                         Button("Restore Defaults") { save { $0.scale = 1; $0.opacity = 1 } }

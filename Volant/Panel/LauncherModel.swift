@@ -2772,6 +2772,28 @@ final class LauncherModel: ObservableObject {
         query.isEmpty && scope == nil && !widgetCards.isEmpty && !showingWidgetGallery && entryForm == nil && wifiJoin == nil && worktreeRemoval == nil
     }
 
+    /// Compact launcher (`appearance.compact`): with nothing typed, no scope and nothing open over the
+    /// results, the launcher is only the search field and what sits under it (the widget row, Get
+    /// Started with Widgets, the AI Chat strip). The first character, a scope, a form or a menu brings
+    /// back the full launcher.
+    var isCollapsed: Bool {
+        config.appearance.compact && query.isEmpty && scope == nil && !showingACP && !showingWidgetGallery && entryForm == nil && wifiJoin == nil &&
+            worktreeRemoval == nil && actionTarget == nil && !showingAppMenu && !widgetActionsOpen && pendingExtension == nil
+    }
+
+    /// The panel's height: the launcher's full height, or while collapsed the height the collapsed
+    /// content measured, which the panel follows with its top edge kept in place.
+    @Published var panelHeight: CGFloat = LauncherPanel.size.height
+
+    /// ↑ while collapsed: from a whole card on its first page, back to the search field. Returns false
+    /// when it does nothing, so other handling runs.
+    func leaveCollapsedWidgetRow() -> Bool {
+        guard isCollapsed, let selected = selectedWidgetID, selectedWidgetItemID == nil,
+              selected == Self.widgetIntroID || widgetPage(selected) == 0 else { return false }
+        selectedWidgetID = nil
+        return true
+    }
+
     /// Whether the home results start with Get Started with Widgets: before any widget is added, until
     /// the owner dismisses it on this Mac.
     var showsWidgetIntro: Bool {
@@ -2876,9 +2898,10 @@ final class LauncherModel: ObservableObject {
         if let selected = selectedWidgetID, !cards.contains(where: { $0.id == selected }) { selectedWidgetID = nil }
     }
 
-    /// ↑ from the first result: moves to the widget row's first card. Returns false when the row isn't shown.
+    /// ↑ from the first result, or ↓ or ↑ while collapsed: moves to the widget row's first card. Returns
+    /// false when the row isn't shown.
     func selectWidgetRow() -> Bool {
-        guard selectedWidgetID == nil, selection == 0 || rows.isEmpty else { return false }
+        guard selectedWidgetID == nil, isCollapsed || selection == 0 || rows.isEmpty else { return false }
         if showsWidgetIntro {
             selectedWidgetID = Self.widgetIntroID
             return true

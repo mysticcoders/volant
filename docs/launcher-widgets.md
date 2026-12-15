@@ -87,6 +87,17 @@ A list extension's widget is its own list for a query, drawn as a list card, rat
 - **Adding:** the gallery lists ready extension widgets with what they come from and how often they refresh, without running them; Settings › Widgets lists them in Add Widget.
 - **First extension widget:** Service Status (volant-extensions 0.1.2) declares a green Service Status widget refreshing every 5 minutes and gives each service, incident and component a tone.
 
+## Compact launcher
+
+Raycast's root search has a compact mode: only the search bar until you type, with the widget row under it. Volant's is **Compact** in Settings › Appearance (`appearance.compact`, off by default, synced with the rest of `appearance`).
+
+- **When it collapses** (`LauncherModel.isCollapsed`): the setting is on, nothing is typed, and no scope, AI Chat, gallery, form, Actions menu, Volant menu or extension prompt is open. Any of those brings back the full launcher, since each needs the room.
+- **What shows**: the search field and what sits under it: the widget row, Get Started with Widgets, and the AI Chat strip when it's on. The home results and footer are hidden.
+- **Keys**: ↓ (or ↑) from the field moves into the widget row; ↑ from a whole card on its first page goes back to the field; inside a card ↓ and ↑ move through its rows as usual. Return with nothing selected does nothing, so a hidden result never opens.
+- **Size**: the panel follows the collapsed content's measured height (`panelHeight`) with its top edge kept in place, so the search field stays put when the first character grows it to full height. Remembered positions are stored for the full-height launcher, so switching the setting or collapsing never moves where it opens.
+
+`LauncherCompactTests` cover when it collapses, the keys and the setting's decoding; the launcher fixture (`tools/check-launcher.sh`) checks the real panel's height, top edge, keys and Return and renders `volant-core-compact-*`.
+
 ## Evidence so far
 
 - `swift test --package-path Core --filter WidgetLayoutTests` covers row fitting, resize choices, new-widget widths, number shortcuts, limits and timer arithmetic.

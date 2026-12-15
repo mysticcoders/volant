@@ -269,6 +269,54 @@ for _ in 0..<3 {
 }
 print("PASS: search/Return/dismiss/idle/reopen lifecycle with isolated launch callback")
 
+// Compact launcher: the real panel collapses to the search field and widget row, ↓ and ↑ move into and
+// out of the row, Return does nothing while collapsed, and typing grows it with the top edge in place.
+var compactConfig = Preferences()
+compactConfig.appearance.compact = true
+compactConfig.widgets.introDismissed = true
+let compactPanel = LauncherPanel(index: appIndex, clipboard: clipboard, notes: notes, config: compactConfig, usage: usage, positionStore: positionDefaults, onNote: { _ in })
+compactPanel.model.searchesSecondarySources = false
+compactPanel.toggle()
+compactPanel.model.widgetCards = [WidgetCard(id: "notes", title: "Recent Notes", symbol: "note.text", width: .half, content: .list([
+    WidgetListItem(id: "n1", title: "Trip checklist", symbol: "doc.text", accessory: "2m"), WidgetListItem(id: "n2", title: "Standup", symbol: "doc.text", accessory: "1h"),
+]), color: .yellow)]
+func sendCompactKey(_ characters: String, code: UInt16) {
+    let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: compactPanel.windowNumber,
+                                 context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)!
+    compactPanel.sendEvent(event)
+    RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+}
+func renderCompact(_ name: String) throws {
+    RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+    let view = compactPanel.contentView!
+    view.layoutSubtreeIfNeeded()
+    let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+    view.cacheDisplay(in: view.bounds, to: bitmap)
+    try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "/tmp/volant-core-compact-\(name)-\(dark ? "dark" : "light").png"))
+}
+RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+let fullHeight = LauncherPanel.size.height
+verify(compactPanel.model.isCollapsed && compactPanel.frame.height < fullHeight - 150, "Compact launcher collapses to the search field and widgets")
+let compactTop = compactPanel.frame.maxY
+try renderCompact("collapsed")
+let launchesBeforeReturn = launched.count
+sendCompactKey("\r", code: 36)
+verify(launched.count == launchesBeforeReturn && compactPanel.isVisible, "Return while collapsed opens no hidden result")
+sendCompactKey("\u{F701}", code: 125)
+verify(compactPanel.model.selectedWidgetID == "notes", "Down moves into the widget row")
+try renderCompact("selected")
+sendCompactKey("\u{F700}", code: 126)
+verify(compactPanel.model.selectedWidgetID == nil, "Up from the whole card returns to the search field")
+sendCompactKey("s", code: UInt16(KeyCombo.keyCodes["s"]!))
+RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+verify(abs(compactPanel.frame.height - fullHeight) < 1 && abs(compactPanel.frame.maxY - compactTop) < 1, "Typing grows the launcher to full height with its top edge in place")
+try renderCompact("typing")
+compactPanel.model.query = ""
+RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+verify(compactPanel.frame.height < fullHeight - 150 && abs(compactPanel.frame.maxY - compactTop) < 1, "Clearing the field collapses it again under the same top edge")
+compactPanel.orderOut(nil)
+print("PASS: compact launcher collapses, enters its widgets with Down and grows on typing")
+
 // A new query must select its own first result, not the prior suggestion's identity.
 let home = AppEntry(id: "fixture-home", name: "Home", url: URL(fileURLWithPath: "/System/Applications/Home.app"), lastUsed: Date(timeIntervalSince1970: 1))
 let assistant = AppEntry(id: "fixture-assistant", name: "Home Assistant", url: URL(fileURLWithPath: "/Applications/Home Assistant.app"), lastUsed: Date())

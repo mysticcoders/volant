@@ -38,6 +38,7 @@ These collide. Use the preferred term in new code and prose, and qualify the wor
 - **Clipboard history**: encrypted captures of copied text and images, under `clip`. Its key lives in this Mac's Keychain, so it is excluded from backups.
 - **Widget**: a card in the **widget row** above the home results, showing one source at a glance (next meeting, weather, a Focus timer). Built-in or provided by an extension, always as **template** data (list, stats, timer, forecast, status) that Volant draws. Its **width** is 3–12 of the row's 12 **units**, chosen by the owner. Not a macOS or iPhone WidgetKit widget; say **iPhone widget** for those. See docs/launcher-widgets.md.
 - **Widget placement**: one entry in the per-Mac `widgets` list: which widget, in what order, at what width.
+- **Compact launcher**: the launcher with `appearance.compact` on. With nothing typed it is only the search field and what sits under it (the widget row, Get Started with Widgets, the AI Chat strip); ↓ moves into the widgets and the first character grows it to full height. The default is the **expanded** launcher, which always shows the home results. See docs/launcher-widgets.md#compact-launcher.
 
 ## Notes
 

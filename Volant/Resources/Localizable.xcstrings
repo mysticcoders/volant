@@ -96442,6 +96442,95 @@
         }
       }
     },
+    "Show only the search field and your widgets until you type. ↓ moves into the widgets.": {
+      "comment": "Settings › Appearance: what the compact launcher does",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeigt nur das Suchfeld und deine Widgets, bis du tippst. ↓ wechselt zu den Widgets."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra solo el campo de búsqueda y tus widgets hasta que escribas. ↓ entra en los widgets."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Affiche uniquement le champ de recherche et vos widgets jusqu’à ce que vous tapiez. ↓ passe aux widgets."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra solo il campo di ricerca e i tuoi widget finché non digiti. ↓ passa ai widget."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "入力するまで検索フィールドとウィジェットだけを表示します。↓ でウィジェットに移動します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "입력하기 전까지 검색 필드와 위젯만 표시합니다. ↓ 키로 위젯으로 이동합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toont alleen het zoekveld en je widgets tot je typt. ↓ gaat naar de widgets."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pokazuje tylko pole wyszukiwania i widżety, dopóki nie zaczniesz pisać. ↓ przechodzi do widżetów."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra apenas o campo de busca e seus widgets até você digitar. ↓ entra nos widgets."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra apenas o campo de pesquisa e os seus widgets até escrever. ↓ entra nos widgets."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показывает только поле поиска и виджеты, пока вы не начнёте вводить текст. ↓ переходит к виджетам."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yazmaya başlayana kadar yalnızca arama alanını ve widget'larınızı gösterir. ↓ widget'lara geçer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показує лише поле пошуку та віджети, доки ви не почнете вводити текст. ↓ переходить до віджетів."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在你输入之前只显示搜索栏和你的小组件。按 ↓ 进入小组件。"
+          }
+        }
+      }
+    },
     "Show what’s on each pane’s screen?": {
       "localizations": {
         "de": {
@@ -130076,6 +130165,94 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bir hedef, süre ve engellenecekleri seçin"
+          }
+        }
+      }
+    },
+    "Compact": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kompakt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compacto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compact"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compatto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コンパクト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "간결하게"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compact"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kompaktowy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compacto"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compacto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Компактный"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kompakt"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Компактний"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "紧凑"
           }
         }
       }

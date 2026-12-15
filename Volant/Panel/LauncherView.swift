@@ -86,7 +86,7 @@ struct LauncherView: View {
             } else if model.showingEmoji {
                 EmojiGridView(model: model)
                 footerBar
-            } else {
+            } else if !model.isCollapsed {
                 if model.showingAgents {
                     HerdrQueryHeader(agents: agents) { model.presentAIChat() }
                 }
@@ -98,7 +98,9 @@ struct LauncherView: View {
             }
             }
         }
-        .frame(width: LauncherPanel.size.width, height: LauncherPanel.size.height)
+        .frame(width: LauncherPanel.size.width, height: model.isCollapsed ? nil : LauncherPanel.size.height, alignment: .top)
+        .fixedSize(horizontal: false, vertical: model.isCollapsed)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { model.panelHeight = $0 }
         .sheet(item: $model.pendingExtension) { request in
             ExtensionPermissionView(request: request, enable: { model.enablePendingExtension(secrets: $0.secrets, servers: $0.servers, localServers: $0.localServers) }, cancel: { model.pendingExtension = nil })
         }
@@ -152,8 +154,8 @@ struct LauncherView: View {
         .onChange(of: model.widgetActionsOpen) { old, new in if old && !new { requestSearchFocus() } }
         .onChange(of: model.showingAppMenu) { old, new in if old && !new { requestSearchFocus() } }
         .onChange(of: model.searchFocusRequest) { _, _ in requestSearchFocus() }
-        .onKeyPress(.downArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.moveWidgetItem(1) { return .handled }; if model.showingEmoji { model.moveEmojiSelection(LauncherModel.emojiColumns) } else { model.moveSelection(1) }; return .handled }
-        .onKeyPress(.upArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(-3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(-1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.moveWidgetItem(-1) || model.selectedWidgetID != nil || model.selectWidgetRow() { return .handled }; if model.showingEmoji { model.moveEmojiSelection(-LauncherModel.emojiColumns) } else { model.moveSelection(-1) }; return .handled }
+        .onKeyPress(.downArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.isCollapsed && model.selectedWidgetID == nil { _ = model.selectWidgetRow(); return .handled }; if model.moveWidgetItem(1) { return .handled }; if model.showingEmoji { model.moveEmojiSelection(LauncherModel.emojiColumns) } else { model.moveSelection(1) }; return .handled }
+        .onKeyPress(.upArrow) { if model.showingWidgetGallery && !popoverOpen { model.moveGallerySelection(-3); return .handled }; if model.showingCatalog { model.catalog.moveSelection(-1); return .handled }; guard !popoverOpen && !model.showingDictionary && !model.showingCatalog && !model.showingTranslation && !model.showingACP && !formOpen else { return .ignored }; if model.leaveCollapsedWidgetRow() || model.moveWidgetItem(-1) || model.selectedWidgetID != nil || model.selectWidgetRow() { return .handled }; if model.showingEmoji { model.moveEmojiSelection(-LauncherModel.emojiColumns) } else { model.moveSelection(-1) }; return .handled }
         .onKeyPress(.leftArrow) { if model.showingWidgetGallery { model.moveGallerySelection(-1); return .handled }; if model.selectedWidgetID != nil && !popoverOpen { model.moveWidgetSelection(-1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(-1); return .handled }
         .onKeyPress(.rightArrow) { if model.showingWidgetGallery { model.moveGallerySelection(1); return .handled }; if model.selectedWidgetID != nil && !popoverOpen { model.moveWidgetSelection(1); return .handled }; guard model.showingEmoji else { return .ignored }; model.moveEmojiSelection(1); return .handled }
         .onKeyPress(.escape) {
@@ -184,6 +186,7 @@ struct LauncherView: View {
                 return .handled
             }
             if model.selectedWidgetID != nil { model.activateSelectedWidget(); return .handled }
+            if model.isCollapsed { return .handled }
             if press.modifiers.contains(.command) && press.modifiers.contains(.shift) { model.activateSwap() }
             else if press.modifiers.contains(.command) { model.activateSecondary() } else { model.activateSelection() }
             return .handled
