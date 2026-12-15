@@ -681,6 +681,16 @@ func extensionRowsScenario() throws {
     try render("extension-row-symbols")
     panel.orderOut(nil)
 
+    symbolManager.invokeOverride = { _, _, completion in
+        completion(.success(#"{"items":[{"title":"2026","subtitle":"17 days left","url":"https://progress.example.com/year","progress":0.954,"badges":[{"text":"95%"}]},{"title":"Q4","subtitle":"Fourth quarter","url":"https://progress.example.com/quarter","progress":0.815,"badges":[{"text":"82%"}]},{"title":"December","url":"https://progress.example.com/month","progress":0.452,"badges":[{"text":"45%"}]},{"title":"This week","url":"https://progress.example.com/week","progress":0.143,"tone":"info","badges":[{"text":"14%"}]},{"title":"Today","url":"https://progress.example.com/day","progress":2.5}]}"#))
+    }
+    panel.toggle(); panel.model.query = "Fixture Weather"; settle()
+    key("\r", 36); settle()
+    let progressRows = panel.model.rows.compactMap { row -> ExtensionItem? in if case .extensionItem(let item, _) = row { return item }; return nil }
+    verify(progressRows.map(\.progress) == [0.954, 0.815, 0.452, 0.143, 1], "Rows keep their progress, clamped to 1")
+    try render("extension-row-progress")
+    panel.orderOut(nil)
+
     let hours = [(9, 13.0, "cloud"), (10, 15.0, "cloud-sun"), (11, 16.0, "sun"), (12, 18.0, "sun"), (13, 19.0, "sun"), (14, 19.0, "sun"),
                  (15, 19.0, "cloud-sun"), (16, 18.0, "cloud"), (17, 16.0, "rain")]
         .map { #"{"time":"2026-11-14T\#(String(format: "%02d", $0.0)):00","temperature":\#($0.1),"symbol":"\#($0.2)"}"# }.joined(separator: ",")

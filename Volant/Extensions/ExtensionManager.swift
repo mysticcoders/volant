@@ -21,11 +21,12 @@ struct InstalledExtension: Identifiable, Hashable {
     var accessDescription: String {
         Self.accessDescription(capabilities: manifest.capabilities, hosts: manifest.declaredHosts, storage: manifest.usesStorage, secrets: manifest.declaredSecrets,
                                appLinks: manifest.declaredAppLinks, location: manifest.wantsLocation, clipboard: manifest.wantsClipboard,
-                               clipboardWrite: manifest.wantsClipboardWrite, rowImages: manifest.wantsRowImages, servers: manifest.declaredServers)
+                               clipboardWrite: manifest.wantsClipboardWrite, rowImages: manifest.wantsRowImages, servers: manifest.declaredServers,
+                               localTime: manifest.wantsLocalTime)
     }
     static func accessDescription(capabilities: [String], hosts: [String], storage: Bool = false, secrets: [ExtensionSecret] = [],
                                   appLinks: [String] = [], location: Bool = false, clipboard: Bool = false, clipboardWrite: Bool = false,
-                                  rowImages: Bool = false, servers: [ExtensionServer] = []) -> String {
+                                  rowImages: Bool = false, servers: [ExtensionServer] = [], localTime: Bool = false) -> String {
         var access: [String] = capabilities.sorted().map { $0 == "clipboard.write" ? String(localized: "Write to clipboard", comment: "Extension permission summary item, joined with commas") : String(localized: "Send diagnostic messages", comment: "Extension permission summary item, joined with commas") }
         if clipboard { access.append(String(localized: "Read your clipboard’s text when you run it", comment: "Extension permission summary item, joined with commas")) }
         if clipboardWrite { access.append(Self.clipboardWriteDescription) }
@@ -36,11 +37,19 @@ struct InstalledExtension: Identifiable, Hashable {
         access += secrets.map { String(localized: "Uses your \($0.title)", comment: "Extension permission summary item; the value names an access token, such as GitHub token") }
         access += appLinks.map { String(localized: "Opens \($0): links", comment: "Extension permission summary item; the value is a URL scheme") }
         if location { access.append(String(localized: "Share your approximate location with the sites it reads", comment: "Extension permission summary item, joined with commas")) }
+        if localTime { access.append(Self.localTimeDescription(online: !hosts.isEmpty || !servers.isEmpty)) }
         return access.isEmpty ? String(localized: "No permissions required", comment: "Extension permission summary") : access.joined(separator: ", ")
     }
     /// What the `clipboard-write` permission allows, in the approval prompt and Settings.
     static var clipboardWriteDescription: String {
         String(localized: "Copy text and images to your clipboard when you choose them", comment: "Extension permission summary item, joined with commas")
+    }
+    /// What the `local-time` permission allows, in the approval prompt and Settings: the UTC offset hints at
+    /// where the owner is, which matters only when the extension can send it somewhere.
+    static func localTimeDescription(online: Bool) -> String {
+        online ? String(localized: "Know your time zone’s offset from UTC, and share it with the sites it reads",
+                        comment: "Extension permission summary item for an extension that reaches the network, joined with commas")
+            : String(localized: "Know your time zone’s offset from UTC", comment: "Extension permission summary item, joined with commas")
     }
     /// What the `row-images` permission allows, in the approval prompt and Settings.
     static var rowImagesDescription: String {
@@ -613,6 +622,7 @@ final class ExtensionManager {
         let storage = ext.manifest.usesStorage ? dataStore.load(ext.id) : nil
         let preferences = preferenceValues(ext)
         let servers = reach(ext).serverAddresses
+        let localTime = Self.localTime(ext, at: now)
         func fetchRound(_ planned: ExtensionNetwork.Fetch, round: Int) {
             let start = Date()
             fetch(planned.requests.map { self.authorized($0, for: ext) }, reach(ext).helperAllowList) { responses in
@@ -627,7 +637,7 @@ final class ExtensionManager {
             do {
                 let input = try ExtensionNetwork.request(phase: "render", query: query, now: now, responses: usesNetwork ? responses : nil,
                                                          storage: storage, state: state, location: location, filter: filter,
-                                                         preferences: preferences, clipboard: clipboard, servers: servers)
+                                                         preferences: preferences, clipboard: clipboard, servers: servers, localTime: localTime)
                 invoke(ext, input, phase: "render", invocation: sequence, run: run) { [self] result in
                     do {
                         let output = try result.get()
@@ -655,7 +665,7 @@ final class ExtensionManager {
         if let unavailable = unavailableError(ext) { completion(.failure(unavailable)); return }
         do {
             invoke(ext, try ExtensionNetwork.request(phase: "plan", query: query, now: now, storage: storage, location: location, filter: filter,
-                                                     preferences: preferences, clipboard: clipboard, servers: servers),
+                                                     preferences: preferences, clipboard: clipboard, servers: servers, localTime: localTime),
                    phase: "plan", invocation: sequence, run: run) { [self] result in
                 do {
                     let output = try result.get()
@@ -667,6 +677,11 @@ final class ExtensionManager {
                 } catch { completion(.failure(error)) }
             }
         } catch { completion(.failure(error)) }
+    }
+
+    /// The owner's UTC offset and first weekday at `now`, only for an extension that declared `local-time`.
+    static func localTime(_ ext: InstalledExtension, at now: Date) -> ExtensionLocalTime? {
+        ext.manifest.wantsLocalTime ? ExtensionLocalTime.current(at: now) : nil
     }
 
     /// What a row's action produced: rows to show instead of the list, a confirmation to show, or
@@ -693,6 +708,7 @@ final class ExtensionManager {
         let preferences = preferenceValues(ext)
         let clipboard = runClipboard(ext, invocation: sequence)
         let servers = reach(ext).serverAddresses
+        let localTime = Self.localTime(ext, at: now)
         func outcome(_ output: String) throws -> ActionOutcome {
             let reply = try ExtensionNetwork.reply(from: output, for: ext.manifest)
             try save(reply.storage, for: ext, run: sequence)
@@ -701,7 +717,7 @@ final class ExtensionManager {
         do {
             let input = try ExtensionNetwork.request(phase: action == nil ? "opened" : "action", query: query, now: now,
                                                      storage: storage, action: action, item: item, filter: filter, preferences: preferences,
-                                                     clipboard: clipboard, servers: servers)
+                                                     clipboard: clipboard, servers: servers, localTime: localTime)
             invoke(ext, input, phase: action == nil ? "opened" : "action", invocation: sequence) { [self] result in
                 do {
                     let output = try result.get()
@@ -720,7 +736,8 @@ final class ExtensionManager {
                         do {
                             let render = try ExtensionNetwork.request(phase: "render", query: query, now: now, responses: responses,
                                                                       storage: storage, action: action, item: item, state: submitted.state,
-                                                                      filter: filter, preferences: preferences, clipboard: clipboard, servers: servers)
+                                                                      filter: filter, preferences: preferences, clipboard: clipboard, servers: servers,
+                                                                      localTime: localTime)
                             self.invoke(ext, render, phase: "render", invocation: sequence) { result in completion(result.flatMap { output in Result { try outcome(output) } }) }
                         } catch { completion(.failure(error)) }
                     }
@@ -865,7 +882,8 @@ final class ExtensionManager {
         do {
             let request = try ExtensionNetwork.request(phase: "run", query: input, now: now,
                                                        storage: ext.manifest.usesStorage ? dataStore.load(ext.id) : nil,
-                                                       preferences: preferenceValues(ext), clipboard: runClipboard(ext, invocation: sequence))
+                                                       preferences: preferenceValues(ext), clipboard: runClipboard(ext, invocation: sequence),
+                                                       localTime: Self.localTime(ext, at: now))
             invoke(ext, request, phase: "run", invocation: sequence) { [self] result in
                 completion(result.flatMap { output in
                     Result {

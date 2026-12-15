@@ -140,6 +140,11 @@ enum WidgetCards {
             return BuiltWidget(card: WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .list([]), isLoading: true,
                                                 color: state.widget.widgetColor), primary: primary)
         }
+        if state.widget.drawsStats {
+            var card = WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .stats(statFigures(rows)), color: state.widget.widgetColor)
+            card.emptyTitle = String(localized: "Nothing to Show", comment: "Extension widget whose extension returned no rows")
+            return BuiltWidget(card: card, primary: primary)
+        }
         var items: [String: WidgetCommand] = [:]
         var seen = Set<String>()
         let list = rows.prefix(WidgetLimits.maximumItems).enumerated().map { index, row -> WidgetListItem in
@@ -154,6 +159,17 @@ enum WidgetCards {
         var card = WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .list(Array(list)), color: state.widget.widgetColor)
         card.emptyTitle = String(localized: "Nothing to Show", comment: "Extension widget whose extension returned no rows")
         return BuiltWidget(card: card, primary: primary, items: items)
+    }
+
+    /// An extension's rows as figures for a stats widget: the row's first badge as the figure, else its
+    /// progress as a whole percentage, else its subtitle; the title names it, and progress draws its ring.
+    /// A row with none of these has nothing to show as a figure and is left out.
+    static func statFigures(_ rows: [ExtensionItem]) -> [WidgetStat] {
+        rows.prefix(WidgetLimits.maximumItems).enumerated().compactMap { index, row in
+            let value = row.badges?.first?.text ?? row.progress.map { ($0 as Double).formatted(.percent.precision(.fractionLength(0))) } ?? row.subtitle
+            guard let value else { return nil }
+            return WidgetStat(id: "stat:\(index)", title: row.title, value: value, fraction: row.progress)
+        }
     }
 
     /// Rex sessions, each as one row with its pane count, and under it, indented, each of its terminals

@@ -109,17 +109,18 @@ public enum ExtensionNetwork {
     /// The JSON a module receives. `responses` is absent in the plan phase. Extensions that use
     /// storage also get their saved object, and the `action` and `opened` phases name the row and action.
     /// An extension with `filters` gets the one chosen in the launcher's dropdown as `filter`, and one
-    /// allowed the clipboard gets its text as `clipboard`. A text extension's single request is `run`.
+    /// allowed the clipboard gets its text as `clipboard`, and one allowed `local-time` its UTC offset and
+    /// first weekday as `localTime`. A text extension's single request is `run`.
     public static func request(phase: String, query: String, now: Date, responses: [Response]? = nil,
                                storage: JSONValue? = nil, action: String? = nil, item: ExtensionItem? = nil,
                                state: String? = nil, units: String = units(), location: ExtensionLocation? = nil,
                                filter: String? = nil, preferences: [String: JSONValue]? = nil, clipboard: String? = nil,
-                               servers: [String: String]? = nil) throws -> String {
+                               servers: [String: String]? = nil, localTime: ExtensionLocalTime? = nil) throws -> String {
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
         let body = Request(phase: phase, query: query, now: Int(now.timeIntervalSince1970), responses: responses,
                            storage: storage, action: action, item: item, state: state, units: units, location: location, filter: filter,
                            preferences: preferences.flatMap { $0.isEmpty ? nil : $0 }, clipboard: clipboard,
-                           servers: servers.flatMap { $0.isEmpty ? nil : $0 })
+                           servers: servers.flatMap { $0.isEmpty ? nil : $0 }, localTime: localTime)
         return String(decoding: try encoder.encode(body), as: UTF8.self)
     }
 
@@ -202,6 +203,7 @@ public enum ExtensionNetwork {
         let preferences: [String: JSONValue]?
         let clipboard: String?
         let servers: [String: String]?
+        let localTime: ExtensionLocalTime?
     }
 
     /// One fetched URL as the module sees it. A failed fetch has status 0 and an empty body.
@@ -243,12 +245,16 @@ public struct ExtensionItem: Codable, Hashable {
     /// How the row reads at a glance (see `ExtensionItemTone`), such as `positive` for a service that's up;
     /// an unknown tone is dropped.
     public var tone: String?
+    /// How far along something is, from 0 to 1, such as how much of the year has passed. The launcher draws
+    /// it as a short bar before the row's badges and a stats widget as a ring; values outside 0...1 are clamped.
+    public var progress: Double?
 
     public init(title: String, subtitle: String? = nil, url: String? = nil, secondaryURL: String? = nil, secondaryTitle: String? = nil,
                 actions: [ExtensionItemAction]? = nil, onOpen: Bool? = nil, primaryAction: String? = nil, symbol: String? = nil,
                 badges: [ExtensionItemBadge]? = nil, copy: ExtensionItemCopy? = nil, image: ExtensionItemImage? = nil,
-                forecast: ExtensionItemForecast? = nil, tone: String? = nil) {
+                forecast: ExtensionItemForecast? = nil, tone: String? = nil, progress: Double? = nil) {
         self.tone = tone
+        self.progress = progress
         self.title = title; self.subtitle = subtitle; self.url = url; self.secondaryURL = secondaryURL; self.secondaryTitle = secondaryTitle
         self.actions = actions; self.onOpen = onOpen; self.primaryAction = primaryAction; self.symbol = symbol; self.badges = badges
         self.copy = copy; self.image = image; self.forecast = forecast
@@ -279,7 +285,8 @@ public struct ExtensionItem: Codable, Hashable {
                              badges: badges.isEmpty ? nil : Array(badges),
                              copy: copyHosts.flatMap { hosts in copy?.sanitized(hosts: hosts) },
                              image: imageHosts.flatMap { hosts in image?.sanitized(hosts: hosts) },
-                             forecast: forecast?.sanitized(), tone: tone.flatMap(ExtensionItemTone.init(rawValue:))?.rawValue)
+                             forecast: forecast?.sanitized(), tone: tone.flatMap(ExtensionItemTone.init(rawValue:))?.rawValue,
+                             progress: progress.flatMap { $0.isFinite ? min(1, max(0, $0)) : nil })
     }
 }
 

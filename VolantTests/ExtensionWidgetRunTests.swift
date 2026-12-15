@@ -101,6 +101,48 @@ final class ExtensionWidgetRunTests: XCTestCase {
         guard case .status = WidgetCards.extensionWidget(nil, placementID: "x", width: .half).card.content else { return XCTFail("expected not installed") }
     }
 
+    func testAStatsWidgetDrawsRowsAsFiguresWithRings() {
+        let state = WidgetExtensionState(extensionID: "community.fictional.progress", extensionName: "Fictional Progress",
+                                         widget: ExtensionWidget(name: "year", title: "Year Progress", color: "teal", template: "stats"), ready: true,
+                                         items: [ExtensionItem(title: "2026", badges: [ExtensionItemBadge(text: "96%")], progress: 0.958),
+                                                 ExtensionItem(title: "December", progress: 0.452),
+                                                 ExtensionItem(title: "Days left", subtitle: "17"),
+                                                 ExtensionItem(title: "Nothing to show as a figure")],
+                                         failure: nil)
+        let built = WidgetCards.extensionWidget(state, placementID: "extension:community.fictional.progress/year", width: .full)
+        guard case .stats(let stats) = built.card.content else { return XCTFail("expected figures") }
+        XCTAssertEqual(stats.map(\.title), ["2026", "December", "Days left"])
+        XCTAssertEqual(stats.map(\.value), ["96%", 0.452.formatted(.percent.precision(.fractionLength(0))), "17"])
+        XCTAssertEqual(stats.map(\.fraction), [0.958, 0.452, nil])
+        XCTAssertEqual(built.card.color, .teal)
+        XCTAssertTrue(built.items.isEmpty, "figures don't open rows; Return enters the extension")
+        XCTAssertEqual(built.primary, .openExtension(id: "community.fictional.progress", query: ""))
+    }
+
+    func testOnlyAnExtensionThatDeclaresLocalTimeReceivesIt() throws {
+        let module = Data([0, 97, 115, 109, 1, 0, 0, 0, 5, 4, 1, 1, 1, 1])
+        let progress = root.appendingPathComponent("progress", isDirectory: true)
+        try FileManager.default.createDirectory(at: progress, withIntermediateDirectories: true)
+        try module.write(to: progress.appendingPathComponent("progress.wasm"))
+        var manifest = ExtensionManifest(id: "community.fictional.progress", name: "Fictional Progress", version: "1", module: "progress.wasm",
+                                         capabilities: [], timeoutSeconds: 2, sha256: Integrity.sha256(module), output: "items")
+        func requests(permissions: [String]?) throws -> [String] {
+            manifest.permissions = permissions
+            try JSONEncoder().encode(manifest).write(to: progress.appendingPathComponent("manifest.json"))
+            let manager = ExtensionManager(configURL: config, roots: [progress], dataDirectory: root.appendingPathComponent("ExtensionData"))
+            manager.reload()
+            try manager.setEnabled(try XCTUnwrap(manager.extensions.first), true)
+            var sent: [String] = []
+            manager.invokeOverride = { _, input, completion in sent.append(input); completion(.success(#"{"items":[{"title":"2026","progress":0.5}]}"#)) }
+            XCTAssertTrue(manager.runWidget(try XCTUnwrap(manager.extensions.first), query: "", fetch: { _, _, _ in XCTFail("No hosts, no fetch") }) { _ in })
+            return sent
+        }
+        let expected = ExtensionLocalTime.current(at: Date())
+        let declared = try XCTUnwrap(try requests(permissions: ["local-time"]).first)
+        XCTAssertTrue(declared.contains(#""localTime":{"firstWeekday":\#(expected.firstWeekday),"utcOffset":\#(expected.utcOffset)}"#), declared)
+        XCTAssertFalse(try XCTUnwrap(try requests(permissions: nil).first).contains("localTime"))
+    }
+
     func testTheControllerRefreshesOnlyWhenShownAndNotBeforeTheInterval() {
         var clock = Date(timeIntervalSince1970: 1_800_000_000)
         var runs = 0

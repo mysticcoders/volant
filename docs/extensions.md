@@ -97,7 +97,15 @@ Events never hold the query, clipboard text, rows, headers, tokens, URL paths or
 
 ## Widgets
 
-A list extension may declare up to two `widgets` for the launcher's widget row: its own list for a `query`, refreshed every `intervalMinutes` (at least 5) while the launcher is open and drawn as a card, in one of the named `color`s. Rows may carry a `tone` (`positive`, `warning`, `critical`, `info`) drawn as a colored dot. Widgets ask for no new access and are outside the approval fingerprint. See docs/launcher-widgets.md.
+A list extension may declare up to two `widgets` for the launcher's widget row: its own list for a `query`, refreshed every `intervalMinutes` (at least 5) while the launcher is open and drawn as a card, in one of the named `color`s. Rows may carry a `tone` (`positive`, `warning`, `critical`, `info`) drawn as a colored dot. A widget with `"template": "stats"` draws its rows as figures instead of a list: each row's first badge is the figure (else its `progress` as a percentage, else its subtitle), its title names the figure, and its `progress` draws a ring. Widgets ask for no new access and are outside the approval fingerprint. See docs/launcher-widgets.md.
+
+A row may carry `"progress"`, a number from 0 to 1, such as how much of the year has passed. The launcher draws it as a short bar before the row's badges, in the row's tone or the theme's accent, and a stats widget as a ring. Values outside 0 to 1 are clamped. Older Volant versions ignore it.
+
+## Local time
+
+A module has no clock and gets only `now`, in Unix seconds, so it can't tell when the owner's day, week or year starts. An extension that receives JSON requests can declare `"permissions": ["local-time"]`; every request then carries `"localTime": {"utcOffset": -28800, "firstWeekday": 1}`: the Mac's offset from UTC in seconds at `now`, and the calendar's first day of the week (1 is Sunday, 2 Monday, through 7). Local wall time is `now + utcOffset`. The offset is the one in effect at `now`, so a period that started under another offset (before a daylight saving change) is off by that difference, an hour at most. Volant never sends the time zone's name, which can name a city.
+
+The offset says roughly where the owner is, so it is a declared permission: part of the approval fingerprint, so adding it in an update turns the extension off until the owner enables it again. The approval prompt says **Know your time zone’s offset from UTC**, adding **and share it with the sites it reads** for an extension with hosts or servers. Widget refreshes and row actions get it too. Volant 0.4.17 and earlier refuse manifests with this permission, so an extension that declares it also declares `"minimumVolant"` with the release that adds it. `ExtensionLocalTimeTests` and `ExtensionWidgetRunTests` cover it.
 
 ## Preferences
 

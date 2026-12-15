@@ -34,8 +34,9 @@ public struct ExtensionManifest: Codable, Hashable {
     /// `ExtensionLocation`), `"clipboard"` for any extension that receives JSON requests (see
     /// `ExtensionClipboard`), `"clipboard-write"` for list extensions whose rows copy text or images
     /// when the owner chooses them (see `ExtensionItemCopy`), and `"row-images"` for list extensions whose
-    /// rows show pictures from their hosts (see `ExtensionItemImage`). Part of the approval fingerprint
-    /// when present.
+    /// rows show pictures from their hosts (see `ExtensionItemImage`), and `"local-time"` for any
+    /// extension that receives JSON requests and needs the owner's UTC offset and first weekday (see
+    /// `ExtensionLocalTime`). Part of the approval fingerprint when present.
     public var permissions: [String]?
     /// How a text extension reads its input: `"text"` (the default), the typed text as it is, or `"json"`,
     /// the same JSON request a list extension gets, so it can use preferences, storage and the clipboard
@@ -72,7 +73,7 @@ public struct ExtensionManifest: Codable, Hashable {
     public var wantsClipboard: Bool { declaredPermissions.contains(ExtensionClipboard.permission) }
     public var wantsClipboardWrite: Bool { declaredPermissions.contains(ExtensionItemCopy.permission) }
     public static let knownPermissions: Set<String> = [ExtensionLocation.permission, ExtensionClipboard.permission, ExtensionItemCopy.permission,
-                                                       ExtensionItemImage.permission]
+                                                       ExtensionItemImage.permission, ExtensionLocalTime.permission]
     public var declaredHosts: [String] { hosts ?? [] }
     public var listsItems: Bool { output == "items" }
     public var takesJSON: Bool { input == "json" }

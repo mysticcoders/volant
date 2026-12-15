@@ -106,6 +106,16 @@ let statusCard = WidgetCards.extensionWidget(WidgetExtensionState(
                           badges: [ExtensionItemBadge(text: "1 incident")], tone: "warning"),
             ExtensionItem(title: "Nova Storage", subtitle: "All Systems Operational", url: "https://status.example.com/nova", tone: "positive")],
     failure: nil), placementID: "extension:community.fictional.status/services", width: .half).card
+let yearProgress = WidgetCards.extensionWidget(WidgetExtensionState(
+    extensionID: "community.fictional.progress", extensionName: "Fictional Progress",
+    widget: ExtensionWidget(name: "year", title: "Year Progress", color: "teal", template: "stats"), ready: true,
+    items: [ExtensionItem(title: "2026", badges: [ExtensionItemBadge(text: "95%")], progress: 0.954),
+            ExtensionItem(title: "December", progress: 0.452),
+            ExtensionItem(title: "This week", progress: 0.143)],
+    failure: nil), placementID: "extension:community.fictional.progress/year", width: .half).card
+var yearQuarter = yearProgress
+yearQuarter.id += "-quarter"
+yearQuarter.width = .quarter
 let loadingCalendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([]), isLoading: true)
 let locationOff = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter,
                              content: .status(title: "Set a place", subtitle: "Choose a city in Configure Widget"))
@@ -123,6 +133,7 @@ let scenarios: [(String, [WidgetCard], String?)] = [
     ("agents", [agentChat, herdrCard], nil),
     ("rex", [rexCard, worktreesCard], nil),
     ("extension", [statusCard, focus, weather], nil),
+    ("progress", [yearProgress, yearQuarter, weather], nil),
     ("states", [loadingCalendar, locationOff, buildStatus], nil),
     ("empty", [noMeetings, weather, focus], nil),
 ]
