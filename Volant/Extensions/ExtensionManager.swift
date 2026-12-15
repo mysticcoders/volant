@@ -200,10 +200,22 @@ final class ExtensionManager {
         ext.enabled && missingHosts(ext).isEmpty && missingSecrets(ext).isEmpty && missingServers(ext).isEmpty && !missingLocation(ext)
     }
 
-    /// Declared servers the owner has not given an address for.
+    /// Declared servers the owner has given neither a remote nor a local address for.
     func missingServers(_ ext: InstalledExtension) -> [ExtensionServer] {
-        let addresses = serverAddresses(ext)
-        return ext.manifest.declaredServers.filter { addresses[$0.id] == nil }
+        let addresses = serverAddresses(ext), local = localServers(ext)
+        return ext.manifest.declaredServers.filter { addresses[$0.id] == nil && ($0.allowsLocal ? local[$0.id] == nil : true) }
+    }
+    /// The owner's local addresses and home networks for this extension's servers, by server id.
+    func localServers(_ ext: InstalledExtension) -> [String: ExtensionLocalServer] { ExtensionLocalServers.servers(for: ext.id, at: configURL) }
+    /// Saves the local addresses the owner set, refusing when they changed since `expected` was read.
+    func saveLocalServers(_ ext: InstalledExtension, _ servers: [String: ExtensionLocalServer], expected: [String: ExtensionLocalServer]) throws {
+        let allowed = Set(ext.manifest.declaredServers.filter(\.allowsLocal).map(\.id))
+        try ExtensionLocalServers.save(servers.filter { allowed.contains($0.key) }, for: ext.id, expected: expected, at: configURL)
+    }
+    /// Servers that have an address but none usable here: a local address only, while away from home.
+    func unavailableServers(_ ext: InstalledExtension) -> [ExtensionServer] {
+        let reachable = Set(reach(ext).servers.map(\.id)), missing = Set(missingServers(ext).map(\.id))
+        return ext.manifest.declaredServers.filter { !reachable.contains($0.id) && !missing.contains($0.id) }
     }
     /// The owner's server addresses for this extension, by server id.
     func serverAddresses(_ ext: InstalledExtension) -> [String: String] { ExtensionServerAddresses.addresses(for: ext.id, at: configURL) }
@@ -214,8 +226,17 @@ final class ExtensionManager {
     }
     /// Where this extension may send requests now: approved declared hosts and the owner's servers.
     func reach(_ ext: InstalledExtension) -> ExtensionReach {
-        ExtensionReach.of(ext.manifest, approvedHosts: ExtensionHostApprovals.approved(at: configURL), addresses: serverAddresses(ext))
+        let local = ext.manifest.declaredServers.contains(where: \.allowsLocal) ? localServers(ext) : [:]
+        return ExtensionReach.of(ext.manifest, approvedHosts: ExtensionHostApprovals.approved(at: configURL), addresses: serverAddresses(ext),
+                                 local: local, network: local.isEmpty ? nil : currentNetwork())
     }
+    /// Why a run can't reach a server now, or nil when it can.
+    private func unavailableError(_ ext: InstalledExtension) -> Error? {
+        guard let server = unavailableServers(ext).first else { return nil }
+        return ExtensionError.runtime(String(localized: "This Mac isn’t on a home network you chose for your \(server.title), and it has no remote address. Connect to that network, or add a remote address in Settings → Extensions.", comment: "Extension error when only a local server address is set and the Mac is away from home; the value is the server's title, such as Home Assistant address"))
+    }
+    /// The current Wi-Fi network's name for choosing local server addresses; tests supply their own.
+    var currentNetwork: () -> String? = HomeNetwork.current
     /// What still has to be given before a run: the titles of missing tokens and server addresses.
     private func missingSetup(_ ext: InstalledExtension) -> [String] { missingServers(ext).map(\.title) + missingSecrets(ext).map(\.title) }
 
@@ -308,12 +329,13 @@ final class ExtensionManager {
     private func authorized(_ request: ExtensionRequest, for ext: InstalledExtension) -> ExtensionRequest {
         var request = request
         let host = request.url.host?.lowercased()
-        let port = request.url.port ?? 443
-        let addresses = serverAddresses(ext)
+        let scheme = request.url.scheme?.lowercased()
+        let port = request.url.port ?? (scheme == "http" ? 80 : 443)
+        let servers = reach(ext).servers
         func bound(_ secret: ExtensionSecret) -> Bool {
-            if let declared = secret.host { return declared == host && port == 443 }
-            guard let server = secret.server, let origin = addresses[server].flatMap(ExtensionOrigin.parse) else { return false }
-            return origin.host == host && origin.port == port
+            if let declared = secret.host { return scheme == "https" && declared == host && port == 443 }
+            guard let server = secret.server, let origin = servers.first(where: { $0.id == server })?.origin else { return false }
+            return origin.scheme == scheme && origin.host == host && origin.port == port
         }
         for secret in ext.manifest.declaredSecrets where bound(secret) {
             if let value = try? secretStore.read(ExtensionSecretStore.account(ext.id, secret)) { request.headers[secret.header] = secret.headerValue(value) }
@@ -364,6 +386,7 @@ final class ExtensionManager {
         try? forgetSecrets(ext)
         try? stopSharingLocation(ext)
         try? ExtensionServerAddresses.forget(ext.id, at: configURL)
+        try? ExtensionLocalServers.forget(ext.id, at: configURL)
         reload()
         return try ExtensionHostApprovals.pruneAfterRemoving(ext.manifest, remaining: extensions.map(\.manifest), at: configURL)
     }
@@ -607,6 +630,7 @@ final class ExtensionManager {
         guard missing.isEmpty else { completion(.failure(ExtensionNetworkError.hostsNotApproved(missing))); return }
         let setup = missingSetup(ext)
         guard setup.isEmpty else { completion(.failure(ExtensionError.secretsMissing(setup))); return }
+        if let unavailable = unavailableError(ext) { completion(.failure(unavailable)); return }
         do {
             invoke(ext, try ExtensionNetwork.request(phase: "plan", query: query, now: now, storage: storage, location: location, filter: filter,
                                                      preferences: preferences, clipboard: clipboard, servers: servers),
@@ -667,6 +691,7 @@ final class ExtensionManager {
                     guard missing.isEmpty else { throw ExtensionNetworkError.hostsNotApproved(missing) }
                     let setup = missingSetup(ext)
                     guard setup.isEmpty else { throw ExtensionError.secretsMissing(setup) }
+                    if let unavailable = unavailableError(ext) { throw unavailable }
                     let start = Date()
                     fetch(submitted.requests.map { self.authorized($0, for: ext) }, reach.helperAllowList) { responses in
                         self.recordResponses(responses, ext, sequence, .post, cancelled: false, since: start)

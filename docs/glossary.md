@@ -56,7 +56,7 @@ These collide. Use the preferred term in new code and prose, and qualify the wor
 - **Approval**: the owner's enablement of one extension, bound to its **fingerprint** (manifest and code hash). Changed bytes that ask for anything new need fresh approval.
 - **Approved hosts**: the hosts the owner allowed for network extensions (`extensionHosts`); not synced.
 - **Extension catalog**: the Ed25519-signed index of installable extensions, fetched only through `VolantFetchHost`.
-- **Extension server**: a server an extension declares and the owner names the address of, such as their Home Assistant (`ExtensionServer`, `extensionServers`); reachable by that extension only. Not an approved host, which the manifest names.
+- **Extension server**: a server an extension declares and the owner names the address of, such as their Home Assistant (`ExtensionServer`, `extensionServers`); reachable by that extension only. Not an approved host, which the manifest names. Its optional **local address** is used only on the owner's **home networks** (Wi-Fi names) for it (`ExtensionLocalServer`).
 - **Extension preferences**: the owner's own settings for an extension; never secrets, never part of the fingerprint.
 - **Extension storage**: per-extension data that travels inside list requests and replies, for manifests with `"storage": true`.
 - **Extension activity**: what Volant observed an extension do at its own boundaries (`ExtensionActivity`), kept in memory only and shown in Settings › Extensions › Activity…. Not an extension's log, which is the extension's own words.

@@ -85,6 +85,7 @@ targets:
         NSCalendarsFullAccessUsageDescription: "Volant shows today's events and their meeting links. Read-only."
         NSMicrophoneUsageDescription: "Volant transcribes dictation on this Mac. Audio is never sent anywhere and is not saved."
         NSAppleEventsUsageDescription: "Volant asks macOS to show its restart, shut down and log out confirmations and asks System Events to switch appearance or menu bar hiding, only when you choose those commands. During a Focus session that blocks websites, it asks the browser in front for its current tab’s address."
+        NSLocalNetworkUsageDescription: "Volant connects to a server on your network, such as Home Assistant, only for extensions you gave its local address, and only while this Mac is on a home Wi-Fi network you chose."
         NSCameraUsageDescription: "Volant shows a live preview from your camera only while the Open Camera window is open. Nothing is recorded, saved or sent."
     dependencies:
       - package: VolantCore
@@ -314,6 +315,15 @@ targets:
       properties:
         CFBundleIdentifier: com.mysticcoders.volant.FetchHost
         CFBundleName: VolantFetchHost
+        # Plain http only to an extension server's local address (.local names, private IPv4 and
+        # home.arpa), which FetchHost checks again with ExtensionOrigin.parseLocal.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            home.arpa:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+        NSLocalNetworkUsageDescription: "Volant connects to a server on your network, such as Home Assistant, only for extensions you gave its local address, and only while this Mac is on a home Wi-Fi network you chose."
         XPCService:
           ServiceType: Application
     settings:

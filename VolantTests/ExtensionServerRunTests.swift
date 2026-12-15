@@ -16,7 +16,7 @@ final class ExtensionServerRunTests: XCTestCase {
         try Data(#"{"extensions":{},"communityExtensionsAllowed":true}"#.utf8).write(to: config)
         let module = Data([0,97,115,109,1,0,0,0,5,4,1,1,1,1])
         try module.write(to: folder.appendingPathComponent("home.wasm"))
-        let server = ExtensionServer(id: "home", title: "Fictional Home address", readPaths: ["/api/template"])
+        let server = ExtensionServer(id: "home", title: "Fictional Home address", readPaths: ["/api/template"], local: true)
         let token = ExtensionSecret(id: "token", title: "Fictional Home token", server: "home", header: "Authorization", prefix: "Bearer ")
         let manifest = VolantCore.ExtensionManifest(id: "fixture.home", name: "Fictional Home", version: "1", module: "home.wasm", capabilities: [],
                                                     sha256: Volant.Integrity.sha256(module), hosts: ["cdn.example.com"], output: "items",
@@ -24,6 +24,7 @@ final class ExtensionServerRunTests: XCTestCase {
         try JSONEncoder().encode(manifest).write(to: folder.appendingPathComponent("manifest.json"))
         let data = FileManager.default.temporaryDirectory.appendingPathComponent("volant-extension-data-" + UUID().uuidString, isDirectory: true)
         let manager = ExtensionManager(configURL: config, roots: [folder], dataDirectory: data); manager.secretStore = .memory(); manager.reload()
+        manager.currentNetwork = { nil }
         var queue = replies, requests: [String] = []
         manager.invokeOverride = { _, input, completion in
             requests.append(input)
@@ -106,5 +107,51 @@ final class ExtensionServerRunTests: XCTestCase {
 
         try manager.uninstall(home, remove: { try FileManager.default.removeItem(at: $0) })
         XCTAssertEqual(ExtensionServerAddresses.addresses(for: "fixture.home", at: config), [:])
+    }
+
+    func testTheLocalAddressIsUsedOnlyOnAHomeNetworkWithTheToken() throws {
+        let plan = #"{"fetch":[{"url":"http://homeassistant.local:8123/api/template","method":"POST","json":{"template":"{{ 1 }}"}}]}"#
+        let (root, _, manager, requests) = try fixture([plan, #"{"items":[{"title":"Kitchen"}]}"#, plan])
+        defer { try? FileManager.default.removeItem(at: root) }
+        try manager.setEnabled(try XCTUnwrap(manager.extensions.first), true)
+        let home = try XCTUnwrap(manager.extensions.first)
+        try manager.saveSecrets(home, ["token": "fictional-token-123"])
+        try manager.saveServerAddresses(home, ["home": address], expected: [:])
+        try manager.saveLocalServers(home, ["home": ExtensionLocalServer(address: "http://homeassistant.local:8123", networks: ["Fictional Home"])], expected: [:])
+        manager.currentNetwork = { "Fictional Home" }
+        var sent: [ExtensionRequest] = [], allowed: [String] = [], outcome: Result<[ExtensionItem], Error>?
+        manager.runItems(home, query: "", fetch: { batch, hosts, reply in
+            sent += batch; allowed = hosts; reply(batch.map { .init(url: $0.url.absoluteString, status: 200, body: "[]") })
+        }) { outcome = $0 }
+        XCTAssertEqual(try XCTUnwrap(outcome).get().map(\.title), ["Kitchen"])
+        XCTAssertTrue(requests()[0].contains(#""servers":{"home":"http:\/\/homeassistant.local:8123"}"#), requests()[0])
+        XCTAssertEqual(sent.first?.url.absoluteString, "http://homeassistant.local:8123/api/template")
+        XCTAssertEqual(sent.first?.headers["Authorization"], "Bearer fictional-token-123")
+        XCTAssertEqual(allowed, ["cdn.example.com", "http://homeassistant.local:8123"])
+
+        manager.currentNetwork = { "Fictional Cafe" }
+        var refused: Result<[ExtensionItem], Error>?
+        manager.runItems(home, query: "", fetch: { _, _, _ in XCTFail("away from home, the local plan is refused") }) { refused = $0 }
+        guard case .failure = try XCTUnwrap(refused) else { return XCTFail("a plan for the local address must be refused away from home") }
+        XCTAssertTrue(requests().last?.contains(#""servers":{"home":"https:\/\/ha.example.com:8123"}"#) == true, "away, the module gets the remote address")
+    }
+
+    func testALocalAddressAloneWorksAtHomeAndExplainsAway() throws {
+        let (root, _, manager, _) = try fixture([#"{"fetch":["http://192.168.1.10:8123/api/config"]}"#, #"{"items":[]}"#])
+        defer { try? FileManager.default.removeItem(at: root) }
+        try manager.setEnabled(try XCTUnwrap(manager.extensions.first), true)
+        let home = try XCTUnwrap(manager.extensions.first)
+        try manager.saveSecrets(home, ["token": "fictional-token-123"])
+        try manager.saveLocalServers(home, ["home": ExtensionLocalServer(address: "http://192.168.1.10:8123", networks: ["Fictional Home"])], expected: [:])
+        XCTAssertTrue(manager.missingServers(home).isEmpty, "a local address counts as set up")
+        XCTAssertTrue(manager.isReady(home))
+        var away: Result<[ExtensionItem], Error>?
+        manager.runItems(home, query: "", fetch: { _, _, _ in XCTFail("must not fetch away from home") }) { away = $0 }
+        guard case .failure(let error) = try XCTUnwrap(away) else { return XCTFail("away with no remote address must explain") }
+        XCTAssertTrue(error.localizedDescription.contains("home network"), error.localizedDescription)
+        manager.currentNetwork = { "Fictional Home" }
+        var sent: [ExtensionRequest] = []
+        manager.runItems(home, query: "", fetch: { batch, _, reply in sent += batch; reply(batch.map { .init(url: $0.url.absoluteString, status: 200, body: "{}") }) }) { _ in }
+        XCTAssertEqual(sent.first?.url.host, "192.168.1.10")
     }
 }

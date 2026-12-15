@@ -100,7 +100,7 @@ struct LauncherView: View {
         }
         .frame(width: LauncherPanel.size.width, height: LauncherPanel.size.height)
         .sheet(item: $model.pendingExtension) { request in
-            ExtensionPermissionView(request: request, enable: { model.enablePendingExtension(secrets: $0.secrets, servers: $0.servers) }, cancel: { model.pendingExtension = nil })
+            ExtensionPermissionView(request: request, enable: { model.enablePendingExtension(secrets: $0.secrets, servers: $0.servers, localServers: $0.localServers) }, cancel: { model.pendingExtension = nil })
         }
         .background(theme.surface(opacity: LauncherPanel.opacity))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))

@@ -121,6 +121,70 @@ final class ExtensionServerTests: XCTestCase {
         XCTAssertFalse(try ExtensionNetwork.request(phase: "plan", query: "", now: Date(), servers: [:]).contains("servers"))
     }
 
+    // MARK: Local addresses
+
+    func testLocalAddressesReachOnlyThisMacsNetwork() {
+        XCTAssertEqual(ExtensionOrigin.parseLocal("http://HomeAssistant.local:8123/")?.address, "http://homeassistant.local:8123")
+        XCTAssertEqual(ExtensionOrigin.parseLocal("http://192.168.1.10:8123")?.address, "http://192.168.1.10:8123")
+        XCTAssertEqual(ExtensionOrigin.parseLocal("https://ha.home.arpa")?.address, "https://ha.home.arpa")
+        XCTAssertEqual(ExtensionOrigin.parseLocal("http://10.0.0.5")?.address, "http://10.0.0.5")
+        XCTAssertEqual(ExtensionOrigin.parseLocal("http://172.20.1.2:80")?.address, "http://172.20.1.2")
+        for refused in ["http://ha.example.com:8123", "http://8.8.8.8", "http://172.32.0.1", "http://192.169.1.1", "http://127.0.0.1:8123",
+                        "http://localhost:8123", "http://homeassistant", "http://[fd00::1]:8123", "http://192.168.01.10",
+                        "http://homeassistant.local:8123/lovelace", "http://user:pw@homeassistant.local", "ftp://homeassistant.local",
+                        "http://home.arpa", "http://169.254.1.1"] {
+            XCTAssertNil(ExtensionOrigin.parseLocal(refused), refused)
+        }
+        XCTAssertNil(ExtensionOrigin.parse("http://homeassistant.local:8123"), "a remote address is never plain http")
+    }
+
+    func testTheLocalAddressIsUsedOnlyOnAHomeNetwork() {
+        let localHome = ExtensionServer(id: "home", title: "Home Assistant address", readPaths: ["/api/template"], local: true)
+        let manifest = manifest(servers: [localHome])
+        let local = ["home": ExtensionLocalServer(address: "http://homeassistant.local:8123", networks: ["Fictional Home"])]
+        let remote = ["home": "https://ha.example.com"]
+        let atHome = ExtensionReach.of(manifest, approvedHosts: [], addresses: remote, local: local, network: "Fictional Home")
+        XCTAssertEqual(atHome.serverAddresses, ["home": "http://homeassistant.local:8123"])
+        XCTAssertNotNil(ExtensionNetwork.permittedURL("http://homeassistant.local:8123/api/template", reach: atHome))
+        XCTAssertNil(ExtensionNetwork.permittedURL("https://ha.example.com/api/template", reach: atHome))
+        let away = ExtensionReach.of(manifest, approvedHosts: [], addresses: remote, local: local, network: "Fictional Cafe")
+        XCTAssertEqual(away.serverAddresses, ["home": "https://ha.example.com"])
+        XCTAssertNil(ExtensionNetwork.permittedURL("http://homeassistant.local:8123/api/template", reach: away), "never plain http away from home")
+        let unknown = ExtensionReach.of(manifest, approvedHosts: [], addresses: remote, local: local, network: nil)
+        XCTAssertEqual(unknown.serverAddresses, ["home": "https://ha.example.com"], "an unreadable network counts as away")
+        let localOnly = ExtensionReach.of(manifest, approvedHosts: [], addresses: [:], local: local, network: "Fictional Cafe")
+        XCTAssertTrue(localOnly.servers.isEmpty, "away with no remote address, the server is unavailable")
+        let undeclared = ExtensionReach.of(self.manifest(servers: [home]), approvedHosts: [], addresses: remote, local: local, network: "Fictional Home")
+        XCTAssertEqual(undeclared.serverAddresses, ["home": "https://ha.example.com"], "a server must declare local to use a local address")
+        let helper = ExtensionReach.fromHelperAllowList(atHome.helperAllowList)
+        XCTAssertNotNil(ExtensionNetwork.permittedURL("http://homeassistant.local:8123/api/template", reach: helper))
+        XCTAssertTrue(ExtensionReach.fromHelperAllowList(["http://ha.example.com"]).servers.isEmpty, "the helper refuses public plain http")
+    }
+
+    func testAnUpdateMayNotAddALocalAddress() {
+        let local = ExtensionServer(id: "home", title: "Home", readPaths: ["/api/template"], local: true)
+        XCTAssertFalse(manifest(servers: [local]).requestsNoMoreThan(manifest(servers: [home])))
+        XCTAssertTrue(manifest(servers: [home]).requestsNoMoreThan(manifest(servers: [local])))
+    }
+
+    func testLocalServersAreNormalizedPatchedAndForgotten() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("local-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"kept":1}"#.utf8).write(to: url)
+        let entry = ExtensionLocalServer(address: "http://HomeAssistant.local:8123/", networks: [" Fictional Home ", "Fictional Home", ""])
+        try ExtensionLocalServers.save(["home": entry], for: "ext", expected: [:], at: url)
+        XCTAssertEqual(ExtensionLocalServers.servers(for: "ext", at: url),
+                       ["home": ExtensionLocalServer(address: "http://homeassistant.local:8123", networks: ["Fictional Home"])])
+        XCTAssertThrowsError(try ExtensionLocalServers.save([:], for: "ext", expected: [:], at: url), "a stale edit is refused")
+        XCTAssertNil(ExtensionLocalServer(address: "http://ha.example.com", networks: ["A"]).normalized)
+        XCTAssertNil(ExtensionLocalServer(address: "http://homeassistant.local", networks: []).normalized, "a local address needs a network")
+        try ExtensionLocalServers.forget("ext", at: url)
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        XCTAssertNil(object?[ExtensionLocalServers.key])
+        XCTAssertEqual(object?["kept"] as? Int, 1)
+        XCTAssertFalse(SettingsSync.keys.contains(ExtensionLocalServers.key))
+    }
+
     // MARK: Stored addresses
 
     func testAddressesArePatchedNormalizedAndForgotten() throws {

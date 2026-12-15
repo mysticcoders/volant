@@ -211,6 +211,7 @@ final class WidgetControllerTests: XCTestCase {
                                   usage: UsageStore(url: root.appendingPathComponent("usage.sqlite")),
                                   focus: focusController(), breaks: breakController()) { _ in }
         model.actionConfigURL = configURL
+        model.extensions = ExtensionManager(configURL: configURL, roots: [], dataDirectory: root.appendingPathComponent("ExtensionData"))
         model.searchesSecondarySources = false
         model.dismiss = {}
         model.isPresented = true

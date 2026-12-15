@@ -1044,7 +1044,7 @@ func extensionSettingsScenario() throws {
     let (homeDirectory, homeManifest) = try copyExtension("home-server") { manifest in
         manifest.id = "fixture.home"; manifest.name = "Fixture Home"; manifest.output = "items"; manifest.hosts = nil
         manifest.servers = [ExtensionServer(id: "home", title: "Fictional Home address", help: "The https address you open Fictional Home at.",
-                                            placeholder: "https://home.example.com", readPaths: ["/api/template"])]
+                                            placeholder: "https://home.example.com", readPaths: ["/api/template"], local: true)]
         manifest.secrets = [ExtensionSecret(id: "token", title: "Fictional Home token", server: "home", header: "Authorization", prefix: "Bearer ")]
     }
     let homeManager = ExtensionManager(configURL: panel.model.actionConfigURL, roots: [homeDirectory], dataDirectory: storageData)
@@ -1054,10 +1054,16 @@ func extensionSettingsScenario() throws {
     let serverPrompt = NSHostingView(rootView: ExtensionPermissionView(
         request: ExtensionPermissionRequest(extensionItem: homeItem, input: "", secrets: homeManifest.secrets ?? [],
                                             servers: homeManager.missingServers(homeItem)), enable: { _ in }, cancel: {}))
-    serverPrompt.frame = NSRect(x: 0, y: 0, width: 390, height: 520); serverPrompt.layoutSubtreeIfNeeded(); settle()
+    serverPrompt.frame = NSRect(x: 0, y: 0, width: 390, height: 760); serverPrompt.layoutSubtreeIfNeeded(); settle()
     try render("extension-server-prompt", view: serverPrompt)
     try homeManager.setEnabled(homeItem, true)
     try homeManager.saveServerAddresses(homeManager.extensions.first!, ["home": "https://home.example.com:8123"], expected: [:])
+    try homeManager.saveLocalServers(homeManager.extensions.first!, ["home": ExtensionLocalServer(address: "http://homeassistant.local:8123", networks: ["Fictional Home"])],
+                                     expected: [:])
+    let serverEditor = NSHostingView(rootView: ExtensionServerEditor(target: .init(ext: homeManager.extensions.first!, server: homeManifest.servers![0]),
+                                                                     configURL: panel.model.actionConfigURL, done: {}))
+    serverEditor.frame = NSRect(x: 0, y: 0, width: 440, height: 560); serverEditor.layoutSubtreeIfNeeded(); settle()
+    try render("extension-server-editor", view: serverEditor)
     let (homeWindow, homeSettings) = hostWindow(ExtensionSettingsView(configURL: panel.model.actionConfigURL, onChange: {}, roots: [homeDirectory],
                                                                       dataDirectory: storageData, catalogClient: ExtensionCatalogClient(fetchFile: { _, _, _ in }),
                                                                       secretStore: .memory()),

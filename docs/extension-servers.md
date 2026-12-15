@@ -52,6 +52,18 @@ Lets a network extension reach a server the owner names, such as their Home Assi
 - **Secrets:** the fetch helper adds a server-bound secret only when the request's host and port equal that server's.
 - **Response handling:** unchanged: no redirects, no cookies, 512 KB, `ExtensionActivity` records the method and host, never bodies.
 
+## Local addresses at home
+
+A server declaring `"local": true` (Home Assistant does) can also have a local address, used only on the owner's home Wi-Fi, as Home Assistant's Companion app does.
+
+- **Entering it:** the enable prompt and Settings › Network Access › Edit… show "At home (optional)": a local address and the home Wi-Fi names, comma-separated, with Use Current Network. The remote address becomes optional when a local one is given.
+- **Accepted:** `http://` or `https://`, a `.local` name (`homeassistant.local`), a `*.home.arpa` name, or a private IPv4 address (10/8, 172.16/12, 192.168/16), an optional port. Public names and addresses, loopback, link-local, IPv6, paths and credentials are refused (`ExtensionOrigin.parseLocal`).
+- **Stored as:** config.json `extensionLocalServers`, `{extension: {server: {"address", "networks"}}}`; per-Mac, never synced, removed on uninstall, patched with stale checks. The networks are names the owner typed or chose; Volant stores no network it merely saw.
+- **Choosing:** before each run (and each fetch round and action), Volant reads the current Wi-Fi name (`HomeNetwork.current`, CoreWLAN, never logged). On a listed network the module gets the local address as `servers.home`; anywhere else, or when macOS hides the name, it gets the remote one. With no remote address away from home, the run fails with "This Mac isn't on a home network you chose…". A plan for the other address is refused, since only the chosen address is in reach.
+- **Token:** goes to the chosen address only, matched by scheme, host and port.
+- **Permissions:** macOS shows Wi-Fi names only to apps with Location access, asked only when the owner presses Use Current Network (`HomeNetworkReader`). The first local fetch shows macOS's Local Network prompt (`NSLocalNetworkUsageDescription`).
+- **Fetch helper:** `NSAllowsLocalNetworking` and an insecure-HTTP exception for `home.arpa`; `ExtensionReach.fromHelperAllowList` accepts an http origin only when `parseLocal` does, so the helper refuses public plain http whatever the app sends.
+
 ## Row symbols
 
 Home Assistant rows need device symbols. `ExtensionItemSymbol` adds `light`, `switch`, `fan`, `lock`, `unlock`, `cover` and `outlet`, drawn in the accent color without the weather symbols' multicolor and shadow. Older Volant drops unknown symbols and shows the extension's icon.
@@ -77,7 +89,8 @@ Home Assistant rows need device symbols. `ExtensionItemSymbol` adds `light`, `sw
 
 ## Not covered
 
-- Plain http, LAN IP addresses and `.local` names, and the Local Network prompt.
+- Telling home apart on Ethernet, or by anything but the Wi-Fi name; IPv6 local addresses.
+
 - WebSocket subscriptions and live state; the list is read on each run.
 - Scenes, scripts, climate, media players and Assist (later versions).
 - Self-signed certificates: the fetch helper uses the system's trust, so a server must have a certificate macOS trusts.
