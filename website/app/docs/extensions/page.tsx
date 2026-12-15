@@ -242,7 +242,7 @@ export default async function Extensions() {
 
       <h2>Your own server</h2>
       <p>
-        New in 0.4.16: an extension can ask for a server only you know the
+        Since 0.4.16, an extension can ask for a server only you know the
         address of, such as your Home Assistant. You type its address when you
         turn the extension on, and change it later on the extension&rsquo;s
         Settings… page.
@@ -306,6 +306,13 @@ export default async function Extensions() {
           refuses one whose signature fails or that is older than one it has
           already seen. Every downloaded file must match the size and hash the
           signed catalog lists before anything is installed.
+        </li>
+        <li>
+          <strong>Needs a newer Volant?</strong> New in 0.4.17: an extension
+          can say which Volant it needs. The catalog then shows &ldquo;Needs
+          Volant 0.4.16 or later&rdquo; instead of Install, never offers that
+          update, and Return in the launcher&rsquo;s catalog opens Check for
+          Updates.
         </li>
         <li>
           <strong>Installing runs nothing.</strong> An installed extension

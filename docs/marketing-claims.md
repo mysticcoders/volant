@@ -439,6 +439,12 @@ Added in 0.4.16 (0.4.15 was never published; its story is here):
 | A settings page per extension: server addresses, tokens (replace or remove each), preferences, widgets, access | Yes | #518; Actions fixture `extension-detail` render in light and dark; composed of already tested editors | Extensions docs Preferences section |
 | Toggle Stream Connection for Sandbar Stream, from the launcher or a shortcut | Yes | #515; AppSettingToggleTests, LauncherAppSettingTests, a sandbox probe with the release entitlements; Stream applying an outside change was checked with `defaults`, not through the signed app | Release notes only |
 
+Added in 0.4.17:
+
+| Story | In 0.4.17 | Evidence and limits | Website treatment |
+| --- | --- | --- | --- |
+| Extensions declare the oldest Volant they run on; the catalog shows "Needs Volant X or later" instead of Install, never offers that update, and the Extensions folder says why it won't load | Yes | #521; ExtensionCompatibilityTests, ExtensionCatalogInstallTests (status, install refused, folder loader), website `test:catalog`; volant-extensions #37 carries it into the signed listing. Not rendered in a UI fixture. Versions through 0.4.16 ignore the field | Extensions docs "Install from the catalog" (New in 0.4.17); catalog cards |
+
 Website, not tied to an app release:
 
 | Story | Live | Evidence and limits | Website treatment |
