@@ -159,7 +159,7 @@ export default function Launcher() {
         open it again, or arrange the row in Settings &rsaquo; Widgets.
       </p>
       <p>
-        New in 0.4.15: extensions can offer widgets too. Install or update
+        New in 0.4.16: extensions can offer widgets too. Install or update
         Service Status from the Extension Catalog to see Claude, OpenAI, GitHub
         and Cloudflare at a glance, each with a green, orange or red dot, then
         add it from Add Widgets. An extension widget runs the extension under
