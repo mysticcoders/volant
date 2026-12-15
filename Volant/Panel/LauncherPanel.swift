@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import OSLog
 import VolantCore
@@ -20,6 +21,8 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
     let snapGuides = LauncherSnapGuides()
     /// The notes panel, when it exists; a fronted launcher is ordered above it.
     weak var floatingPeer: NSWindow?
+    /// Follows the launcher's measured height while the compact launcher is collapsed.
+    private var heightObservation: AnyCancellable?
 
     init(index: AppIndex, clipboard: ClipboardStore, notes: NotesStore, config: Preferences, usage: UsageStore = UsageStore(), positionStore: UserDefaults = .standard, caffeinate: CaffeinateService = CaffeinateService(), focus: FocusController? = nil, breaks: BreakController? = nil, preparesWhenHidden: Bool = true, files: FileSearch = FileSearch(), onNote: @escaping (LauncherAction) -> Void) {
         self.positionStore = positionStore
@@ -53,7 +56,21 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
         model.reopen = { [weak self] in if self?.isVisible == false { self?.toggle() } }
         model.restoreSearchEditor = { [weak self] in self?.restoreSearchEditorAfterForm() }
         model.focusEntryName = { [weak self] in self?.focusEntryNameField() }
-        contentView = NSHostingView(rootView: ThemedRoot { ThemedLauncher(model: model) })
+        let host = NSHostingView(rootView: ThemedRoot { ThemedLauncher(model: model) })
+        host.sizingOptions = []
+        contentView = host
+        heightObservation = model.$panelHeight.removeDuplicates().sink { [weak self] height in self?.fit(height: height) }
+    }
+
+    /// Resizes the panel to `height` with its top edge kept in place, so the search field stays under
+    /// the pointer as the compact launcher collapses and grows.
+    private func fit(height: CGFloat) {
+        let height = min(LauncherPanel.size.height, max(1, height.rounded()))
+        guard abs(frame.height - height) > 0.5 else { return }
+        var resized = frame
+        resized.origin.y = frame.maxY - height
+        resized.size.height = height
+        setFrame(resized, display: isVisible)
     }
 
     override var canBecomeKey: Bool { true }
@@ -324,9 +341,12 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
 
     func windowDidMove(_ notification: Notification) {
         guard isVisible, !restoringPosition else { return }
-        positionStore.set(["x": frame.origin.x, "y": frame.origin.y], forKey: "launcherPosition")
+        positionStore.set(["x": frame.origin.x, "y": frame.maxY - LauncherPanel.size.height], forKey: "launcherPosition")
     }
 
+    /// Places the panel where it was last left, or centered a little above the middle of the screen
+    /// under the pointer. Positions are kept for the full-height launcher, so a collapsed compact one
+    /// keeps the same top edge and grows downward into the same place.
     private func restorePositionOrCenter() {
         restoringPosition = true
         defer { restoringPosition = false }
@@ -334,17 +354,19 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
         let mouse = NSEvent.mouseLocation
         let fallback = screens.first { $0.contains(mouse) } ?? NSScreen.main?.visibleFrame
         guard let fallback else { return }
+        let full = LauncherPanel.size
+        let drop = full.height - frame.height
         if let saved = positionStore.dictionary(forKey: "launcherPosition"),
            let x = saved["x"] as? Double, let y = saved["y"] as? Double, x.isFinite, y.isFinite {
-            let proposed = NSRect(origin: NSPoint(x: x, y: y), size: frame.size)
+            let proposed = NSRect(origin: NSPoint(x: x, y: y), size: full)
             let screen = screens.max {
                 $0.intersection(proposed).size.area < $1.intersection(proposed).size.area
             }.flatMap { $0.intersects(proposed) ? $0 : nil } ?? fallback
-            setFrameOrigin(NSPoint(x: min(max(x, screen.minX), max(screen.minX, screen.maxX - frame.width)),
-                                   y: min(max(y, screen.minY), max(screen.minY, screen.maxY - frame.height))))
+            setFrameOrigin(NSPoint(x: min(max(x, screen.minX), max(screen.minX, screen.maxX - full.width)),
+                                   y: min(max(y, screen.minY), max(screen.minY, screen.maxY - full.height)) + drop))
         } else {
-            setFrameOrigin(NSPoint(x: fallback.midX - frame.width / 2,
-                                   y: fallback.midY - frame.height / 2 + fallback.height * 0.10))
+            setFrameOrigin(NSPoint(x: fallback.midX - full.width / 2,
+                                   y: fallback.midY - full.height / 2 + fallback.height * 0.10 + drop))
         }
     }
 
@@ -363,6 +385,7 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
             resized.origin.y = frame.maxY - LauncherPanel.size.height
             resized.size = LauncherPanel.size
             setFrame(resized, display: isVisible)
+            if model.isCollapsed { fit(height: model.panelHeight) }
         }
         model.objectWillChange.send()
     }
@@ -469,5 +492,6 @@ struct ThemedLauncher: View {
     var body: some View {
         LauncherView(model: model, agents: model.agents)
             .background(theme.windowBackground, in: RoundedRectangle(cornerRadius: 14))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }

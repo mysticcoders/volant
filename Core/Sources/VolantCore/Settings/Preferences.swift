@@ -478,9 +478,13 @@ public struct Appearance: Codable, Equatable {
     public var scale: Double = 1.0
     /// 1.0 is the system material; lower values let the desktop show through more.
     public var opacity: Double = 1.0
+    /// Compact launcher: with nothing typed it shows only the search field and the widget row, and grows
+    /// to its full height with the first character. Off by default, like Raycast's expanded root search.
+    public var compact: Bool = false
 
     public init(theme: Theme = .system, colorTheme: String = ColorTheme.systemID, customThemes: [CustomColorTheme] = [],
-                scale: Double = 1.0, opacity: Double = 1.0) {
+                scale: Double = 1.0, opacity: Double = 1.0, compact: Bool = false) {
+        self.compact = compact
         self.theme = theme
         self.colorTheme = colorTheme
         self.customThemes = customThemes
@@ -498,6 +502,7 @@ public struct Appearance: Codable, Equatable {
         customThemes = entries.compactMap(\.theme)
         scale = try c.decodeIfPresent(Double.self, forKey: .scale) ?? 1.0
         opacity = try c.decodeIfPresent(Double.self, forKey: .opacity) ?? 1.0
+        compact = (try? c.decodeIfPresent(Bool.self, forKey: .compact)) ?? false
     }
 
     public var clampedScale: Double { min(Self.scaleRange.upperBound, max(Self.scaleRange.lowerBound, scale)) }
