@@ -116,6 +116,18 @@ never turns on an extension the owner had off. Code changed any other way, such 
 hand, still needs enabling again. Hosts only the old version declared are pruned as for an uninstall.
 A run of that extension in progress is ended.
 
+## Minimum Volant version
+
+A manifest may declare `"minimumVolant": "0.4.16"`, the oldest Volant that runs it, when it uses something older versions refuse or ignore (such as extension servers). `tools/catalog.py` in volant-extensions repeats it in the signed listing, and `Listing.verify` requires the two to agree. Volant compares it with its own version (`ExtensionCompatibility`):
+
+- **Catalog:** a listing needing a newer Volant shows "Needs Volant 0.4.16 or later" instead of Install, in Settings and the launcher, where Return opens Volant's update check. An update that needs a newer Volant is never offered or counted.
+- **Install:** refused, before anything is written.
+- **Extensions folder:** a manifest needing a newer Volant isn't loaded; Settings lists "Home Assistant needs Volant 0.4.16 or later" among load problems.
+- **Fingerprint:** not part of it, since it grants nothing.
+- **Website:** the /extensions card shows "Needs Volant 0.4.16 or later".
+
+Versions before this field existed ignore it, so it protects owners from the version that introduced it onward. Run `swift test --package-path Core --filter ExtensionCompatibility` and `ExtensionCatalogInstallTests`.
+
 ## Revocation
 
 The index may carry `"revoked": [{"id": "…", "sha256": "<module hash>", "reason": "…"}]`, at most 256

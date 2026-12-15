@@ -125,6 +125,7 @@ struct ExtensionCatalogView: View {
         case .installed: return model.installed(listing)?.enabled == true ? String(localized: "Installed · \(listing.version)", comment: "Extension catalog row status; the value is a version number")
             : String(localized: "Off · \(listing.version)", comment: "Extension catalog row status; the value is a version number")
         case .bundled: return String(localized: "Bundled with Volant", comment: "Extension catalog row status")
+        case .needsNewerVolant(let version): return String(localized: "Needs Volant \(version) or later", comment: "Extension catalog row status; the value is a Volant version")
         }
     }
 
@@ -182,6 +183,8 @@ struct ExtensionCatalogView: View {
                 : String(localized: "Installed and off, so it doesn’t appear in search. Choose Turn On to allow it; it asks for any hosts first.", comment: "Extension catalog detail, On this Mac section")
         case .bundled:
             return String(localized: "Bundled with Volant.", comment: "Extension catalog detail, On this Mac section")
+        case .needsNewerVolant(let version):
+            return String(localized: "Needs Volant \(version) or later, and this is Volant \(ExtensionCompatibility.appVersion, format: .verbatim). Update Volant to install it.", comment: "Extension catalog detail, On this Mac section; the values are the needed and the running Volant versions")
         }
     }
 

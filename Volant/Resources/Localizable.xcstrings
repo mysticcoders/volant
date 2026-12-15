@@ -1269,6 +1269,373 @@
         }
       }
     },
+    "Needs Volant %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Necesita Volant %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Benötigt Volant %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nécessite Volant %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Richiede Volant %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %@ が必要"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "需要 Volant %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Precisa do Volant %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Precisa do Volant %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %@ 필요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vereist Volant %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wymaga Volant %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Нужен Volant %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Потрібен Volant %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %@ gerekir"
+          }
+        }
+      }
+    },
+    "Needs Volant %@ or later": {
+      "comment": "Extension catalog row status; the value is a Volant version",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Necesita Volant %@ o posterior"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Benötigt Volant %@ oder neuer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nécessite Volant %@ ou ultérieur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Richiede Volant %@ o successivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %@ 以降が必要"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "需要 Volant %@ 或更高版本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Precisa do Volant %@ ou posterior"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Precisa do Volant %@ ou posterior"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %@ 이상 필요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vereist Volant %@ of nieuwer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wymaga Volant %@ lub nowszego"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Нужен Volant %@ или новее"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Потрібен Volant %@ або новіший"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %@ veya sonrası gerekir"
+          }
+        }
+      }
+    },
+    "Needs Volant %@ or later, and this is Volant %@. Update Volant to install it.": {
+      "comment": "Extension catalog detail, On this Mac section; the values are the needed and the running Volant versions",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Needs Volant %1$@ or later, and this is Volant %2$@. Update Volant to install it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Necesita Volant %1$@ o posterior, y esta es la versión %2$@. Actualiza Volant para instalarla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Benötigt Volant %1$@ oder neuer, dies ist Volant %2$@. Aktualisiere Volant, um sie zu installieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nécessite Volant %1$@ ou ultérieur, et ceci est Volant %2$@. Mettez Volant à jour pour l’installer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Richiede Volant %1$@ o successivo, e questo è Volant %2$@. Aggiorna Volant per installarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %1$@ 以降が必要ですが、これは Volant %2$@ です。インストールするには Volant をアップデートしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "需要 Volant %1$@ 或更高版本，当前为 Volant %2$@。请更新 Volant 后安装。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Precisa do Volant %1$@ ou posterior, e este é o Volant %2$@. Atualize o Volant para instalá-la."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Precisa do Volant %1$@ ou posterior, e este é o Volant %2$@. Atualize o Volant para a instalar."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %1$@ 이상이 필요하지만 현재 Volant %2$@입니다. 설치하려면 Volant를 업데이트하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vereist Volant %1$@ of nieuwer, en dit is Volant %2$@. Werk Volant bij om de extensie te installeren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wymaga Volant %1$@ lub nowszego, a to jest Volant %2$@. Zaktualizuj Volant, aby go zainstalować."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Нужен Volant %1$@ или новее, а это Volant %2$@. Обновите Volant, чтобы установить расширение."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Потрібен Volant %1$@ або новіший, а це Volant %2$@. Оновіть Volant, щоб установити розширення."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant %1$@ veya sonrası gerekir, bu Volant %2$@. Yüklemek için Volant’ı güncelleyin."
+          }
+        }
+      }
+    },
+    "%@ needs Volant %@ or later. Update Volant to use it.": {
+      "comment": "Extension error; the values are the extension name and a Volant version",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ needs Volant %2$@ or later. Update Volant to use it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ necesita Volant %2$@ o posterior. Actualiza Volant para usarla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ benötigt Volant %2$@ oder neuer. Aktualisiere Volant, um sie zu verwenden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ nécessite Volant %2$@ ou ultérieur. Mettez Volant à jour pour l’utiliser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ richiede Volant %2$@ o successivo. Aggiorna Volant per usarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ には Volant %2$@ 以降が必要です。使用するには Volant をアップデートしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ 需要 Volant %2$@ 或更高版本。请更新 Volant 后使用。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ precisa do Volant %2$@ ou posterior. Atualize o Volant para usá-la."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ precisa do Volant %2$@ ou posterior. Atualize o Volant para a usar."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@에는 Volant %2$@ 이상이 필요합니다. 사용하려면 Volant를 업데이트하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ vereist Volant %2$@ of nieuwer. Werk Volant bij om de extensie te gebruiken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ wymaga Volant %2$@ lub nowszego. Zaktualizuj Volant, aby z niego korzystać."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Для %1$@ нужен Volant %2$@ или новее. Обновите Volant, чтобы использовать его."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Для %1$@ потрібен Volant %2$@ або новіший. Оновіть Volant, щоб користуватися ним."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ için Volant %2$@ veya sonrası gerekir. Kullanmak için Volant’ı güncelleyin."
+          }
+        }
+      }
+    },
     "No remote address": {
       "comment": "Settings → Extensions server row when only a local address is set",
       "localizations": {
@@ -2867,6 +3234,95 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "令牌"
+          }
+        }
+      }
+    },
+    "Update Volant to install this extension.": {
+      "comment": "Tooltip on a catalog extension that needs a newer Volant",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualiza Volant para instalar esta extensión."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualisiere Volant, um diese Erweiterung zu installieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettez Volant à jour pour installer cette extension."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiorna Volant per installare questa estensione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この拡張機能をインストールするには Volant をアップデートしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请更新 Volant 以安装此扩展。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualize o Volant para instalar esta extensão."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualize o Volant para instalar esta extensão."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 확장 프로그램을 설치하려면 Volant를 업데이트하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Werk Volant bij om deze extensie te installeren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zaktualizuj Volant, aby zainstalować to rozszerzenie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Обновите Volant, чтобы установить это расширение."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Оновіть Volant, щоб установити це розширення."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu uzantıyı yüklemek için Volant’ı güncelleyin."
           }
         }
       }
@@ -134170,18 +134626,18 @@
       }
     },
     "Update Volant": {
-      "comment": "Footer and Actions label for Return on the Volant update row: opens the update window",
+      "comment": "Extension catalog footer button for an extension that needs a newer Volant\nFooter and Actions label for Return on the Volant update row: opens the update window",
       "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Actualizar Volant"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Volant aktualisieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizar Volant"
           }
         },
         "fr": {
@@ -134202,24 +134658,6 @@
             "value": "Volantをアップデート"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "更新 Volant"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Atualizar o Volant"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Atualizar o Volant"
-          }
-        },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
@@ -134238,10 +134676,28 @@
             "value": "Uaktualnij Volant"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualizar o Volant"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualizar o Volant"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Обновить Volant"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant’ı Güncelle"
           }
         },
         "uk": {
@@ -134250,10 +134706,10 @@
             "value": "Оновити Volant"
           }
         },
-        "tr": {
+        "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volant’ı Güncelle"
+            "value": "更新 Volant"
           }
         }
       }

@@ -29,6 +29,8 @@ final class ExtensionCatalogModel: ObservableObject {
     var client = ExtensionCatalogClient.live
     var manager: () -> ExtensionManager = { ExtensionManager() }
     var openSettings: () -> Void = {}
+    /// Opens Volant's own update check, for a listing that needs a newer Volant.
+    var checkForAppUpdates: () -> Void = {}
     var useExtension: (String) -> Void = { _ in }
     /// Asks to turn on an installed extension that is off, showing the hosts it needs first.
     var turnOn: (InstalledExtension) -> Void = { _ in }
@@ -64,6 +66,7 @@ final class ExtensionCatalogModel: ObservableObject {
         switch status(selected) {
         case .available: return communityAllowed ? String(localized: "Install", comment: "Extension catalog footer button") : String(localized: "Open Extension Settings", comment: "Extension catalog footer button")
         case .update: return communityAllowed ? String(localized: "Update", comment: "Extension catalog footer button") : String(localized: "Open Extension Settings", comment: "Extension catalog footer button")
+        case .needsNewerVolant: return String(localized: "Update Volant", comment: "Extension catalog footer button for an extension that needs a newer Volant")
         case .installed, .bundled:
             guard let ext = installed(selected), ext.enabled else { return communityAllowed || installed(selected)?.isCommunity == false ? String(localized: "Turn On…", comment: "Extension catalog footer button") : String(localized: "Open Extension Settings", comment: "Extension catalog footer button") }
             return String(localized: "Use Extension", comment: "Extension catalog footer button")
@@ -107,6 +110,8 @@ final class ExtensionCatalogModel: ObservableObject {
         case .available, .update:
             guard communityAllowed else { openSettings(); return }
             install(listing)
+        case .needsNewerVolant:
+            checkForAppUpdates()
         }
     }
 

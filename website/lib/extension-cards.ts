@@ -27,6 +27,8 @@ export type ExtensionCard = {
   hosts: string[];
   /** Servers whose address you give it, such as "Your Home Assistant address". */
   servers: string[];
+  /** The oldest Volant that runs it, or null when any version does. */
+  minimumVolant: string | null;
   /** Plain-language permissions, or null when the manifest hasn't been read yet. */
   permissions: string[] | null;
   /** The icon's same-origin URL, or null when it isn't stored (the card shows a letter). */
@@ -68,6 +70,7 @@ export function extensionCards(stored: StoredCatalog, catalog: Catalog): Extensi
         license: listing.license,
         hosts: listing.hosts,
         servers,
+        minimumVolant: listing.minimumVolant ?? null,
         permissions,
         icon: listing.iconFile && icons.has(listing.iconFile.sha256) ? `/extensions/icons/${listing.iconFile.sha256}.webp` : null,
         source: listing.source,

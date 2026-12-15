@@ -106,3 +106,7 @@ List extensions, and text extensions with `"input": "json"`, can declare `prefer
 ## Each extension's settings page
 
 **Settings…** on an extension's row in Settings › Extensions opens one page for it (`ExtensionDetailView`): its server addresses, remote and local with home networks (see [extension servers](extension-servers.md)); its tokens, each shown as saved or not set, replaceable and removable one at a time; its preferences; the widgets it offers and whether each is in the launcher; and what it may reach. Clear Data and Uninstall are at the bottom and confirm from the list. Every change uses the same stale-checked writes as the rest of Settings. The row keeps its switch, Update and Uninstall.
+
+## Minimum Volant version
+
+An extension that needs a newer Volant declares `"minimumVolant": "0.4.16"` in its manifest. Volant doesn't offer, install or load it on an older version, and says which version it needs. See [extension catalog](extension-catalog.md#minimum-volant-version).

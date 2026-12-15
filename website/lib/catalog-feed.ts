@@ -47,6 +47,8 @@ export type Listing = {
   manifest: CatalogFile;
   icon?: string;
   iconFile?: CatalogFile;
+  /** The oldest Volant that runs it, such as "0.4.16"; must match its manifest (ExtensionCompatibility). */
+  minimumVolant?: string;
 };
 export type Catalog = { format: number; sequence: number; generated: string; revision: string; extensions: Listing[]; revoked?: { id: string; sha256?: string }[] };
 /** What the site shows from a listing's manifest, which the signed index pins by SHA-256. */
@@ -127,7 +129,13 @@ function isListing(value: unknown): value is Listing {
     isStringList(listing.hosts, maximumHosts, isValidHost) &&
     !!source && source.protocol === 'https:' && !!source.host && listing.source.length <= 512 &&
     isFile(listing.manifest, maximumManifestBytes) &&
-    (listing.icon === undefined ? listing.iconFile === undefined : isSafeIconName(listing.icon) && isFile(listing.iconFile, maximumIconBytes));
+    (listing.icon === undefined ? listing.iconFile === undefined : isSafeIconName(listing.icon) && isFile(listing.iconFile, maximumIconBytes)) &&
+    (listing.minimumVolant === undefined || isMinimumVolant(listing.minimumVolant));
+}
+
+/** Two or three dot-separated numbers of at most four digits, as ExtensionCompatibility.isValidVersion accepts. */
+function isMinimumVolant(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{1,4}\.\d{1,4}(\.\d{1,4})?$/.test(value);
 }
 
 /** Parses and checks an index the way ExtensionCatalog.decode does after the signature, or returns null. */
