@@ -117,6 +117,20 @@ let yearProgress = WidgetCards.extensionWidget(WidgetExtensionState(
 var yearQuarter = yearProgress
 yearQuarter.id += "-quarter"
 yearQuarter.width = .quarter
+func boxesCard(_ name: String, width: WidgetWidth, rows: [ExtensionItem]) -> WidgetCard {
+    WidgetCards.extensionWidget(WidgetExtensionState(
+        extensionID: "community.fictional.progress", extensionName: "Fictional Progress",
+        widget: ExtensionWidget(name: name, title: "Year in Boxes", color: "teal", template: "boxes"), ready: true, items: rows, failure: nil),
+        placementID: "extension:community.fictional.progress/\(name)", width: width).card
+}
+let yearRow = ExtensionItem(title: "2026", badges: [ExtensionItemBadge(text: "95%")], progress: 0.954, boxes: ProgressBoxes(total: 365, filled: 348, rows: 7, leading: 4))
+let monthRow = ExtensionItem(title: "December", badges: [ExtensionItemBadge(text: "45%")], progress: 0.452, boxes: ProgressBoxes(total: 31, filled: 14, columns: 7, leading: 2))
+let weekRow = ExtensionItem(title: "This Week", badges: [ExtensionItemBadge(text: "28%")], progress: 0.286, boxes: ProgressBoxes(total: 7, filled: 2))
+let dayRow = ExtensionItem(title: "Today", badges: [ExtensionItemBadge(text: "91%")], progress: 0.916, boxes: ProgressBoxes(total: 24, filled: 22))
+let yearBoxes = boxesCard("year", width: .half, rows: [yearRow])
+let monthBoxes = boxesCard("month", width: .quarter, rows: [monthRow])
+let smallBoxes = boxesCard("small", width: .quarter, rows: [dayRow])
+let wideBoxes = boxesCard("wide", width: .full, rows: [yearRow, monthRow, weekRow])
 let loadingCalendar = WidgetCard(id: "calendar", title: "Next Meeting", symbol: "calendar", width: .half, content: .list([]), isLoading: true)
 let locationOff = WidgetCard(id: "weather", title: "Weather", symbol: "cloud.sun", width: .quarter,
                              content: .status(title: "Set a place", subtitle: "Choose a city in Configure Widget"))
@@ -135,6 +149,8 @@ let scenarios: [(String, [WidgetCard], String?)] = [
     ("rex", [rexCard, worktreesCard], nil),
     ("extension", [statusCard, focus, weather], nil),
     ("progress", [yearProgress, yearQuarter, weather], nil),
+    ("boxes", [yearBoxes, monthBoxes, smallBoxes], nil),
+    ("boxes-wide", [wideBoxes], nil),
     ("states", [loadingCalendar, locationOff, buildStatus], nil),
     ("empty", [noMeetings, weather, focus], nil),
 ]

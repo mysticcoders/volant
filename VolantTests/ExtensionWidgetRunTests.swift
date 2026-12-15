@@ -119,6 +119,22 @@ final class ExtensionWidgetRunTests: XCTestCase {
         XCTAssertEqual(built.primary, .openExtension(id: "community.fictional.progress", query: ""))
     }
 
+    func testABoxesWidgetDrawsOnlyRowsWithBoxesAsGrids() {
+        let year = ProgressBoxes(total: 365, filled: 348, rows: 7, leading: 4)
+        let state = WidgetExtensionState(extensionID: "community.fictional.progress", extensionName: "Fictional Progress",
+                                         widget: ExtensionWidget(name: "boxes", title: "Year in Boxes", template: "boxes"), ready: true,
+                                         items: [ExtensionItem(title: "2026", badges: [ExtensionItemBadge(text: "95%")], progress: 0.95, boxes: year),
+                                                 ExtensionItem(title: "Ring only", progress: 0.5)],
+                                         failure: nil)
+        let built = WidgetCards.extensionWidget(state, placementID: "extension:community.fictional.progress/boxes", width: .half)
+        guard case .stats(let figures) = built.card.content else { return XCTFail("expected figures") }
+        XCTAssertEqual(figures.map(\.title), ["2026"])
+        XCTAssertEqual(figures.first?.boxes, year)
+        var rings = state; rings.widget.template = "stats"
+        guard case .stats(let ringFigures) = WidgetCards.extensionWidget(rings, placementID: "x", width: .half).card.content else { return XCTFail("expected figures") }
+        XCTAssertEqual(ringFigures.map(\.boxes), [nil, nil], "a stats widget keeps rings")
+    }
+
     func testOnlyAnExtensionThatDeclaresLocalTimeReceivesIt() throws {
         let module = Data([0, 97, 115, 109, 1, 0, 0, 0, 5, 4, 1, 1, 1, 1])
         let progress = root.appendingPathComponent("progress", isDirectory: true)

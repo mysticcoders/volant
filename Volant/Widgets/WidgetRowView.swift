@@ -239,7 +239,8 @@ struct WidgetCardView: View {
         case .list:
             WidgetListView(card: card, page: page, selected: selected, highlighted: selectedItemID, activate: activate)
         case .stats:
-            WidgetStatsView(stats: card.stats(page: page))
+            let stats = card.stats(page: page)
+            if stats.contains(where: { $0.boxes != nil }) { WidgetBoxFiguresView(stats: stats) } else { WidgetStatsView(stats: stats) }
         case .timer(let timer):
             WidgetTimerView(timer: timer, wide: card.width >= .half)
         case .forecast(let forecast):
@@ -394,6 +395,39 @@ private struct WidgetStatsView: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: .center)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: stats)
+    }
+}
+
+/// Figures drawn as grids of boxes, side by side: each grid as large as its share of the card allows,
+/// with its title and value under it.
+private struct WidgetBoxFiguresView: View {
+    let stats: [WidgetStat]
+    @Environment(\.volantTheme) private var theme
+    @Environment(\.widgetTint) private var tint
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            ForEach(stats) { stat in
+                VStack(alignment: .leading, spacing: 5) {
+                    if let boxes = stat.boxes {
+                        GeometryReader { proxy in
+                            let layout = ProgressBoxesView.layout(boxes, in: proxy.size, maximumBox: 12)
+                            ProgressBoxesView(boxes: boxes, color: tint ?? theme.accent ?? .accentColor, maximumBox: 12)
+                                .frame(width: layout.width, height: layout.height)
+                        }
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(verbatim: stat.title).font(.system(size: 11)).foregroundStyle(theme.textStyles.1).lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(verbatim: stat.value).font(.system(size: 13, weight: .semibold)).monospacedDigit().lineLimit(1)
+                            .contentTransition(.numericText()).opacity(stat.isStale ? 0.5 : 1)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
         .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: stats)
     }
 }

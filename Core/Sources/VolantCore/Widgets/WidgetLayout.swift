@@ -73,6 +73,7 @@ public enum WidgetLimits {
                 stat.title = shortened(stat.title, maximumTitleLength)
                 stat.value = shortened(stat.value, maximumAccessoryLength)
                 stat.fraction = stat.fraction.flatMap { $0.isFinite ? min(1, max(0, $0)) : nil }
+                stat.boxes = stat.boxes?.sanitized()
                 return stat
             }))
         case .timer(var timer):

@@ -140,8 +140,9 @@ enum WidgetCards {
             return BuiltWidget(card: WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .list([]), isLoading: true,
                                                 color: state.widget.widgetColor), primary: primary)
         }
-        if state.widget.drawsStats {
-            var card = WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .stats(statFigures(rows)), color: state.widget.widgetColor)
+        if state.widget.drawsStats || state.widget.drawsBoxes {
+            let figures = statFigures(rows, boxes: state.widget.drawsBoxes)
+            var card = WidgetCard(id: placementID, title: title, symbol: symbol, width: width, content: .stats(figures), color: state.widget.widgetColor)
             card.emptyTitle = String(localized: "Nothing to Show", comment: "Extension widget whose extension returned no rows")
             return BuiltWidget(card: card, primary: primary)
         }
@@ -163,12 +164,13 @@ enum WidgetCards {
 
     /// An extension's rows as figures for a stats widget: the row's first badge as the figure, else its
     /// progress as a whole percentage, else its subtitle; the title names it, and progress draws its ring.
-    /// A row with none of these has nothing to show as a figure and is left out.
-    static func statFigures(_ rows: [ExtensionItem]) -> [WidgetStat] {
+    /// A row with none of these has nothing to show as a figure and is left out. For a `boxes` widget only
+    /// rows with boxes become figures, each drawn as its grid.
+    static func statFigures(_ rows: [ExtensionItem], boxes: Bool = false) -> [WidgetStat] {
         rows.prefix(WidgetLimits.maximumItems).enumerated().compactMap { index, row in
             let value = row.badges?.first?.text ?? row.progress.map { ($0 as Double).formatted(.percent.precision(.fractionLength(0))) } ?? row.subtitle
-            guard let value else { return nil }
-            return WidgetStat(id: "stat:\(index)", title: row.title, value: value, fraction: row.progress)
+            guard let value, !boxes || row.boxes != nil else { return nil }
+            return WidgetStat(id: "stat:\(index)", title: row.title, value: value, fraction: row.progress, boxes: boxes ? row.boxes : nil)
         }
     }
 

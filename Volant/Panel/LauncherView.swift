@@ -692,8 +692,10 @@ private struct RowView: View {
                     .frame(width: 14, height: 14).foregroundStyle(.tint)
                     .help("Built into Volant").accessibilityLabel("Volant built-in command")
             }
-            if case .extensionItem(let item, _) = row, item.badges != nil || item.progress != nil {
-                if let progress = item.progress {
+            if case .extensionItem(let item, _) = row, item.badges != nil || item.progress != nil || item.boxes != nil {
+                if let boxes = item.boxes {
+                    ExtensionRowBoxes(boxes: boxes, tone: item.tone.flatMap(ExtensionItemTone.init(rawValue:)))
+                } else if let progress = item.progress {
                     ExtensionRowProgress(progress: progress, tone: item.tone.flatMap(ExtensionItemTone.init(rawValue:)))
                 }
                 if let badges = item.badges { ExtensionRowBadges(badges: badges) }
@@ -1148,6 +1150,20 @@ private struct ExtensionRowProgress: View {
         .frame(width: 72, height: 5)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(progress.formatted(.percent.precision(.fractionLength(0))))
+    }
+}
+
+/// A row's `boxes` as a small grid before its badges, at most 26 points tall and 240 wide, in its
+/// tone's color or the theme's accent: a year by week fits, so does a month as a calendar.
+private struct ExtensionRowBoxes: View {
+    let boxes: ProgressBoxes
+    let tone: ExtensionItemTone?
+    @Environment(\.volantTheme) private var theme
+
+    var body: some View {
+        let layout = ProgressBoxesView.layout(boxes, in: CGSize(width: 240, height: 26), maximumBox: 7)
+        ProgressBoxesView(boxes: boxes, color: tone?.widgetColor.color ?? theme.accent ?? .accentColor, maximumBox: 7)
+            .frame(width: layout.width, height: layout.height)
     }
 }
 

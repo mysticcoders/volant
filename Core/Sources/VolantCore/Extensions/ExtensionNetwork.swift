@@ -248,11 +248,15 @@ public struct ExtensionItem: Codable, Hashable {
     /// How far along something is, from 0 to 1, such as how much of the year has passed. The launcher draws
     /// it as a short bar before the row's badges and a stats widget as a ring; values outside 0...1 are clamped.
     public var progress: Double?
+    /// Progress as boxes, one per unit, such as the days of the year (see `ProgressBoxes`), drawn in place
+    /// of the bar and, in a widget whose template is `boxes`, as the figure's grid.
+    public var boxes: ProgressBoxes?
 
     public init(title: String, subtitle: String? = nil, url: String? = nil, secondaryURL: String? = nil, secondaryTitle: String? = nil,
                 actions: [ExtensionItemAction]? = nil, onOpen: Bool? = nil, primaryAction: String? = nil, symbol: String? = nil,
                 badges: [ExtensionItemBadge]? = nil, copy: ExtensionItemCopy? = nil, image: ExtensionItemImage? = nil,
-                forecast: ExtensionItemForecast? = nil, tone: String? = nil, progress: Double? = nil) {
+                forecast: ExtensionItemForecast? = nil, tone: String? = nil, progress: Double? = nil, boxes: ProgressBoxes? = nil) {
+        self.boxes = boxes
         self.tone = tone
         self.progress = progress
         self.title = title; self.subtitle = subtitle; self.url = url; self.secondaryURL = secondaryURL; self.secondaryTitle = secondaryTitle
@@ -286,7 +290,7 @@ public struct ExtensionItem: Codable, Hashable {
                              copy: copyHosts.flatMap { hosts in copy?.sanitized(hosts: hosts) },
                              image: imageHosts.flatMap { hosts in image?.sanitized(hosts: hosts) },
                              forecast: forecast?.sanitized(), tone: tone.flatMap(ExtensionItemTone.init(rawValue:))?.rawValue,
-                             progress: progress.flatMap { $0.isFinite ? min(1, max(0, $0)) : nil })
+                             progress: progress.flatMap { $0.isFinite ? min(1, max(0, $0)) : nil }, boxes: boxes?.sanitized())
     }
 }
 
