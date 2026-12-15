@@ -22,6 +22,18 @@ public enum WidgetWidth: Int, Codable, CaseIterable, Comparable, Sendable {
         case .full: 6
         }
     }
+
+    /// The most figures a stats card of this width shows on one page. A figure is a ring beside a value
+    /// and its title, so a quarter-width card has room for one.
+    public var visibleFigures: Int {
+        switch self {
+        case .quarter: 1
+        case .third: 2
+        case .half: 3
+        case .twoThirds, .threeQuarters: 4
+        case .full: 6
+        }
+    }
 }
 
 /// A widget's color: one of the system's named colors, which adapt to light and dark, or an exact
@@ -209,7 +221,7 @@ public struct WidgetCard: Equatable, Sendable, Identifiable {
     /// How many pages the content needs at this width, at least one and at most `maximumPages`.
     public var pageCount: Int {
         if case .list = content { return max(1, listPages.count) }
-        let perPage = width.visibleItems
+        let perPage = width.visibleFigures
         return min(Self.maximumPages, max(1, (itemCount + perPage - 1) / perPage))
     }
 
@@ -250,8 +262,8 @@ public struct WidgetCard: Equatable, Sendable, Identifiable {
     /// The figures on one page, in order.
     public func stats(page: Int) -> [WidgetStat] {
         guard case .stats(let stats) = content else { return [] }
-        let start = clampedPage(page) * width.visibleItems
-        return Array(stats.dropFirst(start).prefix(width.visibleItems))
+        let start = clampedPage(page) * width.visibleFigures
+        return Array(stats.dropFirst(start).prefix(width.visibleFigures))
     }
 
     /// The items on the first page.

@@ -645,8 +645,11 @@ private struct RowView: View {
                     .frame(width: 14, height: 14).foregroundStyle(.tint)
                     .help("Built into Volant").accessibilityLabel("Volant built-in command")
             }
-            if case .extensionItem(let item, _) = row, let badges = item.badges {
-                ExtensionRowBadges(badges: badges)
+            if case .extensionItem(let item, _) = row, item.badges != nil || item.progress != nil {
+                if let progress = item.progress {
+                    ExtensionRowProgress(progress: progress, tone: item.tone.flatMap(ExtensionItemTone.init(rawValue:)))
+                }
+                if let badges = item.badges { ExtensionRowBadges(badges: badges) }
             } else if case .menuItem(let entry) = row {
                 if let shortcut = entry.item.shortcut {
                     Text(shortcut.display).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
@@ -1081,6 +1084,23 @@ private struct ExtensionRowBadges: View {
         .font(.system(size: 13))
         .foregroundStyle(.secondary)
         .fixedSize()
+    }
+}
+
+/// A row's `progress` as a short bar before its badges, in its tone's color or the theme's accent.
+private struct ExtensionRowProgress: View {
+    let progress: Double
+    let tone: ExtensionItemTone?
+    @Environment(\.volantTheme) private var theme
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            Capsule().fill(theme.separator(0.12))
+            Capsule().fill(tone?.widgetColor.color ?? theme.accent ?? .accentColor).frame(width: max(4, 72 * progress))
+        }
+        .frame(width: 72, height: 5)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(progress.formatted(.percent.precision(.fractionLength(0))))
     }
 }
 

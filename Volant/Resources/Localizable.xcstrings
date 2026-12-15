@@ -62541,6 +62541,184 @@
         }
       }
     },
+    "Know your time zone’s offset from UTC": {
+      "comment": "Extension permission summary item, joined with commas",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Abweichung deiner Zeitzone von UTC kennen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conocer la diferencia de tu zona horaria con UTC"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connaître le décalage de votre fuseau horaire par rapport à UTC"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conoscere lo scostamento del tuo fuso orario da UTC"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "タイムゾーンのUTCとの時差を知る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "시간대의 UTC 기준 시차 확인"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De afwijking van je tijdzone ten opzichte van UTC kennen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Znać przesunięcie Twojej strefy czasowej względem UTC"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saber a diferença do seu fuso horário em relação ao UTC"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saber a diferença do seu fuso horário em relação ao UTC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Знать смещение вашего часового пояса относительно UTC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saat diliminizin UTC'ye göre farkını bilme"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Знати зміщення вашого часового поясу відносно UTC"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "知道你的时区与 UTC 的时差"
+          }
+        }
+      }
+    },
+    "Know your time zone’s offset from UTC, and share it with the sites it reads": {
+      "comment": "Extension permission summary item for an extension that reaches the network, joined with commas",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Abweichung deiner Zeitzone von UTC kennen und sie mit den Websites teilen, die es liest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conocer la diferencia de tu zona horaria con UTC y compartirla con los sitios que lee"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connaître le décalage de votre fuseau horaire par rapport à UTC et le partager avec les sites qu’elle lit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conoscere lo scostamento del tuo fuso orario da UTC e condividerlo con i siti che legge"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "タイムゾーンのUTCとの時差を知り、読み込むサイトと共有する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "시간대의 UTC 기준 시차를 확인하고 읽는 사이트와 공유"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De afwijking van je tijdzone ten opzichte van UTC kennen en delen met de sites die het leest"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Znać przesunięcie Twojej strefy czasowej względem UTC i udostępniać je odczytywanym witrynom"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saber a diferença do seu fuso horário em relação ao UTC e compartilhá-la com os sites que lê"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saber a diferença do seu fuso horário em relação ao UTC e partilhá-la com os sites que lê"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Знать смещение вашего часового пояса относительно UTC и передавать его сайтам, которые оно читает"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saat diliminizin UTC'ye göre farkını bilme ve okuduğu sitelerle paylaşma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Знати зміщення вашого часового поясу відносно UTC і передавати його сайтам, які воно читає"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "知道你的时区与 UTC 的时差，并与它读取的网站共享"
+          }
+        }
+      }
+    },
     "Kubernetes": {
       "localizations": {
         "de": {

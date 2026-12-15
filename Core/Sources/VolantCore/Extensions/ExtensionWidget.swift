@@ -1,9 +1,9 @@
 import Foundation
 
 /// A widget a list extension offers for the launcher's widget row (docs/launcher-widgets.md). The widget
-/// is the extension's own list for `query`, drawn by Volant as a list card: the same module, hosts,
-/// approvals and limits as running it in the launcher, so declaring one asks for no new access and is
-/// presentation only, outside the approval fingerprint.
+/// is the extension's own list for `query`, drawn by Volant as a list card, or as figures when its
+/// `template` is `stats`: the same module, hosts, approvals and limits as running it in the launcher, so
+/// declaring one asks for no new access and is presentation only, outside the approval fingerprint.
 public struct ExtensionWidget: Codable, Hashable, Sendable {
     public static let maximumPerExtension = 2
     public static let maximumTitleLength = 40
@@ -22,8 +22,12 @@ public struct ExtensionWidget: Codable, Hashable, Sendable {
     public var intervalMinutes: Int?
     /// One of the named widget colors, such as `green`; anything else leaves the card neutral.
     public var color: String?
+    /// How Volant draws the rows: `list` (the default) or `stats`, each row a figure with a ring for its
+    /// `progress`. Presentation only, like the rest of the widget.
+    public var template: String?
 
-    public init(name: String, title: String, query: String? = nil, intervalMinutes: Int? = nil, color: String? = nil) {
+    public init(name: String, title: String, query: String? = nil, intervalMinutes: Int? = nil, color: String? = nil, template: String? = nil) {
+        self.template = template
         self.name = name
         self.title = title
         self.query = query
@@ -32,6 +36,8 @@ public struct ExtensionWidget: Codable, Hashable, Sendable {
     }
 
     public var runQuery: String { query ?? "" }
+    /// Whether the rows are drawn as figures rather than a list.
+    public var drawsStats: Bool { template == "stats" }
     public var refreshMinutes: Int { max(Self.minimumIntervalMinutes, intervalMinutes ?? Self.defaultIntervalMinutes) }
 
     /// The named color, or nil for one Volant doesn't know.
@@ -56,7 +62,8 @@ public struct ExtensionWidget: Codable, Hashable, Sendable {
     var isValid: Bool {
         (1...32).contains(name.count) && name.allSatisfy { $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "-") } &&
             (1...Self.maximumTitleLength).contains(title.trimmingCharacters(in: .whitespaces).count) &&
-            (query?.count ?? 0) <= Self.maximumQueryLength && (intervalMinutes.map { (1...1440).contains($0) } ?? true)
+            (query?.count ?? 0) <= Self.maximumQueryLength && (intervalMinutes.map { (1...1440).contains($0) } ?? true) &&
+            [nil, "list", "stats"].contains(template)
     }
 
     /// The widget row's placement id for this widget of `extensionID`.

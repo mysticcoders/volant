@@ -87,6 +87,10 @@ import Testing
                                content: .stats([WidgetStat(id: "a", title: "A", value: "1"), WidgetStat(id: "b", title: "B", value: "2"), WidgetStat(id: "c", title: "C", value: "3")]))
         #expect(stats.pageCount == 2)
         #expect(stats.stats(page: 1).map(\.id) == ["c"])
+        var narrow = stats
+        narrow.width = .quarter
+        #expect(narrow.pageCount == 3, "a quarter-width card has room for one ring and its figure")
+        #expect(narrow.stats(page: 1).map(\.id) == ["b"])
     }
 
     @Test func pageBreaksKeepIndentedItemsWithTheirGroup() {
