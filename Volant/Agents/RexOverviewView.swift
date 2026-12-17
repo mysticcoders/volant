@@ -87,7 +87,7 @@ struct RexPreviewConsent: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Show what’s on each pane’s screen?", systemImage: "eye").font(.system(size: 15, weight: .semibold))
             Text("The overview shows the last \(RexScript.previewLines) lines of every Rex pane’s screen on this Mac, refreshed every two seconds while this window is open. That can include commands, file contents or anything else a program printed.")
-            Text("The text stays in memory while this window shows it. Volant never saves, logs or sends it anywhere, and stops reading screens when you close the window. You can change this later in Settings › Status Bar.")
+            Text("The text stays in memory while this window shows it. Volant never saves, logs or sends it anywhere, and stops reading screens when you close the window. You can change this later in Settings › Agent Activity.")
                 .foregroundStyle(.secondary)
             HStack {
                 Button("Turn On Pane Previews", action: allow).keyboardShortcut(.defaultAction)

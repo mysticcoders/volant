@@ -10,7 +10,7 @@ Type `rex` to list the terminal panes of this Mac's [Rex](https://www.superlogic
 server with the ones that need the owner first. Return focuses the selected pane in Rex, switches the
 Rex app to its session and brings Rex forward. A trailing term filters by project, session, program,
 state or message (`rex deploy`). The optional footer status ("Rex: 2 waiting", off by default, under
-Settings › Status Bar) counts waiting panes and opens the same list.
+Settings › Agent Activity) counts waiting panes and opens the same list.
 
 Rex panes are deliberately not merged into the `herdr` / `agents` list: they come from a different
 tool with different identity, status and delivery rules.

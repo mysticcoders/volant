@@ -47,7 +47,8 @@ struct WidgetSettingsView: View {
             } header: {
                 Text("Launcher Widgets", comment: "Settings › Widgets section header")
             } footer: {
-                SettingsFooter(String(localized: "Widgets sit above the launcher’s results while the search field is empty: up to four, in one row of 12 units. Press ↑ to select one, ← and → to move between them, Return to open one, and ⌘1–⌘9 to open its items. Volant reads what they show only while the launcher is open and keeps it in memory, never on disk.", comment: "Settings › Widgets footer"))
+                SettingsFooter(String(localized: "Up to four widgets sit above the results while the search field is empty; press ↑ to reach them. What they show stays in memory while the launcher is open, never on disk.", comment: "Settings › Widgets footer"),
+                               learnMore: VolantDocs.launcher)
             }
             Section {
                 TextField(text: $place, prompt: Text("Your location", comment: "Settings › Widgets: placeholder for the Weather widget's place when empty")) {

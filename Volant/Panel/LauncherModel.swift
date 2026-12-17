@@ -18,7 +18,7 @@ enum LauncherAction {
     case confetti
     case camera
     case systemAction(SystemAction)
-    /// Settings › General, where Search Menu Items is turned on.
+    /// Settings › Search, where Search Menu Items is turned on.
     case menuItemsSettings
     case checkForUpdates, whatsNew, about, quit
     case welcome

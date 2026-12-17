@@ -65,7 +65,7 @@ final class ClipboardStore {
 
     init(retention: Int, storageURL: URL? = nil, encryptionKey: SymmetricKey? = nil,
          keyLoader: ((Bool) throws -> SymmetricKey)? = nil) {
-        self.retention = max(10, retention)
+        self.retention = max(Preferences.minimumClipboardRetention, retention)
         self.storageURL = storageURL ?? Preferences.supportDirectory.appendingPathComponent("clipboard.sqlite")
         self.loadKey = keyLoader ?? { create in
             if let encryptionKey { return encryptionKey }
@@ -302,7 +302,7 @@ final class ClipboardStore {
     private func trim() {
         invalidateSearch()
         guard failure == nil else { return }
-        if !execute("DELETE FROM clips WHERE id NOT IN (SELECT id FROM clips ORDER BY copied_at DESC LIMIT \(max(10, retention)))") { fail(.database) }
+        if !execute("DELETE FROM clips WHERE id NOT IN (SELECT id FROM clips ORDER BY copied_at DESC LIMIT \(max(Preferences.minimumClipboardRetention, retention)))") { fail(.database) }
     }
 
     /// Databases from releases up to 0.3.14 hold fingerprints derived under the app's former name,

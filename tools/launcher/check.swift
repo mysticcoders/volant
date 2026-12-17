@@ -1584,7 +1584,7 @@ func controlFrame(_ name: String, in window: NSWindow, reportMissing: Bool = tru
     return nil
 }
 
-/// The topmost visible switch, which in the Status Bar pane is the Herdr source.
+/// The topmost visible switch, which in the Agent Activity pane is the Herdr source.
 func topSwitchFrame(in window: NSWindow) -> NSRect? {
     func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
     return views(window.contentView!).compactMap { $0 as? NSSwitch }.filter { !$0.isHiddenOrHasHiddenAncestor }
@@ -1641,7 +1641,7 @@ func clickSettings(_ name: String) {
     clickSettings(NSPoint(x: frame.midX, y: frame.midY))
 }
 func clickHerdrSwitch() {
-    guard let frame = topSwitchFrame(in: settingsWindow) else { verify(false, "Status Bar shows the Herdr switch"); return }
+    guard let frame = topSwitchFrame(in: settingsWindow) else { verify(false, "Agent Activity shows the Herdr switch"); return }
     clickSettings(NSPoint(x: frame.midX, y: frame.midY))
 }
 /// SwiftUI draws sidebar text without a readable field, and the Features heading takes a row, so each
@@ -1683,8 +1683,8 @@ func clickSidebarRow(_ section: SettingsSection) {
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
     }
 }
-clickSidebarRow(.statusBar)
-verify(settingsController.state.section == .statusBar, "Status Bar sidebar row selects its section")
+clickSidebarRow(.agentActivity)
+verify(settingsController.state.section == .agentActivity, "Agent Activity sidebar row selects its section")
 clickSidebarRow(.ai)
 verify(settingsController.state.section == .ai, "AI sidebar row selects its section")
 for section in SettingsSection.allCases {
@@ -1729,11 +1729,11 @@ print("CHECK: Cancel project sheet")
 settingsWindow.endSheet(settingsWindow.attachedSheet!, returnCode: .cancel)
 RunLoop.main.run(until: Date().addingTimeInterval(0.3))
 verify(settingsWindow.attachedSheet == nil, "Project selection can be cancelled")
-settingsController.state.section = .statusBar
+settingsController.state.section = .agentActivity
 RunLoop.main.run(until: Date().addingTimeInterval(0.2))
 clickHerdrSwitch()
 verify(settingsController.state.config.promotedHarness == nil, "Disabling Herdr hides its status source")
 clickHerdrSwitch()
 verify(settingsController.state.config.promotedHarness == "claude", "Re-enabling Herdr preserves the chosen filter")
 settingsWindow.cancelOperation(nil)
-print("PASS: Status Bar and AI Settings native navigation, minimum size and dismissal")
+print("PASS: Agent Activity and AI Settings native navigation, minimum size and dismissal")

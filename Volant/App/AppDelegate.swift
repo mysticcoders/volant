@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }, showWelcome: { [weak self] in
         self?.settingsPanel.window?.orderOut(nil)
         self?.showWelcome()
-    }, onChange: { [weak self] in self?.reloadConfig(); self?.notesStore.reload() })
+    }, clearClipboard: { [weak self] in self?.clipboardStore.clear() }, onChange: { [weak self] in self?.reloadConfig(); self?.notesStore.reload() })
     private func showAISettings() {
         panel.orderOut(nil)
         showSettings()
@@ -173,7 +173,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.settingsPanel.state.section = .whatsNew
         case .menuItemsSettings:
             self?.showSettings()
-            self?.settingsPanel.state.section = .general
+            self?.settingsPanel.state.section = .search
         case .about:
             NSApp.activate(ignoringOtherApps: true)
             NSApp.orderFrontStandardAboutPanel(nil)
@@ -628,7 +628,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             browseCatalog: { [weak self] in self?.overWelcome { $0.showLauncher { $0.panel.model.openExtensionCatalog() } } },
             openDictationSettings: { [weak self] in self?.overWelcome { $0.showSettings(); $0.settingsPanel.state.section = .dictation } },
             openAISettings: { [weak self] in self?.overWelcome { $0.showAISettings() } },
-            openGeneralSettings: { [weak self] in self?.overWelcome { $0.showSettings(); $0.settingsPanel.state.section = .general } },
+            openSearchSettings: { [weak self] in self?.overWelcome { $0.showSettings(); $0.settingsPanel.state.section = .search } },
             configChanged: { [weak self] in self?.reloadConfig() })
         let model = WelcomeModel(config: config, summonRegistered: summonRegistered, actions: actions)
         let controller = WelcomeWindowController(model: model) { [weak self] in

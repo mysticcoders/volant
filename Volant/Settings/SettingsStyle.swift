@@ -2,15 +2,42 @@ import AppKit
 import SwiftUI
 
 /// Grouped-form footers default to trailing, primary text on macOS 15; explanatory copy reads as
-/// a leading caption under its section instead.
+/// a leading caption under its section instead. A footer stays a sentence or two; the detail, and
+/// every privacy promise a longer footer used to carry, is one Learn More link away in the docs.
 struct SettingsFooter: View {
     let text: String
-    init(_ text: String) { self.text = text }
+    let learnMore: URL?
+    init(_ text: String, learnMore: URL? = nil) {
+        self.text = text
+        self.learnMore = learnMore
+    }
     var body: some View {
-        Text(text).font(.callout).foregroundStyle(.secondary)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(text).foregroundStyle(.secondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            if let learnMore {
+                Link(String(localized: "Learn More", comment: "Settings footer link to the matching page of Volant's online documentation"), destination: learnMore)
+                    .help(learnMore.absoluteString)
+            }
+        }
+        .font(.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Pages of Volant's online documentation that Settings links to.
+enum VolantDocs {
+    static let agents = page("agents")
+    static let calculator = page("calculator")
+    static let clipboard = page("clipboard-and-snippets")
+    static let extensions = page("extensions")
+    static let focusAndBreaks = page("focus-and-breaks")
+    static let launcher = page("launcher")
+    static let privacy = page("privacy-and-security")
+
+    private static func page(_ slug: String) -> URL {
+        URL(string: "https://usevolant.com/docs/")!.appendingPathComponent(slug)
     }
 }
 
