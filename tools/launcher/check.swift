@@ -1012,8 +1012,8 @@ corePanel.toggle()
 // The empty launcher no longer lists every command: suggestions, then a few untried commands.
 verify(!corePanel.model.rows.contains { $0.id == "command:settings" || $0.id == "command:reload" }, "Settings and Reload appear once typed")
 verify(corePanel.model.rows.filter { if case .core = $0 { return true }; return false }.count <= LauncherModel.tryLimit + LauncherModel.usedCommandLimit, "The empty launcher offers only a few commands: \(corePanel.model.rows.map(\.id))")
-corePanel.model.query = "caffeinate"
-verify(corePanel.model.rows.contains { $0.id == "core:caffeinate" }, "Typing a command's name lists it")
+corePanel.model.query = "camera"
+verify(corePanel.model.rows.contains { $0.id == "core:camera" }, "Typing a command's name lists it: \(corePanel.model.rows.map(\.id))")
 corePanel.model.query = ""
 verify(ResultRow.core(.emoji).isCoreCommand && !ResultRow.emoji(fixtureEmoji[0]).isCoreCommand)
 func sendCoreKey(_ characters: String, code: UInt16) {
