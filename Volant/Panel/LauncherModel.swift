@@ -33,14 +33,17 @@ enum LauncherScope: Hashable {
 /// Where a query that matched nothing can go next, offered in place of a bare "No results": the
 /// sources the everyday search leaves out (notes, clipboard history), AI Chat, and the dictionary for
 /// a single word. Files and contacts are left out because the everyday search already looked there.
+/// A file search on its own that found nothing also offers `everywhere`, the everyday search.
 enum FallbackSearch: String, CaseIterable, Hashable {
-    case notes, clipboard, aiChat, define
+    case everywhere, notes, clipboard, aiChat, define
 
-    /// The fallbacks for `text`: Define only for a single word, AI Chat only where Tab would open it.
-    static func choices(for text: String, aiChat: Bool) -> [FallbackSearch] {
+    /// The fallbacks for `text`: Define only for a single word, AI Chat only where Tab would open it,
+    /// and Search Everywhere only after a file search on its own.
+    static func choices(for text: String, aiChat: Bool, everywhere: Bool = false) -> [FallbackSearch] {
         let words = text.split(whereSeparator: \.isWhitespace)
         return allCases.filter { choice in
             switch choice {
+            case .everywhere: return everywhere
             case .aiChat: return aiChat
             case .define: return words.count == 1 && words[0].contains(where: \.isLetter)
             default: return true
@@ -220,7 +223,7 @@ enum ResultRow: Identifiable, Hashable {
         case .core: return String(localized: "Open Command", comment: "Footer and Actions label for Return")
         case .fallback(let choice, _):
             switch choice {
-            case .notes, .clipboard: return String(localized: "Search", comment: "Footer label for Return on a row that searches notes or clipboard history for the typed text")
+            case .everywhere, .notes, .clipboard: return String(localized: "Search", comment: "Footer label for Return on a row that searches notes or clipboard history for the typed text")
             case .aiChat: return String(localized: "Ask AI Chat", comment: "Footer label for Return on the row that opens AI Chat with the typed text")
             case .define: return String(localized: "Look Up", comment: "Footer label for Return on the row that looks the typed word up in the dictionary")
             }
@@ -291,6 +294,9 @@ enum ResultRow: Identifiable, Hashable {
 struct ResultSection: Identifiable, Equatable {
     let title: String
     let rows: [ResultRow]
+    /// Whether rows show their kind at the end. Off where the title already says what every row is,
+    /// such as Try and the places offered after a search that matched nothing.
+    var showsKinds = true
     var id: String { title }
 
     /// Titles the launcher also finds sections by, so building and finding use the same text.
@@ -306,6 +312,8 @@ struct ResultSection: Identifiable, Equatable {
 final class LauncherRowState: ObservableObject {
     @Published fileprivate(set) var selectedID: String?
     @Published fileprivate(set) var rowsByID: [String: ResultRow] = [:]
+    /// Rows in a section whose title already says what they are, so they leave out their kind label.
+    @Published fileprivate(set) var kindlessIDs: Set<String> = []
     @Published fileprivate(set) var contactImages: [String: NSImage] = [:]
     /// Image previews for list extension rows; only rows that carry an image observe it.
     let extensionImages = ExtensionRowImages()
@@ -380,8 +388,8 @@ final class LauncherModel: ObservableObject {
                 }
                 guard !unique.isEmpty else { continue }
                 if let index = normalized.firstIndex(where: { $0.id == section.id }) {
-                    normalized[index] = ResultSection(title: section.title, rows: normalized[index].rows + unique)
-                } else { normalized.append(ResultSection(title: section.title, rows: unique)) }
+                    normalized[index] = ResultSection(title: section.title, rows: normalized[index].rows + unique, showsKinds: normalized[index].showsKinds)
+                } else { normalized.append(ResultSection(title: section.title, rows: unique, showsKinds: section.showsKinds)) }
             }
             if duplicates > 0 { Logger(subsystem: "com.mysticcoders.volant", category: "Launcher").warning("Duplicate result identities ignored: \(duplicates)") }
             guard normalized != displayedSections else { return }
@@ -389,6 +397,8 @@ final class LauncherModel: ObservableObject {
             if let target = actionTarget, !flattenedRows.contains(where: { $0.id == target.id }) { actionTarget = nil }
             displayedSections = normalized
             rowState.rowsByID = Dictionary(flattenedRows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let kindless = Set(normalized.filter { !$0.showsKinds }.flatMap { $0.rows.map(\.id) })
+            if rowState.kindlessIDs != kindless { rowState.kindlessIDs = kindless }
             publishSelection()
         }
     }
@@ -735,6 +745,9 @@ final class LauncherModel: ObservableObject {
     private var immediate: [ResultSection] = []
     private var contactRows: [ResultRow] = []
     private var fileRows: [ResultRow] = []
+    /// The term of a file search on its own (`/term` or the Files scope) that found nothing, so the
+    /// list offers somewhere else to take it rather than a bare line.
+    private var fileFallbackTerm: String?
     private var notesSearch: NotesSearchTask?
     /// The prefix source the last refresh routed to (`ext`, `notes`, `clip`), so a source reloads
     /// from disk when it is entered rather than on every keystroke inside it.
@@ -1392,10 +1405,16 @@ final class LauncherModel: ObservableObject {
         var result = appUpdateRows + extensionUpdateRows
         if !favorites.isEmpty { result.append(ResultSection(title: String(localized: "Favorites", comment: "Launcher section title for favorite apps"), rows: favorites)) }
         if !(apps + commands).isEmpty { result.append(ResultSection(title: String(localized: "Suggestions", comment: "Launcher section title for suggested apps"), rows: apps + commands)) }
-        if !untried.isEmpty { result.append(ResultSection(title: Self.tryTitle, rows: Array(untried))) }
+        if !untried.isEmpty { result.append(ResultSection(title: Self.tryTitle, rows: Array(untried), showsKinds: false)) }
         sections = result
     }
+    /// The section title when a caffeinate command's duration wasn't understood, over the usual choices.
+    static let caffeinateChoicesTitle = String(localized: "Didn’t Understand That Duration. Choose One:", comment: "Launcher section title when the text after caffeinate isn't a duration such as 30m or 1h; the rows below are the usual durations")
     static let fallbackTitle = String(localized: "Search Elsewhere", comment: "Launcher section title for the rows offered when a search matched nothing")
+    /// The section title over the places offered after a file search on its own found nothing.
+    static func noFilesTitle(_ term: String) -> String {
+        String(localized: "No Files Match “\(term, format: .verbatim)”", comment: "Launcher section title over the rows offered when a file search finds nothing; the value is the typed name")
+    }
     static let tryTitle = String(localized: "Try", comment: "Launcher section title on the empty launcher for a few built-in commands the owner has not used yet")
 
     var showingNotes: Bool {
@@ -1464,8 +1483,7 @@ final class LauncherModel: ObservableObject {
             case .success(let hits):
                 model.fileRows = hits.prefix(limit).map(ResultRow.file); model.filesUnavailable = false
                 if alone && hits.isEmpty {
-                    model.notice = term.count < HomeFileSearch.minimumTermLength ? SearchScope.files.prompt
-                        : String(localized: "No files match “\(term, format: .verbatim)”.", comment: "Launcher notice when a file search finds nothing; the value is the typed name")
+                    if term.count < HomeFileSearch.minimumTermLength { model.notice = SearchScope.files.prompt } else { model.fileFallbackTerm = term }
                 }
             case .failure: model.fileRows = []; model.filesUnavailable = true
             }
@@ -1563,6 +1581,7 @@ final class LauncherModel: ObservableObject {
         generation += 1
         let gen = generation
         immediate = []; contactRows = []; fileRows = []
+        fileFallbackTerm = nil
         filesUnavailable = false
         endFileSearchStatus()
         notice = nil
@@ -2070,7 +2089,10 @@ final class LauncherModel: ObservableObject {
         let text = query.trimmingCharacters(in: .whitespaces)
         if out.isEmpty, searchesAppIndex, heldCalculation == nil, !filesPending, !text.isEmpty {
             let rows = FallbackSearch.choices(for: text, aiChat: canTabToAIChat).map { ResultRow.fallback($0, text) }
-            out = [ResultSection(title: Self.fallbackTitle, rows: rows)]
+            out = [ResultSection(title: Self.fallbackTitle, rows: rows, showsKinds: false)]
+        } else if out.isEmpty, let term = fileFallbackTerm {
+            let rows = FallbackSearch.choices(for: term, aiChat: true, everywhere: true).map { ResultRow.fallback($0, term) }
+            out = [ResultSection(title: Self.noFilesTitle(term), rows: rows, showsKinds: false)]
         }
         sections = Self.promoting(usage.choice(forQuery: query.trimmingCharacters(in: .whitespaces)), in: out)
         if let selectedID, let i = rows.firstIndex(where: { $0.id == selectedID }) { selection = i }
@@ -2086,7 +2108,7 @@ final class LauncherModel: ObservableObject {
         let promoted = rows.filter { $0.id == id } + rows.filter { $0.id != id }
         var result = sections
         result.remove(at: index)
-        result.insert(ResultSection(title: sections[index].title, rows: promoted), at: 0)
+        result.insert(ResultSection(title: sections[index].title, rows: promoted, showsKinds: sections[index].showsKinds), at: 0)
         return result
     }
 
@@ -2316,8 +2338,13 @@ final class LauncherModel: ObservableObject {
         let selectedID = selectedRow?.id
         var commands = CaffeinateCommand.parse(query, keepsDisplayAwake: config.caffeinateKeepsDisplayAwake)
         if caffeinate.isActive { commands = [.off] }
-        sections = [ResultSection(title: String(localized: "Caffeinate", comment: "Launcher section title; the Caffeinate command"), rows: commands.map(ResultRow.caffeinate))]
-        notice = commands.isEmpty ? String(localized: "Try caffeinate 30m, caffeinate 1h system, or caffeinate off (up to 24 hours).", comment: "Launcher notice; caffeinate 30m, caffeinate 1h system and caffeinate off are typed commands and stay in English") : nil
+        if commands.isEmpty {
+            let choices = Array(CaffeinateCommand.parse("caffeinate", keepsDisplayAwake: config.caffeinateKeepsDisplayAwake).prefix(4))
+            sections = [ResultSection(title: Self.caffeinateChoicesTitle, rows: choices.map(ResultRow.caffeinate), showsKinds: false)]
+        } else {
+            sections = [ResultSection(title: String(localized: "Caffeinate", comment: "Launcher section title; the Caffeinate command"), rows: commands.map(ResultRow.caffeinate))]
+        }
+        notice = nil
         if let selectedID, let index = rows.firstIndex(where: { $0.id == selectedID }) { selection = index }
         else { selection = 0 }
     }
@@ -2588,8 +2615,8 @@ final class LauncherModel: ObservableObject {
 
     /// Rewrites visible rows in place, keeping their identities and the selection.
     private func replaceRows(_ transform: (ResultRow) -> ResultRow) {
-        immediate = immediate.map { ResultSection(title: $0.title, rows: $0.rows.map(transform)) }
-        sections = sections.map { ResultSection(title: $0.title, rows: $0.rows.map(transform)) }
+        immediate = immediate.map { ResultSection(title: $0.title, rows: $0.rows.map(transform), showsKinds: $0.showsKinds) }
+        sections = sections.map { ResultSection(title: $0.title, rows: $0.rows.map(transform), showsKinds: $0.showsKinds) }
     }
 
     /// Replaces the results with the one row that opens the privacy pane, and says why.
@@ -2732,10 +2759,20 @@ final class LauncherModel: ObservableObject {
     /// Takes a query that matched nothing to where its row points, carrying the typed text.
     private func followFallback(_ choice: FallbackSearch, text: String) {
         switch choice {
-        case .notes: query = "note " + text
+        case .everywhere:
+            exitScope()
+            query = text
+        case .notes:
+            exitScope()
+            query = "note " + text
         case .clipboard: enterSearchScope(.clipboard, input: text)
-        case .aiChat: chatFromSearch()
-        case .define: query = "define " + text
+        case .aiChat:
+            exitScope()
+            query = text
+            chatFromSearch()
+        case .define:
+            exitScope()
+            query = "define " + text
         }
     }
 

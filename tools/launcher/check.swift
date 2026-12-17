@@ -1298,7 +1298,8 @@ try renderCore("active")
 sendCoreKey("\r", code: 36)
 verify(!awake.isActive && power.released == 1, "Return stops a Caffeinate session")
 corePanel.model.query = "caffeinate nonsense"
-verify(corePanel.model.rows.isEmpty && corePanel.model.notice != nil)
+verify(corePanel.model.rows.count == 4 && corePanel.model.rows.allSatisfy { $0.id.hasPrefix("caffeinate:") } && corePanel.model.sections.first?.title == LauncherModel.caffeinateChoicesTitle, "An unknown duration offers the usual ones as rows: \(corePanel.model.rows.map(\.id))")
+verify(corePanel.model.rows.allSatisfy { corePanel.model.rowState.kindlessIDs.contains($0.id) }, "Every duration row, the selected one included, leaves out its kind label")
 try renderCore("invalid")
 // Focus: idle rows, the setup form, running controls, the floating bar and a blocked-app reminder,
 // all with a fictional session that is never saved and an app that is never really hidden.

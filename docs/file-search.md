@@ -49,8 +49,10 @@ app can't read, so only the query moved.
   the Files scope, and as one quiet line after the results in ordinary search, so rows above it
   never move. Until then a lone file search shows nothing rather than "No results". Matching rows
   from the previous query stay while refreshing. The status clears on results, an empty answer, a
-  failure, a new query and leaving the scope. A lone search that finds nothing says
-  No files match "term"; a term too short to search shows the Files prompt.
+  failure, a new query and leaving the scope. A lone search that finds nothing is titled
+  No Files Match "term" over somewhere else to take the text: Search Everything (leaves the scope
+  for the everyday search), then the usual Search Elsewhere rows; a term too short to search shows
+  the Files prompt.
 - If the helper is unavailable, times out (4 s on the app side) or replies with something malformed,
   file search reports a failure, and the launcher shows Retry Spotlight beside the other results.
   It never falls back to the sandboxed query, which would look like a healthy empty search.

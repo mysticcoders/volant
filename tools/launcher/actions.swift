@@ -1981,7 +1981,8 @@ func searchScopesScenario() throws {
     try render("scope-files-searching")
     fixtureFilesHeld = false
     panel.model.query = "zzqx"; settle()
-    verify(waitUntil { panel.model.emptyStateMessage.contains("zzqx") } && !panel.model.searchingFiles, "A file search that finds nothing says so: \(panel.model.emptyStateMessage)")
+    verify(waitUntil { panel.model.sections.first?.title == LauncherModel.noFilesTitle("zzqx") } && !panel.model.searchingFiles, "A file search that finds nothing says so over where to go next: \(panel.model.sections.map(\.title))")
+    verify(panel.model.rows.first?.id == "fallback:everywhere", "Search Everything leads: \(panel.model.rows.map(\.id))")
     try render("scope-files-none")
     key("\u{1b}", 53); key("\u{1b}", 53)
     verify(waitUntil { panel.model.scope == nil } && panel.isVisible, "Escape twice leaves the Files scope without closing Volant")

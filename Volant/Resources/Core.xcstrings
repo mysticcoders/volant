@@ -1605,23 +1605,18 @@
     },
     "Built into Volant": {
       "comment": "Launcher command description, shown under its name",
+      "extractionState": "stale",
       "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Integrado en Volant"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "In Volant integriert"
           }
         },
-        "it": {
+        "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Integrato in Volant"
+            "value": "Integrado en Volant"
           }
         },
         "fr": {
@@ -1630,22 +1625,10 @@
             "value": "Intégré à Volant"
           }
         },
-        "zh-Hans": {
+        "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "内建于Volant"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Встроено в Volant"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Integrado ao Volant"
+            "value": "Integrato in Volant"
           }
         },
         "ja": {
@@ -1654,22 +1637,16 @@
             "value": "Volantに内蔵"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ingebouwd in Volant"
-          }
-        },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Volant에 내장됨"
           }
         },
-        "uk": {
+        "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Вбудовано у Volant"
+            "value": "Ingebouwd in Volant"
           }
         },
         "pl": {
@@ -1678,16 +1655,40 @@
             "value": "Wbudowane w Volant"
           }
         },
-        "tr": {
+        "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volant’a yerleşik"
+            "value": "Integrado ao Volant"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Integrado no Volant"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Встроено в Volant"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant’a yerleşik"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Вбудовано у Volant"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "内建于Volant"
           }
         }
       }
