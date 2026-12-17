@@ -18,7 +18,7 @@ enum LauncherAction {
     case confetti
     case camera
     case systemAction(SystemAction)
-    /// Settings › General, where Search Menu Items is turned on.
+    /// Settings › Search, where Search Menu Items is turned on.
     case menuItemsSettings
     case checkForUpdates, whatsNew, about, quit
     case welcome
@@ -30,8 +30,29 @@ enum LauncherScope: Hashable {
     case source(SearchScope)
 }
 
+/// Where a query that matched nothing can go next, offered in place of a bare "No results": the
+/// sources the everyday search leaves out (notes, clipboard history), AI Chat, and the dictionary for
+/// a single word. Files and contacts are left out because the everyday search already looked there.
+enum FallbackSearch: String, CaseIterable, Hashable {
+    case notes, clipboard, aiChat, define
+
+    /// The fallbacks for `text`: Define only for a single word, AI Chat only where Tab would open it.
+    static func choices(for text: String, aiChat: Bool) -> [FallbackSearch] {
+        let words = text.split(whereSeparator: \.isWhitespace)
+        return allCases.filter { choice in
+            switch choice {
+            case .aiChat: return aiChat
+            case .define: return words.count == 1 && words[0].contains(where: \.isLetter)
+            default: return true
+            }
+        }
+    }
+}
+
 enum ResultRow: Identifiable, Hashable {
     case core(CoreCommand)
+    /// Somewhere to take a query that matched nothing, carrying the typed text.
+    case fallback(FallbackSearch, String)
     case systemAction(SystemAction)
     /// Appearance or menu bar hiding, with its current state when it could be read.
     case systemToggle(SystemToggle, on: Bool?)
@@ -96,6 +117,7 @@ enum ResultRow: Identifiable, Hashable {
         case .menuItem(let entry): return "menu-item:" + entry.item.id
         case .menuItemsOff: return "command:menu-items-off"
         case .core(let command): return "core:" + command.rawValue
+        case .fallback(let choice, _): return "fallback:" + choice.rawValue
         case .systemAction(let action): return "system-action:" + action.rawValue
         case .systemToggle(let toggle, _): return "system-toggle:" + toggle.rawValue
         case .appSetting(let toggle, _): return "app-setting:" + toggle.rawValue
@@ -145,7 +167,7 @@ enum ResultRow: Identifiable, Hashable {
                 : String(localized: "Local", comment: "Server row label: only this Mac can connect")
         case .worktree(_, let label, _): return label
         case .menuItem(let entry): return entry.item.shortcut?.display ?? String(localized: "Menu Item", comment: "Result row kind label for a menu item without a keyboard shortcut")
-        case .core, .caffeinate, .focus, .breaks, .systemAction, .systemToggle, .appSetting, .menuItemsOff: return String(localized: "Command", comment: "Result row kind label")
+        case .core, .caffeinate, .focus, .breaks, .systemAction, .systemToggle, .appSetting, .menuItemsOff, .fallback: return String(localized: "Command", comment: "Result row kind label")
         case .pickedColor: return String(localized: "Color", comment: "Result row kind label: a color picked from the screen")
         case .pickAnotherColor: return String(localized: "Command", comment: "Result row kind label")
         case .privacySettings: return String(localized: "System Settings", comment: "Result row kind label")
@@ -196,6 +218,12 @@ enum ResultRow: Identifiable, Hashable {
             : String(localized: "Not Available Now", comment: "Footer label for Return on a disabled menu item row")
         case .menuItemsOff: return String(localized: "Open Settings", comment: "Footer and Actions label for Return")
         case .core: return String(localized: "Open Command", comment: "Footer and Actions label for Return")
+        case .fallback(let choice, _):
+            switch choice {
+            case .notes, .clipboard: return String(localized: "Search", comment: "Footer label for Return on a row that searches notes or clipboard history for the typed text")
+            case .aiChat: return String(localized: "Ask AI Chat", comment: "Footer label for Return on the row that opens AI Chat with the typed text")
+            case .define: return String(localized: "Look Up", comment: "Footer label for Return on the row that looks the typed word up in the dictionary")
+            }
         case .systemAction(let action): return action.title.replacingOccurrences(of: "…", with: "")
         case .systemToggle(let toggle, let on): return toggle.actionTitle(on: on)
         case .appSetting(let toggle, let on): return toggle.actionTitle(on: on)
@@ -667,6 +695,9 @@ final class LauncherModel: ObservableObject {
     @Published private(set) var awaitingFilesAlone = false
     /// Turns `searchingFiles` on once the delay passes, so fast replies never flicker it.
     private var fileSearchStatusWork: DispatchWorkItem?
+    /// True from asking for files until the reply, so a query that matched nothing else offers its
+    /// fallback rows only once files have answered and never swaps them out from under the owner.
+    private var filesPending = false
     /// How long after asking before "Searching files…" shows: the search's own 150 ms typing pause
     /// plus about 150 ms more for the reply.
     static let fileSearchStatusDelay: TimeInterval = 0.3
@@ -1344,11 +1375,28 @@ final class LauncherModel: ObservableObject {
         return [ResultSection(title: String(localized: "Updates", comment: "Launcher section title for extension updates"), rows: [.extensionUpdates(names)])]
     }
 
+    /// Built-in commands the empty launcher offers to try, in this order, while they have never been
+    /// used: the search scopes first, since each changes what typing does.
+    static let tryOrder: [CoreCommand] = [.files, .clipboard, .contacts, .notes, .emoji, .define, .translate, .ai, .newSnippet, .newQuicklink, .caffeinate, .focus, .colorPicker, .menuItems]
+    static let tryLimit = 4
+    static let usedCommandLimit = 3
+
+    /// The empty launcher invites typing rather than browsing: updates, favorites, the apps and
+    /// commands used most, then at most `tryLimit` built-in commands not used yet. Every other
+    /// command, Settings and Reload Configuration appear once their name is typed.
     private func showSuggestions() {
         let favorites = config.favoriteApps.compactMap { id in index.apps.first { $0.id == id } }.map(ResultRow.app)
         let apps = index.suggestions(usage: usage).filter { !config.favoriteApps.contains($0.id) }.map(ResultRow.app)
-        sections = appUpdateRows + extensionUpdateRows + (favorites.isEmpty ? [] : [ResultSection(title: String(localized: "Favorites", comment: "Launcher section title for favorite apps"), rows: favorites)]) + (apps.isEmpty ? [] : [ResultSection(title: String(localized: "Suggestions", comment: "Launcher section title for suggested apps"), rows: apps)]) + [ResultSection(title: String(localized: "Commands", comment: "Launcher section title for Volant commands"), rows: CoreCommand.allCases.map(ResultRow.core) + [.settings, .reloadConfig])]
+        let commands = usage.top(prefix: "core:", limit: Self.usedCommandLimit).compactMap { CoreCommand(rawValue: String($0.dropFirst(5))) }.map(ResultRow.core)
+        let untried = Self.tryOrder.filter { usage.score("core:" + $0.rawValue) == 0 }.prefix(Self.tryLimit).map(ResultRow.core)
+        var result = appUpdateRows + extensionUpdateRows
+        if !favorites.isEmpty { result.append(ResultSection(title: String(localized: "Favorites", comment: "Launcher section title for favorite apps"), rows: favorites)) }
+        if !(apps + commands).isEmpty { result.append(ResultSection(title: String(localized: "Suggestions", comment: "Launcher section title for suggested apps"), rows: apps + commands)) }
+        if !untried.isEmpty { result.append(ResultSection(title: Self.tryTitle, rows: Array(untried))) }
+        sections = result
     }
+    static let fallbackTitle = String(localized: "Search Elsewhere", comment: "Launcher section title for the rows offered when a search matched nothing")
+    static let tryTitle = String(localized: "Try", comment: "Launcher section title on the empty launcher for a few built-in commands the owner has not used yet")
 
     var showingNotes: Bool {
         let q = routedQuery.trimmingCharacters(in: .whitespaces).lowercased()
@@ -1385,7 +1433,12 @@ final class LauncherModel: ObservableObject {
             fileSearchStatusWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.fileSearchStatusDelay, execute: work)
         }
-        files.search(term) { [weak self] result in self?.receiveFiles(result, term: term, generation: gen, limit: limit, alone: alone) }
+        filesPending = true
+        files.search(term) { [weak self] result in
+            guard let self else { return }
+            if gen == self.generation { self.filesPending = false }
+            self.receiveFiles(result, term: term, generation: gen, limit: limit, alone: alone)
+        }
     }
 
     /// Clears the pending file status, as a reply, a new query or leaving a scope does.
@@ -1505,6 +1558,7 @@ final class LauncherModel: ObservableObject {
             if previousBranch == "clip" && prefixBranch != "clip" { clipboard.endSearchSession() }
         }
         searchesAppIndex = false
+        filesPending = false
         selection = 0
         generation += 1
         let gen = generation
@@ -1693,6 +1747,7 @@ final class LauncherModel: ObservableObject {
                 fileRows = previousFiles.filter { if case .file(let f) = $0 { return Self.file(f, matches: q) }; return false }
             }
         }
+        filesPending = searchesFiles
         compose(preservingSelection: false)
         if searchesSecondarySources && q.count >= 2 { appleShortcuts.refresh() }
 
@@ -2012,6 +2067,11 @@ final class LauncherModel: ObservableObject {
         var out = immediate
         if !contactRows.isEmpty { out.append(ResultSection(title: String(localized: "Contacts", comment: "Launcher section title"), rows: contactRows)) }
         if !fileRows.isEmpty { out.append(ResultSection(title: String(localized: "Files", comment: "Launcher section title"), rows: fileRows)) }
+        let text = query.trimmingCharacters(in: .whitespaces)
+        if out.isEmpty, searchesAppIndex, heldCalculation == nil, !filesPending, !text.isEmpty {
+            let rows = FallbackSearch.choices(for: text, aiChat: canTabToAIChat).map { ResultRow.fallback($0, text) }
+            out = [ResultSection(title: Self.fallbackTitle, rows: rows)]
+        }
         sections = Self.promoting(usage.choice(forQuery: query.trimmingCharacters(in: .whitespaces)), in: out)
         if let selectedID, let i = rows.firstIndex(where: { $0.id == selectedID }) { selection = i }
         else { selection = 0 }
@@ -2292,10 +2352,11 @@ final class LauncherModel: ObservableObject {
     func activateSelection() {
         guard let row = selectedRow else { return }
         switch row {
-        case .appleShortcut, .server, .worktree, .connectivity, .audioRoute, .volume, .extensionResult, .extensionItem, .newNote, .calculation, .pickedColor, .pickAnotherColor, .privacySettings, .menuItem, .menuItemsOff, .weather: break
+        case .appleShortcut, .server, .worktree, .connectivity, .audioRoute, .volume, .extensionResult, .extensionItem, .newNote, .calculation, .pickedColor, .pickAnotherColor, .privacySettings, .menuItem, .menuItemsOff, .weather, .fallback: break
         default: usage.record(key: row.id, query: query)
         }
         switch row {
+        case .fallback(let choice, let text): followFallback(choice, text: text); return
         case .appleShortcut(let shortcut): shortcutRunQuery = query; appleShortcuts.run(shortcut); return
         case .server(let server): openURL(server.url)
         case .worktree(let item, _, _): revealWorktree(item); return
@@ -2666,6 +2727,16 @@ final class LauncherModel: ObservableObject {
             draft.error = String(localized: "Couldn’t save to the configuration file. Check config.json, then try again.")
         }
         return false
+    }
+
+    /// Takes a query that matched nothing to where its row points, carrying the typed text.
+    private func followFallback(_ choice: FallbackSearch, text: String) {
+        switch choice {
+        case .notes: query = "note " + text
+        case .clipboard: enterSearchScope(.clipboard, input: text)
+        case .aiChat: chatFromSearch()
+        case .define: query = "define " + text
+        }
     }
 
     func chatFromSearch() {

@@ -1009,8 +1009,12 @@ let fixtureEmoji = zip(
 ).map { EmojiEntry(symbol: $0.0, name: $0.1) }
 corePanel.model.emojiSearch = { term in term == "missing" ? [] : fixtureEmoji }
 corePanel.toggle()
-verify(corePanel.model.rows.contains { $0.id == "core:caffeinate" })
-verify(corePanel.model.rows.contains { $0.id == "core:emoji" })
+// The empty launcher no longer lists every command: suggestions, then a few untried commands.
+verify(!corePanel.model.rows.contains { $0.id == "command:settings" || $0.id == "command:reload" }, "Settings and Reload appear once typed")
+verify(corePanel.model.rows.filter { if case .core = $0 { return true }; return false }.count <= LauncherModel.tryLimit + LauncherModel.usedCommandLimit, "The empty launcher offers only a few commands: \(corePanel.model.rows.map(\.id))")
+corePanel.model.query = "camera"
+verify(corePanel.model.rows.contains { $0.id == "core:camera" }, "Typing a command's name lists it: \(corePanel.model.rows.map(\.id))")
+corePanel.model.query = ""
 verify(ResultRow.core(.emoji).isCoreCommand && !ResultRow.emoji(fixtureEmoji[0]).isCoreCommand)
 func sendCoreKey(_ characters: String, code: UInt16) {
     let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,

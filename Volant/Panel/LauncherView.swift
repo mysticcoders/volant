@@ -48,31 +48,6 @@ struct LauncherView: View {
                 WidgetRowView(cards: model.widgetCards, selectedCardID: model.selectedWidgetID, selectedItemID: model.selectedWidgetItemID, activate: model.activateWidget,
                               pages: model.widgetPages, turnPage: model.showWidgetPage, presented: model.isPresented)
             }
-            if model.showingAppleShortcuts {
-                HStack {
-                    Text("Apple Shortcuts").foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Refresh") { model.appleShortcuts.refresh(force: true) }
-                        .disabled(model.appleShortcuts.loading)
-                    Button("Open Shortcuts") { model.appleShortcuts.openApp() }
-                }.font(.system(size: 12)).padding(.horizontal, 20).padding(.vertical, 6)
-            }
-            if model.showingServers {
-                HStack {
-                    Text("Listening Servers").foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Refresh") { model.servers.refresh(force: true) }
-                        .disabled(model.servers.loading)
-                }.font(.system(size: 12)).padding(.horizontal, 20).padding(.vertical, 6)
-            }
-            if model.showingWorktrees {
-                HStack {
-                    Text("Git Worktrees").foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Refresh") { model.refreshWorktrees() }
-                        .disabled(model.worktrees.loading)
-                }.font(.system(size: 12)).padding(.horizontal, 20).padding(.vertical, 6)
-            }
             if let network = model.wifiJoin {
                 WiFiJoinView(model: model, network: network).id(network.id)
                 Divider().opacity(0.6)
@@ -479,62 +454,118 @@ struct LauncherView: View {
                 RexFooterStatus(rex: model.rex, onOpen: { model.query = "rex" }, onHide: { model.setRexStatusShown(false) })
             }
             Spacer(minLength: 8)
-            if model.selectedWidgetID == LauncherModel.widgetIntroID {
-                HStack(spacing: 8) {
-                    Text("Get Started", comment: "Launcher: opens the Add Widgets gallery").font(.system(size: 13, weight: .medium))
-                    KeyCap("↩")
-                }
-                Divider().frame(height: 16)
-                Button { model.dismissWidgetIntro() } label: {
-                    HStack(spacing: 5) { Text("Dismiss", comment: "Launcher footer: hide Get Started with Widgets on this Mac"); KeyCap("⌃"); KeyCap("X") }
-                }
-                .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
-            } else if model.selectedWidgetID != nil {
-                HStack(spacing: 8) {
-                    Text("Open Widget", comment: "Launcher footer while a widget card is selected").font(.system(size: 13, weight: .medium))
-                    KeyCap("↩")
-                }
-                if let card = model.widgetCards.first(where: { $0.id == model.selectedWidgetID }), card.pageCount > 1 {
-                    Button { _ = model.turnWidgetPage(model.widgetPage(card.id) == card.pageCount - 1 ? -(card.pageCount - 1) : 1) } label: {
-                        HStack(spacing: 5) { Text("Next Page", comment: "Launcher footer: show the selected widget's next page of items"); KeyCap("⌘"); KeyCap("⇧"); KeyCap("↓") }
-                    }
-                    .buttonStyle(.plain)
-                }
-                Button { model.toggleWidgetActions() } label: {
-                    HStack(spacing: 5) { Text("Actions"); KeyCap("⌘"); KeyCap("K") }
-                }
-                .buttonStyle(.plain)
-            } else if let row = model.selectedRow {
-                HStack(spacing: 8) {
-                    Text(row.primaryAction).font(.system(size: 13, weight: .medium))
-                    KeyCap("↩")
-                }
-                if !row.supportsActions, let secondary = row.secondaryAction {
-                    Divider().frame(height: 16)
-                    HStack(spacing: 8) {
-                        Text(secondary).font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
-                        KeyCap("⌘")
-                        KeyCap("↩")
-                    }
-                }
-                if case .calculation(let answer, _) = row, answer.swapQuery != nil {
-                    Divider().frame(height: 16)
-                    HStack(spacing: 8) {
-                        Text("Swap").font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
-                        KeyCap("⇧")
-                        KeyCap("⌘")
-                        KeyCap("↩")
-                    }
-                }
-                if row.supportsActions {
-                    Button { model.toggleActions() } label: {
-                        HStack(spacing: 5) { Text("Actions"); KeyCap("⌘"); KeyCap("K") }
-                    }.keyboardShortcut("k", modifiers: .command)
-                }
-            }
+            footerHints
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+    }
+
+    /// The footer's right side: the selected item's Return action, the only hint in the label color,
+    /// then its other keys in secondary text. Nothing is filled, so the eye lands on Return first.
+    @ViewBuilder private var footerHints: some View {
+        if model.selectedWidgetID == LauncherModel.widgetIntroID {
+            FooterHint(title: String(localized: "Get Started", comment: "Launcher: opens the Add Widgets gallery"), keys: ["↩"], primary: true)
+            Button { model.dismissWidgetIntro() } label: {
+                FooterHint(title: String(localized: "Dismiss", comment: "Launcher footer: hide Get Started with Widgets on this Mac"), keys: ["⌘", "⌫"])
+            }
+            .buttonStyle(FooterButtonStyle())
+        } else if model.selectedWidgetID != nil {
+            widgetFooterHints
+        } else if let row = model.selectedRow {
+            rowFooterHints(row)
+        }
+    }
+
+    @ViewBuilder private var widgetFooterHints: some View {
+        FooterHint(title: String(localized: "Open Widget", comment: "Launcher footer while a widget card is selected"), keys: ["↩"], primary: true)
+        if let card = model.widgetCards.first(where: { $0.id == model.selectedWidgetID }), card.pageCount > 1 {
+            Button { _ = model.turnWidgetPage(model.widgetPage(card.id) == card.pageCount - 1 ? -(card.pageCount - 1) : 1) } label: {
+                FooterHint(title: String(localized: "Next Page", comment: "Launcher footer: show the selected widget's next page of items"), keys: ["⌘", "⇧", "↓"])
+            }
+            .buttonStyle(FooterButtonStyle())
+        }
+        Button { model.toggleWidgetActions() } label: { FooterHint(title: String(localized: "Actions"), keys: ["⌘", "K"]) }
+            .buttonStyle(FooterButtonStyle())
+    }
+
+    @ViewBuilder private func rowFooterHints(_ row: ResultRow) -> some View {
+        FooterHint(title: row.primaryAction, keys: ["↩"], primary: true)
+        if !row.supportsActions, let secondary = row.secondaryAction {
+            FooterHint(title: secondary, keys: ["⌘", "↩"])
+        }
+        if case .calculation(let answer, _) = row, answer.swapQuery != nil {
+            FooterHint(title: String(localized: "Swap"), keys: ["⇧", "⌘", "↩"])
+        }
+        listFooterHints
+        if row.supportsActions {
+            Button { model.toggleActions() } label: { FooterHint(title: String(localized: "Actions"), keys: ["⌘", "K"]) }
+                .buttonStyle(FooterButtonStyle())
+                .keyboardShortcut("k", modifiers: .command)
+        }
+    }
+
+    /// Refresh, and Open Shortcuts for Apple Shortcuts, while one of the lists Volant reads on use is
+    /// showing. ⌘R gives way to a recovery card's own Retry, which uses the same key.
+    @ViewBuilder private var listFooterHints: some View {
+        if model.showingAppleShortcuts {
+            Button { model.appleShortcuts.openApp() } label: {
+                FooterHint(title: String(localized: "Open Shortcuts", comment: "Launcher footer: open the Shortcuts app"), keys: ["⌘", "O"])
+            }
+            .buttonStyle(FooterButtonStyle())
+            .keyboardShortcut("o", modifiers: .command)
+        }
+        if let refresh = listRefresh {
+            Button(action: refresh.action) { FooterHint(title: String(localized: "Refresh"), keys: ["⌘", "R"]) }
+                .buttonStyle(FooterButtonStyle())
+                .disabled(refresh.loading)
+                .keyboardShortcut(model.searchRecoveryMessage == nil && model.clipboardMessage == nil ? KeyboardShortcut("r", modifiers: .command) : nil)
+        }
+    }
+
+    private var listRefresh: (action: () -> Void, loading: Bool)? {
+        if model.showingServers { return ({ model.servers.refresh(force: true) }, model.servers.loading) }
+        if model.showingWorktrees { return ({ model.refreshWorktrees() }, model.worktrees.loading) }
+        if model.showingAppleShortcuts { return ({ model.appleShortcuts.refresh(force: true) }, model.appleShortcuts.loading) }
+        return nil
+    }
+}
+
+/// A footer hint: what a key does, then its keys. The primary hint is semibold in the label color;
+/// the rest are regular and secondary.
+private struct FooterHint: View {
+    let title: String
+    let keys: [String]
+    var primary = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title)
+                .font(.system(size: 13, weight: primary ? .semibold : .regular))
+                .foregroundStyle(primary ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            HStack(spacing: 3) { ForEach(Array(keys.enumerated()), id: \.offset) { KeyCap($0.element) } }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A clickable footer hint: no fill at rest, a soft highlight under the pointer and when pressed.
+private struct FooterButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { FooterButtonBody(configuration: configuration) }
+}
+
+private struct FooterButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        configuration.label
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .background(Color.primary.opacity(configuration.isPressed ? 0.12 : hovering ? 0.06 : 0), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .padding(.horizontal, -6).padding(.vertical, -3)
+            .opacity(enabled ? 1 : 0.5)
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
     }
 }
 
@@ -566,6 +597,25 @@ private struct CommandTile: View {
                     .foregroundStyle(.white)
             }
             .shadow(color: .black.opacity(0.18), radius: 0.5, y: 0.5)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Something the owner made or Volant found (a note, snippet, link, clip or pane), on a quiet tile the
+/// size and shape of a command tile, so every row's icon column lines up and only commands carry color.
+private struct ItemTile: View {
+    let symbol: String
+    var tint: Color?
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 5.5, style: .continuous)
+            .fill(Color.primary.opacity(0.08))
+            .frame(width: 22, height: 22)
+            .overlay {
+                Image(systemName: symbol)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
+            }
             .accessibilityHidden(true)
     }
 }
@@ -614,41 +664,31 @@ private struct RuntimeTile: View {
 private extension SystemAction {
     /// Actions that end the session or power off read in red, so they stand apart from locking
     /// and sleeping, which are harmless to choose by mistake.
-    var tint: Color { loginwindowEvent == nil ? .indigo : .red }
+    var tint: Color { loginwindowEvent == nil ? LauncherTint.mac : .red }
 }
 
 private extension CoreCommand {
-    /// Keeps related commands in one color family so the list reads by kind at a glance.
+    /// Five color families, so the list reads by kind at a glance without a different color per
+    /// command: finding things in blue, writing and making in amber, the Mac itself in teal, agents and
+    /// AI in purple, and wellbeing in green.
     var tint: Color {
         switch self {
-        case .ai: return .purple
-        case .talk: return .red
-        case .confetti: return .pink
-        case .shortcuts: return .indigo
-        case .define: return .brown
-        case .translate: return .teal
-        case .caffeinate: return .orange
-        case .emoji: return .green
-        case .notes: return Color(red: 0.93, green: 0.66, blue: 0.0)
-        case .clipboard: return Color(red: 0.36, green: 0.46, blue: 0.62)
-        case .contacts: return Color(red: 0.55, green: 0.45, blue: 0.35)
-        case .files: return .cyan
-        case .agents: return Color(white: 0.22)
-        case .servers: return Color(red: 0.2, green: 0.55, blue: 0.35)
-        case .worktrees: return Color(red: 0.94, green: 0.36, blue: 0.2)
-        case .wifi, .bluetooth: return .blue
-        case .audio: return .mint
-        case .colorPicker: return Color(red: 0.85, green: 0.35, blue: 0.55)
-        case .camera: return Color(white: 0.35)
-        case .newSnippet, .newQuicklink: return .cyan
-        case .catalog: return Color(red: 0.95, green: 0.42, blue: 0.29)
-        case .menuItems: return Color(red: 0.35, green: 0.4, blue: 0.85)
-        case .focus: return Color(red: 0.0, green: 0.55, blue: 0.5)
-        case .breaks: return Color(red: 0.2, green: 0.6, blue: 0.3)
-        case .welcome: return .yellow
-        case .widgets: return .orange
+        case .files, .clipboard, .contacts, .emoji, .menuItems, .define, .translate, .shortcuts, .catalog: return LauncherTint.find
+        case .notes, .newSnippet, .newQuicklink, .widgets, .welcome, .colorPicker, .confetti: return LauncherTint.make
+        case .caffeinate, .wifi, .bluetooth, .audio, .camera: return LauncherTint.mac
+        case .ai, .talk, .agents, .servers, .worktrees: return LauncherTint.agents
+        case .focus, .breaks: return LauncherTint.wellbeing
         }
     }
+}
+
+/// The launcher's command tile colors, one per family.
+enum LauncherTint {
+    static let find = Color(red: 0.2, green: 0.47, blue: 0.9)
+    static let make = Color(red: 0.93, green: 0.6, blue: 0.1)
+    static let mac = Color(red: 0.1, green: 0.6, blue: 0.62)
+    static let agents = Color(red: 0.5, green: 0.36, blue: 0.85)
+    static let wellbeing = Color(red: 0.22, green: 0.62, blue: 0.32)
 }
 
 /// Herdr pane rows observe the agents model directly, because change counts and unread state
@@ -684,14 +724,10 @@ private struct RowView: View {
             Text(title).font(.system(size: 15)).lineLimit(1)
                 .foregroundStyle(dimmed ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
             if let subtitle {
-                Text(subtitle).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1)
+                    .truncationMode(subtitleTruncation)
             }
             Spacer(minLength: 12)
-            if row.isCoreCommand {
-                Image("VolantWing").renderingMode(.template).resizable().scaledToFit()
-                    .frame(width: 14, height: 14).foregroundStyle(.tint)
-                    .help("Built into Volant").accessibilityLabel("Volant built-in command")
-            }
             if case .extensionItem(let item, _) = row, item.badges != nil || item.progress != nil || item.boxes != nil {
                 if let boxes = item.boxes {
                     ExtensionRowBoxes(boxes: boxes, tone: item.tone.flatMap(ExtensionItemTone.init(rawValue:)))
@@ -716,6 +752,14 @@ private struct RowView: View {
         .background(selected ? theme.selection : AnyShapeStyle(Color.clear), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
+    /// Paths lose their middle rather than their end, so the folder a row names stays readable.
+    private var subtitleTruncation: Text.TruncationMode {
+        switch row {
+        case .server, .worktree, .file, .quicklink: return .middle
+        default: return .tail
+        }
+    }
+
     /// A disabled menu item, drawn dimmed; Return on it explains instead of pressing.
     private var dimmed: Bool {
         if case .menuItem(let entry) = row { return !entry.item.enabled }
@@ -730,6 +774,7 @@ private struct RowView: View {
         case .server(let server): return "\(server.port) · " + (server.folderName.map { server.displayName + " · " + $0 } ?? server.displayName)
         case .worktree(let item, _, _): return item.title
         case .core(let command): return command.title
+        case .fallback(let choice, let text): return Self.fallbackTitle(choice, text: text)
         case .systemAction(let action): return action.title
         case .systemToggle(let toggle, _): return toggle.title
         case .appSetting(let toggle, _): return toggle.title
@@ -775,6 +820,7 @@ private struct RowView: View {
     private var subtitle: String? {
         switch row {
         case .core(let command): return command.detail
+        case .fallback: return nil
         case .server(let server): return server.detail(home: ServersModel.home)
         case .worktree(_, _, let detail): return detail
         case .menuItem(let entry): return entry.item.location
@@ -824,6 +870,25 @@ private struct RowView: View {
         }
     }
 
+    /// The built-in command a fallback row borrows its icon from.
+    private static func fallbackCommand(_ choice: FallbackSearch) -> CoreCommand {
+        switch choice {
+        case .notes: return .notes
+        case .clipboard: return .clipboard
+        case .aiChat: return .ai
+        case .define: return .define
+        }
+    }
+
+    private static func fallbackTitle(_ choice: FallbackSearch, text: String) -> String {
+        switch choice {
+        case .notes: return String(localized: "Search Notes for “\(text, format: .verbatim)”", comment: "Launcher row offered when a search matched nothing; the value is the typed text")
+        case .clipboard: return String(localized: "Search Clipboard History for “\(text, format: .verbatim)”", comment: "Launcher row offered when a search matched nothing; the value is the typed text")
+        case .aiChat: return String(localized: "Ask AI Chat About “\(text, format: .verbatim)”", comment: "Launcher row offered when a search matched nothing; the value is the typed text")
+        case .define: return String(localized: "Define “\(text, format: .verbatim)”", comment: "Launcher row offered when a search matched nothing; the value is the typed word")
+        }
+    }
+
     /// A Rex pane's icon follows what its program last reported.
     private static func rexSymbol(_ state: RexState) -> String {
         switch state {
@@ -846,14 +911,15 @@ private struct RowView: View {
             else { CommandTile(symbol: CoreCommand.servers.symbol, tint: CoreCommand.servers.tint) }
         case .worktree(let item, _, _): CommandTile(symbol: item.stale ? "questionmark.folder" : CoreCommand.worktrees.symbol, tint: item.stale ? .gray : CoreCommand.worktrees.tint)
         case .core(let command): CommandTile(symbol: command.symbol, tint: command.tint)
+        case .fallback(let choice, _): CommandTile(symbol: Self.fallbackCommand(choice).symbol, tint: Self.fallbackCommand(choice).tint)
         case .pickAnotherColor: CommandTile(symbol: CoreCommand.colorPicker.symbol, tint: CoreCommand.colorPicker.tint)
         case .systemAction(let action): CommandTile(symbol: action.symbol, tint: action.tint)
-        case .systemToggle(let toggle, _): CommandTile(symbol: toggle.symbol, tint: .indigo)
+        case .systemToggle(let toggle, _): CommandTile(symbol: toggle.symbol, tint: LauncherTint.mac)
         case .appSetting(let toggle, _):
             if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: toggle.domain) {
                 Image(nsImage: state.icon(forFile: app.path)).resizable()
             } else {
-                CommandTile(symbol: toggle.symbol, tint: .indigo)
+                CommandTile(symbol: toggle.symbol, tint: LauncherTint.mac)
             }
         case .pickedColor(let color, _): ColorSwatchTile(color: color)
         case .privacySettings(let pane): CommandTile(symbol: pane.symbol, tint: .gray)
@@ -861,8 +927,7 @@ private struct RowView: View {
         case .focus(let row, _): CommandTile(symbol: row.symbol, tint: CoreCommand.focus.tint)
         case .breaks(let row, _): CommandTile(symbol: row.symbol, tint: CoreCommand.breaks.tint)
         case .agentSession(let session):
-            Image(systemName: session.agentStatus == "blocked" ? "exclamationmark.bubble" : "terminal").font(.system(size: 20))
-                .foregroundStyle(session.agentStatus == "blocked" ? Color.orange : Color.secondary)
+            ItemTile(symbol: session.agentStatus == "blocked" ? "exclamationmark.bubble" : "terminal", tint: session.agentStatus == "blocked" ? .orange : nil)
                 .overlay(alignment: .topTrailing) {
                     if agentUnread {
                         Circle().fill(.tint).frame(width: 8, height: 8).offset(x: 3, y: -2)
@@ -871,20 +936,18 @@ private struct RowView: View {
                 }
         case .rexOverview: CommandTile(symbol: "square.grid.2x2", tint: CoreCommand.agents.tint)
         case .rexPane(let pane):
-            Image(systemName: Self.rexSymbol(pane.state)).font(.system(size: 20))
-                .foregroundStyle(pane.state == .blocked || pane.state == .error ? Color.orange : Color.secondary)
+            ItemTile(symbol: Self.rexSymbol(pane.state), tint: pane.state == .blocked || pane.state == .error ? .orange : nil)
         case .herdrMachine(let machine, let enabled, _):
-            Image(systemName: machine == nil ? "desktopcomputer" : (enabled ? "network" : "network.slash"))
-                .font(.system(size: 20)).foregroundStyle(enabled ? Color.secondary : Color.secondary.opacity(0.5))
+            ItemTile(symbol: machine == nil ? "desktopcomputer" : (enabled ? "network" : "network.slash")).opacity(enabled ? 1 : 0.5)
         case .connectivity(let item):
             let wifi = item.id.hasPrefix("wifi:")
             CommandTile(symbol: wifi ? "wifi" : "antenna.radiowaves.left.and.right", tint: (wifi ? CoreCommand.wifi : .bluetooth).tint)
         case .audioRoute(let route): CommandTile(symbol: route.direction == .input ? "mic" : "speaker.wave.2", tint: CoreCommand.audio.tint)
         case .volume(let command, _): CommandTile(symbol: command == .mute ? "speaker.slash" : "speaker.wave.2", tint: CoreCommand.audio.tint)
         case .agents: CommandTile(symbol: "terminal", tint: CoreCommand.agents.tint)
-        case .extensionUpdates: CommandTile(symbol: "arrow.down.circle", tint: Color(red: 0.95, green: 0.42, blue: 0.29))
+        case .extensionUpdates: CommandTile(symbol: "arrow.down.circle", tint: LauncherTint.find)
         case .appUpdate: CommandTile(symbol: "arrow.down.app", tint: .accentColor)
-        case .calculation: Image(systemName: "equal.circle.fill").font(.system(size: 20)).foregroundStyle(.secondary)
+        case .calculation: ItemTile(symbol: "equal")
         case .systemSettings, .settings: CommandTile(symbol: "gearshape", tint: .gray)
         case .reloadConfig: CommandTile(symbol: "arrow.clockwise", tint: .gray)
         case .app(let a): Image(nsImage: state.icon(forFile: a.url.path)).resizable()
@@ -893,21 +956,21 @@ private struct RowView: View {
             if let image = state.contactImages[c.id] {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill).clipShape(Circle())
             } else {
-                Image(systemName: "person.crop.circle.fill").font(.system(size: 20)).foregroundStyle(.secondary)
+                ItemTile(symbol: "person.fill")
             }
-        case .event: Image(systemName: "calendar").font(.system(size: 20)).foregroundStyle(.secondary)
+        case .event: ItemTile(symbol: "calendar")
         case .clip(let c):
             if c.kind == .image, let img = state.image(for: c) { Image(nsImage: img).resizable().aspectRatio(contentMode: .fit) }
-            else { Image(systemName: "doc.on.clipboard.fill").font(.system(size: 18)).foregroundStyle(.secondary) }
-        case .note: Image(systemName: "note.text").font(.system(size: 20)).foregroundStyle(.secondary)
-        case .newNote: Image(systemName: "plus.circle").font(.system(size: 20)).foregroundStyle(.secondary)
-        case .snippet: Image(systemName: "text.badge.plus").font(.system(size: 20)).foregroundStyle(.secondary)
+            else { ItemTile(symbol: "doc.on.clipboard") }
+        case .note: ItemTile(symbol: "note.text")
+        case .newNote: ItemTile(symbol: "plus")
+        case .snippet: ItemTile(symbol: "text.quote")
         case .emoji(let emoji): Text(emoji.symbol).font(.system(size: 20))
-        case .quicklink: Image(systemName: "link").font(.system(size: 20)).foregroundStyle(.secondary)
+        case .quicklink: ItemTile(symbol: "link")
         case .extensionRun(let ext, _):
             if let icon = ExtensionIcon.image(for: ext) { Image(nsImage: icon).resizable().clipShape(RoundedRectangle(cornerRadius: 5)) }
-            else { Image(systemName: "puzzlepiece.extension").font(.system(size: 20)).foregroundStyle(.secondary) }
-        case .extensionResult: Image(systemName: "checkmark.circle").font(.system(size: 20)).foregroundStyle(.secondary)
+            else { ItemTile(symbol: "puzzlepiece.extension") }
+        case .extensionResult: ItemTile(symbol: "checkmark")
         case .weather: Image(systemName: "cloud.sun.fill").symbolRenderingMode(.multicolor).font(.system(size: 18))
         case .extensionItem(let item, let source):
             if let image = item.image {

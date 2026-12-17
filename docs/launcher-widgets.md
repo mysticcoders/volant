@@ -55,7 +55,7 @@ Defined in VolantCore (`Core/Sources/VolantCore/Widgets`), Foundation only:
 
 **Onboarding (built after phase 1):**
 
-- **Get Started with Widgets** leads the home results, selected, while no widget has been added and the owner hasn't dismissed it (`widgets.introDismissed`, per-Mac). Return or a click opens the gallery; ⌃X or the footer's Dismiss hides it on this Mac for good. Adding a widget also retires it.
+- **Get Started with Widgets** leads the home results, selected, while no widget has been added and the owner hasn't dismissed it (`widgets.introDismissed`, per-Mac). Return or a click opens the gallery; ⌘⌫ (the Mac's delete shortcut) or the footer's Dismiss hides it on this Mac for good. Adding a widget also retires it.
 - **Add Widgets** replaces the results: the row as it stands at the top, each card with a remove button (or a dashed placeholder when empty), and below it a three-column grid of live previews of the widgets not yet in the row, built by the same `WidgetCards` builders. Previews never ask for access: Next Meeting reads a calendar only if access was already granted, and Weather fetches only for a set place or a location already allowed. A click or Return adds the highlighted widget (adding Next Meeting asks for calendar access then), arrows move through the grid, and Done, ⌘↩, Escape or typing go back. Manage in Settings opens Settings › Widgets. The `widgets` command now opens the gallery.
 - The first-run Welcome window lists a `widgets` tip.
 
