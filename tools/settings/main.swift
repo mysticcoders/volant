@@ -298,7 +298,7 @@ if CommandLine.arguments.contains("--render") {
             precondition(selected > (dark ? 0.12 : 0.6), "\(name): sidebar selection draws black (\(selected))")
             precondition(abs(selected - unselected) > 0.02, "\(name): sidebar selection does not stand out (\(selected) vs \(unselected))")
         }
-        func capture(_ base: String) {
+        func capture(_ base: String, selection: Bool = true) {
             let name = base + (language.map { "-" + $0 } ?? "")
             let window = controller.window!
             let view = window.contentView!
@@ -308,7 +308,7 @@ if CommandLine.arguments.contains("--render") {
                 try! rep.representation(using: .png, properties: [:])!.write(to: output.appendingPathComponent(name + ".png"))
                 // The selection check samples beside the sidebar's trailing edge assuming a left-to-right
                 // window; a right-to-left layout run mirrors the sidebar, so it is checked by eye instead.
-                if window.contentView?.userInterfaceLayoutDirection != .rightToLeft { verifySidebarSelection(rep, window: window, name: name) }
+                if selection && window.contentView?.userInterfaceLayoutDirection != .rightToLeft { verifySidebarSelection(rep, window: window, name: name) }
             } else {
                 let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
                 view.cacheDisplay(in: view.bounds, to: rep)
@@ -372,7 +372,8 @@ if CommandLine.arguments.contains("--render") {
             }
         }
         // The sidebar search for "focus": the sections it matches and, under each, the settings whose
-        // names matched. The text goes in through the field editor, as typing does.
+        // names matched. The text goes in through the field editor, as typing does. The open section,
+        // General, isn't among the matches, so no sidebar row is selected.
         for theme in ["light", "dark"] {
             app.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
             controller.state.section = .general
@@ -386,7 +387,7 @@ if CommandLine.arguments.contains("--render") {
             field.currentEditor()?.insertText("focus")
             RunLoop.main.run(until: Date().addingTimeInterval(0.3))
             verifyFits(theme + "-search-results")
-            capture(theme + "-search-results")
+            capture(theme + "-search-results", selection: false)
             field.currentEditor()?.selectAll(nil)
             field.currentEditor()?.deleteBackward(nil)
             RunLoop.main.run(until: Date().addingTimeInterval(0.2))
