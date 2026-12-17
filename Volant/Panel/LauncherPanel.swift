@@ -437,7 +437,7 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
             model.openSettings()
             return true
         }
-        if modifiers == .control, event.charactersIgnoringModifiers?.lowercased() == "x", model.selectedWidgetID == LauncherModel.widgetIntroID {
+        if modifiers == .command, event.keyCode == 51, model.selectedWidgetID == LauncherModel.widgetIntroID {
             model.dismissWidgetIntro()
             return true
         }
