@@ -103,7 +103,14 @@ public enum CoreCommand: String, CaseIterable, Hashable {
         case .breaks: return LocalizedStringResource("Remind you to step away after a stretch of work", table: "Core", comment: "Launcher command description, shown under its name")
         case .welcome: return LocalizedStringResource("Set up your shortcut, access and extensions again", table: "Core", comment: "Launcher command description, shown under its name")
         case .widgets: return LocalizedStringResource("Choose what shows above your results", table: "Core", comment: "Launcher command description, shown under its name")
-        default: return LocalizedStringResource("Built into Volant", table: "Core", comment: "Launcher command description, shown under its name")
+        case .notes: return LocalizedStringResource("Write and find Markdown notes", table: "Core", comment: "Launcher command description, shown under its name")
+        case .agents: return LocalizedStringResource("Find Herdr sessions and focus a pane", table: "Core", comment: "Launcher command description, shown under its name")
+        case .ai: return LocalizedStringResource("Chat with an AI agent or model", table: "Core", comment: "Launcher command description, shown under its name")
+        case .talk: return LocalizedStringResource("Speak to type or copy text", table: "Core", comment: "Launcher command description, shown under its name")
+        case .confetti: return LocalizedStringResource("Celebrate with confetti on screen", table: "Core", comment: "Launcher command description, shown under its name")
+        case .wifi: return LocalizedStringResource("Join a Wi-Fi network", table: "Core", comment: "Launcher command description, shown under its name")
+        case .bluetooth: return LocalizedStringResource("Connect a Bluetooth device", table: "Core", comment: "Launcher command description, shown under its name")
+        case .audio: return LocalizedStringResource("Choose your speakers and microphone", table: "Core", comment: "Launcher command description, shown under its name")
         }
     }
     public var title: String { String(localized: titleResource) }
