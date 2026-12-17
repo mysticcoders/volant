@@ -169,7 +169,8 @@ struct ExtensionSettingsView: View {
                     }
                 }
             } footer: {
-                SettingsFooter(String(localized: "Extensions start off and run only when you invoke them. An update keeps an extension on unless it asks for new access; other changed code needs enabling again. Turned-off extensions stay out of search; type ext and a name to find one. Uninstalling moves an extension to the Trash with its data and unused host access. Try Hello World: turn it on, then type hello Andrew", comment: "Footer in Settings → Extensions; ext and hello are typed launcher commands and stay in English"))
+                SettingsFooter(String(localized: "Extensions start off and run only when you invoke them. An update that asks for new access stays off until you turn it on again.", comment: "Footer in Settings › Extensions"),
+                               learnMore: VolantDocs.extensions)
             }
             if communityAllowed || !approvedHosts.isEmpty || !serverAddresses.isEmpty { networkAccessSection }
             if communityAllowed || !locationSharing.isEmpty { locationSection }

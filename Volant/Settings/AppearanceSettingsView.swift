@@ -56,7 +56,8 @@ struct AppearanceSettingsView: View {
             } header: {
                 Text("Color Theme")
             } footer: {
-                SettingsFooter(String(localized: "System uses your macOS accent color and Volant its coral one; the others bring their own palette and a fixed appearance. Import a theme from themes.ray.so as a file or a copied link; Volant reads it locally and never downloads themes. Control-click an imported theme to remove it."))
+                SettingsFooter(String(localized: "System uses your macOS accent color and Volant its coral one; the others bring their own palette. Themes from themes.ray.so are read from a file or copied link, never downloaded.", comment: "Settings › Appearance › Color Theme footer"),
+                               learnMore: VolantDocs.launcher)
             }
             Section {
                 LabeledContent {

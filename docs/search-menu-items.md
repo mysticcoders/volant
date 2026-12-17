@@ -11,7 +11,7 @@ at the cursor (see [dictation at the cursor](dictation-at-cursor-design.md)).
 
 ## Turning it on
 
-Settings › General › Menu Items has a **Search Menu Items** switch, off by default. It is stored as
+Settings › Search › Menu Items has a **Search Menu Items** switch, off by default. It is stored as
 `searchMenuItems` in config.json through a narrow patch that keeps other fields, per Mac, and is not
 in `SettingsSync.keys`, because it depends on this Mac's Accessibility grant.
 

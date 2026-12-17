@@ -11624,7 +11624,8 @@
             "value": "ACP"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "AI": {
       "comment": "Settings sidebar section",
@@ -23362,7 +23363,7 @@
       }
     },
     "Breaks": {
-      "comment": "Launcher section title; the Breaks command\nLauncher widget title while counting to the next break or during one\nSettings section header",
+      "comment": "Launcher section title; the Breaks command\nLauncher widget title while counting to the next break or during one\nSettings sidebar section for break reminders",
       "localizations": {
         "es": {
           "stringUnit": {
@@ -23804,7 +23805,8 @@
             "value": "Kamera veya mikrofon kullanılırken molalar bekler ve devam eden Focus oturumu mola sırasında duraklar. Şimdi mola vermek, atlamak veya duraklatmak için başlatıcıya break yazın."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Bring Your Own Key": {
       "localizations": {
@@ -30612,7 +30614,7 @@
       }
     },
     "Clipboard": {
-      "comment": "Result row kind label",
+      "comment": "Result row kind label\nSettings sidebar section for clipboard history",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -33620,7 +33622,8 @@
             "value": "连接ACP"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Connect an app": {
       "comment": "Settings › AI › Connected Apps: choose which AI app to set up",
@@ -34418,7 +34421,8 @@
             "value": "连接"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Connection verified. Choose a model.": {
       "localizations": {
@@ -35126,7 +35130,8 @@
             "value": "无需密钥即可换算比特币、以太币及其他主要币种。免费的CoinGecko Demo密钥为可选项，可提供更稳定的速率限制。换算加密货币时，价格最多每10分钟刷新一次，你键入的内容不会被发送。数据由CoinGecko提供。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Convert currency": {
       "comment": "Settings › AI › Connected Apps sensitive permission",
@@ -46400,7 +46405,8 @@
             "value": "检测仅查找已安装的程序；你的第一次对话会确认你已登录。Claude Code和Codex还需要Volant的ACP适配器以及Node.js 22或更高版本。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Dev Servers": {
       "comment": "Servers section: recognized runtimes such as Node.js or Python",
@@ -47556,7 +47562,8 @@
             "value": "听写会按你在此处键入的样子写出每个字词，替换你列为“也听作”的内容以及该字词的其他大小写形式。当某个字词出错时，请将你看到的内容添加为“也听作”。可导入每行一个字词的文本文件，或包含“听到的”和“写入的”词对的CSV文件。你的列表保存在Volant的设置中，并在开启设置同步时通过iCloud同步。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Dictation's number, punctuation and list formatting is adapted from Hex by Christopher Langton, which is MIT licensed; its license is included with Volant.": {
       "comment": "About settings acknowledgement; Hex is a product name",
@@ -54474,7 +54481,8 @@
             "value": "扩展默认关闭，仅在你调用时运行。更新会保持扩展开启，除非它请求新的访问权限；其他已更改的代码需要重新启用。已关闭的扩展不会出现在搜索中；键入ext和名称即可找到。卸载会将扩展连同其数据和未使用的主机访问权限一起移到废纸篓。试试Hello World：打开它，然后键入hello Andrew"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Favorites": {
       "comment": "Launcher section title for favorite apps",
@@ -54829,10 +54837,11 @@
             "value": "文件搜索"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Files": {
-      "comment": "Launcher section title",
+      "comment": "Launcher section title\nSettings › Search section header for file search",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -62450,7 +62459,8 @@
             "value": "键盘快捷键、片段、快速链接、别名、外观和剪贴板历史记录长度会同步到登录同一Apple账户的Mac上。App快捷键、个人收藏、程序坞、状态栏、听写、AI和扩展设置保留在这台Mac上。打开后，iCloud中已有的设置会替换这些设置，并会在旁边保留这台Mac的config.json副本。笔记会移到iCloud云盘 › Volant › Notes，iPhone版Volant会从这里读取笔记，这台Mac上的笔记文件夹会保留为带日期的备份。关闭同步会将你的笔记拷贝回这台Mac。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Keyword": {
       "comment": "Snippet form field label",
@@ -75880,7 +75890,8 @@
             "value": "关闭时仅保持Mac唤醒。在caffeinate命令后添加display或system，可为单次会话进行选择。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Off · %@": {
       "comment": "Extension catalog row status; the value is a version number\nExtension row subtitle; the value describes the extension's access",
@@ -92096,7 +92107,8 @@
             "value": "搜索"
           }
         }
-      }
+      },
+      "comment": "Settings sidebar section for where file and menu results come from"
     },
     "Search %@…": {
       "comment": "Search field placeholder inside a list extension",
@@ -94752,7 +94764,7 @@
           }
         }
       },
-      "comment": "Welcome window button opening Settings › AI\nWelcome window button opening Settings › Dictation\nWelcome window button opening Settings › General for Search Menu Items"
+      "comment": "Welcome window button opening Settings › AI\nWelcome window button opening Settings › Dictation\nWelcome window button opening Settings › Search for Search Menu Items"
     },
     "Set Volume to %lld%%": {
       "localizations": {
@@ -97234,7 +97246,8 @@
             "value": "当代理需要你时，在启动器底栏中显示“Herdr：3个等待中”。点按它或键入herdr，可优先查看等待中的面板并回答它们的问题。包括“本地”以及在Herdr中启用的机器。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Shows “Rex: 2 waiting” in the launcher footer when a program in a Rex pane is waiting for you. Click it, or type rex, to see those panes first and focus one. To switch Rex to a pane in another session, turn on Remote Control in Rex Settings › Rex Server. Type rex overview to see every session and tab. Pane previews let it show the last %lld lines of each pane’s screen, read only while the overview is open and never saved or logged; without them, Volant reads only what programs report to Rex.": {
       "localizations": {
@@ -97508,7 +97521,8 @@
             "value": "当Rex面板中的程序在等待你时，在启动器底栏中显示“Rex：2个等待中”。点按它或键入rex，可优先查看这些面板并聚焦其中一个。要将Rex切换到另一个会话中的面板，请在Rex Settings › Rex Server中打开“Remote Control”。键入rex overview可查看每个会话和标签页。面板预览可显示每个面板屏幕的最后%lld行，仅在概览打开时读取，永不存储或记录；如果没有面板预览，Volant只读取程序报告给Rex的内容。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Sign in to iCloud on this Mac to alert your iPhone.": {
       "comment": "Breaks phone alerts error: no iCloud account",
@@ -100098,7 +100112,7 @@
       }
     },
     "Spotlight finds files in your home folder. fsearch is a separate tool you install and run yourself, with its own Full Disk Access. Whenever it isn’t running, Volant uses Spotlight.": {
-      "comment": "Footer in Settings → File Search; fsearch is a product name",
+      "comment": "Footer under Files in Settings › Search; fsearch is a product name",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -100893,7 +100907,8 @@
             "value": "状态栏"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Status: %@": {
       "comment": "Accessibility label for the footer feedback line",
@@ -102487,7 +102502,8 @@
             "value": "“系统”跟随Mac的语言。英语以外的翻译均为未经母语人士审校的测试版。你也可以在“系统设置”›“通用”›“语言与地区”›“应用程序”中选择。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "System uses your macOS accent color and Volant its coral one; the others bring their own palette and a fixed appearance. Import a theme from themes.ray.so as a file or a copied link; Volant reads it locally and never downloads themes. Control-click an imported theme to remove it.": {
       "localizations": {
@@ -102575,7 +102591,8 @@
             "value": "“系统”使用你的macOS强调色，“Volant”使用其珊瑚色；其他主题带有自己的配色和固定外观。可从themes.ray.so以文件或拷贝的链接导入主题；Volant在本地读取，永不下载主题。按住Control键点按导入的主题可将其移除。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Take a Break Now": {
       "comment": "Breaks launcher row",
@@ -105590,7 +105607,8 @@
             "value": "窗口显示文本期间，文本会保留在内存中。Volant永远不会存储、记录或发送它，并会在你关闭窗口时停止读取屏幕。你可以稍后在“设置”›“状态栏”中更改此项。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "The unlocked export is not a supported data object.": {
       "comment": "Raycast import error",
@@ -110992,7 +111010,7 @@
           }
         }
       },
-      "comment": "Footer label for Return: turn breaks on"
+      "comment": "Confirms turning on iCloud settings sync\nFooter label for Return: turn breaks on"
     },
     "Turn On Breaks": {
       "comment": "Breaks launcher row",
@@ -126434,7 +126452,8 @@
             "value": "打开 Volant 时启动 Caffeinate，退出 Volant 时结束。手动停止 Caffeinate 会暂停此功能，直到下次打开 Volant。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "System Events reported error %lld.": {
       "comment": "Launcher message for an unexpected System Events error; the value is a numeric error code",
@@ -128566,7 +128585,8 @@
             "value": "运行此命令时，Volant 的输入助手会读取前台 App 的菜单标题，并执行你选择的项目。它使用与“在光标处输入”相同的、位于“隐私与安全性 → 辅助功能”中的 Volant 权限。菜单标题可能包含文稿名称，因此只在启动器打开期间保存在内存中，从不存储、同步或记录。Volant 绝不会执行苹果菜单中的项目。"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Pick Another Color": {
       "comment": "Launcher row title after a color was picked: open the loupe again",
@@ -129547,7 +129567,7 @@
       }
     },
     "%lld items": {
-      "comment": "Focus form: how many apps and websites a category adds",
+      "comment": "Focus form: how many apps and websites a category adds\nSettings › Clipboard: a clipboard history length choice; the value is a number of copied items",
       "localizations": {
         "es": {
           "stringUnit": {
@@ -131237,7 +131257,7 @@
       }
     },
     "Focus": {
-      "comment": "Focus bar title when the session has no goal\nLauncher section title; the Focus command\nLauncher widget title while a Focus session runs, or when nothing runs\nSettings section header",
+      "comment": "Focus bar title when the session has no goal\nLauncher section title; the Focus command\nLauncher widget title while a Focus session runs, or when nothing runs\nSettings sidebar section for Volant's Focus sessions, not macOS Focus",
       "localizations": {
         "es": {
           "stringUnit": {
@@ -133370,7 +133390,8 @@
             "value": "Oturum başlatmak için başlatıcıya focus yazın. Engellenen uygulamalar gizlenir, asla kapatılmaz. Odak oturumu kısayolunu Klavye Kısayolları’nda ayarlayın."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Until ended": {
       "comment": "Focus length choice without a time limit\nFocus session without a time limit",
@@ -139783,7 +139804,8 @@
             "value": "İsteğe bağlı. Erişilebilirlik gerekir; Ayarlar › Genel’den kurun."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Search menu items": {
       "comment": "Welcome window access row",
@@ -147510,7 +147532,8 @@
             "value": "Arama alanı boşken widget’lar başlatıcının sonuçlarının üstünde durur: 12 birimlik tek bir satırda en fazla dört tane. Birini seçmek için ↑, aralarında geçiş yapmak için ← ve →, açmak için Return, öğelerini açmak için ⌘1–⌘9 tuşlarına basın. Volant gösterdikleri içeriği yalnızca başlatıcı açıkken okur ve diske değil, yalnızca belleğe kaydeder."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Width": {
       "comment": "Settings › Widgets: a widget's width in the launcher row",
@@ -151513,6 +151536,3743 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ayarlar › Uzantılar bölümünde %@ uzantısını açın ve sitelerini onaylayın."
+          }
+        }
+      }
+    },
+    "A coding agent you already use, such as Claude Code or Codex, with its own sign-in and tools.": {
+      "comment": "Settings › AI: description of the Coding Agent connection",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un agente de programación que ya usas, como Claude Code o Codex, con su propio inicio de sesión y herramientas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein Coding-Agent, den du schon nutzt, etwa Claude Code oder Codex, mit eigener Anmeldung und eigenen Werkzeugen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un agent de code que vous utilisez déjà, comme Claude Code ou Codex, avec sa propre connexion et ses propres outils."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un agente di programmazione che usi già, come Claude Code o Codex, con il suo accesso e i suoi strumenti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude CodeやCodexなど、すでに使っているコーディングエージェント。サインインとツールはエージェント自身のものを使います。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你已在使用的编程代理，例如Claude Code或Codex，使用其自己的登录和工具。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um agente de programação que você já usa, como Claude Code ou Codex, com login e ferramentas próprios."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um agente de programação que já utiliza, como o Claude Code ou o Codex, com sessão e ferramentas próprias."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code나 Codex처럼 이미 사용 중인 코딩 에이전트로, 자체 로그인과 도구를 사용합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Een codeeragent die je al gebruikt, zoals Claude Code of Codex, met eigen aanmelding en tools."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agent programistyczny, którego już używasz, np. Claude Code lub Codex, z własnym logowaniem i narzędziami."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Агент для программирования, которым вы уже пользуетесь, например Claude Code или Codex, со своим входом и инструментами."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Агент для програмування, яким ви вже користуєтеся, як-от Claude Code чи Codex, зі своїм входом та інструментами."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code veya Codex gibi zaten kullandığınız, kendi oturumu ve araçları olan bir kodlama ajanı."
+          }
+        }
+      }
+    },
+    "A model server already running on this Mac, such as Ollama.": {
+      "comment": "Settings › AI: description of the Local Models connection",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un servidor de modelos que ya funciona en este Mac, como Ollama."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein Modellserver, der bereits auf diesem Mac läuft, etwa Ollama."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un serveur de modèles déjà lancé sur ce Mac, comme Ollama."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un server di modelli già in esecuzione su questo Mac, come Ollama."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollamaなど、このMacですでに動いているモデルサーバ。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已在这台Mac上运行的模型服务器，例如Ollama。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um servidor de modelos já em execução neste Mac, como o Ollama."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um servidor de modelos já em execução neste Mac, como o Ollama."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama처럼 이 Mac에서 이미 실행 중인 모델 서버입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Een modelserver die al op deze Mac draait, zoals Ollama."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serwer modeli działający już na tym Macu, np. Ollama."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сервер моделей, уже запущенный на этом Mac, например Ollama."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сервер моделей, уже запущений на цьому Mac, як-от Ollama."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama gibi bu Mac’te zaten çalışan bir model sunucusu."
+          }
+        }
+      }
+    },
+    "Agent Activity": {
+      "comment": "Settings sidebar section: which coding-agent activity the launcher shows (Herdr, Rex, AI Chat)",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actividad de agentes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agentenaktivität"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activité des agents"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attività degli agenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エージェントのアクティビティ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "代理活动"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atividade dos agentes"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atividade dos agentes"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "에이전트 활동"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agentactiviteit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktywność agentów"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Активность агентов"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Активність агентів"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajan Etkinliği"
+          }
+        }
+      }
+    },
+    "Apple’s on-device model. The conversation stays on this Mac.": {
+      "comment": "Settings › AI: description of the Apple Intelligence connection",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El modelo de Apple en el dispositivo. La conversación se queda en este Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apples Modell auf dem Gerät. Die Unterhaltung bleibt auf diesem Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le modèle d’Apple sur l’appareil. La conversation reste sur ce Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il modello di Apple sul dispositivo. La conversazione resta su questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appleのオンデバイスモデル。会話はこのMacから出ません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple的设备端模型。对话保留在这台Mac上。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O modelo da Apple no dispositivo. A conversa fica neste Mac."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O modelo da Apple no dispositivo. A conversa fica neste Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple의 기기 내 모델입니다. 대화는 이 Mac에만 남습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het on-device model van Apple. Het gesprek blijft op deze Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Model Apple działający na urządzeniu. Rozmowa pozostaje na tym Macu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Модель Apple на устройстве. Разговор остаётся на этом Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Модель Apple на пристрої. Розмова залишається на цьому Mac."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple’ın cihaz üzerindeki modeli. Sohbet bu Mac’te kalır."
+          }
+        }
+      }
+    },
+    "Breaks wait while a camera or microphone is in use, and pause a running Focus session.": {
+      "comment": "Settings › Breaks footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las pausas esperan mientras se usa una cámara o un micrófono, y pausan una sesión de concentración en curso."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pausen warten, während eine Kamera oder ein Mikrofon benutzt wird, und unterbrechen eine laufende Fokus-Sitzung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les pauses attendent tant qu’une caméra ou un micro est utilisé, et suspendent une session de concentration en cours."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le pause aspettano finché una fotocamera o un microfono è in uso e sospendono una sessione di concentrazione in corso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "休憩はカメラやマイクの使用中は待機し、実行中の集中セッションを一時停止します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "摄像头或麦克风正在使用时，休息会等待；休息时会暂停正在进行的专注会话。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As pausas esperam enquanto uma câmera ou um microfone está em uso e pausam uma sessão de foco em andamento."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As pausas esperam enquanto uma câmara ou um microfone está em uso e suspendem uma sessão de foco a decorrer."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "휴식은 카메라나 마이크를 사용하는 동안 기다리며, 진행 중인 집중 세션을 일시 정지합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pauzes wachten zolang een camera of microfoon in gebruik is, en pauzeren een lopende focussessie."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Przerwy czekają, gdy używana jest kamera lub mikrofon, i wstrzymują trwającą sesję skupienia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Перерывы ждут, пока используется камера или микрофон, и приостанавливают идущий сеанс фокусировки."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Перерви чекають, поки використовується камера чи мікрофон, і призупиняють поточний сеанс зосередження."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Molalar, bir kamera veya mikrofon kullanılırken bekler ve süren bir Odak oturumunu duraklatır."
+          }
+        }
+      }
+    },
+    "Caffeinate runs from launch to quit. Stopping it by hand pauses this until the next launch.": {
+      "comment": "Settings › General › Caffeinate switch description",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate funciona desde que se abre Volant hasta que se cierra. Si lo detienes a mano, esto se pausa hasta la próxima apertura."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate läuft vom Start bis zum Beenden. Hältst du es von Hand an, pausiert das bis zum nächsten Start."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate fonctionne de l’ouverture à la fermeture. L’arrêter à la main suspend cette option jusqu’à la prochaine ouverture."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate resta attivo dall’avvio all’uscita. Se lo fermi a mano, questa opzione si sospende fino al prossimo avvio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinateは起動から終了まで動作します。手動で止めると、次に起動するまでこの設定は一時停止します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate从启动运行到退出。手动停止后，此设置会暂停到下次启动。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Caffeinate funciona da abertura até o encerramento. Pará-lo manualmente pausa isto até a próxima abertura."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Caffeinate funciona desde a abertura até ao encerramento. Pará-lo manualmente suspende isto até à próxima abertura."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate는 실행부터 종료까지 동작합니다. 직접 멈추면 다음 실행 때까지 이 설정이 일시 정지됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate loopt van starten tot stoppen. Stop je het met de hand, dan pauzeert dit tot de volgende start."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate działa od uruchomienia do zamknięcia. Ręczne zatrzymanie wstrzymuje to do następnego uruchomienia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate работает от запуска до выхода. Если остановить его вручную, это приостановится до следующего запуска."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate працює від запуску до виходу. Якщо зупинити його вручну, це призупиниться до наступного запуску."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Caffeinate açılıştan çıkışa kadar çalışır. Elle durdurmak bunu bir sonraki açılışa kadar duraklatır."
+          }
+        }
+      }
+    },
+    "Chat with": {
+      "comment": "Settings › AI: the menu choosing how AI Chat connects",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chatear con"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chatten mit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Discuter avec"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chatta con"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "チャット相手"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "聊天对象"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conversar com"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conversar com"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "채팅 상대"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chatten met"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Czatuj z"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Общаться с"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Спілкуватися з"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sohbet et"
+          }
+        }
+      }
+    },
+    "Clear Clipboard History…": {
+      "comment": "Settings › Clipboard button that deletes every saved clipboard item after confirming",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Borrar historial del portapapeles…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zwischenablageverlauf löschen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Effacer l’historique du presse-papiers…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cancella cronologia degli appunti…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "クリップボード履歴を消去…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "清除剪贴板历史…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpar histórico da área de transferência…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpar histórico da área de transferência…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "클립보드 기록 지우기…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Klembordgeschiedenis wissen…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyczyść historię schowka…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Очистить историю буфера обмена…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Очистити історію буфера обміну…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pano Geçmişini Temizle…"
+          }
+        }
+      }
+    },
+    "Clear History": {
+      "comment": "Confirms deleting all clipboard history",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Borrar historial"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verlauf löschen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Effacer l’historique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cancella cronologia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "履歴を消去"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "清除历史"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpar histórico"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpar histórico"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "기록 지우기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geschiedenis wissen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyczyść historię"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Очистить историю"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Очистити історію"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geçmişi Temizle"
+          }
+        }
+      }
+    },
+    "Clear clipboard history?": {
+      "comment": "Confirmation title before deleting all clipboard history",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Borrar el historial del portapapeles?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zwischenablageverlauf löschen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Effacer l’historique du presse-papiers ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cancellare la cronologia degli appunti?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "クリップボード履歴を消去しますか?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "要清除剪贴板历史吗？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpar o histórico da área de transferência?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpar o histórico da área de transferência?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "클립보드 기록을 지우시겠습니까?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Klembordgeschiedenis wissen?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyczyścić historię schowka?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Очистить историю буфера обмена?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Очистити історію буфера обміну?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pano geçmişi temizlensin mi?"
+          }
+        }
+      }
+    },
+    "Cleared": {
+      "comment": "Settings › Clipboard: shown after clipboard history was cleared",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Borrado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gelöscht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Effacé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cancellata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "消去しました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已清除"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "지움"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gewist"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyczyszczono"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Очищено"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Очищено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Temizlendi"
+          }
+        }
+      }
+    },
+    "Coding Agent": {
+      "comment": "Settings › AI section header for the coding agent (ACP) connection",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agente de programación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Coding-Agent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agent de code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agente di programmazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コーディングエージェント"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "编程代理"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agente de programação"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agente de programação"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "코딩 에이전트"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Codeeragent"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agent programistyczny"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Агент для программирования"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Агент для програмування"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kodlama Ajanı"
+          }
+        }
+      }
+    },
+    "Connect Agent": {
+      "comment": "Settings › AI button that starts a coding-agent conversation",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conectar agente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agent verbinden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connecter l’agent"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connetti agente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エージェントに接続"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "连接代理"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conectar agente"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ligar agente"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "에이전트 연결"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agent verbinden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Połącz agenta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Подключить агента"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Під’єднати агента"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajanı Bağla"
+          }
+        }
+      }
+    },
+    "Dictation writes each word as you typed it here. When one comes out wrong, add what you saw as also heard. Import takes a text file with one word per line, or a CSV of heard and written pairs.": {
+      "comment": "Settings › Dictation › Vocabulary footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El dictado escribe cada palabra tal como la escribiste aquí. Cuando una salga mal, añade lo que viste como también oído. Importar acepta un archivo de texto con una palabra por línea o un CSV de pares oído y escrito."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Diktat schreibt jedes Wort so, wie du es hier eingegeben hast. Kommt eins falsch heraus, füge das Gesehene als „auch gehört“ hinzu. Importieren nimmt eine Textdatei mit einem Wort pro Zeile oder eine CSV mit Paaren aus Gehörtem und Geschriebenem."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La dictée écrit chaque mot tel que vous l’avez saisi ici. Quand un mot sort mal, ajoutez ce que vous avez vu comme « aussi entendu ». L’import accepte un fichier texte avec un mot par ligne, ou un CSV de paires entendu/écrit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La dettatura scrive ogni parola come l’hai digitata qui. Quando una esce sbagliata, aggiungi ciò che hai visto come «sentito anche». Importa accetta un file di testo con una parola per riga o un CSV di coppie sentito/scritto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声入力は、ここで入力したとおりに各単語を書きます。誤って出た単語は、表示されたものを「別の聞こえ方」に追加してください。読み込みには、1行に1語のテキストファイルか、聞こえ方と書き方の組のCSVを使えます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "听写会按你在这里输入的样子写出每个词。某个词出错时，把你看到的内容添加为“也听作”。导入接受每行一个词的文本文件，或包含“听到/写出”配对的CSV。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O ditado escreve cada palavra como você a digitou aqui. Quando uma sair errada, adicione o que viu como também ouvido. Importar aceita um arquivo de texto com uma palavra por linha ou um CSV de pares ouvido e escrito."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O ditado escreve cada palavra como a escreveu aqui. Quando uma sair mal, adicione o que viu como também ouvido. Importar aceita um ficheiro de texto com uma palavra por linha ou um CSV de pares ouvido e escrito."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "받아쓰기는 여기에 입력한 그대로 각 단어를 씁니다. 잘못 나온 단어가 있으면 본 것을 ‘다르게 들린 말’로 추가하세요. 가져오기는 한 줄에 한 단어인 텍스트 파일이나, 들린 말과 쓸 말 쌍의 CSV를 받습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dicteren schrijft elk woord zoals je het hier hebt getypt. Komt er een verkeerd uit, voeg dan wat je zag toe als ook gehoord. Importeren neemt een tekstbestand met één woord per regel, of een CSV met paren van gehoord en geschreven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dyktowanie zapisuje każde słowo tak, jak je tu wpisano. Gdy któreś wyjdzie źle, dodaj to, co zobaczyłeś, jako „słyszane też jako”. Import przyjmuje plik tekstowy z jednym słowem w wierszu lub CSV z parami słyszane–zapisywane."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Диктовка пишет каждое слово так, как вы ввели его здесь. Если слово выходит неправильно, добавьте увиденное как «также слышится». Импорт принимает текстовый файл с одним словом в строке или CSV с парами «слышится — пишется»."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Диктування пише кожне слово так, як ви ввели його тут. Якщо слово виходить неправильно, додайте побачене як «також чути». Імпорт приймає текстовий файл з одним словом у рядку або CSV з парами «чути — писати»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dikte, her sözcüğü burada yazdığınız gibi yazar. Biri yanlış çıktığında gördüğünüzü “şöyle de duyulur” olarak ekleyin. İçe aktarma, satır başına bir sözcük içeren bir metin dosyası veya duyulan ve yazılan çiftlerinden oluşan bir CSV alır."
+          }
+        }
+      }
+    },
+    "Encryption": {
+      "comment": "Settings › Clipboard row about how history is stored",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cifrado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verschlüsselung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chiffrement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Crittografia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "暗号化"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "加密"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Criptografia"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encriptação"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "암호화"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Versleuteling"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Szyfrowanie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Шифрование"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Шифрування"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Şifreleme"
+          }
+        }
+      }
+    },
+    "Every saved item is deleted from this Mac. This can’t be undone.": {
+      "comment": "Confirmation message before deleting all clipboard history",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se eliminan de este Mac todos los elementos guardados. No se puede deshacer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle gespeicherten Objekte werden von diesem Mac gelöscht. Das lässt sich nicht widerrufen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tous les éléments enregistrés sont supprimés de ce Mac. Cette action est irréversible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tutti gli elementi salvati vengono eliminati da questo Mac. L’operazione non si può annullare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存されたすべての項目がこのMacから削除されます。この操作は取り消せません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "所有已保存的项目都会从这台Mac删除。此操作无法撤销。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Todos os itens salvos são apagados deste Mac. Não é possível desfazer."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Todos os itens guardados são apagados deste Mac. Não é possível anular."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "저장된 모든 항목이 이 Mac에서 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle bewaarde items worden van deze Mac verwijderd. Dit kan niet ongedaan worden gemaakt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wszystkie zapisane elementy zostaną usunięte z tego Maca. Tego nie można cofnąć."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Все сохранённые элементы будут удалены с этого Mac. Это нельзя отменить."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Усі збережені елементи буде видалено з цього Mac. Це не можна скасувати."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaydedilen tüm öğeler bu Mac’ten silinir. Bu işlem geri alınamaz."
+          }
+        }
+      }
+    },
+    "Extensions start off and run only when you invoke them. An update that asks for new access stays off until you turn it on again.": {
+      "comment": "Footer in Settings › Extensions",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las extensiones empiezan desactivadas y solo se ejecutan cuando las invocas. Una actualización que pide nuevos accesos queda desactivada hasta que la vuelvas a activar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Erweiterungen sind anfangs aus und laufen nur, wenn du sie aufrufst. Ein Update, das neuen Zugriff verlangt, bleibt aus, bis du es wieder einschaltest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les extensions démarrent désactivées et ne s’exécutent que quand vous les invoquez. Une mise à jour qui demande de nouveaux accès reste désactivée jusqu’à ce que vous la réactiviez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le estensioni partono disattivate e funzionano solo quando le richiami. Un aggiornamento che chiede nuovi accessi resta disattivato finché non lo riattivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "拡張機能は最初はオフで、呼び出したときだけ実行されます。新しいアクセスを求めるアップデートは、もう一度オンにするまでオフのままです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "扩展默认关闭，只在你调用时运行。请求新权限的更新会保持关闭，直到你再次打开。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As extensões começam desativadas e só rodam quando você as chama. Uma atualização que pede novos acessos fica desativada até você ativá-la de novo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As extensões começam desativadas e só são executadas quando as invoca. Uma atualização que pede novos acessos fica desativada até a voltar a ativar."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "확장 프로그램은 꺼진 상태로 시작하며 호출할 때만 실행됩니다. 새로운 접근 권한을 요청하는 업데이트는 다시 켤 때까지 꺼져 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Extensies staan eerst uit en draaien alleen als je ze aanroept. Een update die om nieuwe toegang vraagt, blijft uit tot je hem weer aanzet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rozszerzenia są na początku wyłączone i działają tylko po wywołaniu. Aktualizacja, która prosi o nowy dostęp, pozostaje wyłączona, dopóki jej ponownie nie włączysz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Расширения сначала выключены и запускаются, только когда вы их вызываете. Обновление, которое просит новый доступ, остаётся выключенным, пока вы снова его не включите."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Розширення спочатку вимкнені й запускаються, лише коли ви їх викликаєте. Оновлення, яке просить новий доступ, залишається вимкненим, доки ви знову його не ввімкнете."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uzantılar kapalı başlar ve yalnızca siz çağırdığınızda çalışır. Yeni erişim isteyen bir güncelleme, siz yeniden açana kadar kapalı kalır."
+          }
+        }
+      }
+    },
+    "History": {
+      "comment": "Settings › Clipboard row holding the Clear Clipboard History button",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historial"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verlauf"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cronologia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "履歴"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "历史"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Histórico"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Histórico"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "기록"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geschiedenis"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "История"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Історія"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geçmiş"
+          }
+        }
+      }
+    },
+    "History stays on this Mac. It isn’t synced with iCloud or included in backups, because its key never leaves the Keychain.": {
+      "comment": "Settings › Clipboard storage footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El historial se queda en este Mac. No se sincroniza con iCloud ni se incluye en las copias de seguridad, porque su clave nunca sale del llavero."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Verlauf bleibt auf diesem Mac. Er wird nicht mit iCloud synchronisiert und nicht in Sicherungen aufgenommen, weil sein Schlüssel den Schlüsselbund nie verlässt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’historique reste sur ce Mac. Il n’est ni synchronisé avec iCloud ni inclus dans les sauvegardes, car sa clé ne quitte jamais le trousseau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La cronologia resta su questo Mac. Non viene sincronizzata con iCloud né inclusa nei backup, perché la sua chiave non lascia mai il portachiavi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "履歴はこのMacに残ります。鍵がキーチェーンから出ることはないため、iCloudと同期されず、バックアップにも含まれません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "历史保留在这台Mac上。由于其密钥从不离开钥匙串，它不会与iCloud同步，也不会包含在备份中。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O histórico fica neste Mac. Ele não é sincronizado com o iCloud nem incluído em backups, porque sua chave nunca sai das Chaves."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O histórico fica neste Mac. Não é sincronizado com o iCloud nem incluído em cópias de segurança, porque a sua chave nunca sai do porta-chaves."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "기록은 이 Mac에 남습니다. 키가 키체인 밖으로 나가지 않으므로 iCloud와 동기화되거나 백업에 포함되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De geschiedenis blijft op deze Mac. Ze wordt niet met iCloud gesynchroniseerd of in reservekopieën opgenomen, omdat de sleutel de sleutelhanger nooit verlaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historia zostaje na tym Macu. Nie jest synchronizowana z iCloud ani dołączana do kopii zapasowych, bo jej klucz nigdy nie opuszcza pęku kluczy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "История остаётся на этом Mac. Она не синхронизируется с iCloud и не попадает в резервные копии, потому что её ключ никогда не покидает Связку ключей."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Історія залишається на цьому Mac. Вона не синхронізується з iCloud і не потрапляє в резервні копії, бо її ключ ніколи не залишає В’язку ключів."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geçmiş bu Mac’te kalır. Anahtarı Anahtar Zinciri’nden asla çıkmadığı için iCloud ile eşzamanlanmaz ve yedeklere dahil edilmez."
+          }
+        }
+      }
+    },
+    "Keep": {
+      "comment": "Settings › Clipboard: how many copied items clipboard history keeps",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conservar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Behalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conserver"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conserva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保持する件数"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保留"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Manter"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Manter"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "보관"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bewaren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zachowuj"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Хранить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Зберігати"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sakla"
+          }
+        }
+      }
+    },
+    "Keyboard shortcuts, snippets, quicklinks, aliases, appearance, dictation vocabulary and clipboard history length follow you to your other Macs; everything else stays on this Mac.": {
+      "comment": "Settings › Data & Configuration › iCloud footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los atajos de teclado, fragmentos, enlaces rápidos, alias, la apariencia, el vocabulario de dictado y la longitud del historial del portapapeles te siguen a tus otros Mac; todo lo demás se queda en este Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tastenkurzbefehle, Textbausteine, Quicklinks, Aliasse, Erscheinungsbild, Diktatvokabular und die Länge des Zwischenablageverlaufs folgen dir auf deine anderen Macs; alles andere bleibt auf diesem Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les raccourcis clavier, extraits, liens rapides, alias, l’apparence, le vocabulaire de dictée et la longueur de l’historique du presse-papiers vous suivent sur vos autres Mac ; tout le reste reste sur ce Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abbreviazioni da tastiera, snippet, link rapidi, alias, aspetto, vocabolario della dettatura e lunghezza della cronologia degli appunti ti seguono sugli altri Mac; tutto il resto rimane su questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "キーボードショートカット、スニペット、クイックリンク、エイリアス、外観、音声入力の語彙、クリップボード履歴の長さはほかのMacにも反映されます。それ以外はこのMacに残ります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "键盘快捷键、片段、快速链接、别名、外观、听写词汇和剪贴板历史长度会同步到你的其他Mac；其他一切都留在这台Mac上。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atalhos de teclado, trechos, links rápidos, apelidos, aparência, vocabulário de ditado e o tamanho do histórico da área de transferência acompanham você nos outros Macs; todo o resto fica neste Mac."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atalhos de teclado, excertos, ligações rápidas, alcunhas, aspeto, vocabulário de ditado e o tamanho do histórico da área de transferência acompanham-no nos outros Macs; tudo o resto fica neste Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "키보드 단축키, 스니펫, 빠른 링크, 별칭, 모양, 받아쓰기 어휘, 클립보드 기록 길이는 다른 Mac에서도 그대로 적용되고, 나머지는 모두 이 Mac에 남습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toetscombinaties, fragmenten, snelkoppelingen, aliassen, weergave, dicteerwoordenlijst en de lengte van de klembordgeschiedenis volgen je naar je andere Macs; al het andere blijft op deze Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skróty klawiszowe, fragmenty, szybkie linki, aliasy, wygląd, słownictwo dyktowania i długość historii schowka trafiają na Twoje inne Maki; wszystko inne zostaje na tym Macu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сочетания клавиш, фрагменты, быстрые ссылки, псевдонимы, оформление, словарь диктовки и длина истории буфера обмена переносятся на другие ваши Mac; всё остальное остаётся на этом Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сполучення клавіш, фрагменти, швидкі посилання, псевдоніми, вигляд, словник диктування й довжина історії буфера обміну переносяться на інші ваші Mac; усе інше залишається на цьому Mac."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Klavye kestirmeleri, parçacıklar, hızlı bağlantılar, takma adlar, görünüm, dikte sözcükleri ve pano geçmişi uzunluğu diğer Mac’lerinize gelir; geri kalan her şey bu Mac’te kalır."
+          }
+        }
+      }
+    },
+    "Learn More": {
+      "comment": "Settings footer link to the matching page of Volant's online documentation",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Más información"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Weitere Infos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En savoir plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ulteriori informazioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "詳しく見る"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "了解更多"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saiba mais"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saiba mais"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "더 알아보기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meer informatie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Więcej informacji"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Подробнее"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Докладніше"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Daha Fazla Bilgi"
+          }
+        }
+      }
+    },
+    "Major coins convert without a key; a free CoinGecko Demo key gives steadier rate limits. Nothing you type is sent. Data provided by CoinGecko.": {
+      "comment": "Settings › Data & Configuration › Crypto prices footer; CoinGecko is a name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las principales monedas se convierten sin clave; una clave Demo gratuita de CoinGecko da límites de uso más estables. Nada de lo que escribes se envía. Datos proporcionados por CoinGecko."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wichtige Coins lassen sich ohne Schlüssel umrechnen; ein kostenloser CoinGecko-Demo-Schlüssel sorgt für stabilere Ratenlimits. Nichts, was du tippst, wird gesendet. Daten bereitgestellt von CoinGecko."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les principales cryptomonnaies se convertissent sans clé ; une clé Demo CoinGecko gratuite offre des limites de débit plus stables. Rien de ce que vous tapez n’est envoyé. Données fournies par CoinGecko."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le principali criptovalute si convertono senza chiave; una chiave Demo gratuita di CoinGecko offre limiti di richieste più stabili. Nulla di ciò che digiti viene inviato. Dati forniti da CoinGecko."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "主要な暗号資産はキーなしで換算できます。無料のCoinGecko Demoキーを使うとレート制限が安定します。入力した内容は送信されません。データ提供: CoinGecko。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "主流币种无需密钥即可换算；免费的CoinGecko Demo密钥可让速率限制更稳定。你输入的内容不会被发送。数据由CoinGecko提供。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As principais moedas convertem sem chave; uma chave Demo gratuita do CoinGecko dá limites de uso mais estáveis. Nada do que você digita é enviado. Dados fornecidos pelo CoinGecko."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As principais moedas convertem sem chave; uma chave Demo gratuita do CoinGecko dá limites de utilização mais estáveis. Nada do que escreve é enviado. Dados fornecidos pelo CoinGecko."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "주요 코인은 키 없이 변환됩니다. 무료 CoinGecko Demo 키를 쓰면 요청 한도가 더 안정적입니다. 입력한 내용은 전송되지 않습니다. 데이터 제공: CoinGecko."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grote munten worden zonder sleutel omgerekend; een gratis CoinGecko Demo-sleutel geeft stabielere limieten. Niets wat je typt wordt verstuurd. Gegevens geleverd door CoinGecko."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Główne kryptowaluty przeliczają się bez klucza; darmowy klucz CoinGecko Demo daje stabilniejsze limity. Nic, co wpisujesz, nie jest wysyłane. Dane dostarcza CoinGecko."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Основные монеты пересчитываются без ключа; бесплатный ключ CoinGecko Demo даёт более стабильные лимиты запросов. Ничего из того, что вы вводите, не отправляется. Данные предоставлены CoinGecko."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Основні монети перераховуються без ключа; безкоштовний ключ CoinGecko Demo дає стабільніші ліміти запитів. Нічого з того, що ви вводите, не надсилається. Дані надано CoinGecko."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Başlıca coinler anahtarsız dönüştürülür; ücretsiz bir CoinGecko Demo anahtarı daha istikrarlı istek sınırları sağlar. Yazdığınız hiçbir şey gönderilmez. Veriler CoinGecko tarafından sağlanır."
+          }
+        }
+      }
+    },
+    "Off keeps only the Mac awake.": {
+      "comment": "Settings › General › Caffeinate: description of Keep display on and unlocked",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si está desactivado, solo se mantiene activo el Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aus hält nur den Mac wach."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactivé, seul le Mac reste actif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se disattivato, resta attivo solo il Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "オフにするとMac本体だけがスリープしません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "关闭时仅让Mac保持唤醒。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desativado, só o Mac fica ativo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desativado, só o Mac fica ativo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "끄면 Mac만 깨어 있게 합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uit houdt alleen de Mac wakker."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyłączone utrzymuje w gotowości tylko Maca."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Если выключено, не засыпает только Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Якщо вимкнено, не засинає лише Mac."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kapalıyken yalnızca Mac uyanık kalır."
+          }
+        }
+      }
+    },
+    "Older items are removed as you copy new ones.": {
+      "comment": "Settings › Clipboard: description of the history length",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los elementos más antiguos se eliminan al copiar otros nuevos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ältere Objekte werden entfernt, wenn du neue kopierst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les éléments plus anciens sont supprimés à mesure que vous en copiez de nouveaux."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gli elementi più vecchi vengono rimossi quando ne copi di nuovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新しい項目をコピーすると、古い項目から削除されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "复制新项目时会移除较早的项目。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Os itens mais antigos são removidos conforme você copia novos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Os itens mais antigos são removidos à medida que copia novos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "새 항목을 복사하면 오래된 항목부터 삭제됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oudere items worden verwijderd als je nieuwe kopieert."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starsze elementy są usuwane, gdy kopiujesz nowe."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Старые элементы удаляются по мере копирования новых."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Старіші елементи видаляються, коли ви копіюєте нові."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yeni öğeler kopyaladıkça eski öğeler kaldırılır."
+          }
+        }
+      }
+    },
+    "On, with a key in this Mac’s Keychain": {
+      "comment": "Settings › Clipboard: clipboard history encryption state",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activado, con una clave en el llavero de este Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein, mit einem Schlüssel im Schlüsselbund dieses Macs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activé, avec une clé dans le trousseau de ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attiva, con una chiave nel portachiavi di questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "オン(このMacのキーチェーンにある鍵を使用)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已开启，使用这台Mac钥匙串中的密钥"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ativada, com uma chave nas Chaves deste Mac"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ativada, com uma chave no porta-chaves deste Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "켜짐, 이 Mac의 키체인에 있는 키 사용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aan, met een sleutel in de sleutelhanger van deze Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Włączone, z kluczem w pęku kluczy tego Maca"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Включено, ключ в Связке ключей этого Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Увімкнено, ключ у В’язці ключів цього Mac"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Açık, bu Mac’in Anahtar Zinciri’ndeki bir anahtarla"
+          }
+        }
+      }
+    },
+    "OpenAI, Anthropic or a compatible service, with your own key and billing.": {
+      "comment": "Settings › AI: description of the Your API Key connection",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic o un servicio compatible, con tu propia clave y facturación."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic oder ein kompatibler Dienst, mit deinem eigenen Schlüssel und deiner eigenen Abrechnung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic ou un service compatible, avec votre propre clé et votre propre facturation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic o un servizio compatibile, con la tua chiave e la tua fatturazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI、Anthropic、または互換サービス。自分のキーと請求を使います。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI、Anthropic或兼容服务，使用你自己的密钥和账单。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic ou um serviço compatível, com sua própria chave e cobrança."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic ou um serviço compatível, com a sua própria chave e faturação."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic 또는 호환 서비스를 내 키와 내 결제로 사용합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic of een compatibele dienst, met je eigen sleutel en facturering."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic lub zgodna usługa, z własnym kluczem i rozliczeniem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic или совместимый сервис с вашим ключом и оплатой."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenAI, Anthropic або сумісний сервіс із вашим ключем та оплатою."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kendi anahtarınız ve faturalandırmanızla OpenAI, Anthropic veya uyumlu bir hizmet."
+          }
+        }
+      }
+    },
+    "Optional. Needs Accessibility, set up in Settings › Search.": {
+      "comment": "Welcome window access row detail for Search Menu Items",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opcional. Necesita Accesibilidad; se configura en Ajustes › Buscar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Optional. Benötigt Bedienungshilfen, eingerichtet in Einstellungen › Suchen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Facultatif. Nécessite l’Accessibilité, à configurer dans Réglages › Rechercher."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Facoltativo. Richiede Accessibilità, da impostare in Impostazioni › Cerca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "任意。アクセシビリティが必要で、「設定」›「検索」で設定します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "可选。需要辅助功能权限，在“设置”›“搜索”中设置。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opcional. Precisa de Acessibilidade, configurada em Ajustes › Buscar."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opcional. Precisa de Acessibilidade, configurada em Definições › Pesquisar."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "선택 사항. 손쉬운 사용 권한이 필요하며 설정 › 검색에서 설정합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Optioneel. Vereist toegankelijkheid, in te stellen in Instellingen › Zoeken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opcjonalne. Wymaga Dostępności, ustawiane w Ustawieniach › Szukaj."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Необязательно. Нужен Универсальный доступ, настраивается в Настройках › Поиск."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Необов’язково. Потрібен Універсальний доступ, налаштовується в Параметрах › Пошук."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İsteğe bağlı. Erişilebilirlik gerekir; Ayarlar › Ara bölümünde ayarlanır."
+          }
+        }
+      }
+    },
+    "Ready means installed; your first conversation confirms you’re signed in. Claude Code and Codex also need Volant’s ACP adapters and Node.js 22 or newer.": {
+      "comment": "Settings › AI › Agents on This Mac footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Listo significa instalado; tu primera conversación confirma que has iniciado sesión. Claude Code y Codex también necesitan los adaptadores ACP de Volant y Node.js 22 o posterior."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bereit heißt installiert; deine erste Unterhaltung bestätigt, dass du angemeldet bist. Claude Code und Codex brauchen außerdem Volants ACP-Adapter und Node.js 22 oder neuer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prêt signifie installé ; votre première conversation confirme que vous êtes connecté. Claude Code et Codex ont aussi besoin des adaptateurs ACP de Volant et de Node.js 22 ou ultérieur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pronto significa installato; la prima conversazione conferma che hai effettuato l’accesso. Claude Code e Codex richiedono anche gli adattatori ACP di Volant e Node.js 22 o successivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「準備完了」はインストール済みという意味で、最初の会話でサインイン済みか確認されます。Claude CodeとCodexにはVolantのACPアダプタとNode.js 22以降も必要です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“就绪”表示已安装；第一次对话会确认你已登录。Claude Code和Codex还需要Volant的ACP适配器和Node.js 22或更高版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pronto significa instalado; sua primeira conversa confirma que você está conectado. Claude Code e Codex também precisam dos adaptadores ACP do Volant e do Node.js 22 ou posterior."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pronto significa instalado; a sua primeira conversa confirma que tem sessão iniciada. O Claude Code e o Codex também precisam dos adaptadores ACP do Volant e do Node.js 22 ou posterior."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "준비됨은 설치되었다는 뜻이며, 첫 대화에서 로그인 여부가 확인됩니다. Claude Code와 Codex에는 Volant의 ACP 어댑터와 Node.js 22 이상도 필요합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Klaar betekent geïnstalleerd; je eerste gesprek bevestigt dat je bent aangemeld. Claude Code en Codex hebben ook de ACP-adapters van Volant en Node.js 22 of nieuwer nodig."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gotowy oznacza zainstalowany; pierwsza rozmowa potwierdza, że jesteś zalogowany. Claude Code i Codex potrzebują też adapterów ACP Volant oraz Node.js 22 lub nowszego."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«Готов» значит установлен; первый разговор подтвердит, что вы вошли. Claude Code и Codex также нужны адаптеры ACP от Volant и Node.js 22 или новее."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«Готово» означає встановлено; перша розмова підтвердить, що ви ввійшли. Claude Code і Codex також потрібні адаптери ACP від Volant і Node.js 22 або новіший."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hazır, yüklü demektir; ilk sohbetiniz oturum açtığınızı doğrular. Claude Code ve Codex ayrıca Volant’ın ACP bağdaştırıcılarına ve Node.js 22 ya da daha yenisine ihtiyaç duyar."
+          }
+        }
+      }
+    },
+    "Settings already in iCloud replace this Mac’s, and a copy of this Mac’s config.json is kept beside it. Notes move to iCloud Drive › Volant › Notes, and this Mac’s notes folder is kept as a dated backup. Turning sync off later copies your notes back.": {
+      "comment": "Confirmation message before turning on iCloud settings sync",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los ajustes que ya estén en iCloud sustituyen a los de este Mac, y se guarda una copia del config.json de este Mac a su lado. Las notas pasan a iCloud Drive › Volant › Notes, y la carpeta de notas de este Mac se conserva como copia de seguridad fechada. Si desactivas la sincronización más adelante, tus notas se copian de vuelta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Einstellungen, die schon in iCloud sind, ersetzen die dieses Macs, und eine Kopie der config.json dieses Macs wird daneben aufbewahrt. Notizen wandern nach iCloud Drive › Volant › Notes, und der Notizordner dieses Macs bleibt als datierte Sicherung erhalten. Schaltest du die Synchronisierung später aus, werden deine Notizen zurückkopiert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les réglages déjà présents dans iCloud remplacent ceux de ce Mac, et une copie du config.json de ce Mac est conservée à côté. Les notes passent dans iCloud Drive › Volant › Notes, et le dossier de notes de ce Mac est conservé comme sauvegarde datée. Désactiver la synchronisation plus tard recopie vos notes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le impostazioni già presenti in iCloud sostituiscono quelle di questo Mac e una copia del config.json di questo Mac viene conservata accanto. Le note passano in iCloud Drive › Volant › Notes e la cartella delle note di questo Mac resta come backup datato. Se in seguito disattivi la sincronizzazione, le note vengono ricopiate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloudにすでにある設定がこのMacの設定を置き換え、このMacのconfig.jsonのコピーがその横に保存されます。メモはiCloud Drive › Volant › Notesに移動し、このMacのメモフォルダは日付付きのバックアップとして残ります。後で同期をオフにすると、メモはこのMacにコピーし戻されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloud中已有的设置会替换这台Mac的设置，这台Mac的config.json副本会保存在旁边。备忘会移到iCloud云盘 › Volant › Notes，这台Mac的备忘文件夹会保留为带日期的备份。之后关闭同步会把备忘复制回来。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Os ajustes que já estão no iCloud substituem os deste Mac, e uma cópia do config.json deste Mac é mantida ao lado. As notas vão para iCloud Drive › Volant › Notes, e a pasta de notas deste Mac é mantida como backup datado. Desativar a sincronização depois copia suas notas de volta."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As definições que já estão no iCloud substituem as deste Mac, e é mantida uma cópia do config.json deste Mac ao lado. As notas passam para iCloud Drive › Volant › Notes, e a pasta de notas deste Mac fica como cópia de segurança datada. Desativar a sincronização mais tarde copia as notas de volta."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloud에 이미 있는 설정이 이 Mac의 설정을 대체하며, 이 Mac의 config.json 사본이 옆에 보관됩니다. 메모는 iCloud Drive › Volant › Notes로 이동하고, 이 Mac의 메모 폴더는 날짜가 붙은 백업으로 남습니다. 나중에 동기화를 끄면 메모가 다시 복사됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Instellingen die al in iCloud staan, vervangen die van deze Mac, en een kopie van de config.json van deze Mac wordt ernaast bewaard. Notities gaan naar iCloud Drive › Volant › Notes, en de notitiemap van deze Mac blijft bewaard als gedateerde reservekopie. Zet je synchronisatie later uit, dan worden je notities teruggekopieerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ustawienia, które są już w iCloud, zastępują ustawienia tego Maca, a kopia pliku config.json tego Maca jest zachowywana obok. Notatki trafiają do iCloud Drive › Volant › Notes, a folder notatek tego Maca zostaje jako kopia zapasowa z datą. Późniejsze wyłączenie synchronizacji skopiuje notatki z powrotem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Настройки, которые уже есть в iCloud, заменят настройки этого Mac, а копия config.json этого Mac сохранится рядом. Заметки переместятся в iCloud Drive › Volant › Notes, а папка заметок этого Mac останется как резервная копия с датой. Если позже выключить синхронизацию, заметки скопируются обратно."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Налаштування, які вже є в iCloud, замінять налаштування цього Mac, а копія config.json цього Mac збережеться поруч. Нотатки перемістяться до iCloud Drive › Volant › Notes, а папка нотаток цього Mac залишиться як резервна копія з датою. Якщо пізніше вимкнути синхронізацію, нотатки скопіюються назад."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloud’da zaten bulunan ayarlar bu Mac’inkilerin yerini alır ve bu Mac’in config.json dosyasının bir kopyası yanında saklanır. Notlar iCloud Drive › Volant › Notes’a taşınır ve bu Mac’in not klasörü tarihli bir yedek olarak tutulur. Eşzamanlamayı daha sonra kapatmak notlarınızı geri kopyalar."
+          }
+        }
+      }
+    },
+    "Shows each pane’s last %lld lines, read only while the overview is open and never saved or logged.": {
+      "comment": "Settings › Agent Activity › Rex: description of Pane previews in Rex Overview; the value is a number of lines",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra las últimas %lld líneas de cada panel, leídas solo mientras la vista general está abierta y nunca guardadas ni registradas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeigt die letzten %lld Zeilen jedes Bereichs, nur gelesen, solange die Übersicht offen ist, und nie gespeichert oder protokolliert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Affiche les %lld dernières lignes de chaque panneau, lues seulement pendant que la vue d’ensemble est ouverte, jamais enregistrées ni journalisées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra le ultime %lld righe di ogni riquadro, lette solo mentre la panoramica è aperta e mai salvate o registrate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "各ペインの最後の%lld行を表示します。概要が開いている間だけ読み取り、保存や記録はしません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "显示每个窗格的最后%lld行，仅在概览打开时读取，从不保存或记录。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra as últimas %lld linhas de cada painel, lidas só enquanto a visão geral está aberta e nunca salvas nem registradas."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra as últimas %lld linhas de cada painel, lidas só enquanto a vista geral está aberta e nunca guardadas nem registadas."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "각 패널의 마지막 %lld줄을 표시합니다. 개요가 열려 있는 동안에만 읽으며 저장하거나 기록하지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toont de laatste %lld regels van elk paneel, alleen gelezen terwijl het overzicht open is en nooit bewaard of gelogd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pokazuje ostatnie wiersze każdego panelu (%lld), odczytywane tylko przy otwartym przeglądzie i nigdy niezapisywane ani nielogowane."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показывает последние строки каждой панели (%lld); они читаются, только пока обзор открыт, и никогда не сохраняются и не записываются в журнал."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показує останні рядки кожної панелі (%lld); вони читаються, лише поки огляд відкрито, і ніколи не зберігаються й не журналюються."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Her bölmenin son %lld satırını gösterir; yalnızca genel bakış açıkken okunur, asla kaydedilmez veya günlüğe yazılmaz."
+          }
+        }
+      }
+    },
+    "Shows “Herdr: 3 waiting” in the launcher footer when agents on this Mac or your Herdr machines need you.": {
+      "comment": "Settings › Agent Activity › Herdr footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra «Herdr: 3 waiting» en el pie del lanzador cuando los agentes de este Mac o de tus máquinas de Herdr te necesitan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeigt „Herdr: 3 waiting“ in der Fußzeile des Launchers, wenn Agenten auf diesem Mac oder deinen Herdr-Maschinen dich brauchen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Affiche « Herdr: 3 waiting » dans le pied du lanceur quand des agents de ce Mac ou de vos machines Herdr ont besoin de vous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra «Herdr: 3 waiting» nel piè di pagina del launcher quando gli agenti su questo Mac o sulle tue macchine Herdr hanno bisogno di te."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMacやHerdrのマシン上のエージェントが応答を待っているとき、ランチャーのフッターに「Herdr: 3 waiting」と表示します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "当这台Mac或你的Herdr机器上的代理需要你时，在启动器底栏显示“Herdr: 3 waiting”。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra “Herdr: 3 waiting” no rodapé do iniciador quando agentes neste Mac ou nas suas máquinas Herdr precisam de você."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra “Herdr: 3 waiting” no rodapé do iniciador quando agentes neste Mac ou nas suas máquinas Herdr precisam de si."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 Mac이나 Herdr 머신의 에이전트가 응답을 기다리면 런처 하단에 “Herdr: 3 waiting”을 표시합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toont ‘Herdr: 3 waiting’ in de voettekst van de launcher wanneer agents op deze Mac of je Herdr-machines je nodig hebben."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pokazuje „Herdr: 3 waiting” w stopce launchera, gdy agenci na tym Macu lub Twoich maszynach Herdr Cię potrzebują."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показывает «Herdr: 3 waiting» в нижней строке лаунчера, когда агентам на этом Mac или ваших машинах Herdr нужно ваше участие."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показує «Herdr: 3 waiting» у нижньому рядку лаунчера, коли агентам на цьому Mac або ваших машинах Herdr потрібна ваша участь."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu Mac’teki veya Herdr makinelerinizdeki ajanların size ihtiyacı olduğunda başlatıcının alt kısmında “Herdr: 3 waiting” gösterir."
+          }
+        }
+      }
+    },
+    "Shows “Rex: 2 waiting” in the launcher footer when a program in a Rex pane is waiting for you.": {
+      "comment": "Settings › Agent Activity › Rex footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra «Rex: 2 waiting» en el pie del lanzador cuando un programa de un panel de Rex te está esperando."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeigt „Rex: 2 waiting“ in der Fußzeile des Launchers, wenn ein Programm in einem Rex-Bereich auf dich wartet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Affiche « Rex: 2 waiting » dans le pied du lanceur quand un programme d’un panneau Rex vous attend."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra «Rex: 2 waiting» nel piè di pagina del launcher quando un programma in un riquadro di Rex ti aspetta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rexのペインのプログラムがあなたを待っているとき、ランチャーのフッターに「Rex: 2 waiting」と表示します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "当Rex窗格中的程序在等你时，在启动器底栏显示“Rex: 2 waiting”。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra “Rex: 2 waiting” no rodapé do iniciador quando um programa num painel do Rex está esperando por você."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra “Rex: 2 waiting” no rodapé do iniciador quando um programa num painel do Rex está à sua espera."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rex 패널의 프로그램이 응답을 기다리면 런처 하단에 “Rex: 2 waiting”을 표시합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toont ‘Rex: 2 waiting’ in de voettekst van de launcher wanneer een programma in een Rex-paneel op je wacht."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pokazuje „Rex: 2 waiting” w stopce launchera, gdy program w panelu Rex na Ciebie czeka."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показывает «Rex: 2 waiting» в нижней строке лаунчера, когда программа в панели Rex ждёт вас."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показує «Rex: 2 waiting» у нижньому рядку лаунчера, коли програма в панелі Rex чекає на вас."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bir Rex bölmesindeki program sizi beklediğinde başlatıcının alt kısmında “Rex: 2 waiting” gösterir."
+          }
+        }
+      }
+    },
+    "Starts a session with your last setup, or ends the one running.": {
+      "comment": "Settings › Focus: footer under the Toggle Focus Session shortcut",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inicia una sesión con tu última configuración o termina la que está en curso."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Startet eine Sitzung mit deiner letzten Einrichtung oder beendet die laufende."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Démarre une session avec votre dernière configuration, ou met fin à celle en cours."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avvia una sessione con l’ultima configurazione o termina quella in corso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "前回の設定でセッションを開始するか、実行中のセッションを終了します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "用你上次的设置开始一个会话，或结束正在进行的会话。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inicia uma sessão com sua última configuração ou encerra a que está em andamento."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inicia uma sessão com a sua última configuração ou termina a que está a decorrer."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "마지막 설정으로 세션을 시작하거나 진행 중인 세션을 끝냅니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Start een sessie met je laatste instellingen, of beëindigt de lopende."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rozpoczyna sesję z ostatnimi ustawieniami lub kończy trwającą."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Начинает сеанс с последней настройкой или завершает текущий."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Починає сеанс з останнім налаштуванням або завершує поточний."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Son kurulumunuzla bir oturum başlatır veya çalışanı sonlandırır."
+          }
+        }
+      }
+    },
+    "System follows your Mac’s language. Translations other than English are betas drafted without review by native speakers.": {
+      "comment": "Language settings footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistema sigue el idioma de tu Mac. Las traducciones distintas del inglés son betas redactadas sin revisión de hablantes nativos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "System folgt der Sprache deines Macs. Übersetzungen außer Englisch sind Betas, die ohne Prüfung durch Muttersprachler entworfen wurden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Système suit la langue de votre Mac. Les traductions autres que l’anglais sont des bêtas rédigées sans relecture par des locuteurs natifs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistema segue la lingua del Mac. Le traduzioni diverse dall’inglese sono beta redatte senza revisione di madrelingua."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「システム」はMacの言語に従います。英語以外の翻訳は、ネイティブスピーカーのレビューを受けていないベータ版です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“系统”跟随你的Mac语言。英语以外的翻译均为未经母语者审核的测试版。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistema segue o idioma do seu Mac. As traduções além do inglês são betas redigidas sem revisão de falantes nativos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistema segue o idioma do seu Mac. As traduções além do inglês são betas redigidas sem revisão de falantes nativos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "시스템은 Mac의 언어를 따릅니다. 영어 이외의 번역은 원어민 검토를 거치지 않은 베타입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Systeem volgt de taal van je Mac. Vertalingen anders dan Engels zijn bèta’s, opgesteld zonder controle door moedertaalsprekers."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "System używa języka Twojego Maca. Tłumaczenia inne niż angielskie to wersje beta przygotowane bez weryfikacji przez native speakerów."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«Системный» следует языку вашего Mac. Переводы, кроме английского, — бета-версии без проверки носителями языка."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«Системна» відповідає мові вашого Mac. Переклади, крім англійської, — бета-версії без перевірки носіями мови."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistem, Mac’inizin dilini izler. İngilizce dışındaki çeviriler, ana dili konuşanlarca gözden geçirilmemiş betalardır."
+          }
+        }
+      }
+    },
+    "System uses your macOS accent color and Volant its coral one; the others bring their own palette. Themes from themes.ray.so are read from a file or copied link, never downloaded.": {
+      "comment": "Settings › Appearance › Color Theme footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistema usa el color de acento de macOS y Volant su coral; los demás traen su propia paleta. Los temas de themes.ray.so se leen de un archivo o enlace copiado, nunca se descargan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "System nutzt deine macOS-Akzentfarbe und Volant sein Koralle; die anderen bringen ihre eigene Palette mit. Themes von themes.ray.so werden aus einer Datei oder einem kopierten Link gelesen, nie heruntergeladen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Système utilise la couleur d’accentuation de macOS et Volant son corail ; les autres apportent leur propre palette. Les thèmes de themes.ray.so sont lus depuis un fichier ou un lien copié, jamais téléchargés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistema usa il colore di evidenziazione di macOS e Volant il suo corallo; gli altri portano la propria palette. I temi di themes.ray.so vengono letti da un file o da un link copiato, mai scaricati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「システム」はmacOSのアクセントカラー、「Volant」はコーラルを使い、その他は独自のパレットを使います。themes.ray.soのテーマはファイルかコピーしたリンクから読み込み、ダウンロードはしません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“系统”使用macOS强调色，“Volant”使用其珊瑚色；其他主题自带配色。themes.ray.so的主题从文件或复制的链接读取，从不下载。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistema usa a cor de destaque do macOS e Volant o seu coral; os outros trazem paleta própria. Os temas do themes.ray.so são lidos de um arquivo ou link copiado, nunca baixados."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistema usa a cor de destaque do macOS e Volant o seu coral; os outros trazem paleta própria. Os temas do themes.ray.so são lidos de um ficheiro ou ligação copiada, nunca descarregados."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "시스템은 macOS 강조 색상을, Volant는 코랄 색상을 사용하며 나머지는 자체 팔레트를 씁니다. themes.ray.so의 테마는 파일이나 복사한 링크에서 읽으며 다운로드하지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Systeem gebruikt je macOS-accentkleur en Volant zijn koraal; de andere brengen hun eigen palet mee. Thema’s van themes.ray.so worden uit een bestand of gekopieerde link gelezen, nooit gedownload."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "System używa koloru akcentu macOS, a Volant swojego koralowego; pozostałe mają własną paletę. Motywy z themes.ray.so są odczytywane z pliku lub skopiowanego linku, nigdy pobierane."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«Системная» использует цвет акцента macOS, «Volant» — свой коралловый, остальные приносят свою палитру. Темы с themes.ray.so читаются из файла или скопированной ссылки и никогда не скачиваются."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«Системна» використовує колір акценту macOS, «Volant» — свій кораловий, решта мають власну палітру. Теми з themes.ray.so читаються з файлу чи скопійованого посилання й ніколи не завантажуються."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistem macOS vurgu rengini, Volant kendi mercan rengini kullanır; diğerleri kendi paletlerini getirir. themes.ray.so temaları bir dosyadan veya kopyalanan bağlantıdan okunur, asla indirilmez."
+          }
+        }
+      }
+    },
+    "The text stays in memory while this window shows it. Volant never saves, logs or sends it anywhere, and stops reading screens when you close the window. You can change this later in Settings › Agent Activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El texto se queda en memoria mientras esta ventana lo muestra. Volant nunca lo guarda, registra ni envía a ningún sitio, y deja de leer pantallas al cerrar la ventana. Puedes cambiarlo más tarde en Ajustes › Actividad de agentes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Text bleibt im Speicher, solange dieses Fenster ihn zeigt. Volant speichert, protokolliert oder sendet ihn nie und hört auf, Bildschirme zu lesen, wenn du das Fenster schließt. Du kannst das später in Einstellungen › Agentenaktivität ändern."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le texte reste en mémoire tant que cette fenêtre l’affiche. Volant ne l’enregistre, ne le journalise ni ne l’envoie jamais, et cesse de lire les écrans quand vous fermez la fenêtre. Vous pourrez changer cela plus tard dans Réglages › Activité des agents."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il testo resta in memoria finché questa finestra lo mostra. Volant non lo salva, registra o invia mai e smette di leggere gli schermi quando chiudi la finestra. Puoi cambiarlo più tardi in Impostazioni › Attività degli agenti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "テキストはこのウインドウに表示されている間だけメモリに保持されます。Volantは保存・記録・送信を一切行わず、ウインドウを閉じると画面の読み取りを停止します。この設定は後で「設定」›「エージェントのアクティビティ」で変更できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "文本仅在此窗口显示时保留在内存中。Volant从不保存、记录或发送它，关闭窗口后即停止读取屏幕。你可以稍后在“设置”›“代理活动”中更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O texto fica na memória enquanto esta janela o mostra. O Volant nunca o salva, registra ou envia para lugar nenhum, e para de ler as telas quando você fecha a janela. Você pode mudar isso depois em Ajustes › Atividade dos agentes."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O texto fica em memória enquanto esta janela o mostra. O Volant nunca o guarda, regista ou envia para lado nenhum, e deixa de ler os ecrãs quando fecha a janela. Pode alterar isto mais tarde em Definições › Atividade dos agentes."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "텍스트는 이 윈도우에 표시되는 동안에만 메모리에 남습니다. Volant는 이를 저장, 기록하거나 어디에도 보내지 않으며, 윈도우를 닫으면 화면 읽기를 멈춥니다. 나중에 설정 › 에이전트 활동에서 변경할 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De tekst blijft in het geheugen zolang dit venster hem toont. Volant bewaart, logt of verstuurt hem nooit en stopt met schermen lezen als je het venster sluit. Je kunt dit later wijzigen in Instellingen › Agentactiviteit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tekst pozostaje w pamięci, dopóki to okno go pokazuje. Volant nigdy go nie zapisuje, nie loguje ani nigdzie nie wysyła i przestaje odczytywać ekrany po zamknięciu okna. Możesz to później zmienić w Ustawieniach › Aktywność agentów."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Текст хранится в памяти, пока это окно его показывает. Volant никогда не сохраняет, не записывает в журнал и никуда не отправляет его и перестаёт читать экраны, когда вы закрываете окно. Это можно изменить позже в Настройках › Активность агентов."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Текст зберігається в пам’яті, поки це вікно його показує. Volant ніколи не зберігає, не журналює й нікуди не надсилає його та припиняє читати екрани, щойно ви закриєте вікно. Це можна змінити пізніше в Параметрах › Активність агентів."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Metin, bu pencere onu gösterdiği sürece bellekte kalır. Volant onu asla kaydetmez, günlüğe yazmaz veya bir yere göndermez ve pencereyi kapattığınızda ekranları okumayı bırakır. Bunu daha sonra Ayarlar › Ajan Etkinliği’nden değiştirebilirsiniz."
+          }
+        }
+      }
+    },
+    "Turn on iCloud sync?": {
+      "comment": "Confirmation title before turning on iCloud settings sync",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Activar la sincronización con iCloud?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloud-Synchronisierung aktivieren?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activer la synchronisation iCloud ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attivare la sincronizzazione iCloud?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloud同期をオンにしますか?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "要打开iCloud同步吗？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ativar a sincronização do iCloud?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ativar a sincronização do iCloud?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloud 동기화를 켜시겠습니까?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloud-synchronisatie inschakelen?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Włączyć synchronizację z iCloud?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Включить синхронизацию с iCloud?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Увімкнути синхронізацію з iCloud?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iCloud eşzamanlaması açılsın mı?"
+          }
+        }
+      }
+    },
+    "Type clip in the launcher to search what you copied. Passwords and other items apps mark as private are never saved.": {
+      "comment": "Settings › Clipboard footer; clip is a typed command and stays in English",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escribe clip en el lanzador para buscar lo que copiaste. Las contraseñas y otros elementos que las apps marcan como privados nunca se guardan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tippe clip im Launcher, um zu durchsuchen, was du kopiert hast. Passwörter und andere Objekte, die Apps als privat markieren, werden nie gespeichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tapez clip dans le lanceur pour rechercher ce que vous avez copié. Les mots de passe et autres éléments que les apps marquent comme privés ne sont jamais enregistrés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Digita clip nel launcher per cercare ciò che hai copiato. Le password e gli altri elementi che le app contrassegnano come privati non vengono mai salvati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ランチャーでclipと入力すると、コピーしたものを検索できます。パスワードや、アプリが非公開としてマークした項目は保存されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在启动器中输入clip搜索你复制过的内容。密码以及App标为私密的其他项目从不保存。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Digite clip no iniciador para buscar o que você copiou. Senhas e outros itens que os apps marcam como privados nunca são salvos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escreva clip no iniciador para procurar o que copiou. Palavras-passe e outros itens que as apps marcam como privados nunca são guardados."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "런처에 clip을 입력해 복사한 항목을 검색하세요. 암호와 앱이 비공개로 표시한 항목은 저장되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Typ clip in de launcher om te zoeken in wat je hebt gekopieerd. Wachtwoorden en andere items die apps als privé markeren, worden nooit bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wpisz clip w launcherze, aby przeszukać skopiowane elementy. Hasła i inne elementy oznaczone przez aplikacje jako prywatne nigdy nie są zapisywane."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Введите clip в лаунчере, чтобы искать скопированное. Пароли и другие элементы, которые приложения помечают как частные, никогда не сохраняются."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Введіть clip у лаунчері, щоб шукати скопійоване. Паролі та інші елементи, які програми позначають як приватні, ніколи не зберігаються."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kopyaladıklarınızda aramak için başlatıcıya clip yazın. Parolalar ve uygulamaların özel olarak işaretlediği diğer öğeler asla kaydedilmez."
+          }
+        }
+      }
+    },
+    "Type focus in the launcher to start a session. Blocked apps are hidden, never quit.": {
+      "comment": "Settings › Focus footer; focus is a typed command and stays in English",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escribe focus en el lanzador para iniciar una sesión. Las apps bloqueadas se ocultan, nunca se cierran."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tippe focus im Launcher, um eine Sitzung zu starten. Blockierte Apps werden ausgeblendet, nie beendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tapez focus dans le lanceur pour démarrer une session. Les apps bloquées sont masquées, jamais quittées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Digita focus nel launcher per avviare una sessione. Le app bloccate vengono nascoste, mai chiuse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ランチャーでfocusと入力するとセッションを開始します。ブロックしたアプリは隠されるだけで、終了されることはありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在启动器中输入focus开始会话。被屏蔽的App只会隐藏，绝不会退出。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Digite focus no iniciador para começar uma sessão. Apps bloqueados são ocultados, nunca encerrados."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escreva focus no iniciador para começar uma sessão. As apps bloqueadas são ocultadas, nunca encerradas."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "런처에 focus를 입력해 세션을 시작하세요. 차단된 앱은 가려질 뿐 종료되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Typ focus in de launcher om een sessie te starten. Geblokkeerde apps worden verborgen, nooit gestopt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wpisz focus w launcherze, aby rozpocząć sesję. Zablokowane aplikacje są ukrywane, nigdy zamykane."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Введите focus в лаунчере, чтобы начать сеанс. Заблокированные приложения скрываются, но не закрываются."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Введіть focus у лаунчері, щоб почати сеанс. Заблоковані програми ховаються, але не закриваються."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oturum başlatmak için başlatıcıya focus yazın. Engellenen uygulamalar gizlenir, asla kapatılmaz."
+          }
+        }
+      }
+    },
+    "Up to four widgets sit above the results while the search field is empty; press ↑ to reach them. What they show stays in memory while the launcher is open, never on disk.": {
+      "comment": "Settings › Widgets footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hasta cuatro widgets aparecen sobre los resultados mientras el campo de búsqueda está vacío; pulsa ↑ para llegar a ellos. Lo que muestran se queda en memoria mientras el lanzador está abierto, nunca en disco."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bis zu vier Widgets stehen über den Ergebnissen, solange das Suchfeld leer ist; drücke ↑, um sie zu erreichen. Was sie zeigen, bleibt im Speicher, solange der Launcher offen ist, nie auf der Festplatte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jusqu’à quatre widgets s’affichent au-dessus des résultats quand le champ de recherche est vide ; appuyez sur ↑ pour les atteindre. Ce qu’ils affichent reste en mémoire tant que le lanceur est ouvert, jamais sur le disque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fino a quattro widget compaiono sopra i risultati quando il campo di ricerca è vuoto; premi ↑ per raggiungerli. Ciò che mostrano resta in memoria finché il launcher è aperto, mai su disco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "検索フィールドが空のとき、結果の上に最大4つのウィジェットが並びます。↑キーで移動できます。表示内容はランチャーが開いている間だけメモリに保持され、ディスクには保存されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "搜索栏为空时，最多四个小组件显示在结果上方；按↑即可选中。它们显示的内容仅在启动器打开时保留在内存中，从不写入磁盘。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Até quatro widgets ficam acima dos resultados enquanto o campo de busca está vazio; pressione ↑ para chegar a eles. O que mostram fica na memória enquanto o iniciador está aberto, nunca no disco."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Até quatro widgets ficam acima dos resultados enquanto o campo de pesquisa está vazio; prima ↑ para lá chegar. O que mostram fica em memória enquanto o iniciador está aberto, nunca no disco."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "검색 필드가 비어 있으면 결과 위에 위젯이 최대 4개 표시되며, ↑ 키로 이동할 수 있습니다. 위젯이 보여 주는 내용은 런처가 열려 있는 동안 메모리에만 있고 디스크에는 저장되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tot vier widgets staan boven de resultaten zolang het zoekveld leeg is; druk op ↑ om ze te bereiken. Wat ze tonen blijft in het geheugen zolang de launcher open is, nooit op schijf."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Do czterech widżetów pojawia się nad wynikami, gdy pole wyszukiwania jest puste; naciśnij ↑, aby do nich przejść. To, co pokazują, pozostaje w pamięci, gdy launcher jest otwarty, nigdy na dysku."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "До четырёх виджетов показываются над результатами, пока поле поиска пустое; нажмите ↑, чтобы перейти к ним. То, что они показывают, хранится в памяти, пока лаунчер открыт, и никогда на диске."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "До чотирьох віджетів показуються над результатами, поки поле пошуку порожнє; натисніть ↑, щоб перейти до них. Те, що вони показують, зберігається в пам’яті, поки лаунчер відкрито, і ніколи на диску."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arama alanı boşken sonuçların üstünde en fazla dört widget yer alır; onlara ulaşmak için ↑ tuşuna basın. Gösterdikleri, başlatıcı açıkken bellekte kalır, asla diske yazılmaz."
+          }
+        }
+      }
+    },
+    "Uses Volant’s Accessibility permission, like Type at the cursor. Menu titles stay in memory while the launcher is open and are never saved, synced or logged.": {
+      "comment": "Settings › Search › Menu Items footer",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usa el permiso de Accesibilidad de Volant, igual que Escribir en el cursor. Los títulos de menú se quedan en memoria mientras el lanzador está abierto y nunca se guardan, sincronizan ni registran."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nutzt Volants Bedienungshilfen-Berechtigung, wie „An der Einfügemarke tippen“. Menütitel bleiben im Speicher, solange der Launcher offen ist, und werden nie gespeichert, synchronisiert oder protokolliert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Utilise l’autorisation Accessibilité de Volant, comme Saisir au curseur. Les titres de menu restent en mémoire tant que le lanceur est ouvert et ne sont jamais enregistrés, synchronisés ni journalisés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usa il permesso Accessibilità di Volant, come Digita al cursore. I titoli dei menu restano in memoria finché il launcher è aperto e non vengono mai salvati, sincronizzati o registrati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「カーソル位置に入力」と同じく、Volantのアクセシビリティ権限を使います。メニュー名はランチャーが開いている間だけメモリに保持され、保存・同期・記録されることはありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "与“在光标处输入”一样，使用Volant的辅助功能权限。菜单标题仅在启动器打开时保留在内存中，从不保存、同步或记录。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usa a permissão de Acessibilidade do Volant, como Digitar no cursor. Os títulos dos menus ficam na memória enquanto o iniciador está aberto e nunca são salvos, sincronizados ou registrados."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usa a permissão de Acessibilidade do Volant, tal como Escrever no cursor. Os títulos dos menus ficam em memória enquanto o iniciador está aberto e nunca são guardados, sincronizados nem registados."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‘커서 위치에 입력’과 마찬가지로 Volant의 손쉬운 사용 권한을 사용합니다. 메뉴 제목은 런처가 열려 있는 동안에만 메모리에 있으며 저장, 동기화, 기록되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gebruikt de toegankelijkheidsrechten van Volant, net als Typen bij de cursor. Menutitels blijven in het geheugen zolang de launcher open is en worden nooit bewaard, gesynchroniseerd of gelogd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Używa uprawnienia Dostępności Volant, tak jak Pisz przy kursorze. Tytuły menu pozostają w pamięci, gdy launcher jest otwarty, i nigdy nie są zapisywane, synchronizowane ani logowane."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Использует разрешение Универсального доступа для Volant, как «Печатать у курсора». Названия меню хранятся в памяти, пока лаунчер открыт, и никогда не сохраняются, не синхронизируются и не записываются в журнал."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Використовує дозвіл Універсального доступу для Volant, як «Друкувати біля курсора». Назви меню зберігаються в пам’яті, поки лаунчер відкрито, і ніколи не зберігаються, не синхронізуються й не журналюються."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İmleçte yaz gibi Volant’ın Erişilebilirlik iznini kullanır. Menü başlıkları başlatıcı açıkken bellekte kalır ve asla kaydedilmez, eşzamanlanmaz veya günlüğe yazılmaz."
           }
         }
       }

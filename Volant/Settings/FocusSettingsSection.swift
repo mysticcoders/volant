@@ -1,7 +1,7 @@
 import SwiftUI
 import VolantCore
 
-/// Focus settings in General: how long Snooze lets a blocked app or site through. The block list
+/// Settings › Focus: how long Snooze lets a blocked app or site through. The block list
 /// itself is edited where sessions start, in the launcher's Focus form.
 struct FocusSettingsSection: View {
     let config: Preferences
@@ -15,10 +15,9 @@ struct FocusSettingsSection: View {
                 Text("How long Snooze lets a blocked app or website through. Three minutes is usually enough.", comment: "Focus setting description")
             }
             .accessibilityIdentifier("settings-focus-snooze")
-        } header: {
-            Text("Focus", comment: "Settings section header")
         } footer: {
-            SettingsFooter(String(localized: "Type focus in the launcher to start a session. Blocked apps are hidden, never quit. Set a Toggle Focus Session shortcut in Keyboard Shortcuts.", comment: "Focus settings footer; focus is a typed command and stays in English"))
+            SettingsFooter(String(localized: "Type focus in the launcher to start a session. Blocked apps are hidden, never quit.", comment: "Settings › Focus footer; focus is a typed command and stays in English"),
+                           learnMore: VolantDocs.focusAndBreaks)
         }
     }
 

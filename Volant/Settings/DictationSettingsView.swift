@@ -214,7 +214,7 @@ struct DictationSettingsView: View {
                     .accessibilityIdentifier("dictation-vocabulary-add")
             }
         } footer: {
-            SettingsFooter(String(localized: "Dictation writes each word as you typed it here, replacing what you list as also heard and any other capitalization of the word. When a word comes out wrong, add what you saw as also heard. Import a text file with one word per line, or a CSV of heard and written pairs. Your list stays in Volant’s settings and syncs with iCloud when settings sync is on."))
+            SettingsFooter(String(localized: "Dictation writes each word as you typed it here. When one comes out wrong, add what you saw as also heard. Import takes a text file with one word per line, or a CSV of heard and written pairs.", comment: "Settings › Dictation › Vocabulary footer"))
         }
     }
 

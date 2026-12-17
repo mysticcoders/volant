@@ -1,11 +1,13 @@
 import SwiftUI
 import VolantCore
 
-/// Settings → File Search: the optional fsearch integration. The switch only changes where
-/// file results come from; Volant never installs or starts fsearch. The status line asks the running
-/// daemon, through the agent helper, when the section appears or the switch changes.
-struct FileSearchSettingsView: View {
+/// Settings › Search: where the launcher's file and menu results come from. Files has the optional
+/// fsearch integration; the switch only changes where file results come from, and Volant never
+/// installs or starts fsearch. The status line asks the running daemon, through the agent helper,
+/// when the section appears or the switch changes. Menu Items is the opt-in Search Menu Items.
+struct SearchSettingsView: View {
     let config: Preferences
+    @ObservedObject var access: MenuItemsAccess
     let apply: (() throws -> Void) -> Void
     let configURL: URL
     var client = FSearchClient.shared
@@ -25,9 +27,12 @@ struct FileSearchSettingsView: View {
                     Text(status ?? String(localized: "Checking…", comment: "fsearch status in Settings while it is being checked")).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            } header: {
+                Text("Files", comment: "Settings › Search section header for file search")
             } footer: {
-                SettingsFooter(String(localized: "Spotlight finds files in your home folder. fsearch is a separate tool you install and run yourself, with its own Full Disk Access. Whenever it isn’t running, Volant uses Spotlight.", comment: "Footer in Settings → File Search; fsearch is a product name"))
+                SettingsFooter(String(localized: "Spotlight finds files in your home folder. fsearch is a separate tool you install and run yourself, with its own Full Disk Access. Whenever it isn’t running, Volant uses Spotlight.", comment: "Footer under Files in Settings › Search; fsearch is a product name"))
             }
+            MenuItemsSettingsSection(config: config, access: access, apply: apply, configURL: configURL)
         }
         .formStyle(.settings)
         .onAppear(perform: check)

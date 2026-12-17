@@ -65,4 +65,19 @@ final class PreferencesPatchTests: XCTestCase {
         XCTAssertThrowsError(try Preferences.updateStatusBar(source: "unimplemented", enabled: true, at: url))
         XCTAssertEqual(try Data(contentsOf: url), original)
     }
+    func testClipboardRetentionPatchKeepsOtherFieldsAndRefusesStaleOrTooSmallValues() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"future":{"kept":true},"clipboardRetention":250,"summonHotKey":"cmd+space"}"#.utf8).write(to: url)
+        try Preferences.updateClipboardRetention(1000, expected: 250, at: url)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        XCTAssertEqual(object["clipboardRetention"] as? Int, 1000)
+        XCTAssertEqual((object["future"] as? [String: Any])?["kept"] as? Bool, true)
+        XCTAssertEqual(object["summonHotKey"] as? String, "cmd+space")
+        let saved = try Data(contentsOf: url)
+        XCTAssertThrowsError(try Preferences.updateClipboardRetention(100, expected: 250, at: url))
+        XCTAssertThrowsError(try Preferences.updateClipboardRetention(Preferences.minimumClipboardRetention - 1, expected: 1000, at: url))
+        XCTAssertEqual(try Data(contentsOf: url), saved)
+        XCTAssertTrue(SettingsSync.keys.contains("clipboardRetention"))
+    }
 }

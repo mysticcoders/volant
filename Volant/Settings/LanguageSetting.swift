@@ -68,7 +68,7 @@ struct LanguageSettingSection: View {
                 }
             }
         } footer: {
-            SettingsFooter(String(localized: "System follows your Mac’s language. Translations other than English are betas drafted without review by native speakers. You can also choose this in System Settings › General › Language & Region › Applications.",
+            SettingsFooter(String(localized: "System follows your Mac’s language. Translations other than English are betas drafted without review by native speakers.",
                                   comment: "Language settings footer"))
         }
         .onAppear { choice = setting.chosen }

@@ -15,8 +15,8 @@ public enum AIConnectionKind: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .acp: return "ACP"
-        case .byok: return "BYOK"
+        case .acp: return String(localized: "Coding Agent", table: "Core", comment: "AI connection kind in AI Settings: a coding agent such as Claude Code, reached over ACP")
+        case .byok: return String(localized: "Your API Key", table: "Core", comment: "AI connection kind in AI Settings: chat through a provider's API with the owner's own key (BYOK)")
         case .local: return String(localized: "Local Models", table: "Core", comment: "AI connection kind in AI Settings")
         case .apple: return "Apple Intelligence"
         }

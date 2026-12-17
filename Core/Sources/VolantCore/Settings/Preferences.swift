@@ -231,6 +231,27 @@ public struct Preferences: Codable {
         try updated.write(to: url, options: .atomic)
     }
 
+    /// The fewest clipboard items history keeps; the store never trims below it.
+    public static let minimumClipboardRetention = 10
+
+    /// Set how many clipboard items history keeps, against the value Settings showed, so an edit made
+    /// from a stale copy, such as one iCloud sync has since replaced, is refused. Every other field,
+    /// known or not, is kept.
+    public static func updateClipboardRetention(_ retention: Int, expected: Int, at url: URL = configURL) throws {
+        guard retention >= minimumClipboardRetention else { throw CocoaError(.keyValueValidation) }
+        let data = try Data(contentsOf: url)
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        guard try JSONDecoder().decode(Preferences.self, from: data).clipboardRetention == expected else {
+            throw CocoaError(.fileWriteFileExists)
+        }
+        object["clipboardRetention"] = retention
+        let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        _ = try JSONDecoder().decode(Preferences.self, from: updated)
+        try updated.write(to: url, options: .atomic)
+    }
+
     /// Replace the widget row's settings against an expected snapshot, keeping unknown keys inside the
     /// `widgets` block and unknown fields inside each placement that stays, matched by id, so an edit made
     /// from a stale copy is refused and nothing a newer Volant wrote is lost.

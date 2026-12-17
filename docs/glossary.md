@@ -112,6 +112,8 @@ The main app is sandboxed and has no network entitlement. The two unsandboxed he
 - **Backup**: Export Backup / Import Backup of config and notes to a folder the owner chooses.
 - **Welcome window**: shown once per Mac on first run (`welcomeCompleted`, never synced).
 - **Your Volant**: the Settings section that shows local activity such as break history.
+- **Agent Activity**: the Settings section (formerly Status Bar) that chooses which coding-agent activity the launcher shows: Herdr and Rex panes waiting in its footer, and AI Chat conversations under its search field. Its config key is still `statusBar`. Not the macOS menu bar.
+- **Settings search**: the sidebar field; it matches section names, English keywords and the names of settings as their rows show them (`SettingsSection.settings`), lists the matching settings under each section, and opens a section, not the setting itself.
 
 ## Features
 

@@ -1,7 +1,7 @@
 import SwiftUI
 import VolantCore
 
-/// Break settings in General: on or off, how work is counted, how often and how long breaks are,
+/// Settings › Breaks: on or off, how work is counted, how often and how long breaks are,
 /// how firmly they ask, and the heads-up. Each change is a narrow patch of `breaks` in config.json
 /// against the settings this view shows, so a stale copy is refused.
 struct BreakSettingsSection: View {
@@ -47,10 +47,9 @@ struct BreakSettingsSection: View {
             }
             .accessibilityIdentifier("settings-breaks-heads-up")
             BreakPhoneAlertsToggle(isOn: binding(\.phoneAlerts))
-        } header: {
-            Text("Breaks", comment: "Settings section header")
         } footer: {
-            SettingsFooter(String(localized: "Breaks wait while a camera or microphone is in use, and a running Focus session pauses during a break. Type break in the launcher to take one now, skip or pause.", comment: "Breaks settings footer; break is a typed command and stays in English"))
+            SettingsFooter(String(localized: "Breaks wait while a camera or microphone is in use, and pause a running Focus session.", comment: "Settings › Breaks footer"),
+                           learnMore: VolantDocs.focusAndBreaks)
         }
     }
 

@@ -316,6 +316,23 @@ if CommandLine.arguments.contains("--render") {
                 print("No window-server capture for \(name); its sidebar selection is an offscreen artifact")
             }
         }
+        // Every control must lie inside the window at its narrowest. A control too wide for the form
+        // makes SwiftUI lay the whole page out wider and center it, which pushed the sidebar off the
+        // left edge and cut controls on the right (the AI page's segmented control, December 2026).
+        func verifyFits(_ name: String) {
+            let window = controller.window!
+            let bounds = window.contentView!.bounds
+            func controls(_ view: NSView) -> [NSView] {
+                guard !view.isHiddenOrHasHiddenAncestor else { return [] }
+                let own: [NSView] = view is NSControl || view is NSTableView ? [view] : []
+                return own + view.subviews.flatMap(controls)
+            }
+            for control in controls(window.contentView!) {
+                let frame = control.convert(control.bounds, to: nil)
+                precondition(frame.minX >= bounds.minX - 1 && frame.maxX <= bounds.maxX + 1,
+                             "\(name): \(type(of: control)) spans \(Int(frame.minX))–\(Int(frame.maxX)), outside the \(Int(bounds.width))-point window")
+            }
+        }
         for theme in ["light", "dark"] {
             app.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
             for section in SettingsSection.allCases {
@@ -337,9 +354,10 @@ if CommandLine.arguments.contains("--render") {
                     }
                 }
                 let sectionName = language == nil ? section.title : "\(section)"
+                verifyFits(theme + "-" + sectionName)
                 capture(theme + "-" + sectionName)
                 print("Rendered \(theme) \(sectionName): \(view.bounds.size)")
-                if section == .data || section == .appearance || section == .extensions || section == .yourVolant {
+                if section == .data || section == .appearance || section == .extensions || section == .yourVolant || section == .ai {
                     func scrollViews(_ view: NSView) -> [NSScrollView] {
                         (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
                     }
@@ -352,6 +370,27 @@ if CommandLine.arguments.contains("--render") {
                     capture(theme + "-" + sectionName + "-bottom")
                 }
             }
+        }
+        // The sidebar search for "focus": the sections it matches and, under each, the settings whose
+        // names matched. The text goes in through the field editor, as typing does.
+        for theme in ["light", "dark"] {
+            app.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
+            controller.state.section = .general
+            func fields(_ view: NSView) -> [NSTextField] {
+                (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
+            }
+            guard let field = fields(controller.window!.contentView!).first(where: { $0.isEditable && $0.convert($0.bounds, to: nil).maxX < 240 }) else {
+                print("No sidebar search field to render"); break
+            }
+            controller.window!.makeFirstResponder(field)
+            field.currentEditor()?.insertText("focus")
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            verifyFits(theme + "-search-results")
+            capture(theme + "-search-results")
+            field.currentEditor()?.selectAll(nil)
+            field.currentEditor()?.deleteBackward(nil)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+            print("Rendered \(theme) sidebar search")
         }
         // Dictation output states, with the fake input host: typing chosen but not allowed, allowed,
         // and copying again after typing was turned off. No helper runs and nothing prompts.
@@ -368,11 +407,11 @@ if CommandLine.arguments.contains("--render") {
                 print("Rendered \(theme) Dictation \(name)")
             }
         }
-        // Search Menu Items in General, with the fake input host: off, on but not allowed, and on and
+        // Search Menu Items in Search, with the fake input host: off, on but not allowed, and on and
         // allowed, scrolled to the section at the bottom. No helper runs and nothing prompts.
         for theme in ["light", "dark"] {
             app.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
-            controller.state.section = .general
+            controller.state.section = .search
             for (name, enabled, trusted) in [("menu-items-off", false, false), ("menu-items-not-allowed", true, false), ("menu-items-allowed", true, true)] {
                 previewInputHost.trusted = trusted
                 try! Preferences.updateBoolean("searchMenuItems", value: enabled, at: configURL)
@@ -391,14 +430,14 @@ if CommandLine.arguments.contains("--render") {
                 repeat { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) } while menuItemsAccess.state == .checking && Date() < deadline
                 RunLoop.main.run(until: Date().addingTimeInterval(0.3))
                 precondition(!enabled || menuItemsAccess.state == (trusted ? .allowed : .notAllowed), "Search Menu Items shows \(menuItemsAccess.state)")
-                capture(theme + "-General-" + name)
-                print("Rendered \(theme) General \(name)")
+                capture(theme + "-Search-" + name)
+                print("Rendered \(theme) Search \(name)")
             }
         }
         try! Preferences.updateBoolean("searchMenuItems", value: false, at: configURL)
         controller.refresh(try! JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)), apps: apps)
-        // Connected Apps, turned on, with fictional connected apps (one disconnected). The AI page is wider
-        // than this window, so the section is drawn on its own, in Settings' form style. Nothing listens:
+        // Connected Apps, turned on, with fictional connected apps (one disconnected). The section is
+        // taller than this window, so it is drawn on its own, in Settings' form style. Nothing listens:
         // the preview has no MCP listener.
         let mcpOff = try! JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)).mcpServer
         let mcpOn = MCPPreferences(enabled: true, writesNotes: true, controlsFocus: true, sharesClipboard: true, alwaysAllowed: ["claude-code/search_clipboard"],
@@ -464,7 +503,7 @@ if CommandLine.arguments.contains("--render") {
         func allScrollViews(_ view: NSView) -> [NSScrollView] {
             (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(allScrollViews)
         }
-        for scroll in allScrollViews(importedView) {
+        for scroll in allScrollViews(importedView) where scroll.convert(scroll.bounds, to: nil).minX > 200 {
             guard let document = scroll.documentView else { continue }
             document.scroll(NSPoint(x: 0, y: document.isFlipped ? document.bounds.height * 0.45 : document.bounds.height * 0.55))
         }

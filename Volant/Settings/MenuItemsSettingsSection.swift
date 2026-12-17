@@ -1,7 +1,7 @@
 import SwiftUI
 import VolantCore
 
-/// Settings › General › Search Menu Items: the opt-in switch, what turning it on lets Volant do,
+/// Settings › Search › Menu Items: the opt-in switch, what turning it on lets Volant do,
 /// and the Accessibility state while it is on.
 struct MenuItemsSettingsSection: View {
     let config: Preferences
@@ -29,7 +29,8 @@ struct MenuItemsSettingsSection: View {
         } header: {
             Text("Menu Items")
         } footer: {
-            SettingsFooter(String(localized: "When you run the command, Volant’s input helper reads the menu titles of the app in front and presses the item you choose. It uses the same Volant permission in Privacy & Security → Accessibility as Type at the cursor. Menu titles can include document names, so they stay in memory only while the launcher is open and are never saved, synced or logged. Volant never presses items in the Apple menu."))
+            SettingsFooter(String(localized: "Uses Volant’s Accessibility permission, like Type at the cursor. Menu titles stay in memory while the launcher is open and are never saved, synced or logged.",
+                                  comment: "Settings › Search › Menu Items footer"), learnMore: VolantDocs.launcher)
         }
         .onAppear { access.refresh(config.searchMenuItems) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
