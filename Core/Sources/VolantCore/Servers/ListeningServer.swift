@@ -46,14 +46,15 @@ public struct ListeningServer: Codable, Hashable, Identifiable {
         return "\(seconds / 86400)d"
     }
 
-    /// The row's second line: the process name when a runtime name replaced it, the working
-    /// folder, the pid and how long it has run.
+    /// The row's second line, most useful first: how long it has run, the process name when a
+    /// runtime name replaced it, then the working folder. The pid shows only when nothing else is
+    /// known; Copy Process ID in Actions always has it.
     public func detail(home: String, now: Date = Date()) -> String {
         var parts: [String] = []
+        if let age = age(now: now) { parts.append(age) }
         if displayName != process { parts.append(process) }
         if let folder = abbreviatedDirectory(home: home) { parts.append(folder) }
-        parts.append("pid \(pid)")
-        if let age = age(now: now) { parts.append(age) }
+        if parts.isEmpty { parts.append("pid \(pid)") }
         return parts.joined(separator: " · ")
     }
 

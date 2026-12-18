@@ -742,7 +742,7 @@ private struct RowView: View {
                         .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 5))
                         .accessibilityLabel(String(localized: "Shortcut \(shortcut.display, format: .verbatim)", comment: "Accessibility label for a menu item's keyboard shortcut"))
                 }
-            } else {
+            } else if !state.kindlessIDs.contains(row.id) {
                 Text(row.kind).font(.system(size: 14)).foregroundStyle(.secondary)
             }
         }
@@ -873,6 +873,7 @@ private struct RowView: View {
     /// The built-in command a fallback row borrows its icon from.
     private static func fallbackCommand(_ choice: FallbackSearch) -> CoreCommand {
         switch choice {
+        case .everywhere: return .files
         case .notes: return .notes
         case .clipboard: return .clipboard
         case .aiChat: return .ai
@@ -882,6 +883,7 @@ private struct RowView: View {
 
     private static func fallbackTitle(_ choice: FallbackSearch, text: String) -> String {
         switch choice {
+        case .everywhere: return String(localized: "Search Everything for “\(text, format: .verbatim)”", comment: "Launcher row offered when a file search on its own found nothing: leaves Files and runs the everyday search; the value is the typed text")
         case .notes: return String(localized: "Search Notes for “\(text, format: .verbatim)”", comment: "Launcher row offered when a search matched nothing; the value is the typed text")
         case .clipboard: return String(localized: "Search Clipboard History for “\(text, format: .verbatim)”", comment: "Launcher row offered when a search matched nothing; the value is the typed text")
         case .aiChat: return String(localized: "Ask AI Chat About “\(text, format: .verbatim)”", comment: "Launcher row offered when a search matched nothing; the value is the typed text")
@@ -911,6 +913,7 @@ private struct RowView: View {
             else { CommandTile(symbol: CoreCommand.servers.symbol, tint: CoreCommand.servers.tint) }
         case .worktree(let item, _, _): CommandTile(symbol: item.stale ? "questionmark.folder" : CoreCommand.worktrees.symbol, tint: item.stale ? .gray : CoreCommand.worktrees.tint)
         case .core(let command): CommandTile(symbol: command.symbol, tint: command.tint)
+        case .fallback(.everywhere, _): CommandTile(symbol: "magnifyingglass", tint: CoreCommand.files.tint)
         case .fallback(let choice, _): CommandTile(symbol: Self.fallbackCommand(choice).symbol, tint: Self.fallbackCommand(choice).tint)
         case .pickAnotherColor: CommandTile(symbol: CoreCommand.colorPicker.symbol, tint: CoreCommand.colorPicker.tint)
         case .systemAction(let action): CommandTile(symbol: action.symbol, tint: action.tint)

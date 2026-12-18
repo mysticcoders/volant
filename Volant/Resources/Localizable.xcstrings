@@ -24602,6 +24602,7 @@
       }
     },
     "Built into Volant": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -64405,6 +64406,7 @@
       }
     },
     "Listening Servers": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -70937,6 +70939,7 @@
     },
     "No files match “%@”.": {
       "comment": "Launcher notice when a file search finds nothing; the value is the typed name",
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -110394,6 +110397,7 @@
     },
     "Try caffeinate 30m, caffeinate 1h system, or caffeinate off (up to 24 hours).": {
       "comment": "Launcher notice; caffeinate 30m, caffeinate 1h system and caffeinate off are typed commands and stay in English",
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -117496,6 +117500,7 @@
       }
     },
     "Volant built-in command": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -140518,17 +140523,18 @@
       }
     },
     "Git Worktrees": {
+      "extractionState": "stale",
       "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Worktrees de Git"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Git-Worktrees"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Worktrees de Git"
           }
         },
         "fr": {
@@ -140549,24 +140555,6 @@
             "value": "Git ワークツリー"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Git 工作树"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Worktrees do Git"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Worktrees do Git"
-          }
-        },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
@@ -140585,13 +140573,19 @@
             "value": "Worktree Git"
           }
         },
-        "ru": {
+        "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Git worktree"
+            "value": "Worktrees do Git"
           }
         },
-        "uk": {
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Worktrees do Git"
+          }
+        },
+        "ru": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Git worktree"
@@ -140601,6 +140595,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Git Worktree'leri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git worktree"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git 工作树"
           }
         }
       }
@@ -155986,6 +155992,273 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Dene"
+          }
+        }
+      }
+    },
+    "Choose a Duration": {
+      "comment": "Launcher section title when the text after caffeinate isn't a duration such as 30m or 1h; the rows below are the usual durations",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dauer wählen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elige una duración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisir une durée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scegli una durata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "時間を選択"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "시간 선택"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kies een duur"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz czas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha uma duração"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha uma duração"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Выберите длительность"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Süre Seçin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Виберіть тривалість"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "选择时长"
+          }
+        }
+      }
+    },
+    "No Files Match “%@”": {
+      "comment": "Launcher section title over the rows offered when a file search finds nothing; the value is the typed name",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keine Dateien passen zu „%@“"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ningún archivo coincide con «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucun fichier ne correspond à « %@ »"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nessun file corrisponde a “%@”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%@」に一致するファイルはありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”과(와) 일치하는 파일이 없습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geen bestanden komen overeen met ‘%@’"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Brak plików pasujących do „%@”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nenhum arquivo corresponde a “%@”"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nenhum ficheiro corresponde a “%@”"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Нет файлов, соответствующих «%@»"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” ile eşleşen dosya yok"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Немає файлів, що відповідають «%@»"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "没有与“%@”匹配的文件"
+          }
+        }
+      }
+    },
+    "Search Everything for “%@”": {
+      "comment": "Launcher row offered when a file search on its own found nothing: leaves Files and runs the everyday search; the value is the typed text",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überall nach „%@“ suchen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Buscar «%@» en todo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rechercher « %@ » partout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cerca “%@” ovunque"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "すべての場所で「%@」を検索"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "모든 곳에서 “%@” 검색"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Overal zoeken naar ‘%@’"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Szukaj „%@” wszędzie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Buscar “%@” em tudo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Procurar “%@” em tudo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Искать «%@» везде"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Her yerde “%@” ara"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Шукати «%@» всюди"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在所有位置搜索“%@”"
           }
         }
       }
