@@ -1,29 +1,42 @@
 import SwiftUI
 
-/// The Settings sidebar, in order: the core sections, the features under their own heading, then
-/// Volant's own pages. Keywords and setting names let the sidebar search find a section by a setting
-/// it contains, not only by its name.
+/// The Settings sidebar, in order: the core sections, the features in groups by what they are for,
+/// then Volant's own pages. Keywords and setting names let the sidebar search find a section by a
+/// setting it contains, not only by its name.
 enum SettingsSection: String, CaseIterable, Identifiable {
     case general = "General"
     case appearance = "Appearance"
     case keyboardShortcuts = "Keyboard Shortcuts"
     case appShortcuts = "App Shortcuts"
     case data = "Data & Configuration"
-    case agentActivity = "Agent Activity"
     case ai = "AI"
-    case breaks = "Breaks"
-    case clipboard = "Clipboard"
-    case dictation = "Dictation"
-    case extensions = "Extensions"
-    case focus = "Focus"
+    case agentActivity = "Agent Activity"
     case search = "Search"
     case widgets = "Widgets"
+    case extensions = "Extensions"
+    case clipboard = "Clipboard"
+    case dictation = "Dictation"
+    case focus = "Focus"
+    case breaks = "Breaks"
     case yourVolant = "Your Volant"
     case whatsNew = "What’s New"
     case about = "About"
 
-    /// The sidebar's three groups. Only features carry a heading.
-    enum Group { case core, features, volant }
+    /// The sidebar's groups, in order. The core group and Volant's own pages have no heading; each
+    /// feature group is headed by what its sections are for.
+    enum Group: CaseIterable {
+        case core, agents, launcher, writing, wellBeing, volant
+
+        var title: String? {
+            switch self {
+            case .core, .volant: nil
+            case .agents: String(localized: "AI & Agents", comment: "Settings sidebar group heading over AI and Agent Activity")
+            case .launcher: String(localized: "Launcher", comment: "Settings sidebar group heading over Search, Widgets and Extensions")
+            case .writing: String(localized: "Writing", comment: "Settings sidebar group heading over Clipboard and Dictation")
+            case .wellBeing: String(localized: "Well-being", comment: "Settings sidebar group heading over Focus and Breaks")
+            }
+        }
+    }
 
     var id: String { rawValue }
     var title: String {
@@ -40,7 +53,8 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .dictation: String(localized: "Dictation", comment: "Settings sidebar section")
         case .extensions: String(localized: "Extensions", comment: "Settings sidebar section")
         case .focus: String(localized: "Focus", comment: "Settings sidebar section for Volant's Focus sessions, not macOS Focus")
-        case .search: String(localized: "Search", comment: "Settings sidebar section for where file and menu results come from")
+        case .search: String(localized: "settings.section.search", defaultValue: "Search",
+                             comment: "Settings sidebar section for where file and menu results come from; a noun, the name of a place in Settings, not the verb")
         case .widgets: String(localized: "Widgets", comment: "Settings sidebar section for the launcher's widget row")
         case .yourVolant: String(localized: "Your Volant", comment: "Settings sidebar section showing the owner's own usage on this Mac")
         case .whatsNew: String(localized: "What’s New", comment: "Settings sidebar section")
@@ -51,8 +65,11 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var group: Group {
         switch self {
         case .general, .appearance, .keyboardShortcuts, .appShortcuts, .data: .core
+        case .ai, .agentActivity: .agents
+        case .search, .widgets, .extensions: .launcher
+        case .clipboard, .dictation: .writing
+        case .focus, .breaks: .wellBeing
         case .yourVolant, .whatsNew, .about: .volant
-        default: .features
         }
     }
 
@@ -122,55 +139,24 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The names of the settings in a section, as their rows show them, so a search in any language
-    /// finds a setting by the words on screen and the sidebar can say which one matched.
-    var settings: [String] {
+    /// The settings in a section, as their rows name them, so a search in any language finds a
+    /// setting by the words on screen and the sidebar can open the section at that setting.
+    var settings: [SettingAnchor] {
         switch self {
-        case .general:
-            [String(localized: "Launch at Login"), String(localized: "Show Volant in the Dock"), String(localized: "Show launcher when Volant starts"),
-             String(localized: "Language", comment: "Settings row choosing Volant's display language"), String(localized: "Keep Mac awake while Volant runs"),
-             String(localized: "Keep display on and unlocked")]
-        case .appearance:
-            [String(localized: "Mode"), String(localized: "Color Theme"), String(localized: "Size"), String(localized: "Opacity"), String(localized: "Compact"),
-             String(localized: "Raycast themes")]
-        case .keyboardShortcuts:
-            [String(localized: "Show Volant", comment: "Keyboard Shortcuts settings row"), String(localized: "Open Notes", comment: "Keyboard Shortcuts settings row"),
-             String(localized: "Search Emoji", comment: "Keyboard Shortcuts settings row"), String(localized: "Dictate Text", comment: "Keyboard Shortcuts settings row"),
-             String(localized: "Lock Screen", comment: "Keyboard Shortcuts settings row"), String(localized: "Sleep Displays", comment: "Keyboard Shortcuts settings row"),
-             String(localized: "Toggle Focus Session", comment: "Keyboard Shortcuts settings row: start a Focus session with the last setup, or end the running one")]
+        case .general: [.launchAtLogin, .showInDock, .showOnLaunch, .language, .keepAwake, .keepDisplayOn]
+        case .appearance: [.mode, .colorTheme, .size, .opacity, .compact, .raycastThemes]
+        case .keyboardShortcuts: [.showVolant, .openNotes, .searchEmoji, .dictateText, .lockScreen, .sleepDisplays, .toggleFocus]
         case .appShortcuts: []
-        case .data:
-            [String(localized: "Reload Configuration"), String(localized: "Sync settings and notes with iCloud"), String(localized: "Import from Raycast…"),
-             String(localized: "Crypto prices"), String(localized: "CoinGecko key")]
-        case .agentActivity:
-            [String(localized: "Herdr agent activity"), String(localized: "Rex pane activity"), String(localized: "Pane previews in Rex Overview"),
-             String(localized: "AI Chat activity")]
-        case .ai:
-            [String(localized: "Agents on This Mac"), String(localized: "Working folder"), String(localized: "Model ID"),
-             String(localized: "Let AI apps use Volant", comment: "Settings › AI › Connected Apps switch"),
-             String(localized: "Connected Apps", comment: "Settings › AI section header for the MCP server")]
-        case .breaks:
-            [String(localized: "Remind me to take breaks", comment: "Breaks setting: turn break reminders on"),
-             String(localized: "Strictness", comment: "Breaks setting: how firmly a break asks the owner to step away"),
-             String(localized: "Heads-up a minute before", comment: "Breaks setting: show a notice a minute before each break"),
-             String(localized: "Alert my iPhone and Apple Watch", comment: "Breaks setting: notify Volant for iPhone when a break starts and ends")]
-        case .clipboard:
-            [String(localized: "Keep", comment: "Settings › Clipboard: how many copied items clipboard history keeps"),
-             String(localized: "Clear Clipboard History…", comment: "Settings › Clipboard button that deletes every saved clipboard item after confirming")]
-        case .dictation:
-            [String(localized: "Speech engine"), String(localized: "Dictation output"), String(localized: "Remove filler words"),
-             String(localized: "Format numbers, punctuation and lists"), String(localized: "Clean up with Apple Intelligence"),
-             String(localized: "Play sounds when dictation starts and stops"), String(localized: "Lower volume while dictating"), String(localized: "Vocabulary"),
-             String(localized: "Also fix close matches")]
-        case .extensions:
-            [String(localized: "Allow community extensions"), String(localized: "Check for updates daily"), String(localized: "Network Access"), String(localized: "Location")]
-        case .focus:
-            [String(localized: "Toggle Focus Session", comment: "Keyboard Shortcuts settings row: start a Focus session with the last setup, or end the running one")]
-        case .search:
-            [String(localized: "Use fsearch for file search"), String(localized: "Search Menu Items")]
-        case .widgets:
-            [String(localized: "Add Widget", comment: "Settings › Widgets: menu of widgets to add to the launcher"),
-             String(localized: "Weather", comment: "Launcher widget title: the forecast for the owner's place")]
+        case .data: [.reloadConfiguration, .iCloudSync, .importRaycast, .cryptoPrices, .coinGeckoKey]
+        case .agentActivity: [.herdrActivity, .rexActivity, .rexPreviews, .aiChatActivity]
+        case .ai: [.agentsOnThisMac, .workingFolder, .modelID, .letAIApps, .connectedApps]
+        case .breaks: [.remindBreaks, .strictness, .headsUp, .phoneAlerts]
+        case .clipboard: [.keepClipboard, .clearClipboard]
+        case .dictation: [.speechEngine, .dictationOutput, .removeFillers, .formatNumbers, .cleanUp, .dictationSounds, .lowerVolume, .vocabulary, .closeMatches]
+        case .extensions: [.allowCommunity, .dailyUpdates, .networkAccess, .location]
+        case .focus: [.focusBlocks, .snooze, .toggleFocus]
+        case .search: [.useFSearch, .searchMenuItems]
+        case .widgets: [.addWidget, .weather]
         case .yourVolant, .whatsNew, .about: []
         }
     }
@@ -179,14 +165,14 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     func matches(_ query: String) -> Bool {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return true }
-        return ([title] + keywords + settings).contains { $0.localizedCaseInsensitiveContains(query) }
+        return ([title] + keywords + settings.map(\.title)).contains { $0.localizedCaseInsensitiveContains(query) }
     }
 
     /// The settings whose names contain the search, for the sidebar to show under the section.
-    func matchingSettings(_ query: String) -> [String] {
+    func matchingSettings(_ query: String) -> [SettingAnchor] {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return [] }
-        return settings.filter { $0.localizedCaseInsensitiveContains(query) }
+        return settings.filter { $0.title.localizedCaseInsensitiveContains(query) }
     }
 }
 

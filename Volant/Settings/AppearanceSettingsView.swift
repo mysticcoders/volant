@@ -26,7 +26,7 @@ struct AppearanceSettingsView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 4)
             } header: {
-                Text("Mode")
+                Text("Mode").settingAnchor(.mode)
             } footer: {
                 SettingsFooter(appearanceFooter)
             }
@@ -53,8 +53,9 @@ struct AppearanceSettingsView: View {
                             .background(ControlAnchor("settings.paste-raycast-theme"))
                     }
                 }
+                .settingAnchor(.raycastThemes)
             } header: {
-                Text("Color Theme")
+                Text("Color Theme").settingAnchor(.colorTheme)
             } footer: {
                 SettingsFooter(String(localized: "System uses your macOS accent color and Volant its coral one; the others bring their own palette. Themes from themes.ray.so are read from a file or copied link, never downloaded.", comment: "Settings › Appearance › Color Theme footer"),
                                learnMore: VolantDocs.launcher)
@@ -74,6 +75,7 @@ struct AppearanceSettingsView: View {
                     Text("Size")
                     Text("\(Int((scale * 100).rounded()))%")
                 }
+                .settingAnchor(.size)
                 LabeledContent {
                     Slider(value: $opacity, in: Appearance.opacityRange, step: 0.05) {
                         Text("Opacity")
@@ -88,12 +90,14 @@ struct AppearanceSettingsView: View {
                     Text("Opacity")
                     Text("\(Int((opacity * 100).rounded()))%")
                 }
+                .settingAnchor(.opacity)
                 Toggle(isOn: Binding(get: { appearance.compact }, set: { compact in save { $0.compact = compact } })) {
                     Text("Compact")
                     Text("Show only the search field and your widgets until you type. ↓ moves into the widgets.",
                          comment: "Settings › Appearance: what the compact launcher does")
                 }
                 .accessibilityIdentifier("settings.launcher-compact")
+                .settingAnchor(.compact)
                 if appearance.clampedScale != 1 || appearance.clampedOpacity != 1 {
                     LabeledContent("Launcher") {
                         Button("Restore Defaults") { save { $0.scale = 1; $0.opacity = 1 } }

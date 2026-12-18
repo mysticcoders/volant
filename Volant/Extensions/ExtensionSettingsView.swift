@@ -147,6 +147,7 @@ struct ExtensionSettingsView: View {
                         Text("Community extensions are on")
                         Text("Turn off to stop every community extension at once. Your choices are kept for when you turn them back on.")
                     }
+                    .settingAnchor(.allowCommunity)
                 }
             } else {
                 communityIntro
@@ -353,6 +354,7 @@ struct ExtensionSettingsView: View {
                      ? String(localized: "You choose which ones to install and turn on.", comment: "Settings → Extensions, Allow community extensions detail")
                      : String(localized: "Your \(blockedCommunityCount) installed community extensions come back as you left them.", comment: "Settings → Extensions, Allow community extensions detail; the value is a count"))
             }
+            .settingAnchor(.allowCommunity)
         } footer: {
             Link("Learn more about extension security", destination: URL(string: "https://usevolant.com/docs/privacy-and-security")!)
                 .font(.callout)
@@ -382,6 +384,7 @@ struct ExtensionSettingsView: View {
                 Text("Volant checks the signed catalog once a day and lists updates at the top of the launcher. Nothing is installed until you choose Update.")
             }
             .accessibilityIdentifier("extension-daily-checks")
+            .settingAnchor(.dailyUpdates)
         }
         .onAppear { dailyChecks = Self.dailyChecks(at: configURL) }
     }
@@ -471,7 +474,7 @@ struct ExtensionSettingsView: View {
                     }
                 }
             } header: {
-                Text("Network Access")
+                Text("Network Access").settingAnchor(.networkAccess)
             } footer: {
                 SettingsFooter(String(localized: "Volant fetches from these hosts for network extensions, which have no network access themselves. Removing a host stops every extension that uses it until you allow it again.", comment: "Footer in Settings → Extensions"))
             }
@@ -496,7 +499,7 @@ struct ExtensionSettingsView: View {
                     }
                 }
             } header: {
-                Text("Location")
+                Text("Location").settingAnchor(.location)
             } footer: {
                 SettingsFooter(String(localized: "Each extension here was allowed your location separately. Volant asks macOS for it only when the extension runs, rounds it to about 11 km, and never saves it. Stopping makes the extension ask again on its next run.", comment: "Footer in Settings → Extensions"))
             }

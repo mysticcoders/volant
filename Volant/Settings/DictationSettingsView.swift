@@ -32,6 +32,7 @@ struct DictationSettingsView: View {
                      ? String(localized: "Shows words about half a second after you say them and writes the finished text from the whole recording. Runs on this Mac.")
                      : SpeechDictation.availability(for: .apple).reason ?? String(localized: "Apple’s on-device speech recognition. Nothing to download."))
             }
+            .settingAnchor(.speechEngine)
             if config.dictationEngine == .parakeet || model.state != .notDownloaded {
                 LabeledContent {
                     modelControl
@@ -98,6 +99,7 @@ struct DictationSettingsView: View {
                     Text("Dictation output")
                     Text(config.dictationOutput == .type ? "Types into the app you’re using." : "Copies what you said; press ⌘V to paste it.")
                 }
+                .settingAnchor(.dictationOutput)
                 if config.dictationOutput == .type {
                     LabeledContent("Type") {
                         Picker("Type", selection: Binding(get: { config.dictationTypesWhileSpeaking }, set: { value in
@@ -115,6 +117,7 @@ struct DictationSettingsView: View {
                 } else if access.stoppedHelper {
                     LabeledContent {
                         Button("Open Accessibility Settings") { access.openAccessibilitySettings() }
+                            .fixedSize()
                     } label: {
                         Text("Volant no longer uses Accessibility. To remove its access, turn off Volant in Privacy & Security → Accessibility.")
                             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -130,12 +133,14 @@ struct DictationSettingsView: View {
                     Text("Remove filler words")
                     Text("Takes um, uh, er and hmm out of English dictation; words like “like” stay.")
                 }
+                .settingAnchor(.removeFillers)
                 Toggle(isOn: Binding(get: { config.dictationFormatsSpokenText }, set: { value in
                     apply { try Preferences.updateBoolean("dictationFormatsSpokenText", value: value, at: configURL) }
                 })) {
                     Text("Format numbers, punctuation and lists")
                     Text("Writes “twenty five” as 25 and “comma” as a comma, and turns “first… second…” or “new line” into lines.")
                 }
+                .settingAnchor(.formatNumbers)
                 Toggle(isOn: Binding(get: { config.dictationCleansUpWithAppleIntelligence }, set: { value in
                     apply { try Preferences.updateBoolean("dictationCleansUpWithAppleIntelligence", value: value, at: configURL) }
                 })) {
@@ -144,15 +149,18 @@ struct DictationSettingsView: View {
                          ?? String(localized: "Resolves spoken corrections such as “seven, no, eight” and drops repeated words, on this Mac. Applies when copying or typing once finished, and adds up to two seconds."))
                 }
                 .disabled(!AppleFoundationModel.availability.isReady && !config.dictationCleansUpWithAppleIntelligence)
+                .settingAnchor(.cleanUp)
                 Toggle("Play sounds when dictation starts and stops", isOn: Binding(get: { config.dictationPlaysSounds }, set: { value in
                     apply { try Preferences.updateBoolean("dictationPlaysSounds", value: value, at: configURL) }
                 }))
+                .settingAnchor(.dictationSounds)
                 Toggle(isOn: Binding(get: { config.dictationLowersVolume }, set: { value in
                     apply { try Preferences.updateBoolean("dictationLowersVolume", value: value, at: configURL) }
                 })) {
                     Text("Lower volume while dictating")
                     Text("Plays audio at a fifth of its volume while listening, then restores it unless you changed it.")
                 }
+                .settingAnchor(.lowerVolume)
             } header: {
                 Text("While Dictating")
             }
@@ -182,6 +190,7 @@ struct DictationSettingsView: View {
                 Text("Also fix close matches")
                 Text("Replaces a word the spell checker doesn’t know when it sounds like one of yours, such as Kubernitz for Kubernetes. Real words, such as herder for Herdr, still need Also heard as.")
             }.accessibilityIdentifier("dictation-vocabulary-close-matches")
+            .settingAnchor(.closeMatches)
             if config.dictationVocabulary.isEmpty {
                 Text("No words yet. Add names and technical terms dictation gets wrong, such as Kubernetes.")
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -205,7 +214,7 @@ struct DictationSettingsView: View {
             if let importNotice { Text(importNotice).font(.callout).foregroundStyle(.secondary) }
         } header: {
             HStack {
-                Text("Vocabulary")
+                Text("Vocabulary").settingAnchor(.vocabulary)
                 Spacer()
                 Button("Import…") { importVocabulary() }.controlSize(.small).font(.callout)
                     .accessibilityIdentifier("dictation-vocabulary-import")
@@ -288,8 +297,11 @@ struct DictationAccessStatus: View {
             case .allowed:
                 Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
             case .notAllowed:
-                Text("Not allowed").foregroundStyle(.secondary)
-                Button("Open Accessibility Settings") { access.openAccessibilitySettings() }
+                VStack(alignment: .trailing, spacing: 6) {
+                    Text("Not allowed").foregroundStyle(.secondary)
+                    Button("Open Accessibility Settings") { access.openAccessibilitySettings() }
+                        .fixedSize()
+                }
             case .unavailable:
                 Text("Input helper unavailable").foregroundStyle(.secondary)
                 Button("Check Again") { access.refresh(.type) }

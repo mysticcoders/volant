@@ -32,6 +32,7 @@ struct ClipboardSettingsView: View {
                     Text("Older items are removed as you copy new ones.", comment: "Settings › Clipboard: description of the history length")
                 }
                 .accessibilityIdentifier("settings-clipboard-retention")
+                .settingAnchor(.keepClipboard)
                 if let clear {
                     LabeledContent {
                         Button(String(localized: "Clear Clipboard History…", comment: "Settings › Clipboard button that deletes every saved clipboard item after confirming")) {
@@ -51,6 +52,7 @@ struct ClipboardSettingsView: View {
                         Text("History", comment: "Settings › Clipboard row holding the Clear Clipboard History button")
                         if cleared { Text("Cleared", comment: "Settings › Clipboard: shown after clipboard history was cleared") }
                     }
+                    .settingAnchor(.clearClipboard)
                 }
             } footer: {
                 SettingsFooter(String(localized: "Type clip in the launcher to search what you copied. Passwords and other items apps mark as private are never saved.",

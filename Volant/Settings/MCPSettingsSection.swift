@@ -22,6 +22,7 @@ struct MCPSettingsSection: View {
             }
             .disabled(!loaded)
             .accessibilityIdentifier("settings-mcp-enabled")
+            .settingAnchor(.letAIApps)
             if server.enabled {
                 Toggle(isOn: binding(\.writesNotes)) {
                     Text("Create and add to notes", comment: "Settings › AI › Connected Apps write permission")
@@ -89,7 +90,7 @@ struct MCPSettingsSection: View {
                 }
             }
         } header: {
-            Text("Connected Apps", comment: "Settings › AI section header for the MCP server")
+            Text("Connected Apps", comment: "Settings › AI section header for the MCP server").settingAnchor(.connectedApps)
         } footer: {
             if failed {
                 SettingsFooter(String(localized: "Volant couldn’t save this change because the configuration changed. Try again.", comment: "Settings › AI › Connected Apps save error"))

@@ -12,6 +12,14 @@ final class SettingsState: ObservableObject {
     @Published var registrationErrors: [String] = []
     @Published var iCloudStatus = ICloudSettingsSync.Status.off.text
     @Published var notesICloudStatus: String?
+    /// The setting a sidebar search match asked the open section to scroll to and highlight.
+    @Published var highlight: SettingsHighlight?
+
+    /// Opens `section`, scrolled to `setting` and highlighting it when one is given.
+    func open(_ section: SettingsSection, at setting: SettingAnchor? = nil) {
+        self.section = section
+        highlight = setting.map { SettingsHighlight(anchor: $0) }
+    }
 }
 
 /// Native settings; the injected configuration URL also supports isolated UI fixtures.
@@ -29,12 +37,13 @@ final class SettingsWindowController: NSWindowController {
     /// `dictationAccess` and `menuItemsAccess` default to a real helper connection, which connects
     /// only when typing is chosen or Search Menu Items is on; fixtures pass ones with a fake client.
     /// `clearClipboard` empties the running app's clipboard history; without it, Settings › Clipboard
-    /// offers no Clear button, so fixtures never touch a store.
+    /// offers no Clear button, so fixtures never touch a store. `editFocus` opens the launcher's Focus
+    /// form with the last setup; without it, Settings › Focus offers no button for it.
     init(configURL: URL = Preferences.configURL, usageURL: URL = UsageStore.defaultURL, conversations: ACPConversations = ACPConversations(),
          dictationAccess: DictationTypingAccess = DictationTypingAccess(client: InputHostConnection()),
          menuItemsAccess: MenuItemsAccess = MenuItemsAccess(client: InputHostConnection()),
          openAI: @escaping (AIConfiguration) -> Void = { _ in }, showWelcome: (() -> Void)? = nil, clearClipboard: (() -> Void)? = nil,
-         onChange: @escaping () -> Void) {
+         editFocus: (() -> Void)? = nil, onChange: @escaping () -> Void) {
         self.onChange = onChange
         self.configURL = configURL
         self.usageURL = usageURL
@@ -54,7 +63,7 @@ final class SettingsWindowController: NSWindowController {
         super.init(window: window)
         let hosting = NSHostingView(rootView: ThemedRoot(paletteText: false) {
             SettingsView(state: state, conversations: conversations, dictationAccess: dictationAccess, menuItemsAccess: menuItemsAccess, configURL: configURL, usageURL: usageURL, onChange: onChange, openAI: openAI, showWelcome: showWelcome,
-                         clearClipboard: clearClipboard,
+                         clearClipboard: clearClipboard, editFocus: editFocus,
                          chooseAIProject: { [weak self] completion in self?.chooseAIProject(completion) },
                          chooseAccountFolder: { [weak self] completion in self?.chooseAccountFolder(completion) },
                          importRaycast: { [weak self] in self?.showRaycastImport() })
@@ -118,6 +127,7 @@ private struct SettingsView: View {
     let openAI: (AIConfiguration) -> Void
     let showWelcome: (() -> Void)?
     let clearClipboard: (() -> Void)?
+    let editFocus: (() -> Void)?
     let chooseAIProject: (@escaping (URL?) -> Void) -> Void
     let chooseAccountFolder: (@escaping (URL?) -> Void) -> Void
     let importRaycast: () -> Void
@@ -139,7 +149,7 @@ private struct SettingsView: View {
                 .frame(width: 220)
                 .background(sidebarPane)
                 .padding([.top, .leading, .bottom], 8)
-            detail
+            scrollingDetail
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.top, titleBand)
                 .overlay(alignment: .top) {
@@ -172,30 +182,28 @@ private struct SettingsView: View {
         }
     }
 
-    /// Sections filtered by the search field, in their three groups. Return opens the first match.
+    /// Sections filtered by the search field, in their groups. Return opens the first match, at its
+    /// first matching setting.
     private var sidebar: some View {
         let visible = SettingsSection.allCases.filter { $0.matches(sectionSearch) }
         return VStack(spacing: 8) {
             SettingsSearchField(prompt: String(localized: "Search settings"), identifier: "settings-search", text: $sectionSearch) {
-                if let first = visible.first { state.section = first }
+                if let first = visible.first { state.open(first, at: first.matchingSettings(sectionSearch).first) }
             }
             .padding(.horizontal, 12)
             .padding(.top, titleBand - 8)
             ScrollViewReader { proxy in
-                List(selection: Binding(get: { state.section }, set: { if let section = $0 { state.section = section } })) {
-                    Section {
-                        ForEach(visible.filter { $0.group == .core }) { row($0) }
-                    }
-                    Section("Features") {
-                        ForEach(visible.filter { $0.group == .features }) { row($0) }
-                    }
-                    Section {
-                        ForEach(visible.filter { $0.group == .volant }) { row($0) }
+                List(selection: Binding(get: { state.section }, set: { if let section = $0 { state.open(section, at: section.matchingSettings(sectionSearch).first) } })) {
+                    ForEach(SettingsSection.Group.allCases, id: \.self) { group in
+                        groupSection(group, sections: visible.filter { $0.group == group })
                     }
                 }
                 .listStyle(.sidebar)
                 .scrollContentBackground(.hidden)
                 .onChange(of: state.section) { _, section in proxy.scrollTo(section.id) }
+                // Clearing a search that opened a section below the fold left its row out of sight,
+                // with the list back at the top, so the selected row is brought into view again.
+                .background(SelectedRowInView(trigger: sectionSearch))
             }
             .overlay {
                 if visible.isEmpty { Text("No matching settings").foregroundStyle(.secondary) }
@@ -203,18 +211,37 @@ private struct SettingsView: View {
         }
     }
 
-    /// A section's row; while searching, it names the settings that matched under its title.
+    /// One sidebar group: its sections under the group's heading, or nothing when none matched.
+    @ViewBuilder private func groupSection(_ group: SettingsSection.Group, sections: [SettingsSection]) -> some View {
+        if !sections.isEmpty {
+            if let title = group.title {
+                Section(title) { ForEach(sections) { row($0) } }
+            } else {
+                Section { ForEach(sections) { row($0) } }
+            }
+        }
+    }
+
+    /// A section's row; while searching, it lists the settings that matched under its title, each
+    /// opening the section at that setting.
     private func row(_ section: SettingsSection) -> some View {
         let matched = section.matchingSettings(sectionSearch)
         return Label {
             VStack(alignment: .leading, spacing: 1) {
                 Text(section.title)
-                if !matched.isEmpty {
-                    Text(matched.formatted(.list(type: .and))).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                ForEach(matched.prefix(3), id: \.self) { setting in
+                    Button(setting.title) { state.open(section, at: setting) }
+                        .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        .help(String(localized: "Show \(setting.title, format: .verbatim)", comment: "Tooltip on a Settings search match; the value is the setting's name"))
                 }
             }
         } icon: { SettingsIcon(section: section) }
             .tag(section)
+    }
+
+    /// The open section; the setting a search match asked for scrolls itself into view and lights up.
+    private var scrollingDetail: some View {
+        detail.environment(\.settingsHighlight, state.highlight)
     }
 
     @ViewBuilder private var detail: some View {
@@ -249,6 +276,7 @@ private struct SettingsView: View {
                         loginStatus = SMAppService.mainApp.status
                     } catch { self.error = error.localizedDescription; loginStatus = SMAppService.mainApp.status }
                 }))
+                .settingAnchor(.launchAtLogin)
                 if loginStatus == .requiresApproval {
                     LabeledContent {
                         Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
@@ -257,7 +285,9 @@ private struct SettingsView: View {
                     }
                 }
                 Toggle("Show Volant in the Dock", isOn: boolean("showInDock", state.config.showInDock))
+                    .settingAnchor(.showInDock)
                 Toggle("Show launcher when Volant starts", isOn: boolean("showOnLaunch", state.config.showOnLaunch))
+                    .settingAnchor(.showOnLaunch)
             }
             LanguageSettingSection()
             Section {
@@ -267,10 +297,12 @@ private struct SettingsView: View {
                          comment: "Settings › General › Caffeinate switch description")
                 }
                 .accessibilityIdentifier("caffeinate-while-running")
+                .settingAnchor(.keepAwake)
                 Toggle(isOn: boolean("caffeinateKeepsDisplayAwake", state.config.caffeinateKeepsDisplayAwake)) {
                     Text("Keep display on and unlocked")
                     Text("Off keeps only the Mac awake.", comment: "Settings › General › Caffeinate: description of Keep display on and unlocked")
                 }
+                .settingAnchor(.keepDisplayOn)
             } header: {
                 Text("Caffeinate")
             }
@@ -284,12 +316,19 @@ private struct SettingsView: View {
             Section {
                 if !state.registrationErrors.isEmpty { Text(state.registrationErrors.joined(separator: "\n")).foregroundStyle(.red) }
                 GlobalShortcutRow(title: String(localized: "Show Volant", comment: "Keyboard Shortcuts settings row"), key: "summonHotKey", value: state.config.summonHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.showVolant)
                 GlobalShortcutRow(title: String(localized: "Open Notes", comment: "Keyboard Shortcuts settings row"), key: "notesHotKey", value: state.config.notesHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.openNotes)
                 GlobalShortcutRow(title: String(localized: "Search Emoji", comment: "Keyboard Shortcuts settings row"), key: "emojiHotKey", value: state.config.emojiHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.searchEmoji)
                 GlobalShortcutRow(title: String(localized: "Dictate Text", comment: "Keyboard Shortcuts settings row"), key: "talkHotKey", value: state.config.talkHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.dictateText)
                 GlobalShortcutRow(title: String(localized: "Lock Screen", comment: "Keyboard Shortcuts settings row"), key: "lockScreenHotKey", value: state.config.lockScreenHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.lockScreen)
                 GlobalShortcutRow(title: String(localized: "Sleep Displays", comment: "Keyboard Shortcuts settings row"), key: "sleepDisplaysHotKey", value: state.config.sleepDisplaysHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.sleepDisplays)
                 GlobalShortcutRow(title: String(localized: "Toggle Focus Session", comment: "Keyboard Shortcuts settings row: start a Focus session with the last setup, or end the running one"), key: "focusHotKey", value: state.config.focusHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.toggleFocus)
                 if !state.config.streamConnectionHotKey.isEmpty || NSWorkspace.shared.urlForApplication(withBundleIdentifier: AppSettingToggle.streamConnection.domain) != nil {
                     GlobalShortcutRow(title: AppSettingToggle.streamConnection.title, key: AppSettingToggle.streamConnection.hotKeyConfigurationKey, value: state.config.streamConnectionHotKey, configURL: configURL, onChange: onChange)
                 }
@@ -300,13 +339,15 @@ private struct SettingsView: View {
         .formStyle(.settings)
     }
 
-    /// Focus's own section: the snooze length and the shortcut that starts or ends a session, which
-    /// Keyboard Shortcuts also lists.
+    /// Focus's own section: what a session blocks, the snooze length and the shortcut that starts or
+    /// ends a session, which Keyboard Shortcuts also lists.
     private var focus: some View {
         Form {
+            FocusSetupSummarySection(setup: state.config.focus.lastSetup, edit: editFocus)
             FocusSettingsSection(config: state.config, configURL: configURL, apply: apply)
             Section {
                 GlobalShortcutRow(title: String(localized: "Toggle Focus Session", comment: "Keyboard Shortcuts settings row: start a Focus session with the last setup, or end the running one"), key: "focusHotKey", value: state.config.focusHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.toggleFocus)
             } footer: {
                 SettingsFooter(String(localized: "Starts a session with your last setup, or ends the one running.", comment: "Settings › Focus: footer under the Toggle Focus Session shortcut"))
             }
@@ -321,6 +362,7 @@ private struct SettingsView: View {
                 Toggle("Herdr agent activity", isOn: Binding(get: { state.config.statusBar.sources.contains("herdr") }, set: { value in
                     apply { try Preferences.updateStatusBar(enabled: value, at: configURL) }
                 }))
+                .settingAnchor(.herdrActivity)
                 LabeledContent("Agents") {
                     Picker("Agents", selection: Binding(get: { state.config.statusBar.herdrFilter }, set: { value in
                         apply { try Preferences.updateStatusBar(filter: value, at: configURL) }
@@ -338,12 +380,14 @@ private struct SettingsView: View {
                 Toggle("Rex pane activity", isOn: Binding(get: { state.config.statusBar.sources.contains("rex") }, set: { value in
                     apply { try Preferences.updateStatusBar(source: "rex", enabled: value, at: configURL) }
                 }))
+                .settingAnchor(.rexActivity)
                 Toggle(isOn: boolean("rexPanePreviews", state.config.rexPanePreviews)) {
                     Text("Pane previews in Rex Overview")
                     Text("Shows each pane’s last \(RexScript.previewLines, specifier: "%lld") lines, read only while the overview is open and never saved or logged.",
                          comment: "Settings › Agent Activity › Rex: description of Pane previews in Rex Overview; the value is a number of lines")
                 }
                 .accessibilityIdentifier("settings-rex-pane-previews")
+                .settingAnchor(.rexPreviews)
             } header: {
                 Text("Rex")
             } footer: {
@@ -354,6 +398,7 @@ private struct SettingsView: View {
                 Toggle("AI Chat activity", isOn: Binding(get: { state.config.statusBar.sources.contains("ai-chat") }, set: { value in
                     apply { try Preferences.updateStatusBar(source: "ai-chat", enabled: value, at: configURL) }
                 }))
+                .settingAnchor(.aiChatActivity)
             } header: {
                 Text("AI Chat")
             } footer: {
@@ -412,6 +457,7 @@ private struct SettingsView: View {
                 LabeledContent("Apply edits made outside Settings") {
                     Button("Reload Configuration") { onChange() }
                 }
+                .settingAnchor(.reloadConfiguration)
             } header: {
                 Text("Configuration")
             } footer: {
@@ -421,6 +467,7 @@ private struct SettingsView: View {
                 Toggle("Sync settings and notes with iCloud", isOn: Binding(get: { state.config.syncSettingsWithICloud }, set: { value in
                     if value { confirmingICloud = true } else { apply { try Preferences.updateBoolean("syncSettingsWithICloud", value: false, at: configURL) } }
                 }))
+                .settingAnchor(.iCloudSync)
                 if state.config.syncSettingsWithICloud {
                     LabeledContent("Status") { Text(state.iCloudStatus).foregroundStyle(.secondary).multilineTextAlignment(.trailing) }
                 }
@@ -437,6 +484,7 @@ private struct SettingsView: View {
                 LabeledContent("Raycast") {
                     Button("Import from Raycast…", action: importRaycast)
                 }
+                .settingAnchor(.importRaycast)
                 LabeledContent("Volant backup") {
                     Button("Import…") { if Backup.importBackup() { onChange() } }
                     Button("Export…") { Backup.export() }
@@ -464,6 +512,48 @@ private struct SettingsView: View {
     }
     private func apply(_ action: () throws -> Void) {
         do { try action(); onChange() } catch { self.error = error.localizedDescription }
+    }
+}
+
+/// An empty AppKit view beside the sidebar list that, whenever `trigger` changes, scrolls the list's
+/// table so its selected row is visible. The table draws only the rows in view, so a selected row
+/// below the fold has no view of its own to scroll from.
+private struct SelectedRowInView: NSViewRepresentable {
+    let trigger: String
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        view.setAccessibilityElement(false)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        guard trigger != context.coordinator.last else { return }
+        context.coordinator.last = trigger
+        ScrollIntoView.afterLayout {
+            guard let table = Self.nearestTable(to: view), table.selectedRow >= 0 else { return }
+            table.scrollRowToVisible(table.selectedRow)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        var last: String?
+    }
+
+    /// The table closest to `view`: the first one inside its nearest ancestor that holds any.
+    private static func nearestTable(to view: NSView) -> NSTableView? {
+        var ancestor = view.superview
+        while let current = ancestor {
+            if let table = table(in: current) { return table }
+            ancestor = current.superview
+        }
+        return nil
+    }
+
+    private static func table(in view: NSView) -> NSTableView? {
+        (view as? NSTableView) ?? view.subviews.lazy.compactMap(table(in:)).first
     }
 }
 

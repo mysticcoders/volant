@@ -144,7 +144,7 @@ struct AISettingsView: View {
             }
         } header: {
             HStack {
-                Text("Agents on This Mac")
+                Text("Agents on This Mac").settingAnchor(.agentsOnThisMac)
                 Spacer()
                 if agentDetection.checking { ProgressView().controlSize(.small) }
                 Button("Check Again") { agentDetection.detect() }.controlSize(.small).font(.callout).disabled(agentDetection.checking)
@@ -170,6 +170,7 @@ struct AISettingsView: View {
                 Button("Choose Folder…") { chooseProject { url in if let url { config.project = url.path; persist() } } }.disabled(!loaded)
                     .background(ControlAnchor("settings.choose-folder"))
             }
+            .settingAnchor(.workingFolder)
         } header: {
             Text("Coding Agent", comment: "Settings › AI section header for the coding agent (ACP) connection")
         } footer: {
@@ -213,6 +214,7 @@ struct AISettingsView: View {
             LabeledContent("Model ID") {
                 TextField("Model ID", text: httpBinding.model, prompt: Text("Model name")).labelsHidden().frame(maxWidth: 280).onSubmit { persist() }
             }
+            .settingAnchor(.modelID)
             if !discovery.models.isEmpty {
                 LabeledContent("Available models") {
                     Picker("Available models", selection: httpBinding.model) {

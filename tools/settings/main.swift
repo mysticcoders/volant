@@ -13,7 +13,7 @@ let language = CommandLine.arguments.first { $0.hasPrefix("language=") }.map { S
 let root = FileManager.default.temporaryDirectory.appendingPathComponent("volant-settings-" + UUID().uuidString)
 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 let configURL = root.appendingPathComponent("config.json")
-try Data(#"{"aliases":{"safari":"/Applications/Safari.app"},"appHotKeys":[],"syncSettingsWithICloud":true,"widgets":{"placements":[{"id":"calendar","width":6},{"id":"weather","width":3},{"id":"focus","width":3}],"weatherPlace":"Harbor City"}}"#.utf8).write(to: configURL)
+try Data(#"{"aliases":{"safari":"/Applications/Safari.app"},"appHotKeys":[],"syncSettingsWithICloud":true,"widgets":{"placements":[{"id":"calendar","width":6},{"id":"weather","width":3},{"id":"focus","width":3}],"weatherPlace":"Harbor City"},"focus":{"lastSetup":{"categories":["social","news"],"apps":["com.apple.mail"],"websites":["example.com"]}}}"#.utf8).write(to: configURL)
 let apps = [AppEntry(id: "/System/Applications/Calculator.app", name: "Calculator", url: URL(fileURLWithPath: "/System/Applications/Calculator.app"), lastUsed: nil), AppEntry(id: "/Applications/Safari.app", name: "Safari", url: URL(fileURLWithPath: "/Applications/Safari.app"), lastUsed: nil)]
 /// Stands in for the input helper so the preview never launches it or prompts for Accessibility.
 /// It reports Accessibility as not allowed until `trusted` is set, answering at once: the renders run
@@ -71,7 +71,7 @@ func seedFictionalBreaks(in folder: URL) {
 }
 seedFictionalBreaks(in: root)
 var controller: SettingsWindowController!
-controller = SettingsWindowController(configURL: configURL, usageURL: usageURL, dictationAccess: dictationAccess, menuItemsAccess: menuItemsAccess) {
+controller = SettingsWindowController(configURL: configURL, usageURL: usageURL, dictationAccess: dictationAccess, menuItemsAccess: menuItemsAccess, editFocus: {}) {
     HotKeyCenter.shared.unregisterAll()
     AppHotKeys.register((try? JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)))?.appHotKeys ?? [])
     controller.refresh(try! JSONDecoder().decode(Preferences.self, from: Data(contentsOf: configURL)), apps: apps)
@@ -331,6 +331,12 @@ if CommandLine.arguments.contains("--render") {
                 let frame = control.convert(control.bounds, to: nil)
                 precondition(frame.minX >= bounds.minX - 1 && frame.maxX <= bounds.maxX + 1,
                              "\(name): \(type(of: control)) spans \(Int(frame.minX))–\(Int(frame.maxX)), outside the \(Int(bounds.width))-point window")
+                // A push button narrower than its title cuts the title short, as Open Accessibility
+                // Settings did beside a long explanation at this width.
+                if let button = control as? NSButton, type(of: button) == NSButton.self, !button.title.isEmpty, button.bezelStyle == .push {
+                    precondition(button.frame.width + 1 >= button.intrinsicContentSize.width,
+                                 "\(name): “\(button.title)” is \(Int(button.frame.width)) points wide but needs \(Int(button.intrinsicContentSize.width))")
+                }
             }
         }
         for theme in ["light", "dark"] {
@@ -392,6 +398,38 @@ if CommandLine.arguments.contains("--render") {
             field.currentEditor()?.deleteBackward(nil)
             RunLoop.main.run(until: Date().addingTimeInterval(0.2))
             print("Rendered \(theme) sidebar search")
+        }
+        // A search match opening its setting: "close matches" lists Also fix close matches under
+        // Dictation, and choosing it opens Dictation scrolled to that switch, lit for a moment. The
+        // capture is taken while the highlight shows.
+        for theme in ["light", "dark"] {
+            app.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
+            controller.state.section = .general
+            func fields(_ view: NSView) -> [NSTextField] {
+                (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
+            }
+            guard let field = fields(controller.window!.contentView!).first(where: { $0.isEditable && $0.convert($0.bounds, to: nil).maxX < 240 }) else {
+                print("No sidebar search field to render"); break
+            }
+            controller.window!.makeFirstResponder(field)
+            let term = SettingAnchor.closeMatches.title
+            field.currentEditor()?.insertText(term)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            precondition(SettingsSection.dictation.matchingSettings(term) == [.closeMatches], "\(term) should match one Dictation setting")
+            controller.state.open(.dictation, at: .closeMatches)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            verifyFits(theme + "-search-highlight")
+            capture(theme + "-search-highlight")
+            field.currentEditor()?.selectAll(nil)
+            field.currentEditor()?.deleteBackward(nil)
+            controller.state.highlight = nil
+            RunLoop.main.run(until: Date().addingTimeInterval(2.4))
+            // Clearing the search keeps Dictation open, its sidebar row must still show selected, and
+            // the highlight has faded.
+            capture(theme + "-search-cleared")
+            controller.state.section = .general
+            RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+            print("Rendered \(theme) search highlight")
         }
         // Dictation output states, with the fake input host: typing chosen but not allowed, allowed,
         // and copying again after typing was turned off. No helper runs and nothing prompts.
