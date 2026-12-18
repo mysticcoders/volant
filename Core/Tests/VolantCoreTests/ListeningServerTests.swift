@@ -69,12 +69,13 @@ final class ListeningServerTests: XCTestCase {
         let now = Date(timeIntervalSince1970: 1_000_000)
         var node = server(3000, "node", pid: 41, directory: "/Users/fictional/site")
         XCTAssertNil(node.age(now: now))
-        XCTAssertEqual(node.detail(home: "/Users/fictional", now: now), "node · ~/site · pid 41")
+        XCTAssertEqual(node.detail(home: "/Users/fictional", now: now), "node · ~/site", "The pid is in Actions, not the subtitle")
         node.started = now.addingTimeInterval(-45); XCTAssertEqual(node.age(now: now), "45s")
         node.started = now.addingTimeInterval(-750); XCTAssertEqual(node.age(now: now), "12m")
         node.started = now.addingTimeInterval(-3 * 3600 - 5); XCTAssertEqual(node.age(now: now), "3h")
         node.started = now.addingTimeInterval(-2 * 86400); XCTAssertEqual(node.age(now: now), "2d")
-        XCTAssertEqual(server(6463, "Fictional", pid: 7).detail(home: "/Users/fictional", now: now), "pid 7", "No process name repeated when it is already the title")
+        XCTAssertEqual(node.detail(home: "/Users/fictional", now: now), "2d · node · ~/site", "Uptime leads")
+        XCTAssertEqual(server(6463, "Fictional", pid: 7).detail(home: "/Users/fictional", now: now), "pid 7", "With nothing else known, the pid stays so the line isn't empty")
     }
 
     func testCommandIsDiscoverableAndItsWordsAreReserved() {
