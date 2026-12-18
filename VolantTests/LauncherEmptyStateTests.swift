@@ -105,11 +105,14 @@ final class LauncherEmptyStateTests: XCTestCase {
 
     func testAnUnknownCaffeinateDurationOffersTheUsualOnes() {
         let model = model()
+        model.query = "caffeinate 30m"
+        model.selection = 0
         model.query = "caffeinate nonsense"
         XCTAssertEqual(model.sections.map(\.title), [LauncherModel.caffeinateChoicesTitle])
         XCTAssertEqual(model.rows.count, 4, "15 and 30 minutes, an hour, and until stopped")
         XCTAssertTrue(model.rows.allSatisfy { $0.id.hasPrefix("caffeinate:") })
         XCTAssertNil(model.notice)
+        XCTAssertEqual(model.selection, 0, "A new query selects its first row, even when an earlier query's row has the same identity")
         XCTAssertTrue(model.rows.allSatisfy { model.rowState.kindlessIDs.contains($0.id) }, "Rows observe their kind label through row state, so a selected row updates too")
     }
 

@@ -1409,7 +1409,7 @@ final class LauncherModel: ObservableObject {
         sections = result
     }
     /// The section title when a caffeinate command's duration wasn't understood, over the usual choices.
-    static let caffeinateChoicesTitle = String(localized: "Didn’t Understand That Duration. Choose One:", comment: "Launcher section title when the text after caffeinate isn't a duration such as 30m or 1h; the rows below are the usual durations")
+    static let caffeinateChoicesTitle = String(localized: "Choose a Duration", comment: "Launcher section title when the text after caffeinate isn't a duration such as 30m or 1h; the rows below are the usual durations")
     static let fallbackTitle = String(localized: "Search Elsewhere", comment: "Launcher section title for the rows offered when a search matched nothing")
     /// The section title over the places offered after a file search on its own found nothing.
     static func noFilesTitle(_ term: String) -> String {
@@ -1649,7 +1649,7 @@ final class LauncherModel: ObservableObject {
             catalog.input = term; sections = []; return
         }
         if showingTranslation { sections = []; return }
-        if CaffeinateCommand.matches(q) { refreshCaffeinateResults(); return }
+        if CaffeinateCommand.matches(q) { refreshCaffeinateResults(preservingSelection: false); return }
         if FocusCommand.parse(q) != nil { refreshFocusResults(); return }
         if BreakCommand.parse(q) != nil { refreshBreakResults(); return }
         if q.lowercased() == "emoji" {
@@ -2334,8 +2334,10 @@ final class LauncherModel: ObservableObject {
         return true
     }
 
-    private func refreshCaffeinateResults() {
-        let selectedID = selectedRow?.id
+    /// Lists Caffeinate's rows for the query. A new query selects the first row; a session starting or
+    /// stopping under the same query keeps the selected row by identity.
+    private func refreshCaffeinateResults(preservingSelection: Bool = true) {
+        let selectedID = preservingSelection ? selectedRow?.id : nil
         var commands = CaffeinateCommand.parse(query, keepsDisplayAwake: config.caffeinateKeepsDisplayAwake)
         if caffeinate.isActive { commands = [.off] }
         if commands.isEmpty {

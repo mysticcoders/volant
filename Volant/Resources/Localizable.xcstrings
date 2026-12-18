@@ -155996,91 +155996,91 @@
         }
       }
     },
-    "Didn’t Understand That Duration. Choose One:": {
+    "Choose a Duration": {
       "comment": "Launcher section title when the text after caffeinate isn't a duration such as 30m or 1h; the rows below are the usual durations",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Diese Dauer wurde nicht erkannt. Wähle eine:"
+            "value": "Dauer wählen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No se reconoce esa duración. Elige una:"
+            "value": "Elige una duración"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Durée non reconnue. Choisissez-en une :"
+            "value": "Choisir une durée"
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Durata non riconosciuta. Scegline una:"
+            "value": "Scegli una durata"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "その時間は認識できません。次から選んでください："
+            "value": "時間を選択"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "해당 시간을 인식할 수 없습니다. 하나를 선택하세요:"
+            "value": "시간 선택"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die duur werd niet herkend. Kies er een:"
+            "value": "Kies een duur"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nie rozpoznano tego czasu. Wybierz jeden:"
+            "value": "Wybierz czas"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Essa duração não foi entendida. Escolha uma:"
+            "value": "Escolha uma duração"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Essa duração não foi entendida. Escolha uma:"
+            "value": "Escolha uma duração"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Не удалось распознать длительность. Выберите вариант:"
+            "value": "Выберите длительность"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bu süre anlaşılamadı. Birini seçin:"
+            "value": "Süre Seçin"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Не вдалося розпізнати тривалість. Виберіть варіант:"
+            "value": "Виберіть тривалість"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "无法识别该时长。请选择一个："
+            "value": "选择时长"
           }
         }
       }
