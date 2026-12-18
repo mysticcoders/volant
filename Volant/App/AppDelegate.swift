@@ -29,7 +29,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }, showWelcome: { [weak self] in
         self?.settingsPanel.window?.orderOut(nil)
         self?.showWelcome()
-    }, clearClipboard: { [weak self] in self?.clipboardStore.clear() }, onChange: { [weak self] in self?.reloadConfig(); self?.notesStore.reload() })
+    }, clearClipboard: { [weak self] in self?.clipboardStore.clear() }, editFocus: { [weak self] in
+        self?.settingsPanel.window?.orderOut(nil)
+        self?.panel.showFocusForm(editing: false)
+    }, onChange: { [weak self] in self?.reloadConfig(); self?.notesStore.reload() })
     private func showAISettings() {
         panel.orderOut(nil)
         showSettings()

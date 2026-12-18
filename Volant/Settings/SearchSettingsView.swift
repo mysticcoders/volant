@@ -23,6 +23,7 @@ struct SearchSettingsView: View {
                     Text("Use fsearch for file search")
                     Text("Whole-disk results that tolerate typos, and filters such as ext:swift in / searches.")
                 }.accessibilityIdentifier("settings.fsearch")
+                .settingAnchor(.useFSearch)
                 LabeledContent("fsearch") {
                     Text(status ?? String(localized: "Checking…", comment: "fsearch status in Settings while it is being checked")).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
@@ -30,7 +31,8 @@ struct SearchSettingsView: View {
             } header: {
                 Text("Files", comment: "Settings › Search section header for file search")
             } footer: {
-                SettingsFooter(String(localized: "Spotlight finds files in your home folder. fsearch is a separate tool you install and run yourself, with its own Full Disk Access. Whenever it isn’t running, Volant uses Spotlight.", comment: "Footer under Files in Settings › Search; fsearch is a product name"))
+                SettingsFooter(String(localized: "Spotlight finds files in your home folder; fsearch, which you install and run yourself with its own Full Disk Access, takes over only while it’s running.",
+                                      comment: "Footer under Files in Settings › Search; fsearch is a product name"), learnMore: VolantDocs.launcher)
             }
             MenuItemsSettingsSection(config: config, access: access, apply: apply, configURL: configURL)
         }

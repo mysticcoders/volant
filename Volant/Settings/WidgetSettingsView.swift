@@ -44,6 +44,7 @@ struct WidgetSettingsView: View {
                 .fixedSize()
                 .disabled(WidgetKind.allCases.allSatisfy { widgets.adding($0) == nil } && extensionWidgets.allSatisfy { widgets.adding(placementID: $0.id) == nil })
                 .accessibilityIdentifier("settings-widgets-add")
+                .settingAnchor(.addWidget)
             } header: {
                 Text("Launcher Widgets", comment: "Settings › Widgets section header")
             } footer: {
@@ -57,7 +58,7 @@ struct WidgetSettingsView: View {
                 .onSubmit { savePlace(widgets) }
                 .accessibilityIdentifier("settings-widgets-weather-place")
             } header: {
-                Text("Weather", comment: "Launcher widget title: the forecast for the owner's place")
+                Text("Weather", comment: "Launcher widget title: the forecast for the owner's place").settingAnchor(.weather)
             } footer: {
                 SettingsFooter(String(localized: "Leave it empty to use where your Mac is, after you allow Location for Volant. Press Return to save.", comment: "Settings › Widgets: Weather place footer"))
             }

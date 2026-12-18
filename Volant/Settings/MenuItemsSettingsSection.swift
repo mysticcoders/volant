@@ -16,11 +16,13 @@ struct MenuItemsSettingsSection: View {
                 Text("Type menus in the launcher to search the menu bar of the app you were using, then press Return to choose an item.")
             }
             .accessibilityIdentifier("settings-search-menu-items")
+            .settingAnchor(.searchMenuItems)
             if config.searchMenuItems {
                 LabeledContent("Accessibility") { MenuItemsAccessStatus(access: access) }
             } else if access.stoppedHelper {
                 LabeledContent {
                     Button("Open Accessibility Settings") { DictationTypingAccess.openAccessibilitySettings() }
+                        .fixedSize()
                 } label: {
                     Text("Volant no longer uses Accessibility. To remove its access, turn off Volant in Privacy & Security → Accessibility.")
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -63,8 +65,11 @@ struct MenuItemsAccessStatus: View {
             case .allowed:
                 Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
             case .notAllowed:
-                Text("Not allowed").foregroundStyle(.secondary)
-                Button("Open Accessibility Settings") { DictationTypingAccess.openAccessibilitySettings() }
+                VStack(alignment: .trailing, spacing: 6) {
+                    Text("Not allowed").foregroundStyle(.secondary)
+                    Button("Open Accessibility Settings") { DictationTypingAccess.openAccessibilitySettings() }
+                        .fixedSize()
+                }
             case .unavailable:
                 Text("Input helper unavailable").foregroundStyle(.secondary)
                 Button("Check Again") { access.refresh(true) }

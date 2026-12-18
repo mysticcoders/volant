@@ -60,6 +60,7 @@ struct LanguageSettingSection: View {
             } label: {
                 Text("Language", comment: "Settings row choosing Volant's display language")
             }
+            .settingAnchor(.language)
             if choice != launchedWith {
                 LabeledContent {
                     Button(String(localized: "Relaunch Volant", comment: "Button that restarts Volant to apply a language change")) { Self.relaunch() }

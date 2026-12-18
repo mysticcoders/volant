@@ -17,6 +17,7 @@ struct BreakSettingsSection: View {
                 Text("Volant covers the screen for a short break after a stretch of work.", comment: "Breaks setting description")
             }
             .accessibilityIdentifier("settings-breaks-enabled")
+            .settingAnchor(.remindBreaks)
             Picker(selection: binding(\.mode)) {
                 ForEach(BreakMode.allCases) { mode in Text(mode.title).tag(mode) }
             } label: {
@@ -41,12 +42,15 @@ struct BreakSettingsSection: View {
                 Text(description(breaks.strictness))
             }
             .accessibilityIdentifier("settings-breaks-strictness")
+            .settingAnchor(.strictness)
             Toggle(isOn: binding(\.headsUp)) {
                 Text("Heads-up a minute before", comment: "Breaks setting: show a notice a minute before each break")
                 Text("A small notice with Postpone and Skip.", comment: "Breaks setting description for the heads-up")
             }
             .accessibilityIdentifier("settings-breaks-heads-up")
+            .settingAnchor(.headsUp)
             BreakPhoneAlertsToggle(isOn: binding(\.phoneAlerts))
+                .settingAnchor(.phoneAlerts)
         } footer: {
             SettingsFooter(String(localized: "Breaks wait while a camera or microphone is in use, and pause a running Focus session.", comment: "Settings › Breaks footer"),
                            learnMore: VolantDocs.focusAndBreaks)

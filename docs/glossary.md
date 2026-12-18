@@ -115,7 +115,8 @@ The main app is sandboxed and has no network entitlement. The two unsandboxed he
 - **Welcome window**: shown once per Mac on first run (`welcomeCompleted`, never synced).
 - **Your Volant**: the Settings section that shows local activity such as break history.
 - **Agent Activity**: the Settings section (formerly Status Bar) that chooses which coding-agent activity the launcher shows: Herdr and Rex panes waiting in its footer, and AI Chat conversations under its search field. Its config key is still `statusBar`. Not the macOS menu bar.
-- **Settings search**: the sidebar field; it matches section names, English keywords and the names of settings as their rows show them (`SettingsSection.settings`), lists the matching settings under each section, and opens a section, not the setting itself.
+- **Settings search**: the sidebar field; it matches section names, English keywords and the names of settings as their rows show them (`SettingsSection.settings`), lists up to three matching settings under each section, and opens the section scrolled to the chosen setting, which is tinted for a moment (no fade with Reduce Motion). Each such row is marked with a **setting anchor** (`SettingAnchor`, `.settingAnchor(_:)`).
+- **Settings groups**: the sidebar's headings over the features, by what they are for: **AI & Agents** (AI, Agent Activity), **Launcher** (Search, Widgets, Extensions), **Writing** (Clipboard, Dictation) and **Well-being** (Focus, Breaks). The core sections above them and Your Volant, What's New and About below them have no heading.
 
 ## Features
 

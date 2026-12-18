@@ -15,7 +15,7 @@ struct CryptoKeySection: View {
         Section {
             Group { keyRows }.onAppear { saved = ((try? credentials.read(CurrencyRatesStore.keyAccount)) ?? nil) != nil }
         } header: {
-            Text("Crypto prices")
+            Text("Crypto prices").settingAnchor(.cryptoPrices)
         } footer: {
             SettingsFooter(String(localized: "Major coins convert without a key; a free CoinGecko Demo key gives steadier rate limits. Nothing you type is sent. Data provided by CoinGecko.", comment: "Settings › Data & Configuration › Crypto prices footer; CoinGecko is a name"),
                            learnMore: VolantDocs.calculator)
@@ -27,6 +27,7 @@ struct CryptoKeySection: View {
     @ViewBuilder private var keyRows: some View {
         if saved {
             LabeledContent("CoinGecko key") { Text("Saved in Keychain").foregroundStyle(.secondary) }
+                .settingAnchor(.coinGeckoKey)
             LabeledContent {
                 Button("Remove Key") { store(nil) }
             } label: { EmptyView() }
@@ -34,6 +35,7 @@ struct CryptoKeySection: View {
             LabeledContent("CoinGecko key") {
                 SecureField("CoinGecko key", text: $draft, prompt: Text("Optional Demo key")).labelsHidden().frame(maxWidth: 240)
             }
+            .settingAnchor(.coinGeckoKey)
             LabeledContent {
                 Button("Save Key") { store(draft.trimmingCharacters(in: .whitespaces)) }
                     .disabled(!CryptoPrices.validKey(draft.trimmingCharacters(in: .whitespaces)))
