@@ -21,4 +21,25 @@ final class LearnedRankingTests: XCTestCase {
         XCTAssertEqual(LauncherModel.promoting(nil, in: sections), sections)
         XCTAssertEqual(LauncherModel.promoting("core:gone", in: sections), sections)
     }
+
+    /// The first row for `query` when the given results have been used that much.
+    private func leader(_ query: String, uses: [String: Double], in sections: [ResultSection]? = nil) -> String? {
+        LauncherModel.leadingWithFavorite(sections ?? self.sections, query: query) { 25 * min(uses[$0] ?? 0, 4) }.first?.rows.first?.id
+    }
+
+    func testAWellUsedActionLeadsAppsForAQueryNeverChosenBefore() {
+        XCTAssertEqual(leader("lock", uses: [:]), app.id)
+        XCTAssertEqual(leader("lock", uses: ["system-action:lockScreen": 4]), "system-action:lockScreen")
+        XCTAssertEqual(leader("lock", uses: ["system-action:lockScreen": 2, app.id: 3]), app.id, "the more used result keeps its place")
+    }
+
+    func testUseNeverLiftsAResultWhoseTitleDoesNotMatch() {
+        XCTAssertEqual(leader("lock", uses: ["system-action:sleep": 4]), app.id)
+    }
+
+    func testHabitNeverPutsShutDownFirst() {
+        let shutters = [ResultSection(title: "Applications", rows: [.app(AppEntry(id: "/Applications/Shutter.app", name: "Shutter", url: URL(fileURLWithPath: "/Applications/Shutter.app"), lastUsed: nil))]),
+                        ResultSection(title: "System", rows: [.systemAction(.shutDown)])]
+        XCTAssertEqual(leader("shut", uses: ["system-action:shutDown": 4], in: shutters), "app:/Applications/Shutter.app")
+    }
 }

@@ -1,3 +1,4 @@
+import SQLite3
 import XCTest
 import VolantCore
 @testable import Volant
@@ -13,6 +14,38 @@ final class FrecencyTests: XCTestCase {
         XCTAssertEqual(store.choice(forQuery: "SA "), "app:/Applications/Safari.app")
         XCTAssertEqual(store.top(prefix: "app:", limit: 5).first, "app:/Applications/Safari.app")
         try? FileManager.default.removeItem(at: url)
+    }
+
+    func testOneMistakenPickKeepsAFavoriteAcrossARelaunch() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("volant-usage-\(UUID().uuidString).sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = UsageStore(url: url)
+        for _ in 0..<4 { store.record(key: "app:safari", query: "sa") }
+        store.record(key: "app:sandbox", query: "sa")
+        XCTAssertEqual(store.choice(forQuery: "sa"), "app:safari")
+        store.drain()
+        let reopened = UsageStore(url: url)
+        XCTAssertEqual(reopened.choice(forQuery: "sa"), "app:safari")
+        reopened.record(key: "app:sandbox", query: "sa")
+        XCTAssertEqual(reopened.choice(forQuery: "sa"), "app:sandbox", "a second pick in a row wins")
+        XCTAssertTrue(reopened.resetRanking(for: "app:sandbox"))
+        XCTAssertEqual(reopened.choice(forQuery: "sa"), "app:safari")
+        XCTAssertEqual(UsageStore(url: url).choice(forQuery: "sa"), "app:safari", "a reset is saved")
+    }
+
+    func testChoicesFromAnOlderVersionCarryOver() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("volant-usage-\(UUID().uuidString).sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var db: OpaquePointer?
+        XCTAssertEqual(sqlite3_open(url.path, &db), SQLITE_OK)
+        let old = "CREATE TABLE query_choice (query TEXT PRIMARY KEY, key TEXT NOT NULL, last REAL NOT NULL); INSERT INTO query_choice VALUES ('sa', 'app:safari', 1000), ('no', 'core:notes', 2000)"
+        XCTAssertEqual(sqlite3_exec(db, old, nil, nil, nil), SQLITE_OK)
+        sqlite3_close(db)
+        for _ in 0..<2 {
+            let store = UsageStore(url: url)
+            XCTAssertEqual(store.choice(forQuery: "sa"), "app:safari")
+            XCTAssertEqual(store.choice(forQuery: "no"), "core:notes")
+        }
     }
 }
 

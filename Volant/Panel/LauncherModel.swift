@@ -161,6 +161,20 @@ enum ResultRow: Identifiable, Hashable {
         }
     }
 
+    /// The title a row is matched by when past use can put it ahead of other kinds, or nil when it can't.
+    /// Restart, Shut Down and Log Out never move up this way, so habit can't put them under Return.
+    var favoriteTitle: String? {
+        switch self {
+        case .app(let app): return app.name
+        case .core(let command): return command.title
+        case .systemAction(let action): return [.restart, .shutDown, .logOut].contains(action) ? nil : action.title
+        case .systemToggle(let toggle, _): return toggle.title
+        case .appSetting(let toggle, _): return toggle.title
+        case .systemSettings(let pane): return pane.title
+        default: return nil
+        }
+    }
+
     /// Right-aligned kind label, as in Raycast's "Application" / "Command" column.
     var kind: String {
         switch self {
@@ -1837,7 +1851,25 @@ final class LauncherModel: ObservableObject {
         if !commandRows.isEmpty { immediate.append(ResultSection(title: "Volant", rows: commandRows)) }
         let shortcuts = appleShortcuts.matches(q).prefix(6).map(ResultRow.appleShortcut)
         if !shortcuts.isEmpty { immediate.append(ResultSection(title: ResultSection.appleShortcutsTitle, rows: shortcuts)) }
-        return immediate
+        let named = scopeCommand != nil || !aliased.isEmpty
+        return named ? immediate : Self.leadingWithFavorite(immediate, query: q, bonus: usage.bonus)
+    }
+
+    /// Puts a well-used app, command, system action or settings pane first when its title match and use
+    /// together beat the result that would lead, scored the way apps are among themselves. The favorite
+    /// must be used more than that result, so without learned use the order never changes. Callers skip
+    /// queries that name something outright: an alias, a scope, a sum, a snippet or an extension.
+    static func leadingWithFavorite(_ sections: [ResultSection], query: String, bonus: (String) -> Double) -> [ResultSection] {
+        guard let leader = sections.first?.rows.first else { return sections }
+        let match = { (row: ResultRow) in row.favoriteTitle.flatMap { FuzzyMatcher.score(query: query, candidate: $0) }.map(Double.init) }
+        let use = bonus(leader.id)
+        var best = (id: leader.id, score: (match(leader) ?? 0) + use)
+        for row in sections.flatMap(\.rows) {
+            let rowUse = bonus(row.id)
+            guard rowUse > use, let score = match(row), score + rowUse > best.score else { continue }
+            best = (row.id, score + rowUse)
+        }
+        return best.id == leader.id ? sections : promoting(best.id, in: sections)
     }
 
     /// Records the answer when the query has one; otherwise keeps the last answer visible while the
@@ -2099,7 +2131,7 @@ final class LauncherModel: ObservableObject {
         else { selection = 0 }
     }
 
-    /// What was chosen last time for exactly this query comes first: its row leads its section
+    /// What the owner favors for exactly this query comes first: its row leads its section
     /// and that section leads the results. Apps already did this inside their own section; this
     /// extends it to commands, system actions, settings panes and everything else that records use.
     static func promoting(_ id: String?, in sections: [ResultSection]) -> [ResultSection] {

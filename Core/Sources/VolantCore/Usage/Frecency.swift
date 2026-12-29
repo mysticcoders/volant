@@ -5,7 +5,7 @@ import Foundation
 public enum Frecency {
     public static let halfLife: TimeInterval = 7 * 24 * 3600
 
-    public static func decayed(score: Double, last: Date, now: Date = Date()) -> Double {
+    public static func decayed(score: Double, last: Date, now: Date = Date(), halfLife: TimeInterval = halfLife) -> Double {
         let age = max(0, now.timeIntervalSince(last))
         return score * pow(2, -age / halfLife)
     }
