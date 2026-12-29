@@ -43,7 +43,7 @@ A step that doesn't apply does nothing. Any character not listed is typed.
 
 - The selection is a visible row, and a new query selects the first.
 - Each result appears once.
-- Open Actions belong to the selected row.
+- Open Actions belong to the selected row, and a late reply leaves them open while that row is still listed.
 - The learned choice for a query comes first.
 - Return runs the selected row once, and nothing else.
 - Return on a scope's command enters that scope with an empty field.
