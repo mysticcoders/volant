@@ -141,5 +141,6 @@ The main app is sandboxed and has no network entitlement. The two unsandboxed he
 - **Release PR**: the PR opened by `Scripts/ship.sh`; merging it is the approval to publish.
 - **Fixture**: a test harness with fictional data. Passing fixtures are functional evidence only.
 - **Signed installed-app evidence**: a check run against the signed app installed in `/Applications`. Several rules require it on top of fixtures: TCC attribution, Keychain, iCloud, WeatherKit, live providers.
+- **Simulation** / **trace**: a random but repeatable session with the launcher in unit tests, and the string of one-character steps that replays it (docs/replayable-tests.md).
 - **Test VM**: the headless Tart VM where local UI tests run (docs/ui-testing.md).
 - **PR gate**: the aggregate CI check every PR must pass before merging.
