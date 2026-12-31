@@ -18,14 +18,14 @@ final class UsageStore {
     private var db: OpaquePointer?
     private let queue = DispatchQueue(label: "com.mysticcoders.volant.usage")
     private var cache: [String: UsageRecord] = [:]
-    private var queryCache: [String: String] = [:]
+    private var queryCache: [String: [LearnedChoices.Choice]] = [:]
 
     init(url: URL? = nil) {
         let path = (url ?? Self.defaultURL).path
         if sqlite3_open(path, &db) == SQLITE_OK {
             sqlite3_busy_timeout(db, 500)
             exec("CREATE TABLE IF NOT EXISTS usage (key TEXT PRIMARY KEY, score REAL NOT NULL, last REAL NOT NULL)")
-            exec("CREATE TABLE IF NOT EXISTS query_choice (query TEXT PRIMARY KEY, key TEXT NOT NULL, last REAL NOT NULL)")
+            createQueryChoices()
             exec("CREATE TABLE IF NOT EXISTS daily_use (day TEXT PRIMARY KEY, uses INTEGER NOT NULL)")
             pruneActivity()
             load()
@@ -40,9 +40,12 @@ final class UsageStore {
         return Frecency.decayed(score: r.score, last: r.last)
     }
 
-    /// The key last chosen for exactly this query, if any.
+    /// What past use adds to a result's match score, whatever kind it is: up to 100, for four recent uses.
+    func bonus(_ key: String) -> Double { 25 * min(score(key), 4) }
+
+    /// The key the owner favors for exactly this query, if any (see `LearnedChoices`).
     func choice(forQuery query: String) -> String? {
-        queryCache[UsageStore.normalize(query)]
+        queryCache[UsageStore.normalize(query)].flatMap { LearnedChoices.leader($0) }
     }
 
     func record(key: String, query: String) {
@@ -51,7 +54,8 @@ final class UsageStore {
         let score = prev.map { Frecency.bumped(score: $0.score, last: $0.last, now: now) } ?? 1
         cache[key] = UsageRecord(key: key, score: score, last: now)
         let q = UsageStore.normalize(query)
-        if !q.isEmpty { queryCache[q] = key }
+        let choices = q.isEmpty ? [] : LearnedChoices.picking(key, from: queryCache[q] ?? [], now: now)
+        if !q.isEmpty { queryCache[q] = choices }
         let day = UsageStats.dayKey(now)
         queue.async { [weak self] in
             guard let self, let db = self.db else { return }
@@ -69,14 +73,43 @@ final class UsageStore {
                 sqlite3_step(stmt)
             }
             sqlite3_finalize(stmt)
-            if !q.isEmpty, sqlite3_prepare_v2(db, "INSERT INTO query_choice (query, key, last) VALUES (?, ?, ?) ON CONFLICT(query) DO UPDATE SET key = excluded.key, last = excluded.last", -1, &stmt, nil) == SQLITE_OK {
-                sqlite3_bind_text(stmt, 1, q, -1, UsageStore.transient)
-                sqlite3_bind_text(stmt, 2, key, -1, UsageStore.transient)
-                sqlite3_bind_double(stmt, 3, now.timeIntervalSince1970)
-                sqlite3_step(stmt)
-                sqlite3_finalize(stmt)
-            }
+            if !q.isEmpty { self.save(choices, for: q) }
         }
+    }
+
+    /// Creates the per-query scores, carrying over each query's last choice from versions that kept only
+    /// that, as one pick. The old table goes in the same transaction, so a failure leaves it untouched.
+    private func createQueryChoices() {
+        exec("CREATE TABLE IF NOT EXISTS query_score (query TEXT NOT NULL, key TEXT NOT NULL, score REAL NOT NULL, last REAL NOT NULL, PRIMARY KEY (query, key))")
+        guard let db, sqlite3_table_column_metadata(db, nil, "query_choice", nil, nil, nil, nil, nil, nil) == SQLITE_OK,
+              sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else { return }
+        let moved = sqlite3_exec(db, "INSERT OR IGNORE INTO query_score (query, key, score, last) SELECT query, key, 1, last FROM query_choice; DROP TABLE query_choice", nil, nil, nil) == SQLITE_OK
+        if !moved || sqlite3_exec(db, "COMMIT", nil, nil, nil) != SQLITE_OK { exec("ROLLBACK") }
+    }
+
+    /// Replaces a query's stored choices, on the store's queue.
+    private func save(_ choices: [LearnedChoices.Choice], for query: String) {
+        guard let db, sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else { return }
+        var saved = false
+        defer { if !saved { exec("ROLLBACK") } }
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "DELETE FROM query_score WHERE query = ?", -1, &stmt, nil) == SQLITE_OK else { return }
+        sqlite3_bind_text(stmt, 1, query, -1, Self.transient)
+        let cleared = sqlite3_step(stmt) == SQLITE_DONE
+        sqlite3_finalize(stmt)
+        guard cleared else { return }
+        for choice in choices {
+            stmt = nil
+            guard sqlite3_prepare_v2(db, "INSERT INTO query_score (query, key, score, last) VALUES (?, ?, ?, ?)", -1, &stmt, nil) == SQLITE_OK else { return }
+            sqlite3_bind_text(stmt, 1, query, -1, Self.transient)
+            sqlite3_bind_text(stmt, 2, choice.key, -1, Self.transient)
+            sqlite3_bind_double(stmt, 3, choice.score)
+            sqlite3_bind_double(stmt, 4, choice.last.timeIntervalSince1970)
+            let inserted = sqlite3_step(stmt) == SQLITE_DONE
+            sqlite3_finalize(stmt)
+            guard inserted else { return }
+        }
+        saved = sqlite3_exec(db, "COMMIT", nil, nil, nil) == SQLITE_OK
     }
 
     /// Waits for pending writes, for a caller about to read the file through another connection.
@@ -88,7 +121,7 @@ final class UsageStore {
             guard let db, sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else { return false }
             var committed = false
             defer { if !committed { sqlite3_exec(db, "ROLLBACK", nil, nil, nil) } }
-            for sql in ["DELETE FROM usage WHERE key = ?", "DELETE FROM query_choice WHERE key = ?"] {
+            for sql in ["DELETE FROM usage WHERE key = ?", "DELETE FROM query_score WHERE key = ?"] {
                 var statement: OpaquePointer?
                 guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return false }
                 defer { sqlite3_finalize(statement) }
@@ -100,7 +133,7 @@ final class UsageStore {
         }
         if saved {
             cache.removeValue(forKey: key)
-            queryCache = queryCache.filter { $0.value != key }
+            queryCache = queryCache.mapValues { $0.filter { $0.key != key } }.filter { !$0.value.isEmpty }
         }
         return saved
     }
@@ -128,9 +161,11 @@ final class UsageStore {
             }
         }
         sqlite3_finalize(stmt)
-        if sqlite3_prepare_v2(db, "SELECT query, key FROM query_choice", -1, &stmt, nil) == SQLITE_OK {
+        if sqlite3_prepare_v2(db, "SELECT query, key, score, last FROM query_score", -1, &stmt, nil) == SQLITE_OK {
             while sqlite3_step(stmt) == SQLITE_ROW {
-                queryCache[String(cString: sqlite3_column_text(stmt, 0))] = String(cString: sqlite3_column_text(stmt, 1))
+                queryCache[String(cString: sqlite3_column_text(stmt, 0)), default: []].append(
+                    LearnedChoices.Choice(key: String(cString: sqlite3_column_text(stmt, 1)), score: sqlite3_column_double(stmt, 2),
+                                          last: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 3))))
             }
         }
         sqlite3_finalize(stmt)

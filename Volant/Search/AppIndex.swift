@@ -126,7 +126,7 @@ final class AppIndex: NSObject {
         return false
     }
 
-    /// Fuzzy match, then learned ranking: each past use adds a decayed bonus, and the app last chosen
+    /// Fuzzy match, then learned ranking: each past use adds a decayed bonus, and the app favored
     /// for this exact query is pinned to the top.
     func search(_ text: String, limit: Int = 8, usage: UsageStore? = nil) -> [AppEntry] {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
@@ -136,7 +136,7 @@ final class AppIndex: NSObject {
             .compactMap { app -> (AppEntry, Double)? in
                 guard let base = FuzzyMatcher.score(query: trimmed, candidate: app.name) else { return nil }
                 var score = Double(base)
-                if let usage { score += 25 * min(usage.score("app:" + app.id), 4) }
+                if let usage { score += usage.bonus("app:" + app.id) }
                 if pinned == "app:" + app.id { score += 1000 }
                 return (app, score)
             }
