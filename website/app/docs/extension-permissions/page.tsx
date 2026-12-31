@@ -85,7 +85,7 @@ export default function ExtensionPermissions() {
           { name: 'clipboard-write', value: 'Lists', children: <>Lets a row <code>copy</code> text, or a file from one of your hosts, when someone chooses it.</> },
           { name: 'row-images', value: 'Lists', children: <>Shows a picture from one of your hosts on each row, up to 256 KB each. Volant shows 30 per list.</> },
           { name: 'location', value: 'Lists', children: <>Latitude and longitude, rounded to about 11 km. Missing if macOS or the user says no.</> },
-          { name: 'local-time', value: 'Lists, JSON text commands', children: <>The offset from UTC in seconds, and the first day of the week. Not in 0.4.17, which refuses a manifest that asks for it.</> },
+          { name: 'local-time', value: 'Lists, JSON text commands', children: <>The offset from UTC in seconds, and the first day of the week. Volant 0.4.18 and later; earlier versions refuse a manifest that asks for it, so declare <code>minimumVolant</code>.</> },
         ]}
       />
       <pre>

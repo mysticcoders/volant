@@ -130,7 +130,7 @@ export default function Agents() {
       <p>
         Each pane shows the last 12 lines of its screen, so the overview needs{' '}
         <strong>pane previews</strong>. They are off until you turn them on,
-        in the overview itself or in Settings → Status Bar → Pane previews in
+        in the overview itself or in Settings → Agent Activity → Pane previews in
         Rex Overview. While the window is open, Volant reads every Rex
         pane&rsquo;s screen text every two seconds and keeps only those last
         lines, in memory. It never saves, logs, or sends them anywhere, and
@@ -146,7 +146,7 @@ export default function Agents() {
 
       <h3>Rex in the footer</h3>
       <p>
-        Turn on Rex pane activity in Settings → Status Bar and the launcher
+        Turn on Rex pane activity in Settings → Agent Activity and the launcher
         footer shows how many panes are waiting on you, such as{' '}
         <strong>Rex: 2 waiting</strong>. Click it to open the list; its context
         menu hides it.

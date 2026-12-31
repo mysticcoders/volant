@@ -124,7 +124,7 @@ export default function ExtensionRequests() {
           { name: 'url', value: 'http, https or an app link', children: <>Return opens it.</> },
           { name: 'secondaryURL', value: 'The same', children: <>Command-Return opens it. <code>secondaryTitle</code> names it, such as Open Comments.</> },
           { name: 'badges', value: 'Up to 3', children: <>Short facts at the end, up to 32 characters. <code>symbol</code> can be points, comments, site, author or time.</> },
-          { name: 'symbol', value: 'A weather icon name', children: <>sun, moon, cloud-sun, cloud-moon, cloud, fog, drizzle, rain, heavy-rain, sleet, snow, thunderstorm, wind, hot or cold.</> },
+          { name: 'symbol', value: 'An icon name', children: <>sun, moon, cloud-sun, cloud-moon, cloud, fog, drizzle, rain, heavy-rain, sleet, snow, thunderstorm, wind, hot or cold. From 0.4.16, also light, switch, fan, lock, unlock, cover and outlet.</> },
           { name: 'tone', value: 'positive, warning, critical, info', children: <>What the row means, drawn as a colored dot. Volant 0.4.16 and later.</> },
           { name: 'actions', value: 'Up to 6', children: <>An <code>id</code> and <code>title</code> each, listed under Command-K.</> },
           { name: 'primaryAction', value: 'An action id', children: <>Return runs this instead of opening the link.</> },
@@ -132,8 +132,8 @@ export default function ExtensionRequests() {
           { name: 'copy', value: 'Text or a file', children: <>Needs <code>clipboard-write</code>.</> },
           { name: 'image', value: 'A url', children: <>Needs <code>row-images</code>.</> },
           { name: 'forecast', value: 'A place, hours and days', children: <>A weather card, in Celsius; Volant converts it.</> },
-          { name: 'progress', value: '0 to 1', children: <>A small bar. Not in 0.4.17, or in the Rust kit yet.</> },
-          { name: 'boxes', value: 'total, filled, columns or rows', children: <>One box per unit, up to 400. Not in 0.4.17, or in the Rust kit yet.</> },
+          { name: 'progress', value: '0 to 1', children: <>A small bar. Volant 0.4.18 and later. Not in the Rust kit yet.</> },
+          { name: 'boxes', value: 'total, filled, columns or rows', children: <>One box per unit, up to 400. Volant 0.4.18 and later. Not in the Rust kit yet.</> },
         ]}
       />
 

@@ -58,7 +58,7 @@ export default function FocusAndBreaks() {
         <li>
           A reminder shows what was blocked and your goal, with{' '}
           <strong>Snooze 3 Minutes</strong> for just that app or site. Change
-          the snooze length in Settings → General → Focus.
+          the snooze length in Settings → Focus.
         </li>
       </ul>
       <div className="docs-note">
@@ -81,7 +81,7 @@ export default function FocusAndBreaks() {
 
       <h2>Breaks</h2>
       <p>
-        Breaks is off until you turn it on in Settings → General → Breaks or
+        Breaks is off until you turn it on in Settings → Breaks or
         with <code>break</code> in the launcher. By default it suggests a
         5-minute break after every 45 minutes, with a heads-up a minute before
         that offers Postpone and Skip.

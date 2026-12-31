@@ -118,7 +118,7 @@ export default function Launcher() {
         File results come from Spotlight. If you already run the{' '}
         <a href="https://github.com/noahdunnagan/fsearch">fsearch</a> daemon,
         turn on <em>Use fsearch for file search</em> in Settings &rsaquo;
-        File Search to take them from it instead: whole-disk
+        Search to take them from it instead: whole-disk
         results that tolerate typos, and fsearch&rsquo;s own filters after{' '}
         <code>/</code>, such as <code>/ext:swift launcher</code>. Volant does
         not include, install or start fsearch, and it goes back to Spotlight
@@ -223,7 +223,7 @@ export default function Launcher() {
       <h2>Searching the menus of the app you were using</h2>
       <p>
         Turn on <strong>Search Menu Items</strong>{' '}
-        in Settings → General, then type <code>menus</code> (or{' '}
+        in Settings → Search, then type <code>menus</code> (or{' '}
         <code>menu items</code>) followed by a few letters to search the menu
         bar of the app that was in front when you opened Volant. Each row shows
         the item, the menus that lead to it, such as File › Export, and its

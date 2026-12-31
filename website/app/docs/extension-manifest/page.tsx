@@ -112,7 +112,7 @@ export default function ExtensionManifest() {
           { name: 'query', value: 'Up to 100 characters', children: <>What the list runs with. Empty is your default list.</> },
           { name: 'intervalMinutes', value: 'Default 15', children: <>How often it refreshes while the launcher is open, never more than every 5 minutes.</> },
           { name: 'color', value: 'A color name', children: <>red, orange, yellow, green, mint, teal, cyan, blue, indigo, purple, pink or gray.</> },
-          { name: 'template', value: 'list, stats or boxes', children: <>How rows are drawn. Not in 0.4.17, which always draws a list.</> },
+          { name: 'template', value: 'list, stats or boxes', children: <>How rows are drawn. Volant 0.4.18 and later; earlier versions draw a list.</> },
         ]}
       />
       <DocFooterNav {...adjacentDocs('extension-manifest')} />

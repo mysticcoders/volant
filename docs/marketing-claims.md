@@ -445,11 +445,17 @@ Added in 0.4.17:
 | --- | --- | --- | --- |
 | Extensions declare the oldest Volant they run on; the catalog shows "Needs Volant X or later" instead of Install, never offers that update, and the Extensions folder says why it won't load | Yes | #521; ExtensionCompatibilityTests, ExtensionCatalogInstallTests (status, install refused, folder loader), website `test:catalog`; volant-extensions #37 carries it into the signed listing. Not rendered in a UI fixture. Versions through 0.4.16 ignore the field | Extensions docs "Install from the catalog" (New in 0.4.17); catalog cards |
 
-Merged after 0.4.17, for the next release:
+Added in 0.4.18:
 
-| Story | Released | Evidence and limits | Website treatment |
+| Story | In 0.4.18 | Evidence and limits | Website treatment |
 | --- | --- | --- | --- |
-| Settings reorganized: Focus, Breaks and Clipboard have their own sections, Status Bar is Agent Activity, File Search and Search Menu Items are one Search section, the features sit under AI & Agents, Launcher, Writing and Well-being headings, and the sidebar search opens a section at the setting it found | Not yet | #529 and the Settings round-two PR; Settings preview renders in light, dark and en-XA in the headless macOS 27 VM; the installed app, physical typing in the sidebar search and Clear Clipboard History against a real store are unverified | Keep the docs on the released layout until this ships. With the release, change these paths: focus-and-breaks (Settings → General → Focus and → Breaks become Settings → Focus and Settings → Breaks), privacy-and-security (Search Menu Items moves from Settings → General to Settings → Search), system-control (both Caffeinate switches stay in Settings → General), launcher (Settings › File Search becomes Settings › Search; Search Menu Items moves from Settings → General to Settings → Search), agents (Settings → Status Bar becomes Settings → Agent Activity, twice). Every Learn More link in Settings opens a page whose content applies to both layouts |
+| Settings reorganized: Focus, Breaks, Clipboard and Search have their own sections, Status Bar is Agent Activity, features sit under four headings, and the sidebar search opens a section at the setting it found | Yes | #529, #531; Settings preview renders in light, dark and en-XA in the headless macOS 27 VM; the installed app, physical typing in the sidebar search and Clear Clipboard History against a real store are unverified | Docs paths updated with the release (Focus and Breaks, privacy, launcher, agents) |
+| Compact launcher, off by default | Yes | #525; LauncherCompactTests and native renders; the installed app is unverified | Release notes only |
+| Quieter empty launcher, Search Elsewhere and scoped no-match choices | Yes | #527, #530; launcher fixtures | Release notes only |
+| Learned ranking: per-query scores, use counts across kinds | Yes | #536; LearnedChoicesTests, LearnedRankingTests, migration test; not tried with real history in an installed build | Release notes only |
+| Widget cards without headings, with motion | Yes | #524; native renders | Release notes only |
+| Extension `local-time`, `progress`, `boxes`, and `stats` and `boxes` widget templates | Yes | #523, #526; ExtensionLocalTimeTests, ProgressBoxesTests, ExtensionWidgetRunTests; the Year Progress extension that uses them ships separately | Developers pages, marked 0.4.18 and later |
+| MCP Focus and Breaks controls report success | Yes | #429; MCPToolboxPhaseTwoTests; not exercised live through the signed bridge | Release notes only |
 
 Website, not tied to an app release:
 
