@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { adjacentDocs } from '../docs-nav';
 import { DocFooterNav } from '@/components/doc-footer-nav';
 import { liveExtensionCount } from '@/lib/catalog-store';
+import manifests from '@/lib/extension-manifests.json';
 
 export const metadata: Metadata = {
   title: 'Extensions — Volant docs',
@@ -13,15 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://usevolant.com/docs/extensions' },
 };
 
-const manifest = `{
-  "id": "com.mysticcoders.volant.hello-rust",
-  "name": "Hello (Rust)",
-  "version": "0.1.0",
-  "module": "hello.wasm",
-  "capabilities": ["log", "clipboard.write"],
-  "timeoutSeconds": 2,
-  "sha256": "…"
-}`;
+const manifest = JSON.stringify(manifests.text, null, 2);
 
 const jsonCommandManifest = `"input": "json",
 "permissions": ["clipboard"]`;
@@ -99,7 +92,13 @@ export default async function Extensions() {
         Extensions can be written in any language that compiles to{' '}
         <code>wasm32-unknown-unknown</code>. The sample is Rust; C, Zig, Go via
         TinyGo, Swift via SwiftWasm, and AssemblyScript all produce the same
-        kind of module.
+        kind of module. The module must declare a memory maximum of at most
+        16&nbsp;MiB, and <code>sha256</code> is the hash of its bytes, zeros
+        here. The{' '}
+        <a href="https://github.com/mysticcoders/volant-extensions#start-a-new-extension">
+          volant-extensions
+        </a>{' '}
+        repository has templates whose build script takes care of both.
       </p>
 
       <h2>Where it runs</h2>
@@ -507,8 +506,7 @@ export default async function Extensions() {
         <li>
           <strong>Decoded outside Volant.</strong> Volant&rsquo;s sandboxed
           network helper downloads the image and hands Volant a small PNG it
-          drew itself. In this release an SVG image shows the
-          extension&rsquo;s icon instead.
+          drew itself.
         </li>
         <li>
           <strong>SVG, checked first.</strong> SVG logos show too. Volant checks each file and refuses anything

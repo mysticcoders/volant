@@ -1,0 +1,12 @@
+{
+  "text": {
+    "abiVersion": 1,
+    "id": "com.example.hello",
+    "name": "Hello",
+    "version": "0.1.0",
+    "module": "hello.wasm",
+    "capabilities": ["log", "clipboard.write"],
+    "timeoutSeconds": 2,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}
