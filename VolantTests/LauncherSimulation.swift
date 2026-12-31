@@ -212,9 +212,12 @@ final class LauncherSimulation {
     private func answer(_ requests: inout [Request], newest: Bool) -> SimulationFailure? {
         guard !requests.isEmpty else { return nil }
         let request = newest ? requests.removeLast() : requests.removeFirst()
-        let rows = model.rows.map(\.id), selected = model.selectedRow?.id
+        let rows = model.rows.map(\.id), selected = model.selectedRow?.id, target = model.actionTarget?.id
         request.answer()
         let now = model.rows.map(\.id)
+        if let target, now.contains(target), model.actionTarget?.id != target {
+            return SimulationFailure(rule: "a late reply leaves open Actions alone", detail: "Actions closed on \(target)")
+        }
         if request.search != search, now != rows || model.selectedRow?.id != selected {
             return SimulationFailure(rule: "an old reply changes nothing", detail: "\(rows) became \(now)")
         }

@@ -418,7 +418,9 @@ final class LauncherModel: ObservableObject {
     }
     let rowState = LauncherRowState()
     @Published var searchFocusRequest = UUID()
-    @Published var selection: Int = 0 { didSet { if oldValue != selection { actionTarget = nil; publishSelection() } } }
+    /// The selected row's position. Open Actions close when another row is selected, not when rows arriving
+    /// above the same row move it down.
+    @Published var selection: Int = 0 { didSet { if oldValue != selection { if actionTarget?.id != selectedRow?.id { actionTarget = nil }; publishSelection() } } }
 
     private func publishSelection() {
         let id = selectedWidgetID == nil ? selectedRow?.id : nil
