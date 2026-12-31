@@ -1,21 +1,6 @@
 {
-  "recorded": "2026-11-17",
-  "expires": "2026-12-08",
-  "reason": "picomatch GHSA-fc5q-39xc-vjpf (ReDoS through repeated extglobs): no fixed release exists; every version through 4.0.7 is affected. Reviewed by the owner on 2026-11-17, and renewed by the owner on 2026-12-01 for one week because still no fixed release exists (4.0.7, August 2026, is the latest). Reached only through vinext's Vite build plugins (tinyglobby, fast-glob/micromatch), which match the project's own glob patterns at build time; not imported by website source or vinext's shipped code and absent from the built client and server output. Remove these entries when a fixed picomatch is released; never auto-renew.",
-  "findings": [
-    [
-      "website/package-lock.json",
-      "npm",
-      "picomatch",
-      "2.3.2",
-      "GHSA-fc5q-39xc-vjpf"
-    ],
-    [
-      "website/package-lock.json",
-      "npm",
-      "picomatch",
-      "4.0.7",
-      "GHSA-fc5q-39xc-vjpf"
-    ]
-  ]
+  "recorded": "2026-12-31",
+  "expires": "2026-12-31",
+  "reason": "No exceptions. The last one, picomatch GHSA-fc5q-39xc-vjpf, was removed after the advisory was withdrawn on 2026-11-18. Add one only after the owner reviews it, with an expiry date; never auto-renew.",
+  "findings": []
 }
