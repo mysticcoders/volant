@@ -116,7 +116,10 @@ extension EnvironmentValues {
 
 /// Root wrapper for a hosted surface: supplies the theme, its accent as the tint, and on palette
 /// surfaces the palette's text colors. Settings passes `paletteText: false` so its system-drawn
-/// form keeps semantic text on system backgrounds.
+/// form keeps semantic text on system backgrounds. That leaves the foreground style unset rather
+/// than setting it to the semantic styles: on macOS 26 and later a bordered button or pop-up under
+/// an explicit `.secondary` style fills its bezel with it, so every button in Settings drew as a dark
+/// gray slab with black text.
 struct ThemedRoot<Content: View>: View {
     @ObservedObject private var store = ThemeStore.shared
     private let paletteText: Bool
@@ -129,11 +132,14 @@ struct ThemedRoot<Content: View>: View {
 
     var body: some View {
         let theme = store.theme
-        let styles = paletteText ? theme.textStyles : (AnyShapeStyle(.primary), AnyShapeStyle(.secondary))
-        content
+        let themed = content
             .environment(\.volantTheme, theme)
             .tint(theme.accent)
-            .foregroundStyle(styles.0, styles.1)
+        if paletteText {
+            themed.foregroundStyle(theme.textStyles.0, theme.textStyles.1)
+        } else {
+            themed
+        }
     }
 }
 

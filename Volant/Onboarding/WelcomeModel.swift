@@ -131,8 +131,8 @@ struct WelcomeActions {
     var openDictationSettings: () -> Void = {}
     /// Opens Settings at AI, for agents that need an adapter or Node.
     var openAISettings: () -> Void = {}
-    /// Opens Settings at General, where Search Menu Items is turned on.
-    var openGeneralSettings: () -> Void = {}
+    /// Opens Settings at Search, where Search Menu Items is turned on.
+    var openSearchSettings: () -> Void = {}
     /// Opens Login Items in System Settings, where macOS asks the owner to approve Open at Login.
     var openLoginItems: () -> Void = { SMAppService.openSystemSettingsLoginItems() }
     /// Reloads the configuration after the window patches it.
@@ -304,7 +304,7 @@ final class WelcomeModel: ObservableObject {
     /// Whether this agent's status already shows in the launcher's status bar.
     func showsStatus(_ agent: WelcomeAgent) -> Bool { config.statusBar.sources.contains(agent.statusSource) }
 
-    /// Turns the agent's status bar source on or off with the same patch as Settings › Status Bar.
+    /// Turns the agent's status bar source on or off with the same patch as Settings › Agent Activity.
     func setShowsStatus(_ agent: WelcomeAgent, _ shown: Bool) {
         do {
             try Preferences.updateStatusBar(source: agent.statusSource, enabled: shown, at: configURL)

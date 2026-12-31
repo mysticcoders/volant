@@ -3,12 +3,13 @@ import VolantCore
 
 /// Only everyday actions belong here; app termination and uninstall are deliberately separate work.
 enum LauncherItemAction: String, CaseIterable, Identifiable {
-    case open, reveal, contents, favorite, copyPath, copyName, copyBundleID, copyURL, copyPort, copyPID, configure, resetRanking
+    case open, reveal, openInTerminal, contents, favorite, copyPath, copyName, copyBundleID, copyURL, copyPort, copyPID, copyBranch, configure, resetRanking, removeWorktree, pruneWorktrees, editEntry, deleteEntry
     var id: String { rawValue }
     var title: String {
         switch self {
         case .open: return String(localized: "Open", comment: "Actions menu item")
         case .reveal: return String(localized: "Reveal in Finder", comment: "Actions menu item")
+        case .openInTerminal: return String(localized: "Open in Terminal", comment: "Actions menu item")
         case .contents: return String(localized: "Show Package Contents", comment: "Actions menu item")
         case .favorite: return String(localized: "Add to Favorites", comment: "Actions menu item")
         case .copyPath: return String(localized: "Copy Path", comment: "Actions menu item")
@@ -17,26 +18,36 @@ enum LauncherItemAction: String, CaseIterable, Identifiable {
         case .copyURL: return String(localized: "Copy URL", comment: "Actions menu item")
         case .copyPort: return String(localized: "Copy Port", comment: "Actions menu item")
         case .copyPID: return String(localized: "Copy Process ID", comment: "Actions menu item")
+        case .copyBranch: return String(localized: "Copy Branch Name", comment: "Actions menu item")
         case .configure: return String(localized: "Edit Shortcut & Alias…", comment: "Actions menu item")
         case .resetRanking: return String(localized: "Reset Ranking", comment: "Actions menu item")
+        case .removeWorktree: return String(localized: "Remove Worktree…", comment: "Actions menu item: asks before deleting a git worktree's folder")
+        case .pruneWorktrees: return String(localized: "Prune Stale Worktrees", comment: "Actions menu item: runs git worktree prune for this repository")
+        case .editEntry: return String(localized: "Edit…")
+        case .deleteEntry: return String(localized: "Delete…", comment: "Actions menu item: asks before deleting a snippet or quicklink")
         }
     }
     var symbol: String {
         switch self {
         case .open: return "arrow.up.forward.app"
         case .reveal, .contents: return "folder"
+        case .openInTerminal: return "terminal"
         case .favorite: return "star"
-        case .copyPath, .copyName, .copyBundleID, .copyURL, .copyPort, .copyPID: return "doc.on.clipboard"
+        case .copyPath, .copyName, .copyBundleID, .copyURL, .copyPort, .copyPID, .copyBranch: return "doc.on.clipboard"
         case .configure: return "gearshape"
         case .resetRanking: return "arrow.counterclockwise"
+        case .removeWorktree: return "trash"
+        case .pruneWorktrees: return "scissors"
+        case .editEntry: return "pencil"
+        case .deleteEntry: return "trash"
         }
     }
     var group: Int {
         switch self {
-        case .open, .reveal, .contents: return 0
+        case .open, .reveal, .openInTerminal, .contents: return 0
         case .favorite: return 1
-        case .copyPath, .copyName, .copyBundleID, .copyURL, .copyPort, .copyPID: return 2
-        case .configure, .resetRanking: return 3
+        case .copyPath, .copyName, .copyBundleID, .copyURL, .copyPort, .copyPID, .copyBranch: return 2
+        case .configure, .resetRanking, .removeWorktree, .pruneWorktrees, .editEntry, .deleteEntry: return 3
         }
     }
 }
@@ -76,11 +87,14 @@ extension ResultRow {
         case .app(let app): return app.url
         case .file(let file): return file.url
         case .server(let server): return server.url
+        case .worktree(let item, _, _): return URL(fileURLWithPath: item.path, isDirectory: true)
         default: return nil
         }
     }
     var supportsActions: Bool {
         if case .extensionItem(let item, _) = self { return !(item.actions ?? []).isEmpty || item.url != nil || item.secondaryURL != nil || item.copy != nil }
+        if case .snippet = self { return true }
+        if case .quicklink = self { return true }
         return actionURL != nil
     }
     var actionTitle: String {
@@ -88,7 +102,10 @@ extension ResultRow {
         case .app(let app): return app.name
         case .file(let file): return file.name
         case .server(let server): return "localhost:\(server.port)"
+        case .worktree(let item, _, _): return item.name
         case .extensionItem(let item, _): return item.title
+        case .snippet(let snippet): return snippet.name
+        case .quicklink(let link, _): return link.name
         default: return ""
         }
     }
@@ -105,6 +122,7 @@ extension ResultRow {
     /// The menu entry Command-Return runs, the same action Command-Return runs from the results.
     var commandReturnEntry: LauncherMenuEntry {
         if case .server = self { return .item(.copyURL) }
+        if case .worktree = self { return .item(.copyPath) }
         return .item(.reveal)
     }
     var itemActions: [LauncherItemAction] {
@@ -112,6 +130,10 @@ extension ResultRow {
         case .app: return [.open, .reveal, .contents, .favorite, .copyPath, .copyName, .copyBundleID, .configure, .resetRanking]
         case .file: return [.open, .reveal, .copyPath, .copyName, .resetRanking]
         case .server(let server): return [.open] + (server.executable == nil ? [] : [.reveal]) + [.copyURL, .copyPort, .copyPID]
+        case .worktree(let item, _, _):
+            if item.stale { return [.copyPath, .pruneWorktrees] }
+            return [.reveal, .openInTerminal, .copyPath] + (item.branch == nil ? [] : [.copyBranch]) + (item.locked ? [] : [.removeWorktree])
+        case .snippet, .quicklink: return [.open, .editEntry, .deleteEntry]
         default: return []
         }
     }
@@ -134,6 +156,10 @@ struct LauncherActionsView: View {
             if action == .reveal { return target.secondaryAction ?? action.title }
             if action == .copyPath { return String(localized: "Copy Link", comment: "Actions menu item for a link in an extension row") }
         }
+        if action == .editEntry, case .snippet = target { return String(localized: "Edit Snippet…", comment: "Actions menu item") }
+        if action == .editEntry, case .quicklink = target { return String(localized: "Edit Quicklink…", comment: "Actions menu item") }
+        if action == .deleteEntry, case .snippet = target { return String(localized: "Delete Snippet…", comment: "Actions menu item: asks first") }
+        if action == .deleteEntry, case .quicklink = target { return String(localized: "Delete Quicklink…", comment: "Actions menu item: asks first") }
         if action == .favorite, case .app(let app) = target, model.config.favoriteApps.contains(app.id) { return String(localized: "Remove from Favorites", comment: "Actions menu item") }
         return action.title
     }

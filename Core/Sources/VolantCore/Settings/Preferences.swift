@@ -12,19 +12,31 @@ public struct Preferences: Codable {
     public var sleepDisplaysHotKey: String = ""
     /// Starts a Focus session with the remembered setup, or ends the running one.
     public var focusHotKey: String = ""
+    /// Flips Sandbar Stream's connection to this Mac (`AppSettingToggle.streamConnection`). Per-Mac.
+    public var streamConnectionHotKey: String = ""
     public var appHotKeys: [AppHotKey] = []
     public var clipboardRetention: Int = 500
     public var showOnLaunch: Bool = true
     public var showInDock: Bool = true
     public var caffeinateKeepsDisplayAwake: Bool = true
+    /// Keeps a Caffeinate session running for as long as Volant runs. Per-Mac, off by default.
+    public var caffeinateWhileRunning: Bool = false
     public var dictationLowersVolume: Bool = true
     /// Where hotkey dictation's text goes on this Mac. Typing needs the input helper and its
     /// Accessibility permission, so it is never the default and never synced.
     public var dictationOutput: DictationOutput = .copy
+    /// Which speech model transcribes dictation on this Mac. Parakeet needs its model downloaded
+    /// first, so it is never the default and never synced.
+    public var dictationEngine: DictationEngine = .apple
     /// With typing on, insert each finalized phrase while speaking rather than once at the end.
     public var dictationTypesWhileSpeaking: Bool = true
     /// Remove filler sounds such as "um" and "uh" from English dictation as each phrase finishes.
     public var dictationRemovesFillers: Bool = true
+    /// Numbers said in words written as digits, punctuation said by name as marks, and spoken
+    /// lists as lines (`DictationFormatting`).
+    public var dictationFormatsSpokenText: Bool = true
+    /// Apple Intelligence cleans the finished transcript (`DictationAICleanup`); off by default.
+    public var dictationCleansUpWithAppleIntelligence: Bool = false
     /// Play a short sound when dictation starts listening and another when it stops.
     public var dictationPlaysSounds: Bool = true
     /// Words dictation should write a particular way, with what it tends to hear instead.
@@ -51,6 +63,8 @@ public struct Preferences: Codable {
     public var statusBar = StatusBarConfiguration()
     public var focus = FocusPreferences()
     public var breaks = BreakPreferences()
+    /// The launcher's widget row (docs/launcher-widgets.md); per Mac, never synced.
+    public var widgets = WidgetPreferences()
     /// The MCP server for AI apps (docs/mcp-server-design.md); per Mac, never synced.
     public var mcpServer = MCPPreferences()
     // Compatibility for existing callers and older configuration files.
@@ -70,7 +84,7 @@ public struct Preferences: Codable {
     public var help: String = "Edit and choose Reload Configuration in Settings. Hotkeys: cmd|ctrl|option|shift|meh|hyper + key. App hotkeys use the bundle identifier. Snippets: {date} {isodate} {time} {datetime} {clipboard} {uuid}. Quicklinks: {query}. Aliases map a word to an app name or query. Appearance: theme system|light|dark, colorTheme system|volant|catppuccin-mocha|nord|…|custom-<name> (named themes set their own light or dark; customThemes holds imported Raycast themes), scale 0.8–1.4, opacity 0.5–1.0."
 
     public enum CodingKeys: String, CodingKey {
-        case favoriteApps, summonHotKey, notesHotKey, emojiHotKey, talkHotKey, lockScreenHotKey, sleepDisplaysHotKey, focusHotKey, appHotKeys, clipboardRetention, showOnLaunch, showInDock, caffeinateKeepsDisplayAwake, dictationLowersVolume, dictationOutput, dictationTypesWhileSpeaking, dictationRemovesFillers, dictationPlaysSounds, dictationVocabulary, dictationFixesCloseMatches, fileSearchUsesFSearch, syncSettingsWithICloud, rexPanePreviews, extensionUpdateChecks, welcomeCompleted, searchMenuItems, statusBar, focus, breaks, mcpServer, snippets, quicklinks, aliases, appearance
+        case favoriteApps, summonHotKey, notesHotKey, emojiHotKey, talkHotKey, lockScreenHotKey, sleepDisplaysHotKey, focusHotKey, streamConnectionHotKey, appHotKeys, clipboardRetention, showOnLaunch, showInDock, caffeinateKeepsDisplayAwake, caffeinateWhileRunning, dictationLowersVolume, dictationOutput, dictationEngine, dictationTypesWhileSpeaking, dictationRemovesFillers, dictationFormatsSpokenText, dictationCleansUpWithAppleIntelligence, dictationPlaysSounds, dictationVocabulary, dictationFixesCloseMatches, fileSearchUsesFSearch, syncSettingsWithICloud, rexPanePreviews, extensionUpdateChecks, welcomeCompleted, searchMenuItems, statusBar, focus, breaks, widgets, mcpServer, snippets, quicklinks, aliases, appearance
         case help = "_help"
     }
 
@@ -96,17 +110,22 @@ public struct Preferences: Codable {
         lockScreenHotKey = try c.decodeIfPresent(String.self, forKey: .lockScreenHotKey) ?? d.lockScreenHotKey
         sleepDisplaysHotKey = try c.decodeIfPresent(String.self, forKey: .sleepDisplaysHotKey) ?? d.sleepDisplaysHotKey
         focusHotKey = try c.decodeIfPresent(String.self, forKey: .focusHotKey) ?? d.focusHotKey
+        streamConnectionHotKey = try c.decodeIfPresent(String.self, forKey: .streamConnectionHotKey) ?? d.streamConnectionHotKey
         emojiHotKey = try c.decodeIfPresent(String.self, forKey: .emojiHotKey) ?? d.emojiHotKey
         appHotKeys = try c.decodeIfPresent([AppHotKey].self, forKey: .appHotKeys) ?? d.appHotKeys
         clipboardRetention = try c.decodeIfPresent(Int.self, forKey: .clipboardRetention) ?? d.clipboardRetention
         showOnLaunch = try c.decodeIfPresent(Bool.self, forKey: .showOnLaunch) ?? d.showOnLaunch
         showInDock = try c.decodeIfPresent(Bool.self, forKey: .showInDock) ?? d.showInDock
         caffeinateKeepsDisplayAwake = try c.decodeIfPresent(Bool.self, forKey: .caffeinateKeepsDisplayAwake) ?? d.caffeinateKeepsDisplayAwake
+        caffeinateWhileRunning = try c.decodeIfPresent(Bool.self, forKey: .caffeinateWhileRunning) ?? d.caffeinateWhileRunning
         dictationLowersVolume = try c.decodeIfPresent(Bool.self, forKey: .dictationLowersVolume) ?? d.dictationLowersVolume
         // An unknown output, for example from a newer version, falls back to copying rather than typing.
         dictationOutput = (try? c.decodeIfPresent(DictationOutput.self, forKey: .dictationOutput)) ?? d.dictationOutput
+        dictationEngine = (try? c.decodeIfPresent(DictationEngine.self, forKey: .dictationEngine)) ?? d.dictationEngine
         dictationTypesWhileSpeaking = try c.decodeIfPresent(Bool.self, forKey: .dictationTypesWhileSpeaking) ?? d.dictationTypesWhileSpeaking
         dictationRemovesFillers = try c.decodeIfPresent(Bool.self, forKey: .dictationRemovesFillers) ?? d.dictationRemovesFillers
+        dictationFormatsSpokenText = try c.decodeIfPresent(Bool.self, forKey: .dictationFormatsSpokenText) ?? d.dictationFormatsSpokenText
+        dictationCleansUpWithAppleIntelligence = try c.decodeIfPresent(Bool.self, forKey: .dictationCleansUpWithAppleIntelligence) ?? d.dictationCleansUpWithAppleIntelligence
         dictationPlaysSounds = try c.decodeIfPresent(Bool.self, forKey: .dictationPlaysSounds) ?? d.dictationPlaysSounds
         dictationFixesCloseMatches = try c.decodeIfPresent(Bool.self, forKey: .dictationFixesCloseMatches) ?? d.dictationFixesCloseMatches
         dictationVocabulary = DictationVocabulary.normalized(try c.decodeIfPresent([DictationVocabularyEntry].self, forKey: .dictationVocabulary) ?? [])
@@ -124,6 +143,7 @@ public struct Preferences: Codable {
         if !Self.harnessOptions.contains(where: { $0.id == statusBar.herdrFilter }) { statusBar.herdrFilter = "all" }
         focus = (try? c.decodeIfPresent(FocusPreferences.self, forKey: .focus)) ?? d.focus
         breaks = (try? c.decodeIfPresent(BreakPreferences.self, forKey: .breaks)) ?? d.breaks
+        widgets = (try? c.decodeIfPresent(WidgetPreferences.self, forKey: .widgets)) ?? d.widgets
         mcpServer = (try? c.decodeIfPresent(MCPPreferences.self, forKey: .mcpServer)) ?? d.mcpServer
         snippets = try c.decodeIfPresent([Snippet].self, forKey: .snippets) ?? d.snippets
         quicklinks = try c.decodeIfPresent([Quicklink].self, forKey: .quicklinks) ?? d.quicklinks
@@ -137,7 +157,7 @@ public struct Preferences: Codable {
 
     /// Patch a single setting, preserving externally edited and unknown configuration fields.
     public static func updateBoolean(_ key: String, value: Bool, at url: URL = configURL) throws {
-        precondition(["showInDock", "showOnLaunch", "caffeinateKeepsDisplayAwake", "dictationLowersVolume", "dictationTypesWhileSpeaking", "dictationRemovesFillers", "dictationPlaysSounds", "dictationFixesCloseMatches", "fileSearchUsesFSearch", "syncSettingsWithICloud", "rexPanePreviews", "extensionUpdateChecks", "welcomeCompleted", "searchMenuItems"].contains(key))
+        precondition(["showInDock", "showOnLaunch", "caffeinateKeepsDisplayAwake", "caffeinateWhileRunning", "dictationLowersVolume", "dictationTypesWhileSpeaking", "dictationRemovesFillers", "dictationFormatsSpokenText", "dictationCleansUpWithAppleIntelligence", "dictationPlaysSounds", "dictationFixesCloseMatches", "fileSearchUsesFSearch", "syncSettingsWithICloud", "rexPanePreviews", "extensionUpdateChecks", "welcomeCompleted", "searchMenuItems"].contains(key))
         let data = try Data(contentsOf: url)
         guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw CocoaError(.fileReadCorruptFile)
@@ -156,6 +176,18 @@ public struct Preferences: Codable {
             throw CocoaError(.fileReadCorruptFile)
         }
         object["dictationOutput"] = output.rawValue
+        let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        _ = try JSONDecoder().decode(Preferences.self, from: updated)
+        try updated.write(to: url, options: .atomic)
+    }
+
+    /// Patch only the dictation engine, preserving every other field.
+    public static func updateDictationEngine(_ engine: DictationEngine, at url: URL = configURL) throws {
+        let data = try Data(contentsOf: url)
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        object["dictationEngine"] = engine.rawValue
         let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
         _ = try JSONDecoder().decode(Preferences.self, from: updated)
         try updated.write(to: url, options: .atomic)
@@ -196,6 +228,57 @@ public struct Preferences: Codable {
         object["breaks"] = block
         let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
         _ = try JSONDecoder().decode(Preferences.self, from: updated)
+        try updated.write(to: url, options: .atomic)
+    }
+
+    /// The fewest clipboard items history keeps; the store never trims below it.
+    public static let minimumClipboardRetention = 10
+
+    /// Set how many clipboard items history keeps, against the value Settings showed, so an edit made
+    /// from a stale copy, such as one iCloud sync has since replaced, is refused. Every other field,
+    /// known or not, is kept.
+    public static func updateClipboardRetention(_ retention: Int, expected: Int, at url: URL = configURL) throws {
+        guard retention >= minimumClipboardRetention else { throw CocoaError(.keyValueValidation) }
+        let data = try Data(contentsOf: url)
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        guard try JSONDecoder().decode(Preferences.self, from: data).clipboardRetention == expected else {
+            throw CocoaError(.fileWriteFileExists)
+        }
+        object["clipboardRetention"] = retention
+        let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        _ = try JSONDecoder().decode(Preferences.self, from: updated)
+        try updated.write(to: url, options: .atomic)
+    }
+
+    /// Replace the widget row's settings against an expected snapshot, keeping unknown keys inside the
+    /// `widgets` block and unknown fields inside each placement that stays, matched by id, so an edit made
+    /// from a stale copy is refused and nothing a newer Volant wrote is lost.
+    public static func updateWidgets(_ widgets: WidgetPreferences, expected: WidgetPreferences, at url: URL = configURL) throws {
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch CocoaError.fileReadNoSuchFile { data = Data("{}".utf8) }
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        guard try JSONDecoder().decode(Preferences.self, from: data).widgets == expected else {
+            throw CocoaError(.fileWriteFileExists)
+        }
+        var block = object["widgets"] as? [String: Any] ?? [:]
+        let previous = (block["placements"] as? [[String: Any]]) ?? []
+        block["placements"] = widgets.placements.map { placement -> [String: Any] in
+            var entry = previous.first { ($0["id"] as? String) == placement.id } ?? [:]
+            entry["id"] = placement.id
+            entry["width"] = placement.width.rawValue
+            return entry
+        }
+        block["weatherPlace"] = widgets.weatherPlace
+        block["introDismissed"] = widgets.introDismissed
+        object["widgets"] = block
+        let updated = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        guard try JSONDecoder().decode(Preferences.self, from: updated).widgets == widgets else {
+            throw CocoaError(.fileWriteInvalidFileName)
+        }
         try updated.write(to: url, options: .atomic)
     }
 
@@ -389,6 +472,14 @@ public enum DictationOutput: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
 }
 
+public enum DictationEngine: String, Codable, CaseIterable, Identifiable {
+    /// Apple's SpeechAnalyzer: system-managed models, macOS 26 and later.
+    case apple
+    /// Parakeet through FluidAudio, once `VolantModelHost` has downloaded it (docs/dictation-parakeet.md).
+    case parakeet
+    public var id: String { rawValue }
+}
+
 public struct Appearance: Codable, Equatable {
     /// Follows macOS unless the owner pins Volant to one appearance.
     public enum Theme: String, Codable, CaseIterable, Identifiable {
@@ -408,9 +499,13 @@ public struct Appearance: Codable, Equatable {
     public var scale: Double = 1.0
     /// 1.0 is the system material; lower values let the desktop show through more.
     public var opacity: Double = 1.0
+    /// Compact launcher: with nothing typed it shows only the search field and the widget row, and grows
+    /// to its full height with the first character. Off by default, like Raycast's expanded root search.
+    public var compact: Bool = false
 
     public init(theme: Theme = .system, colorTheme: String = ColorTheme.systemID, customThemes: [CustomColorTheme] = [],
-                scale: Double = 1.0, opacity: Double = 1.0) {
+                scale: Double = 1.0, opacity: Double = 1.0, compact: Bool = false) {
+        self.compact = compact
         self.theme = theme
         self.colorTheme = colorTheme
         self.customThemes = customThemes
@@ -428,6 +523,7 @@ public struct Appearance: Codable, Equatable {
         customThemes = entries.compactMap(\.theme)
         scale = try c.decodeIfPresent(Double.self, forKey: .scale) ?? 1.0
         opacity = try c.decodeIfPresent(Double.self, forKey: .opacity) ?? 1.0
+        compact = (try? c.decodeIfPresent(Bool.self, forKey: .compact)) ?? false
     }
 
     public var clampedScale: Double { min(Self.scaleRange.upperBound, max(Self.scaleRange.lowerBound, scale)) }

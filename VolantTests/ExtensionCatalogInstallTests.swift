@@ -23,9 +23,9 @@ final class ExtensionCatalogInstallTests: XCTestCase {
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root) }
 
     private func package(id: String = "community.fictional.reader", version: String = "1.0.0", module: Data,
-                         hosts: [String] = ["news.example.com"]) throws -> (ExtensionCatalog.Listing, Data) {
+                         hosts: [String] = ["news.example.com"], minimumVolant: String? = nil) throws -> (ExtensionCatalog.Listing, Data) {
         let manifest = ExtensionManifest(id: id, name: "Fictional Reader", version: version, module: "reader.wasm", capabilities: [],
-                                         timeoutSeconds: 2, sha256: Integrity.sha256(module), hosts: hosts, output: "items")
+                                         timeoutSeconds: 2, sha256: Integrity.sha256(module), hosts: hosts, output: "items", minimumVolant: minimumVolant)
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
         let data = try encoder.encode(manifest)
         let listing = ExtensionCatalog.Listing(id: id, name: "Fictional Reader", version: version, module: "reader.wasm",
@@ -33,7 +33,9 @@ final class ExtensionCatalogInstallTests: XCTestCase {
                                                source: "https://example.com/fictional/reader",
                                                manifest: .init(sha256: Integrity.sha256(data), size: data.count),
                                                moduleFile: .init(sha256: Integrity.sha256(module), size: module.count))
-        return (listing, data)
+        var withMinimum = listing
+        withMinimum.minimumVolant = minimumVolant
+        return (withMinimum, data)
     }
 
     private func catalog(_ listings: [ExtensionCatalog.Listing], sequence: Int = 3) -> ExtensionCatalog {
@@ -353,6 +355,33 @@ final class ExtensionCatalogInstallTests: XCTestCase {
         checker.checkIfDue()
         await fulfillment(of: [second], timeout: 2)
         XCTAssertEqual(fetches, 2, "Checked again once a day has passed")
+    }
+
+    func testAnExtensionNeedingANewerVolantIsNeitherOfferedInstalledNorLoaded() throws {
+        let (future, futureManifest) = try package(module: moduleV1, minimumVolant: "99.0.0")
+        let manager = manager()
+        XCTAssertEqual(ExtensionManager.catalogStatus(future, installed: manager.extensions), .needsNewerVolant("99.0.0"))
+        XCTAssertEqual(ExtensionManager.catalogStatus(future, installed: manager.extensions, appVersion: "99.0.0"), .available)
+        XCTAssertThrowsError(try manager.install(future, manifest: futureManifest, module: moduleV1, from: catalog([future])))
+        XCTAssertFalse(manager.extensions.contains { $0.id == future.id }, "nothing was installed")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent(future.id).path))
+
+        let (current, currentManifest) = try package(module: moduleV1, minimumVolant: "0.1.0")
+        XCTAssertEqual(ExtensionManager.catalogStatus(current, installed: manager.extensions), .available)
+        try manager.install(current, manifest: currentManifest, module: moduleV1, from: catalog([current]))
+        let (update, _) = try package(version: "2.0.0", module: moduleV2, minimumVolant: "99.0.0")
+        XCTAssertEqual(ExtensionManager.catalogStatus(update, installed: manager.extensions), .needsNewerVolant("99.0.0"),
+                       "an update this Volant can't run is never offered")
+
+        let folder = directory.appendingPathComponent("community.fictional.later", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try moduleV1.write(to: folder.appendingPathComponent("later.wasm"))
+        let later = ExtensionManifest(id: "community.fictional.later", name: "Fictional Later", version: "1.0.0", module: "later.wasm", capabilities: [],
+                                      sha256: Integrity.sha256(moduleV1), output: "items", minimumVolant: "99.0.0")
+        try JSONEncoder().encode(later).write(to: folder.appendingPathComponent("manifest.json"))
+        let reloaded = self.manager()
+        XCTAssertFalse(reloaded.extensions.contains { $0.id == later.id })
+        XCTAssertTrue(reloaded.loadErrors.contains { $0.contains("needs Volant 99.0.0") }, reloaded.loadErrors.joined(separator: "; "))
     }
 }
 

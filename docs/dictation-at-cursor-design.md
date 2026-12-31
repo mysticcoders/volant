@@ -235,7 +235,15 @@ launcher keeps its in-launcher status line.
   callback, is reported from the phase change so the indicator never stays on Listening.
 - **Live text.** `SpeechDictation.transcript` already carried settled plus volatile results. The
   indicator keeps only its last 120 characters, cut at a word boundary with a leading ellipsis. It is
-  held in memory, never logged or persisted, and cleared when the result shows.
+  held in memory, never logged or persisted, and cleared when the result shows. Since December 1,
+  2026, `SpeechTranscriber` is asked for `.fastResults` as well as `.volatileResults`. Measured
+  with eight real dictation recordings played at real-time pace into SpeechAnalyzer on an M4 Max
+  under macOS 27.0.1, cut to 30 seconds: words appeared a median of 0.57 s after they were spoken
+  instead of 2.46 s (90th percentile 0.96 s instead of 3.57 s), finalized phrases, which Type
+  while speaking types, a median of 4.1 s after instead of 6.3 s, and the finished transcripts
+  shared 96% of their words, differing both ways ("ok"/"okay", a filler kept or dropped, one
+  word each way). This was a harness, not the signed app with a live microphone; the iPhone
+  app and keyboard use the same option, unmeasured on a phone.
 - **Escape.** While the indicator is listening, `DictationEscapeKey` registers unmodified Escape
   (`kVK_Escape`, no modifiers) through `HotKeyCenter`, and unregisters it the moment the indicator
   leaves Listening, whether dictation finished, was cancelled or failed, and before hotkeys are

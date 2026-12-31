@@ -8,7 +8,7 @@ the shortcuts were not discoverable, and the Welcome flow will point at these co
 
 - **Command rows.** Typing `contacts` or `people`, `files` or `file`, or `clipboard` or
   `clipboard history` puts Search Contacts, Search Files or Search Clipboard first. The empty
-  launcher's Commands list includes all three.
+  launcher's Try group leads with all three while they have never been used.
 - **Entering.** Return or Tab on one of those rows enters the scope. The search field clears, a Back
   chip names the scope, and the placeholder says what to type. Tab elsewhere still opens AI Chat.
 - **Searching.** Inside a scope every keystroke searches only that source, through the same typed

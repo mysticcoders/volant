@@ -10,6 +10,8 @@ struct EventEntry: Identifiable, Hashable {
     let isAllDay: Bool
     let joinURL: URL?
     let calendar: String
+    /// The calendar's own color, for the Next Meeting widget.
+    var color: WidgetColor? = nil
 
 }
 
@@ -35,7 +37,7 @@ final class CalendarAgenda {
                 .map { e in
                     EventEntry(id: e.eventIdentifier ?? UUID().uuidString, title: e.title ?? "(untitled)",
                                start: e.startDate, end: e.endDate, isAllDay: e.isAllDay,
-                               joinURL: CalendarAgenda.joinLink(e), calendar: e.calendar.title)
+                               joinURL: CalendarAgenda.joinLink(e), calendar: e.calendar.title, color: CalendarAgenda.color(of: e.calendar))
                 }
             completion(.events(Array(events)))
         }
@@ -64,6 +66,19 @@ final class CalendarAgenda {
             else { try? await DefaultHandler.openCalendar(workspace: workspace) }
         }
     }
+
+    /// A calendar's color as sRGB components, or nil when it has none.
+    static func color(of calendar: EKCalendar) -> WidgetColor? {
+        guard let rgb = calendar.color?.usingColorSpace(.sRGB) else { return nil }
+        return .rgb(Double(rgb.redComponent), Double(rgb.greenComponent), Double(rgb.blueComponent))
+    }
+
+    /// Whether Volant may read events now, without asking.
+    static var accessStatus: EKAuthorizationStatus { EKEventStore.authorizationStatus(for: .event) }
+
+    /// Asks for calendar access when it hasn't been decided, from an owner's explicit choice such as
+    /// adding the Next Meeting widget; reports whether access is granted.
+    func requestAccess(completion: @escaping (Bool) -> Void) { ensureAccess(completion) }
 
     private func ensureAccess(_ completion: @escaping (Bool) -> Void) {
         switch EKEventStore.authorizationStatus(for: .event) {

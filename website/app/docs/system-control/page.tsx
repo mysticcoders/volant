@@ -106,6 +106,47 @@ export default function SystemControl() {
         list stays in Volant&rsquo;s settings, syncs with iCloud when settings
         sync is on, and is never logged.
       </p>
+      <p>
+        Dictation writes numbers, punctuation and lists.
+        &ldquo;Twenty five&rdquo; becomes 25, &ldquo;comma&rdquo; and
+        &ldquo;question mark&rdquo; become marks, and &ldquo;first&hellip;
+        second&hellip;&rdquo; or &ldquo;new line&rdquo; become lines. Numbers
+        are English; spoken punctuation also works in Spanish, French, German,
+        Italian and Portuguese. Turn it off with{' '}
+        <strong>Format numbers, punctuation and lists</strong> in Settings →
+        Dictation.
+      </p>
+      <p>
+        Off by default,{' '}
+        <strong>Clean up with Apple Intelligence</strong> runs Apple&rsquo;s
+        on-device model over a finished dictation to resolve spoken
+        corrections, such as &ldquo;seven, no, eight&rdquo;, and drop repeated
+        words. Volant keeps the result only when every change can be checked
+        against what you said; otherwise the dictation stays as heard. It
+        needs an eligible Mac with Apple Intelligence on, adds up to two
+        seconds, and nothing leaves your Mac.
+      </p>
+      <p>
+        Words show up while you speak, about half a second after you say
+        them, and Type while speaking types each phrase as it settles.
+      </p>
+      <p>
+        Off by default, choose{' '}
+        <strong>Parakeet</strong> under <strong>Speech engine</strong> in
+        Settings → Dictation to dictate with the Parakeet speech model instead
+        of Apple&rsquo;s. Download it once (about 630 MB, from Hugging Face);
+        words appear about half a second after you say them, and the finished
+        text is written from the whole recording when you stop, so with Type
+        while speaking it types once at the end. Parakeet runs on your Mac in
+        a helper with no network access, and it also works on macOS 15, where
+        Apple&rsquo;s engine isn&rsquo;t available.
+      </p>
+      <p>
+        Dictation keeps listening when the microphone changes
+        while you speak, as when AirPods switch to their headset microphone,
+        and it waits a moment for a new microphone to be ready instead of
+        failing. The first word said during a switch can still be missed.
+      </p>
       <div className="docs-note">
         <p>
           <code>vol</code>, <code>volume</code>, <code>mute</code>, and{' '}
@@ -168,6 +209,15 @@ export default function SystemControl() {
         session. The launcher shows the active state and offers Stop. This
         does not change your saved power settings.
       </p>
+      <p>
+        To keep your Mac awake whenever Volant is open, turn on{' '}
+        <strong>Keep Mac awake while Volant runs</strong> in Settings → General
+        → Caffeinate. Caffeinate starts when Volant opens and ends when it
+        quits, in the mode <strong>Keep display on and unlocked</strong>{' '}
+        chooses. Stopping Caffeinate yourself, with{' '}
+        <code>caffeinate off</code> or the cup, pauses it until you next open
+        Volant.
+      </p>
       <h2>Listening servers</h2>
       <p>
         Type <code>servers</code> or <code>ports</code> to see the local
@@ -187,6 +237,33 @@ export default function SystemControl() {
         services, such as AirPlay Receiver, appear only with{' '}
         <code>servers all</code>. Volant only lists servers; it doesn&rsquo;t
         stop them.
+      </p>
+      <h2>Git worktrees</h2>
+      <p>
+        Type <code>worktrees</code> or <code>wt</code> to see
+        the git worktrees on your Mac, largest first, with each one&rsquo;s
+        size, uncommitted changes and the age of its last commit. Worktrees a
+        dev server or agent is working in come first under{' '}
+        <strong>In Use</strong>; ones whose folder is gone are listed under{' '}
+        <strong>Stale</strong>. Volant looks in folders such as{' '}
+        <code>~/workspace</code>, <code>~/Developer</code>, <code>~/src</code>{' '}
+        and <code>~/code</code>, and in the folders your servers and agents
+        are working in. Type more to filter by repository, branch or path, or{' '}
+        <code>worktrees stale</code> for stale ones only.
+      </p>
+      <p>
+        Return shows a worktree in Finder and Command-Return copies its path.
+        Actions (Command-K) open it in Terminal, copy its branch name, or{' '}
+        <strong>Remove Worktree&hellip;</strong>, which asks first; Return
+        never removes anything. Right before removing, Volant checks again
+        that the worktree hasn&rsquo;t changed, isn&rsquo;t locked, has no
+        program working inside it, and has no commits only it holds. It saves
+        uncommitted changes and new files to Application Support &rsaquo;
+        Volant &rsaquo; Worktree Backups, keeps the branch, and removes the
+        folder. Files git ignores, such as build output or a{' '}
+        <code>.env</code> file, are deleted with it. On a stale row,{' '}
+        <strong>Prune Stale Worktrees</strong> clears git&rsquo;s records of
+        folders that are already gone.
       </p>
       <h2>System Settings</h2>
       <p>

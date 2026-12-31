@@ -1,4 +1,5 @@
 import AppKit
+import VolantCore
 import Combine
 import SwiftUI
 
@@ -173,7 +174,7 @@ final class NotesModel: ObservableObject {
         pinned = Set(defaults.stringArray(forKey: key + ".pinned") ?? [])
         selectIfNeeded()
         store.open(selectedID)
-        directoryChange = store.$directory.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.folderChanged() }
+        directoryChange = store.directoryChanged.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.folderChanged() }
     }
 
     /// Reads the pins and remembered note kept for the store's new folder after notes sync moves it.

@@ -31,12 +31,13 @@ done
 # Each shot: name | headline | subline | launch arguments.
 SHOTS=(
   "01-home|Your toolkit, one tap away|Notes, snippets, quicklinks and a calculator|"
-  "02-notes|Plain Markdown notes|Synced with Volant on your Mac through iCloud|-fixtureTab notes"
-  "03-note|Write in Markdown, read it beautifully|Checklists, code blocks and quotes|-fixtureNote 2026-11-12-a1f3c0de.md -notes.preview YES"
-  "04-search|One search for everything|Notes, snippets, links and answers as you type|-fixtureTab search -fixtureQuery map"
-  "05-snippets|Your snippets, everywhere|Copy with dates and placeholders filled in|-fixtureTool snippets"
-  "06-calculator|Units, time zones and dates|The same calculator as Volant on the Mac|-fixtureTool calculator -fixtureQuery 3pm Tokyo in London"
-  "07-privacy|Private by design|Your notes stay in your own iCloud|-onboardingComplete NO -fixtureOnboardingPage 2"
+  "02-dictation|Dictate in any app|Transcribed on your device, never sent anywhere|-fixtureKeyboardSetup YES -fixtureKeyboardSetupPage 0 -fixtureKeyboardListening YES"
+  "03-notes|Plain Markdown notes|Synced with Volant on your Mac through iCloud|-fixtureTab notes"
+  "04-note|Write in Markdown, read it beautifully|Checklists, code blocks and quotes|-fixtureNote 2026-11-12-a1f3c0de.md -notes.preview YES"
+  "05-search|One search for everything|Notes, snippets, links and answers as you type|-fixtureTab search -fixtureQuery map"
+  "06-snippets|Your snippets, everywhere|Copy with dates and placeholders filled in|-fixtureTool snippets"
+  "07-calculator|Units, time zones and dates|The same calculator as Volant on the Mac|-fixtureTool calculator -fixtureQuery 3pm Tokyo in London"
+  "08-privacy|Private by design|Your notes stay in your own iCloud|-onboardingComplete NO -fixtureOnboardingPage 2"
 )
 
 # capture <device> <udid> <width> <height> [display] [rotate]: display picks one of a multi-screen

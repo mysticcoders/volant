@@ -107,6 +107,9 @@ struct ExtensionBrowseView: View {
                 Text("Installed").font(.callout).foregroundStyle(.secondary)
             case .bundled:
                 Text("Bundled").font(.callout).foregroundStyle(.secondary)
+            case .needsNewerVolant(let version):
+                Text("Needs Volant \(version)").font(.callout).foregroundStyle(.secondary)
+                    .help(String(localized: "Update Volant to install this extension.", comment: "Tooltip on a catalog extension that needs a newer Volant"))
             }
         }
     }

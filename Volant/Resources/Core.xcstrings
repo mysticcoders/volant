@@ -1605,23 +1605,18 @@
     },
     "Built into Volant": {
       "comment": "Launcher command description, shown under its name",
+      "extractionState": "stale",
       "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Integrado en Volant"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "In Volant integriert"
           }
         },
-        "it": {
+        "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Integrato in Volant"
+            "value": "Integrado en Volant"
           }
         },
         "fr": {
@@ -1630,22 +1625,10 @@
             "value": "Intégré à Volant"
           }
         },
-        "zh-Hans": {
+        "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "内建于Volant"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Встроено в Volant"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Integrado ao Volant"
+            "value": "Integrato in Volant"
           }
         },
         "ja": {
@@ -1654,22 +1637,16 @@
             "value": "Volantに内蔵"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ingebouwd in Volant"
-          }
-        },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Volant에 내장됨"
           }
         },
-        "uk": {
+        "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Вбудовано у Volant"
+            "value": "Ingebouwd in Volant"
           }
         },
         "pl": {
@@ -1678,16 +1655,40 @@
             "value": "Wbudowane w Volant"
           }
         },
-        "tr": {
+        "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volant’a yerleşik"
+            "value": "Integrado ao Volant"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Integrado no Volant"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Встроено в Volant"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant’a yerleşik"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Вбудовано у Volant"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "内建于Volant"
           }
         }
       }
@@ -2579,6 +2580,95 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Comentários"
+          }
+        }
+      }
+    },
+    "Connected now · stops Stream typing on this Mac": {
+      "comment": "Stream connection row description while it is on. Stream is an app name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conectado ahora · Stream dejará de escribir en este Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jetzt verbunden · Stream tippt nicht mehr auf diesem Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connecté · Stream cessera d’écrire sur ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connesso ora · Stream smetterà di scrivere su questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "接続中 · この Mac での Stream の入力を止めます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "当前已连接 · 停止 Stream 在此 Mac 上输入"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conectado agora · o Stream para de digitar neste Mac"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ligado agora · o Stream deixa de escrever neste Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "지금 연결됨 · 이 Mac에서 Stream 입력을 멈춥니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nu verbonden · Stream typt niet meer op deze Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Połączono · Stream przestanie pisać na tym Macu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Подключено · Stream перестанет печатать на этом Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Підключено · Stream перестане друкувати на цьому Mac"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Şu an bağlı · Stream bu Mac’te yazmayı bırakır"
           }
         }
       }
@@ -6944,6 +7034,95 @@
         }
       }
     },
+    "Off now · lets Stream type on this Mac again": {
+      "comment": "Stream connection row description while it is off. Stream is an app name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desactivado ahora · Stream volverá a escribir en este Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jetzt aus · Stream tippt wieder auf diesem Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactivé · Stream pourra de nouveau écrire sur ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disattivato ora · Stream potrà di nuovo scrivere su questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "オフ · この Mac で Stream が再び入力できるようにします"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "当前已关闭 · 让 Stream 重新在此 Mac 上输入"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desligado agora · o Stream volta a digitar neste Mac"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desligado agora · o Stream volta a escrever neste Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "지금 꺼짐 · 이 Mac에서 Stream이 다시 입력합니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nu uit · Stream typt weer op deze Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyłączono · Stream znów będzie pisać na tym Macu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Отключено · Stream снова будет печатать на этом Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Вимкнено · Stream знову друкуватиме на цьому Mac"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Şu an kapalı · Stream bu Mac’te yeniden yazar"
+          }
+        }
+      }
+    },
     "Only Claude Code and Codex can use an account folder.": {
       "comment": "AI account settings error; Claude Code and Codex are product names",
       "localizations": {
@@ -9970,6 +10149,184 @@
         }
       }
     },
+    "Stream is connected to this Mac": {
+      "comment": "Footer feedback after turning the Stream connection on. Stream is an app name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream está conectado a este Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream ist mit diesem Mac verbunden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream est connecté à ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream è connesso a questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream はこの Mac に接続されています"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream 已连接到此 Mac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Stream está conectado a este Mac"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Stream está ligado a este Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream이 이 Mac에 연결되었습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream is verbonden met deze Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream jest połączony z tym Makiem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream подключен к этому Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream підключено до цього Mac"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream bu Mac’e bağlı"
+          }
+        }
+      }
+    },
+    "Stream’s connection to this Mac is off": {
+      "comment": "Footer feedback after turning the Stream connection off. Stream is an app name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La conexión de Stream con este Mac está desactivada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Verbindung von Stream zu diesem Mac ist aus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La connexion de Stream à ce Mac est désactivée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La connessione di Stream a questo Mac è disattivata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この Mac への Stream の接続はオフです"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream 与此 Mac 的连接已关闭"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A conexão do Stream com este Mac está desligada"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A ligação do Stream a este Mac está desligada"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 Mac에 대한 Stream 연결이 꺼졌습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De verbinding van Stream met deze Mac staat uit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Połączenie Stream z tym Makiem jest wyłączone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Подключение Stream к этому Mac отключено"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Підключення Stream до цього Mac вимкнено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream’in bu Mac ile bağlantısı kapalı"
+          }
+        }
+      }
+    },
     "Strict": {
       "comment": "Breaks strictness: a full-screen overlay whose Skip must be held",
       "localizations": {
@@ -12106,6 +12463,95 @@
         }
       }
     },
+    "Toggle Stream Connection": {
+      "comment": "Launcher command name: turn Sandbar Stream's dictation to this Mac on or off. Stream is an app name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activar o desactivar la conexión de Stream"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream-Verbindung umschalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Basculer la connexion de Stream"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attiva/disattiva connessione di Stream"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream の接続を切り替え"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "切换 Stream 连接"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alternar conexão do Stream"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alternar ligação do Stream"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream 연결 전환"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream-verbinding wisselen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Przełącz połączenie Stream"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Переключить подключение Stream"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Перемкнути підключення Stream"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stream Bağlantısını Aç/Kapat"
+          }
+        }
+      }
+    },
     "Translate Text": {
       "comment": "Launcher command name",
       "localizations": {
@@ -12284,6 +12730,95 @@
         }
       }
     },
+    "Turn Off Connection": {
+      "comment": "Footer label for Return on the Stream connection row while it is on",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desactivar conexión"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verbindung ausschalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactiver la connexion"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disattiva connessione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "接続をオフ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "关闭连接"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desligar conexão"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desligar ligação"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "연결 끄기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verbinding uitschakelen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyłącz połączenie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Отключить подключение"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Вимкнути підключення"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bağlantıyı Kapat"
+          }
+        }
+      }
+    },
     "Turn off the displays; locks if a password is required": {
       "comment": "System action description in the launcher",
       "localizations": {
@@ -12369,6 +12904,95 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Desligar os ecrãs; bloqueia se for necessária uma palavra-passe"
+          }
+        }
+      }
+    },
+    "Turn On Connection": {
+      "comment": "Footer label for Return on the Stream connection row while it is off",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activar conexión"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verbindung einschalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activer la connexion"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attiva connessione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "接続をオン"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "打开连接"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ligar conexão"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ligar ligação"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "연결 켜기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verbinding inschakelen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Włącz połączenie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Включить подключение"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Увімкнути підключення"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bağlantıyı Aç"
           }
         }
       }
@@ -25441,6 +26065,95 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bu klasör zaten bir %@ hesabı."
+          }
+        }
+      }
+    },
+    "This item is no longer in the configuration file.": {
+      "comment": "Snippet or quicklink edit error when the entry was removed elsewhere",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieses Objekt ist nicht mehr in der Konfigurationsdatei."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este elemento ya no está en el archivo de configuración."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet élément ne figure plus dans le fichier de configuration."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo elemento non è più nel file di configurazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この項目は構成ファイルにもうありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 항목은 더 이상 구성 파일에 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dit onderdeel staat niet meer in het configuratiebestand."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tego elementu nie ma już w pliku konfiguracji."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este item não está mais no arquivo de configuração."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este item já não está no ficheiro de configuração."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этого элемента больше нет в файле конфигурации."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu öğe artık yapılandırma dosyasında yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Цього елемента більше немає у файлі конфігурації."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此项目已不在配置文件中。"
           }
         }
       }
@@ -39149,7 +39862,7 @@
       }
     },
     "Write and find Markdown notes": {
-      "comment": "Welcome window: what typing notes does",
+      "comment": "Launcher command description, shown under its name\nWelcome window: what typing notes does",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -39500,6 +40213,2409 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Burada veya her yerde hava tahmini"
+          }
+        }
+      }
+    },
+    "Couldn’t read git worktrees.": {
+      "comment": "Worktrees command error",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se pudieron leer los worktrees de git."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git-Worktrees konnten nicht gelesen werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de lire les worktrees git."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossibile leggere i worktree git."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git ワークツリーを読み取れませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法读取 Git 工作树。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível ler os worktrees do git."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível ler as worktrees do git."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git 워크트리를 읽을 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kan git-worktrees niet lezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można odczytać worktree git."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не удалось прочитать git worktree."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не вдалося прочитати git worktree."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git worktree'leri okunamadı."
+          }
+        }
+      }
+    },
+    "Find git worktrees, how much space they take, and which are stale": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encuentra worktrees de git, cuánto espacio ocupan y cuáles están obsoletos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git-Worktrees finden, ihren Platzbedarf sehen und veraltete erkennen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trouvez les worktrees git, l’espace qu’ils occupent et ceux qui sont obsolètes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trova i worktree git, quanto spazio occupano e quali sono obsoleti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git ワークツリーとその使用容量、古いものを確認"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "查找 Git 工作树、其占用空间以及哪些已失效"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encontre worktrees do git, quanto espaço ocupam e quais estão obsoletos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encontre worktrees do git, quanto espaço ocupam e quais estão obsoletas"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git 워크트리와 사용 공간, 오래된 항목 찾기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vind git-worktrees, hoeveel ruimte ze innemen en welke verouderd zijn"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Znajdź worktree git, ile zajmują miejsca i które są nieaktualne"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Найдите git worktree, сколько места они занимают и какие устарели"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Знайдіть git worktree, скільки місця вони займають і які застаріли"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git worktree'lerini, kapladıkları alanı ve eskileri bulun"
+          }
+        }
+      }
+    },
+    "Git Worktrees": {
+      "comment": "Launcher command name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Worktrees de Git"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git-Worktrees"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Worktrees Git"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Worktree Git"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git ワークツリー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git 工作树"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Worktrees do Git"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Worktrees do Git"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git 워크트리"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git-worktrees"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Worktree Git"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git worktree"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git worktree"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Git Worktree'leri"
+          }
+        }
+      }
+    },
+    "%@ is working in this worktree. Quit it, then try again.": {
+      "comment": "Worktrees removal refused; the value is a process name, such as node or zsh",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ está trabajando en este worktree. Ciérralo y vuelve a intentarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ arbeitet in diesem Worktree. Beende es und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ travaille dans ce worktree. Quittez-le, puis réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ sta lavorando in questo worktree. Chiudilo e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ がこのワークツリーで動作しています。終了してからもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 正在此工作树中运行。请退出后重试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ está trabalhando neste worktree. Encerre-o e tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ está a trabalhar nesta worktree. Feche-o e tente novamente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@이(가) 이 워크트리에서 작업 중입니다. 종료한 후 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ werkt in deze worktree. Sluit het af en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ działa w tym worktree. Zamknij go i spróbuj ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ работает в этом worktree. Завершите его и повторите попытку."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ працює в цьому worktree. Завершіть його й спробуйте ще раз."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ bu worktree'de çalışıyor. Kapatıp yeniden deneyin."
+          }
+        }
+      }
+    },
+    "Couldn’t save this worktree’s uncommitted changes, so nothing was removed.": {
+      "comment": "Worktrees removal refused: the backup of uncommitted work failed",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se pudieron guardar los cambios sin confirmar de este worktree, así que no se eliminó nada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die nicht committeten Änderungen dieses Worktrees konnten nicht gesichert werden, daher wurde nichts entfernt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’enregistrer les modifications non validées de ce worktree ; rien n’a été supprimé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossibile salvare le modifiche non salvate di questo worktree, quindi non è stato rimosso nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このワークツリーの未コミットの変更を保存できなかったため、何も削除していません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法保存此工作树中未提交的更改，因此未删除任何内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível salvar as alterações não commitadas deste worktree, então nada foi removido."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível guardar as alterações não submetidas desta worktree, por isso nada foi removido."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 워크트리의 커밋되지 않은 변경 사항을 저장할 수 없어 아무것도 제거하지 않았습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De niet-gecommitte wijzigingen van deze worktree konden niet worden bewaard, dus er is niets verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można zapisać niezatwierdzonych zmian tego worktree, więc nic nie usunięto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не удалось сохранить незакоммиченные изменения этого worktree, поэтому ничего не удалено."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не вдалося зберегти незакомічені зміни цього worktree, тому нічого не видалено."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu worktree'deki kaydedilmemiş değişiklikler yedeklenemedi, bu yüzden hiçbir şey kaldırılmadı."
+          }
+        }
+      }
+    },
+    "This worktree changed since it was listed. Nothing was removed; refresh and try again.": {
+      "comment": "Worktrees removal refused: the folder, commit or git record no longer matches the row",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este worktree cambió desde que se listó. No se eliminó nada; actualiza y vuelve a intentarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Worktree hat sich seit dem Auflisten geändert. Es wurde nichts entfernt; aktualisiere und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce worktree a changé depuis son affichage. Rien n’a été supprimé ; actualisez et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo worktree è cambiato da quando è stato elencato. Non è stato rimosso nulla; aggiorna e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このワークツリーは一覧表示後に変更されました。何も削除していません。更新してもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此工作树在列出后已更改。未删除任何内容；请刷新后重试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este worktree mudou desde que foi listado. Nada foi removido; atualize e tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta worktree mudou desde que foi listada. Nada foi removido; atualize e tente novamente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 워크트리는 목록에 표시된 이후 변경되었습니다. 아무것도 제거하지 않았습니다. 새로 고친 후 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze worktree is gewijzigd sinds hij werd getoond. Er is niets verwijderd; vernieuw en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ten worktree zmienił się od wyświetlenia. Nic nie usunięto; odśwież i spróbuj ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этот worktree изменился после показа в списке. Ничего не удалено; обновите и повторите попытку."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Цей worktree змінився після показу в списку. Нічого не видалено; оновіть і спробуйте ще раз."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu worktree listelendikten sonra değişti. Hiçbir şey kaldırılmadı; yenileyip yeniden deneyin."
+          }
+        }
+      }
+    },
+    "This worktree has commits no branch holds. Nothing was removed, so they aren’t lost.": {
+      "comment": "Worktrees removal refused: removing would lose commits",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este worktree tiene commits que ninguna rama contiene. No se eliminó nada, así que no se pierden."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Worktree hat Commits, die kein Branch enthält. Es wurde nichts entfernt, sie gehen also nicht verloren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce worktree contient des commits qu’aucune branche ne contient. Rien n’a été supprimé ; ils ne sont pas perdus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo worktree ha commit che nessun branch contiene. Non è stato rimosso nulla, quindi non vanno persi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このワークツリーにはどのブランチにもないコミットがあります。何も削除していないため、失われません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此工作树有不在任何分支上的提交。未删除任何内容，因此它们不会丢失。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este worktree tem commits que nenhum branch contém. Nada foi removido, então eles não se perdem."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta worktree tem commits que nenhum ramo contém. Nada foi removido, por isso não se perdem."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 워크트리에는 어떤 브랜치에도 없는 커밋이 있습니다. 아무것도 제거하지 않았으므로 잃지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze worktree heeft commits die op geen enkele branch staan. Er is niets verwijderd, dus ze gaan niet verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ten worktree ma commity, których nie zawiera żadna gałąź. Nic nie usunięto, więc nie przepadną."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "В этом worktree есть коммиты, которых нет ни в одной ветке. Ничего не удалено, поэтому они не потеряны."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "У цьому worktree є коміти, яких немає в жодній гілці. Нічого не видалено, тож вони не втрачені."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu worktree'de hiçbir dalda olmayan commit'ler var. Hiçbir şey kaldırılmadı, bu yüzden kaybolmadılar."
+          }
+        }
+      }
+    },
+    "This worktree is locked with git worktree lock, so Volant leaves it alone.": {
+      "comment": "Worktrees removal refused; git worktree lock is a command and stays in English",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este worktree está bloqueado con git worktree lock, así que Volant no lo toca."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Worktree ist mit git worktree lock gesperrt, daher lässt Volant ihn in Ruhe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce worktree est verrouillé avec git worktree lock ; Volant n’y touche pas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo worktree è bloccato con git worktree lock, quindi Volant non lo tocca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このワークツリーは git worktree lock でロックされているため、Volant は変更しません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此工作树已用 git worktree lock 锁定，因此 Volant 不会动它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este worktree está bloqueado com git worktree lock, então o Volant não mexe nele."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta worktree está bloqueada com git worktree lock, por isso o Volant não lhe toca."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 워크트리는 git worktree lock으로 잠겨 있으므로 Volant가 건드리지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze worktree is vergrendeld met git worktree lock, dus Volant laat hem met rust."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ten worktree jest zablokowany przez git worktree lock, więc Volant go nie rusza."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этот worktree заблокирован командой git worktree lock, поэтому Volant его не трогает."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Цей worktree заблоковано командою git worktree lock, тому Volant його не чіпає."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu worktree git worktree lock ile kilitli, bu yüzden Volant ona dokunmuyor."
+          }
+        }
+      }
+    },
+    "This worktree’s uncommitted changes are over 100 MB, too large to back up, so nothing was removed.": {
+      "comment": "Worktrees removal refused: the backup would be too large",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los cambios sin confirmar de este worktree superan los 100 MB, demasiado para respaldarlos, así que no se eliminó nada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die nicht committeten Änderungen dieses Worktrees sind über 100 MB groß und zu groß zum Sichern, daher wurde nichts entfernt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les modifications non validées de ce worktree dépassent 100 Mo, trop pour être sauvegardées ; rien n’a été supprimé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le modifiche non salvate di questo worktree superano i 100 MB, troppo per il backup, quindi non è stato rimosso nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このワークツリーの未コミットの変更は 100 MB を超えておりバックアップできないため、何も削除していません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此工作树未提交的更改超过 100 MB，无法备份，因此未删除任何内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As alterações não commitadas deste worktree passam de 100 MB, grandes demais para backup, então nada foi removido."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As alterações não submetidas desta worktree excedem 100 MB, demasiado para cópia de segurança, por isso nada foi removido."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 워크트리의 커밋되지 않은 변경 사항이 100MB를 넘어 백업할 수 없으므로 아무것도 제거하지 않았습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De niet-gecommitte wijzigingen van deze worktree zijn groter dan 100 MB en te groot om te bewaren, dus er is niets verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Niezatwierdzone zmiany tego worktree przekraczają 100 MB i są za duże na kopię, więc nic nie usunięto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Незакоммиченные изменения этого worktree больше 100 МБ — слишком много для резервной копии, поэтому ничего не удалено."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Незакомічені зміни цього worktree перевищують 100 МБ — забагато для резервної копії, тому нічого не видалено."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu worktree'deki kaydedilmemiş değişiklikler 100 MB'ı aşıyor, yedeklenemeyecek kadar büyük; bu yüzden hiçbir şey kaldırılmadı."
+          }
+        }
+      }
+    },
+    "git couldn’t prune stale worktrees.": {
+      "comment": "Worktrees prune error from git",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git no pudo depurar los worktrees obsoletos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git konnte veraltete Worktrees nicht bereinigen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git n’a pas pu nettoyer les worktrees obsolètes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git non è riuscito a eliminare i worktree obsoleti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git が古いワークツリーを整理できませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git 无法清理失效的工作树。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O git não conseguiu limpar os worktrees obsoletos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O git não conseguiu limpar as worktrees obsoletas."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git이 오래된 워크트리를 정리하지 못했습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git kon verouderde worktrees niet opschonen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git nie mógł wyczyścić nieaktualnych worktree."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git не удалось очистить устаревшие worktree."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git не вдалося очистити застарілі worktree."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git eski worktree'leri temizleyemedi."
+          }
+        }
+      }
+    },
+    "git couldn’t remove this worktree.": {
+      "comment": "Worktrees removal error from git",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git no pudo eliminar este worktree."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git konnte diesen Worktree nicht entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git n’a pas pu supprimer ce worktree."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git non è riuscito a rimuovere questo worktree."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git がこのワークツリーを削除できませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git 无法移除此工作树。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O git não conseguiu remover este worktree."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O git não conseguiu remover esta worktree."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git이 이 워크트리를 제거하지 못했습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git kon deze worktree niet verwijderen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git nie mógł usunąć tego worktree."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git не удалось удалить этот worktree."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git не вдалося видалити цей worktree."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "git bu worktree'yi kaldıramadı."
+          }
+        }
+      }
+    },
+    "The speech model didn’t finish downloading. Check your connection and try again.": {
+      "comment": "Speech model download error",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El modelo de voz no terminó de descargarse. Comprueba la conexión e inténtalo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Sprachmodell wurde nicht vollständig geladen. Prüfe die Verbindung und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le téléchargement du modèle vocal ne s’est pas terminé. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il download del modello vocale non è stato completato. Controlla la connessione e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声モデルのダウンロードが完了しませんでした。接続を確認してもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "语音模型未完成下载。请检查网络连接后重试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O modelo de fala não terminou de baixar. Verifique a conexão e tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O modelo de voz não terminou de ser transferido. Verifique a ligação e tente novamente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "음성 모델 다운로드가 완료되지 않았습니다. 연결을 확인한 후 다시 시도하십시오."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het spraakmodel is niet volledig gedownload. Controleer je verbinding en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pobieranie modelu mowy nie zostało ukończone. Sprawdź połączenie i spróbuj ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Речевая модель не загрузилась до конца. Проверьте подключение и повторите попытку."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Мовленнєва модель не завантажилася до кінця. Перевірте з’єднання та повторіть спробу."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konuşma modelinin indirilmesi tamamlanmadı. Bağlantınızı denetleyip yeniden deneyin."
+          }
+        }
+      }
+    },
+    "Volant couldn’t reach its shared folder for the speech model.": {
+      "comment": "Speech model download error",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant no pudo acceder a su carpeta compartida para el modelo de voz."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant konnte seinen gemeinsamen Ordner für das Sprachmodell nicht erreichen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant n’a pas pu accéder à son dossier partagé pour le modèle vocal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant non è riuscito ad accedere alla sua cartella condivisa per il modello vocale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volantが音声モデル用の共有フォルダにアクセスできませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant 无法访问其用于语音模型的共享文件夹。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant não conseguiu acessar sua pasta compartilhada para o modelo de fala."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Volant não conseguiu aceder à sua pasta partilhada para o modelo de voz."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant이 음성 모델용 공유 폴더에 접근할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant kon zijn gedeelde map voor het spraakmodel niet bereiken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant nie mógł uzyskać dostępu do swojego folderu współdzielonego dla modelu mowy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant не удалось получить доступ к своей общей папке для речевой модели."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant не вдалося отримати доступ до своєї спільної папки для мовленнєвої моделі."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volant, konuşma modeli için paylaşılan klasörüne erişemedi."
+          }
+        }
+      }
+    },
+    "Download the Parakeet speech model in Settings, Dictation, first.": {
+      "comment": "Speech model error",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primero descarga el modelo de voz Parakeet en Ajustes, Dictado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lade zuerst das Sprachmodell Parakeet unter Einstellungen › Diktat herunter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargez d’abord le modèle vocal Parakeet dans Réglages, Dictée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scarica prima il modello vocale Parakeet in Impostazioni, Dettatura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "まず「設定」の「音声入力」でParakeet音声モデルをダウンロードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请先在“设置”的“听写”中下载 Parakeet 语音模型。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primeiro baixe o modelo de fala Parakeet em Ajustes, Ditado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Primeiro transfira o modelo de voz Parakeet em Definições, Ditado."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "먼저 설정의 받아쓰기에서 Parakeet 음성 모델을 다운로드하십시오."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Download eerst het spraakmodel Parakeet via Instellingen, Dicteren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Najpierw pobierz model mowy Parakeet w Ustawieniach, w sekcji Dyktowanie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сначала загрузите речевую модель Parakeet в разделе «Настройки» › «Диктовка»."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Спершу завантажте мовленнєву модель Parakeet у розділі «Параметри» › «Диктування»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Önce Ayarlar’daki Dikte bölümünden Parakeet konuşma modelini indirin."
+          }
+        }
+      }
+    },
+    "Parakeet couldn’t transcribe this dictation.": {
+      "comment": "Speech model error; Parakeet is a name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet no pudo transcribir este dictado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet konnte dieses Diktat nicht transkribieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet n’a pas pu transcrire cette dictée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet non è riuscito a trascrivere questa dettatura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeetはこの音声入力を書き起こせませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet 无法转写这段听写。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Parakeet não conseguiu transcrever este ditado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Parakeet não conseguiu transcrever este ditado."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet이 이 받아쓰기를 변환하지 못했습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet kon dit dictaat niet transcriberen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet nie mógł przepisać tego dyktowania."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet не удалось расшифровать эту диктовку."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet не вдалося розшифрувати це диктування."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parakeet bu dikteyi yazıya dökemedi."
+          }
+        }
+      }
+    },
+    "Choose what shows above your results": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elige qué aparece sobre tus resultados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle, was über deinen Ergebnissen erscheint"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisissez ce qui s’affiche au-dessus de vos résultats"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scegli cosa mostrare sopra i risultati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "結果の上に表示する内容を選択"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "选择在结果上方显示的内容"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha o que aparece acima dos resultados"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha o que aparece acima dos resultados"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "결과 위에 표시할 항목 선택"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kies wat er boven je resultaten staat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz, co pojawia się nad wynikami"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Выберите, что показывать над результатами"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Виберіть, що показувати над результатами"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sonuçlarınızın üstünde neyin görüneceğini seçin"
+          }
+        }
+      }
+    },
+    "Manage Widgets": {
+      "comment": "Launcher command name: opens Settings › Widgets to choose the widgets above the results",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gestionar widgets"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Widgets verwalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gérer les widgets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gestisci widget"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ウィジェットを管理"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "管理小组件"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gerenciar widgets"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gerir widgets"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "위젯 관리"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Widgets beheren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zarządzaj widżetami"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Управление виджетами"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Керувати віджетами"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Widget’ları yönet"
+          }
+        }
+      }
+    },
+    "Put your next meeting and the weather above your results": {
+      "comment": "Welcome window: what typing widgets does",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra tu próxima reunión y el tiempo sobre tus resultados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeige dein nächstes Meeting und das Wetter über deinen Ergebnissen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Affichez votre prochaine réunion et la météo au-dessus de vos résultats"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra la prossima riunione e il meteo sopra i risultati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "次のミーティングと天気を結果の上に表示"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在结果上方显示下一个会议和天气"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostre sua próxima reunião e o clima acima dos resultados"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostre a próxima reunião e o tempo acima dos resultados"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "다음 회의와 날씨를 결과 위에 표시하세요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zet je volgende vergadering en het weer boven je resultaten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Umieść następne spotkanie i pogodę nad wynikami"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показывайте следующую встречу и погоду над результатами"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Показуйте наступну зустріч і погоду над результатами"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sonraki toplantınızı ve hava durumunu sonuçların üstüne koyun"
+          }
+        }
+      }
+    },
+    "Coding Agent": {
+      "comment": "AI connection kind in AI Settings: a coding agent such as Claude Code, reached over ACP",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agente de programación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Coding-Agent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agent de code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agente di programmazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コーディングエージェント"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "编程代理"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agente de programação"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agente de programação"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "코딩 에이전트"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Codeeragent"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Agent programistyczny"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Агент для программирования"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Агент для програмування"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kodlama Ajanı"
+          }
+        }
+      }
+    },
+    "Your API Key": {
+      "comment": "AI connection kind in AI Settings: chat through a provider's API with the owner's own key (BYOK)",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu clave de API"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein API-Schlüssel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre clé d’API"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La tua chiave API"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自分のAPIキー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你的API密钥"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua chave de API"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A sua chave de API"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "내 API 키"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je eigen API-sleutel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Twój klucz API"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ваш ключ API"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ваш ключ API"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kendi API Anahtarınız"
+          }
+        }
+      }
+    },
+    "Celebrate with confetti on screen": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Celebra con confeti en la pantalla"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mit Konfetti auf dem Bildschirm feiern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Célébrer avec des confettis à l’écran"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Festeggia con coriandoli sullo schermo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画面に紙吹雪を飛ばしてお祝い"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在屏幕上撒彩纸庆祝"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Comemore com confete na tela"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Celebre com confetes no ecrã"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "화면에 색종이를 뿌려 축하하기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vier het met confetti op het scherm"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Świętuj konfetti na ekranie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Отпразднуйте конфетти на экране"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Святкуйте конфеті на екрані"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ekranda konfetiyle kutla"
+          }
+        }
+      }
+    },
+    "Chat with an AI agent or model": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chatea con un agente o modelo de IA"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mit einem KI-Agenten oder -Modell chatten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Discuter avec un agent ou un modèle d’IA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chatta con un agente o modello di IA"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AIエージェントやモデルとチャット"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "与 AI 智能体或模型聊天"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Converse com um agente ou modelo de IA"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Converse com um agente ou modelo de IA"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI 에이전트나 모델과 채팅"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chat met een AI-agent of -model"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rozmawiaj z agentem lub modelem AI"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Чат с ИИ-агентом или моделью"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Чат з ШІ-агентом або моделлю"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bir yapay zekâ aracısı veya modeliyle sohbet et"
+          }
+        }
+      }
+    },
+    "Choose your speakers and microphone": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elige tus altavoces y micrófono"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lautsprecher und Mikrofon auswählen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisir vos haut-parleurs et votre micro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scegli altoparlanti e microfono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "スピーカーとマイクを選択"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "选择扬声器和麦克风"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha alto-falantes e microfone"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha altifalantes e microfone"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "스피커와 마이크 선택"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kies je speakers en microfoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz głośniki i mikrofon"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Выберите динамики и микрофон"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Виберіть динаміки та мікрофон"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hoparlörünü ve mikrofonunu seç"
+          }
+        }
+      }
+    },
+    "Connect a Bluetooth device": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conecta un dispositivo Bluetooth"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein Bluetooth-Gerät verbinden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connecter un appareil Bluetooth"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Collega un dispositivo Bluetooth"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bluetoothデバイスを接続"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "连接蓝牙设备"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conecte um dispositivo Bluetooth"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ligue um dispositivo Bluetooth"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bluetooth 기기 연결"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verbind een Bluetooth-apparaat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Połącz urządzenie Bluetooth"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Подключите устройство Bluetooth"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Підключіть пристрій Bluetooth"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bir Bluetooth aygıtı bağla"
+          }
+        }
+      }
+    },
+    "Find Herdr sessions and focus a pane": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encuentra sesiones de Herdr y enfoca un panel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Herdr-Sitzungen finden und einen Bereich fokussieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trouver des sessions Herdr et activer un volet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trova sessioni Herdr e metti a fuoco un riquadro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Herdrのセッションを探してペインに移動"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "查找 Herdr 会话并聚焦窗格"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encontre sessões do Herdr e foque um painel"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encontre sessões do Herdr e foque um painel"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Herdr 세션을 찾고 패널로 이동"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vind Herdr-sessies en focus een paneel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Znajdź sesje Herdr i przejdź do panelu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Найдите сеансы Herdr и перейдите к панели"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Знайдіть сеанси Herdr і перейдіть до панелі"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Herdr oturumlarını bul ve bir bölmeye odaklan"
+          }
+        }
+      }
+    },
+    "Join a Wi-Fi network": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conéctate a una red Wi-Fi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mit einem WLAN verbinden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rejoindre un réseau Wi-Fi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connettiti a una rete Wi-Fi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wi-Fiネットワークに接続"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "加入 Wi-Fi 网络"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conecte-se a uma rede Wi-Fi"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ligue-se a uma rede Wi-Fi"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wi-Fi 네트워크에 연결"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verbind met een wifinetwerk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dołącz do sieci Wi-Fi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Подключитесь к сети Wi-Fi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Приєднайтеся до мережі Wi-Fi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bir Wi-Fi ağına katıl"
+          }
+        }
+      }
+    },
+    "Speak to type or copy text": {
+      "comment": "Launcher command description, shown under its name",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Habla para escribir o copiar texto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sprechen, um Text zu tippen oder zu kopieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parler pour saisir ou copier du texte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parla per digitare o copiare testo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "話してテキストを入力またはコピー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "说话以输入或复制文字"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fale para digitar ou copiar texto"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fale para escrever ou copiar texto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "말해서 텍스트 입력 또는 복사"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spreek om tekst te typen of te kopiëren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mów, aby wpisać lub skopiować tekst"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Говорите, чтобы ввести или скопировать текст"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Говоріть, щоб ввести або скопіювати текст"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Metin yazmak veya kopyalamak için konuş"
           }
         }
       }

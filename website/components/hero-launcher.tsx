@@ -1,5 +1,6 @@
 'use client';
 // oxlint-disable next/no-html-link-for-pages -- Plain anchors preserve production navigation; see QUALITY.md.
+import { Calculator } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import recorded from '@/lib/try-hero-examples.json';
@@ -23,7 +24,6 @@ const extensionHold = 5000;
 const fadeOut = 300;
 const clearedRest = 1350;
 const returnPause = 700;
-const staticExample = capture.examples.find((example) => example.query === '5 km in miles') ?? capture.examples[0];
 
 /** A fixed date for the label, so server and browser render the same text. */
 function capturedLabel(iso: string) {
@@ -85,6 +85,33 @@ function FrameRows({ frame }: { frame: Frame | null }) {
   );
 }
 
+/** What the card shows while no example is playing (first paint, the rest between examples, after
+ * the visitor focuses the field, and under reduced motion): the recorded queries as launcher rows,
+ * each a link that opens /try with that query, filling the space the replay keeps so the card is
+ * never blank. `quiet` dims them and takes them out of reach while a recorded frame with no
+ * results is typing over them. Clicking elsewhere on the card does nothing. */
+function IdleRows({ quiet = false }: { quiet?: boolean }) {
+  return (
+    <ul className={`try-results hero-results hero-idle${quiet ? ' hero-idle-quiet' : ''}`} aria-label="Examples to try" aria-hidden={quiet || undefined} inert={quiet || undefined}>
+      {capture.examples.map((example) => {
+        const scope = example.frames[example.frames.length - 1][2];
+        const ext = scope ? capture.extensions[scope] : undefined;
+        return (
+          <li key={example.query}>
+            <a className="try-row hero-idle-row" href={`/try?q=${encodeURIComponent(example.query)}`}>
+              {ext ? <Icon ext={ext} /> : <span className="hero-idle-icon"><Calculator size={14} aria-hidden="true" /></span>}
+              <span className="try-row-text">
+                <span className="try-title">{example.query}</span>
+              </span>
+              <span className="try-kind">{ext ? `${ext.name} extension` : 'Calculator'}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** The field's overlay for a frame: the extension chip after Return, then the typed text or the
  * extension's own prompt, and a caret while typing. */
 function FrameField({ frame, caret }: { frame: Frame; caret: boolean }) {
@@ -100,15 +127,17 @@ function FrameField({ frame, caret }: { frame: Frame; caret: boolean }) {
   );
 }
 
-/** The homepage hero's launcher card, the /try card in plain HTML. It first paints like an empty
- * launcher: the prompt and an empty results area. After hydration it replays examples recorded
+/** The homepage hero's launcher card, the /try card in plain HTML. It first paints with the prompt
+ * and the recorded queries listed as rows to open in /try, which return whenever no example is
+ * playing. After hydration it replays examples recorded
  * keystroke by keystroke from the code /try runs (lib/try-hero-examples.json, refreshed by every
  * website build): each character appears with a human cadence and the results change to what /try
  * showed for exactly that text, including nothing. The final frame holds (longer for the
  * extension's list), fades and clears like Escape, and after a rest on the prompt the next example
- * starts. It computes nothing. Focusing the field stops and clears the replay;
- * clicking the card or typing hands over to /try with what was typed. Under reduced motion there is
- * no replay: the CSS shows one example's final frame with a caption. */
+ * starts. While a recorded frame has no results the example rows stay behind it, dimmed, so the
+ * card never goes blank. It computes nothing. Focusing the field stops and clears the replay;
+ * typing hands over to /try with what was typed, and otherwise only links leave the page.
+ * Under reduced motion there is no replay: the card shows the example rows. */
 export function HeroLauncher() {
   const [frame, setFrame] = useState<Frame | null>(null);
   const [caret, setCaret] = useState(false);
@@ -145,14 +174,12 @@ export function HeroLauncher() {
   }, [stopped]);
 
   const shown = stopped ? null : frame;
-  const staticFrame = staticExample.frames[staticExample.frames.length - 1];
 
   return (
     <section
       className="try-launcher hero-launcher"
       aria-label="Volant launcher demo"
       data-fading={fading && !stopped ? '' : undefined}
-      onPointerDown={(event) => { if (!(event.target as Element).closest('a')) handOff(''); }}
     >
       <div className="try-bar">
         <input
@@ -168,11 +195,7 @@ export function HeroLauncher() {
         />
         <span className="hero-live" aria-hidden>{shown ? <FrameField frame={shown} caret={caret} /> : null}</span>
       </div>
-      <div className="hero-live" aria-hidden><FrameRows frame={shown} /></div>
-      <div className="hero-static">
-        <FrameRows frame={staticFrame} />
-        <p className="hero-static-caption">{`Recorded example: “${staticExample.query}”`}</p>
-      </div>
+      {!shown ? <IdleRows /> : shown[1].length ? <div className="hero-live" aria-hidden><FrameRows frame={shown} /></div> : <IdleRows quiet />}
       <div className="try-footer">
         <span className="try-footer-note" id="hero-launcher-about">
           {`Recorded from real Volant code, keystroke by keystroke. Examples captured ${capturedLabel(capture.capturedAt)}; Hacker News from sample data.`}

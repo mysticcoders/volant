@@ -94,5 +94,5 @@ extension NotesSnapshot {
         .init(id: "a", title: "Weekend plan", preview: "Pick up the bikes on Saturday morning.", modified: Date().addingTimeInterval(-1800), pinned: true),
         .init(id: "b", title: "Reading list", preview: "A Pattern Language", modified: Date().addingTimeInterval(-86_400), pinned: false),
         .init(id: "c", title: "Coffee order", preview: "Oat flat white, extra hot.", modified: Date().addingTimeInterval(-200_000), pinned: false)
-    ], all: [], inICloud: true)
+    ], all: [])
 }

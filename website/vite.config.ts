@@ -16,10 +16,12 @@ const localBindingConfig = {
   compatibility_flags: ['nodejs_compat'],
   // The /try calculator module, in a private bucket served only through /try/calculator/.
   r2_buckets: [{ binding: 'TRY_CALCULATOR', bucket_name: 'volant-try' }],
-  // /try exchange rates written by the Cron Trigger and read by /try/rates/*.
+  // /try exchange rates and the mirrored extension catalog, written by the Cron Trigger and read by
+  // /try/rates/* and /extensions (lib/try-rates.ts, lib/catalog-feed.ts).
   kv_namespaces: [{ binding: 'TRY_RATES', id: 'd2bbde17df6242c39627641c6d0ad41f' }],
-  // ECB and ExchangeRate-API every 6 hours, CoinGecko every 5 minutes (lib/try-rates.ts).
-  triggers: { crons: ['0 */6 * * *', '*/5 * * * *'] },
+  // ECB and ExchangeRate-API every 6 hours, CoinGecko every 5 minutes (lib/try-rates.ts), and the
+  // extension catalog hourly at 17 past (worker/index.ts, lib/catalog-feed.ts).
+  triggers: { crons: ['0 */6 * * *', '*/5 * * * *', '17 * * * *'] },
   // 60 /try/rates requests a minute per client address.
   ratelimits: [{ name: 'TRY_RATES_LIMIT', namespace_id: '1001', simple: { limit: 60, period: 60 as const } }],
 };

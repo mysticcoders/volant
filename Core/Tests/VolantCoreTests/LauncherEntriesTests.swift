@@ -145,4 +145,56 @@ final class LauncherEntriesTests: XCTestCase {
         XCTAssertThrowsError(try LauncherEntries.appendSnippet(Snippet(name: "A", keyword: "", body: "x"), expected: .init(Preferences()), at: url))
         XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "not json")
     }
+
+    func testReplacingAQuicklinkKeepsItsPlaceAndUnknownFields() throws {
+        let config = try writeFixture()
+        let original = try XCTUnwrap(config.quicklinks.first)
+        let saved = try LauncherEntries.replaceQuicklink(original, with: Quicklink(name: " Docs ", url: " https://docs.example.com/search?q={query} "),
+                                                         expected: .init(config), at: url)
+        XCTAssertEqual(saved.quicklinks, [Quicklink(name: "Docs", url: "https://docs.example.com/search?q={query}")],
+                       "Keeping the same name is allowed, and the entry stays in place")
+        let raw = try object()
+        let links = try XCTUnwrap(raw["quicklinks"] as? [[String: Any]])
+        XCTAssertEqual(links.first?["openWith"] as? String, "Fixture Browser", "The edited entry keeps its unknown fields")
+        XCTAssertEqual((raw["futureSetting"] as? [String: Bool])?["keep"], true)
+        XCTAssertEqual((raw["snippets"] as? [[String: Any]])?.first?["futureField"] as? Int, 7)
+    }
+
+    func testReplacingASnippetRevalidatesAgainstTheOthers() throws {
+        let config = try writeFixture()
+        let original = try XCTUnwrap(config.snippets.first)
+        XCTAssertThrowsError(try LauncherEntries.replaceSnippet(original, with: Snippet(name: "Greeting", keyword: "docs", body: "Hi"),
+                                                                expected: .init(config), at: url), "A keyword may not take a quicklink's name")
+        let saved = try LauncherEntries.replaceSnippet(original, with: Snippet(name: "Greeting", keyword: "hi", body: "Hello again"),
+                                                       expected: .init(config), at: url)
+        XCTAssertEqual(saved.snippets, [Snippet(name: "Greeting", keyword: "hi", body: "Hello again")])
+        XCTAssertEqual((try object()["snippets"] as? [[String: Any]])?.first?["futureField"] as? Int, 7)
+    }
+
+    func testRemovingAnEntryLeavesTheRestAndRefusesStaleSnapshots() throws {
+        let config = try writeFixture()
+        let original = try XCTUnwrap(config.quicklinks.first)
+        var stale = LauncherEntries.Snapshot(config)
+        stale.aliases = [:]
+        XCTAssertThrowsError(try LauncherEntries.removeQuicklink(original, expected: stale, at: url)) { error in
+            XCTAssertTrue((error as? LauncherEntries.Failure)?.isConflict == true)
+        }
+        let saved = try LauncherEntries.removeQuicklink(original, expected: .init(config), at: url)
+        XCTAssertTrue(saved.quicklinks.isEmpty)
+        XCTAssertEqual(saved.snippets.count, 1)
+        XCTAssertEqual((try object()["quicklinks"] as? [Any])?.count, 0, "An emptied list stays empty rather than restoring the default")
+        XCTAssertThrowsError(try LauncherEntries.removeQuicklink(original, expected: .init(saved), at: url), "A removed entry can't be removed twice") { error in
+            XCTAssertTrue((error as? LauncherEntries.Failure)?.isConflict == true)
+        }
+        let snippet = try XCTUnwrap(saved.snippets.first)
+        XCTAssertTrue(try LauncherEntries.removeSnippet(snippet, expected: .init(saved), at: url).snippets.isEmpty)
+    }
+
+    func testRemovingTheDefaultQuicklinkFromAFileWithoutTheList() throws {
+        let config = try writeFixture(#"{"futureSetting": 1}"#)
+        let original = try XCTUnwrap(config.quicklinks.first, "A file without quicklinks has the default link")
+        let saved = try LauncherEntries.removeQuicklink(original, expected: .init(config), at: url)
+        XCTAssertTrue(saved.quicklinks.isEmpty)
+        XCTAssertEqual(try object()["futureSetting"] as? Int, 1)
+    }
 }

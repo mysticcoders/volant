@@ -33,24 +33,56 @@ enum LauncherEntryKind: String {
     var isFocus: Bool { self == .focus || self == .focusEdit }
 }
 
+/// The saved snippet or quicklink an edit form changes or deletes.
+enum LauncherEntryOriginal: Equatable {
+    case snippet(Snippet)
+    case quicklink(Quicklink)
+
+    var name: String {
+        switch self {
+        case .snippet(let snippet): return snippet.name
+        case .quicklink(let link): return link.name
+        }
+    }
+    var isSnippet: Bool { if case .snippet = self { return true }; return false }
+}
+
 /// The in-panel form's fields. It is observed by the form alone, so typing does not redraw the
-/// launcher, and it holds the snapshot the new entry is validated and saved against.
+/// launcher, and it holds the snapshot the entry is validated and saved against. With an
+/// `original`, the form edits that entry instead of adding one.
 final class LauncherEntryDraft: ObservableObject, Identifiable {
     let id = UUID()
     let kind: LauncherEntryKind
     var snapshot: LauncherEntries.Snapshot
+    let original: LauncherEntryOriginal?
     @Published var name = ""
     @Published var keyword = ""
     /// The snippet text or the quicklink URL.
     @Published var text = ""
     @Published var error: String?
+    /// Showing the delete confirmation in place of Save.
+    @Published var confirmingDelete = false
     /// The length and block list, for the Focus kinds; the goal is `name`.
     let focus: FocusDraft?
 
-    init(kind: LauncherEntryKind, snapshot: LauncherEntries.Snapshot, focus: FocusDraft? = nil) {
+    init(kind: LauncherEntryKind, snapshot: LauncherEntries.Snapshot, focus: FocusDraft? = nil, original: LauncherEntryOriginal? = nil) {
         self.kind = kind
         self.snapshot = snapshot
         self.focus = focus
+        self.original = original
+        switch original {
+        case .snippet(let snippet)?: name = snippet.name; keyword = snippet.keyword; text = snippet.body
+        case .quicklink(let link)?: name = link.name; text = link.url
+        case nil: break
+        }
+    }
+
+    var title: String {
+        switch original {
+        case .snippet?: return String(localized: "Edit Snippet", comment: "Launcher form title")
+        case .quicklink?: return String(localized: "Edit Quicklink", comment: "Launcher form title")
+        case nil: return kind.title
+        }
     }
 }
 
@@ -66,7 +98,7 @@ struct LauncherEntryFormView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(draft.kind.title).font(.headline)
+            Text(draft.title).font(.headline)
             fields
             Spacer(minLength: 0)
             buttons
@@ -125,19 +157,40 @@ struct LauncherEntryFormView: View {
     }
 
     /// Keeps a validation error beside the buttons rather than on its own line, so the form fits
-    /// the compact panel size with an error showing.
-    private var buttons: some View {
-        HStack(spacing: 12) {
-            Button("Cancel") { model.cancelEntryForm() }
-            if let error = draft.error {
-                Text(error).font(.callout).foregroundStyle(.red).lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel(String(localized: "Error: \(error)", comment: "Accessibility label for a snippet or quicklink save error"))
+    /// the compact panel size with an error showing. Deleting asks in place, with no default
+    /// button, so Return never deletes.
+    @ViewBuilder private var buttons: some View {
+        if draft.confirmingDelete, let original = draft.original {
+            HStack(spacing: 12) {
+                Text(original.isSnippet
+                     ? String(localized: "Delete the snippet “\(original.name)”?", comment: "Launcher delete confirmation; the snippet's name")
+                     : String(localized: "Delete the quicklink “\(original.name)”?", comment: "Launcher delete confirmation; the quicklink's name"))
+                    .font(.callout).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                if let error = draft.error {
+                    Text(error).font(.callout).foregroundStyle(.red).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Button("Cancel") { draft.confirmingDelete = false; draft.error = nil }
+                Button(String(localized: "Delete", comment: "Launcher button that deletes a snippet or quicklink"), role: .destructive) { model.deleteEntry(draft) }
+                    .accessibilityIdentifier("launcher-entry-delete-confirm")
             }
-            Spacer(minLength: 8)
-            Button(draft.kind == .focus ? String(localized: "Start", comment: "Focus form button: start the session") : String(localized: "Save")) { save() }
-                .keyboardShortcut(.return, modifiers: .command)
-                .accessibilityIdentifier("launcher-entry-save")
+        } else {
+            HStack(spacing: 12) {
+                Button("Cancel") { model.cancelEntryForm() }
+                if draft.original != nil {
+                    Button(String(localized: "Delete…", comment: "Launcher form button that asks before deleting a snippet or quicklink")) { draft.error = nil; draft.confirmingDelete = true }
+                        .accessibilityIdentifier("launcher-entry-delete")
+                }
+                if let error = draft.error {
+                    Text(error).font(.callout).foregroundStyle(.red).lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel(String(localized: "Error: \(error)", comment: "Accessibility label for a snippet or quicklink save error"))
+                }
+                Spacer(minLength: 8)
+                Button(draft.kind == .focus ? String(localized: "Start", comment: "Focus form button: start the session") : String(localized: "Save")) { save() }
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .accessibilityIdentifier("launcher-entry-save")
+            }
         }
     }
 
@@ -155,7 +208,7 @@ struct LauncherEntryFormView: View {
 
     /// Saves, or moves focus to the first field that needs attention when saving fails.
     private func save() {
-        guard !model.saveEntry(draft) else { return }
+        guard !draft.confirmingDelete, !model.saveEntry(draft) else { return }
         guard !draft.kind.isFocus else { return }
         if draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { field = .name }
         else if draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { field = .text }

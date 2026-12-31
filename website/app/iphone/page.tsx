@@ -61,7 +61,6 @@ const betaURL = 'https://testflight.apple.com/join/rC8T5QFS';
 export default function IPhonePage() {
   return (
     <SiteShell mainClassName="wrap iphone-page">
-      <p className="home-kicker">PUBLIC BETA</p>
       <h1>
         Volant for <em>iPhone.</em>
       </h1>
@@ -81,7 +80,6 @@ export default function IPhonePage() {
       </div>
       <section className="iphone-duo" aria-labelledby="iphone-duo-title">
         <div className="iphone-duo-copy">
-          <p className="home-kicker">READY FOR IPHONE DUO</p>
           <h2 id="iphone-duo-title">Folded or open, Volant fits.</h2>
           <p>
             On the outer screen, Volant works the way it does on any iPhone. Unfold it and Notes spreads out: your

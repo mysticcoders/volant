@@ -30,6 +30,21 @@ final class PreferencesTests: XCTestCase {
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertNotNil(object["future"])
     }
+
+    /// Keeping the Mac awake while Volant runs is off unless the owner turns it on, stays per-Mac and patches narrowly.
+    func testCaffeinateWhileRunningDefaultsOffStaysLocalAndPatchesNarrowly() throws {
+        XCTAssertFalse(try JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)).caffeinateWhileRunning)
+        XCTAssertFalse(SettingsSync.keys.contains("caffeinateWhileRunning"))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"caffeinateKeepsDisplayAwake":false,"future":{"keep":1}}"#.utf8).write(to: url)
+        try Preferences.updateBoolean("caffeinateWhileRunning", value: true, at: url)
+        let data = try Data(contentsOf: url)
+        let config = try JSONDecoder().decode(Preferences.self, from: data)
+        XCTAssertTrue(config.caffeinateWhileRunning)
+        XCTAssertFalse(config.caffeinateKeepsDisplayAwake)
+        XCTAssertNotNil(try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])["future"])
+    }
     /// Dictation copies unless the owner chooses typing; both choices stay on this Mac, patch
     /// narrowly, and an unknown output read from a newer version falls back to copying.
     func testDictationOutputDefaultsToCopyAndPatchesNarrowly() throws {
@@ -37,6 +52,8 @@ final class PreferencesTests: XCTestCase {
         XCTAssertEqual(defaults.dictationOutput, .copy)
         XCTAssertTrue(defaults.dictationTypesWhileSpeaking)
         XCTAssertTrue(defaults.dictationRemovesFillers)
+        XCTAssertTrue(defaults.dictationFormatsSpokenText)
+        XCTAssertFalse(defaults.dictationCleansUpWithAppleIntelligence)
         XCTAssertTrue(defaults.dictationPlaysSounds)
         XCTAssertFalse(SettingsSync.keys.contains("dictationOutput"))
         XCTAssertFalse(SettingsSync.keys.contains("dictationTypesWhileSpeaking"))
@@ -49,12 +66,16 @@ final class PreferencesTests: XCTestCase {
         try Preferences.updateDictationOutput(.type, at: url)
         try Preferences.updateBoolean("dictationTypesWhileSpeaking", value: false, at: url)
         try Preferences.updateBoolean("dictationRemovesFillers", value: false, at: url)
+        try Preferences.updateBoolean("dictationFormatsSpokenText", value: false, at: url)
+        try Preferences.updateBoolean("dictationCleansUpWithAppleIntelligence", value: true, at: url)
         try Preferences.updateBoolean("dictationPlaysSounds", value: false, at: url)
         let data = try Data(contentsOf: url)
         let config = try JSONDecoder().decode(Preferences.self, from: data)
         XCTAssertEqual(config.dictationOutput, .type)
         XCTAssertFalse(config.dictationTypesWhileSpeaking)
         XCTAssertFalse(config.dictationRemovesFillers)
+        XCTAssertFalse(config.dictationFormatsSpokenText)
+        XCTAssertTrue(config.dictationCleansUpWithAppleIntelligence)
         XCTAssertFalse(config.dictationPlaysSounds)
         XCTAssertFalse(config.dictationLowersVolume)
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -62,6 +83,25 @@ final class PreferencesTests: XCTestCase {
         XCTAssertNotNil(object["future"])
         try Preferences.updateDictationOutput(.copy, at: url)
         XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(contentsOf: url)).dictationOutput, .copy)
+    }
+
+    /// The speech engine defaults to Apple's, falls back to it for an unknown value, stays per Mac,
+    /// and patches narrowly.
+    func testDictationEngineDefaultsToAppleAndPatchesNarrowly() throws {
+        XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)).dictationEngine, .apple)
+        XCTAssertEqual(try JSONDecoder().decode(Preferences.self, from: Data(#"{"dictationEngine":"whisper"}"#.utf8)).dictationEngine, .apple)
+        XCTAssertFalse(SettingsSync.keys.contains("dictationEngine"))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"dictationOutput":"type","future":{"keep":1}}"#.utf8).write(to: url)
+        try Preferences.updateDictationEngine(.parakeet, at: url)
+        let data = try Data(contentsOf: url)
+        let config = try JSONDecoder().decode(Preferences.self, from: data)
+        XCTAssertEqual(config.dictationEngine, .parakeet)
+        XCTAssertEqual(config.dictationOutput, .type)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["dictationEngine"] as? String, "parakeet")
+        XCTAssertNotNil(object["future"])
     }
 
     /// Dictation lowers the output unless the owner turns it off, stays per Mac, and patches narrowly.

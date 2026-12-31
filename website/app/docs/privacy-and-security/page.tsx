@@ -47,7 +47,10 @@ export default function PrivacyAndSecurity() {
           <strong>Connected Apps</strong>, off by default, let AI apps on your
           Mac use Volant through a bridge inside Volant over a local socket that
           only that signed bridge may use; no network listener is involved. What
-          a tool returns goes to the AI app and the model it uses. See{' '}
+          a tool returns goes to the AI app and the model it uses. Clipboard,
+          file name, currency and weather requests each have their own switch
+          and ask you in Volant before anything is read, unless you chose Always
+          Allow for that app. See{' '}
           <a href="/docs/agents">Agents</a>.
         </li>
         <li>
@@ -81,8 +84,11 @@ export default function PrivacyAndSecurity() {
           <strong>Network extensions</strong> never reach the network
           themselves. An extension lists the exact hosts it reads; Volant shows
           them before you allow them, and a separate sandboxed fetch helper
-          requests only https pages on hosts you allowed, with no cookies and
-          no redirects. Allowed hosts are listed, and can be removed, in
+          requests only https pages on hosts you allowed, or on the address of
+          your own server that you gave one extension, with no cookies and no
+          redirects. Plain http goes only to a local address you gave, such as
+          your Home Assistant at home, and only while your Mac is on a home
+          Wi-Fi network you named. Allowed hosts are listed, and can be removed, in
           Settings → Extensions → Network Access. The same helper downloads
           the signed extension catalog from one fixed address, only when you
           check the catalog, browse it or choose Check for Updates, or once a
@@ -96,6 +102,10 @@ export default function PrivacyAndSecurity() {
           requests to the one host it is for. The extension never sees it, and
           it is never synced, backed up or logged. An extension can send a
           change, such as adding a task, only when you choose that action.
+          The extension activity Volant shows in Settings → Extensions →
+          Activity names hosts only, never pages, queries or what you typed,
+          stays in memory on this Mac until Volant quits, and is saved to a
+          file only if you export it.
           See{' '}
           <a href="/docs/extensions">Extensions</a>.
         </li>
@@ -119,6 +129,19 @@ export default function PrivacyAndSecurity() {
           website refreshes the same three public exchange-rate feeds on a
           schedule and keeps a copy; the demo reads that copy, so your queries
           never reach the providers, and the site doesn&rsquo;t record them.
+        </li>
+        <li>
+          <strong>The extension catalog</strong> at{' '}
+          <a href="/extensions">usevolant.com/extensions</a> shows a copy this
+          website refreshes hourly from the signed catalog and checks with
+          Volant&rsquo;s own key, with each extension&rsquo;s icon. Your browser loads them from usevolant.com and
+          never contacts GitHub, and searching it happens in your browser.
+        </li>
+        <li>
+          <strong>This website</strong> uses Cloudflare Web Analytics, which
+          Cloudflare adds to the pages it serves, to count page views. It uses
+          no cookies and doesn&rsquo;t follow you across sites. The Volant app
+          has nothing to do with it and sends no telemetry.
         </li>
       </ul>
       <p>
@@ -153,6 +176,14 @@ export default function PrivacyAndSecurity() {
         which is why the helper does this. See{' '}
         <a href="/docs/system-control">System control</a>.
       </p>
+      <p>
+        When you type <code>worktrees</code>, the same helper finds your git
+        worktrees with <code>git worktree list</code> and measures their size.
+        It reads git&rsquo;s records and file sizes, never file contents, and
+        keeps the list only in memory. It removes a worktree only after you
+        confirm, saving uncommitted work to a folder on your Mac first. Nothing
+        about your repositories is logged, synced or sent anywhere.
+      </p>
 
       <h2>Permissions Volant asks for</h2>
       <div className="docs-table-scroll">
@@ -182,11 +213,18 @@ export default function PrivacyAndSecurity() {
             <tr>
               <td>Microphone</td>
               <td>
-                For on-device dictation with <code>talk</code>, on macOS 26 or
-                later. Audio stays on the Mac; the transcript is copied for you
-                to paste. Filler words such as &ldquo;um&rdquo; are removed on the
+                For on-device dictation with <code>talk</code>, with
+                Apple&rsquo;s engine on macOS 26 or later or, if you choose it,
+                the Parakeet speech model on macOS 15 or later. Audio stays on
+                the Mac; the transcript is copied for you to paste. Parakeet
+                runs in a helper with no network access; a separate helper
+                downloads the model once from Hugging Face, which sees the
+                request as any website would, and fetches only its pinned
+                files. Filler words such as &ldquo;um&rdquo; are removed on the
                 Mac as you speak, and words from your Vocabulary in Settings →
-                Dictation are written your way. The Dictate Text shortcut shows a small indicator
+                Dictation are written your way. The optional Clean up with
+                Apple Intelligence pass also runs on the Mac, with Apple&rsquo;s
+                on-device model. The Dictate Text shortcut shows a small indicator
                 instead of the launcher, so the app you are typing in keeps
                 focus. You can also choose to have dictation typed at the cursor
                 instead (see Accessibility below).
@@ -258,9 +296,10 @@ export default function PrivacyAndSecurity() {
       </p>
       <p>
         <strong>No permission for Breaks.</strong> When you turn Breaks on, it
-        reads how long your Mac has been idle and whether any camera or
-        microphone is in use, so a break never interrupts a call. It never
-        opens a camera or microphone, and saves none of this. It keeps a list
+        reads how long your Mac has been idle and which apps, if any, are
+        recording from the microphone, so a break never interrupts a call and
+        its status can say what it&rsquo;s waiting for. It never opens a
+        camera or microphone, and saves none of this. It keeps a list
         of your breaks, when each started, how long it lasted or that you
         skipped it, on your Mac for 90 days. If you turn on Alert my iPhone and
         Apple Watch, the time each break starts and ends goes through your own
@@ -310,6 +349,66 @@ export default function PrivacyAndSecurity() {
         the switch off stops the helper unless Type at the cursor still uses
         it.
       </p>
+
+      <h2>Volant for iPhone and iPad</h2>
+      <p>
+        Volant for iPhone and iPad has no account and no telemetry either, and
+        Volant has no server of its own. It asks for the microphone when you
+        first dictate, and for notifications only if you turn on break alerts.
+      </p>
+      <ul>
+        <li>
+          <strong>Notes</strong> are Markdown files in iCloud Drive › Volant ›
+          Notes in your own iCloud account, or on the device when iCloud is
+          off. Snippets and quicklinks come from Volant on your Mac through
+          the same iCloud settings sync, and edits go back the same way.
+        </li>
+        <li>
+          <strong>Widgets, Shortcuts and the share sheet</strong> read a list
+          of note titles and short previews that the app keeps on the device.
+          It is never sent anywhere.
+        </li>
+        <li>
+          <strong>The dictation keyboard</strong> is optional. It is not a
+          typing keyboard: you switch to it to dictate or to insert a snippet.
+          Speech is transcribed on the device with Apple&rsquo;s speech
+          framework. No audio and no transcript leaves the device, and no
+          audio is saved. The keyboard makes no network requests.
+        </li>
+        <li>
+          <strong>Allow Full Access</strong> is needed to dictate, because iOS
+          gives a keyboard no microphone of its own. With it, the keyboard can
+          record in place, or hand a dictation to the Volant app, and read
+          your snippets from storage it shares with the app. Volant does not
+          use Full Access to send anything: the keyboard looks at the few
+          characters before the cursor only to decide whether a space is
+          needed, and keeps none of it. Without Full Access the keyboard still
+          types the date and time, and space, delete and return.
+        </li>
+        <li>
+          <strong>While a dictation is handed to the app</strong>, the
+          transcript passes through a file both share on the device and is
+          cleared once it has been typed. If you choose Keep Microphone Open,
+          the app holds the microphone for the time you set, with the orange
+          indicator on, and ignores what it hears between dictations.
+          Settings › Dictation Keyboard shows how the last dictation went,
+          from counts and times only, never what was said.
+        </li>
+        <li>
+          <strong>Parakeet</strong>, an optional speech model, is off by
+          default. Turning it on downloads the model from Hugging Face, which
+          sees the request as any website would. After that it runs on the
+          device.
+        </li>
+        <li>
+          <strong>Apple Intelligence Cleanup</strong>, off by default,
+          runs Apple&rsquo;s on-device model over a finished transcript.
+        </li>
+        <li>
+          <strong>Break alerts</strong> from your Mac arrive through your own
+          iCloud, as described above.
+        </li>
+      </ul>
 
       <h2>Your data at rest</h2>
       <ul>

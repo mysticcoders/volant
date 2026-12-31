@@ -45,14 +45,14 @@ Reopen it by typing `welcome` (also `onboarding` or `getting started`, all reser
    opens that pane, instead of turning itself back off. Typing dictation at
    the cursor shows no status, because asking for Accessibility status adds a Privacy entry on
    macOS 15 (see the input helper rules in AGENTS.md); Set Up… opens Settings › Dictation. Search menu
-   items works the same way, with Set Up… opening Settings › General. Location and Bluetooth have no
+   items works the same way, with Set Up… opening Settings › Search. Location and Bluetooth have no
    button: they are asked only on first use of `weather`, Wi-Fi or Bluetooth. Focus's browser access
    is asked by macOS the first time a session checks a browser, so it has no row either.
 4. **Your agents**, only when something is found: ACP agents from the helper's `detectACPAgents` (the
    same detection AI Chat's setup card uses), the Rex app by bundle identifier, and Herdr in
    `/opt/homebrew/bin` or `/usr/local/bin`. Nothing connects on its own: Chat opens AI Chat over Welcome with that
    provider, Set Up… opens Settings › AI, and Show Status turns on the agent's status bar source with
-   the same patch as Settings › Status Bar.
+   the same patch as Settings › Agent Activity.
 5. **Extensions.** Built-in extensions (community ones too, once the owner has allowed community
    extensions in Settings) with their usual switches; an extension that declares hosts asks for them
    before it turns on, as in Settings. Browse the Catalog… opens the catalog in the

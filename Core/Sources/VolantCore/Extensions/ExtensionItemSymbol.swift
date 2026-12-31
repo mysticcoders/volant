@@ -2,13 +2,14 @@ import Foundation
 
 /// The icons a list extension may give a row. The extension names one; Volant maps it to an SF Symbol
 /// it draws itself, so a module never supplies images for rows. The set covers weather conditions and
-/// temperature; anything else is dropped and the row shows the extension's icon.
+/// temperature, and home devices; anything else is dropped and the row shows the extension's icon.
 public enum ExtensionItemSymbol: String, CaseIterable, Sendable {
     case sun, moon
     case cloudSun = "cloud-sun", cloudMoon = "cloud-moon", cloud
     case fog, drizzle, rain
     case heavyRain = "heavy-rain"
     case sleet, snow, thunderstorm, wind, hot, cold
+    case light, `switch`, fan, lock, unlock, cover, outlet
 
     /// The SF Symbol Volant draws, in full color where the symbol has a multicolor variant.
     public var systemName: String {
@@ -28,6 +29,21 @@ public enum ExtensionItemSymbol: String, CaseIterable, Sendable {
         case .wind: "wind"
         case .hot: "thermometer.sun.fill"
         case .cold: "thermometer.snowflake"
+        case .light: "lightbulb.fill"
+        case .switch: "switch.2"
+        case .fan: "fan.fill"
+        case .lock: "lock.fill"
+        case .unlock: "lock.open.fill"
+        case .cover: "blinds.horizontal.closed"
+        case .outlet: "powerplug.fill"
+        }
+    }
+
+    /// Home device symbols, drawn in one color rather than the weather symbols' multicolor.
+    public var isDevice: Bool {
+        switch self {
+        case .light, .switch, .fan, .lock, .unlock, .cover, .outlet: true
+        default: false
         }
     }
 }

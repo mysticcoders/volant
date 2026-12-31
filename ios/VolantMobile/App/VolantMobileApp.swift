@@ -1,4 +1,5 @@
 import SwiftUI
+import VolantCore
 
 /// Volant for iOS. Notes are plain Markdown files in the iCloud Drive container shared with the
 /// Mac (local Documents/Notes when iCloud is off), styled with the Mac app's themes from
@@ -10,8 +11,9 @@ struct VolantMobileApp: App {
     @StateObject private var themes = ThemeStore()
     @StateObject private var mac = MacSettings()
     @StateObject private var breakAlerts = BreakAlerts()
+    @ObservedObject private var dictation = DictationService.shared
     @State private var model: NotesModel?
-    @State private var sync: NotesSync?
+    @State private var sync: NotesCloudWatcher?
     @State private var bridge: ExtensionBridge?
     @Environment(\.scenePhase) private var scenePhase
 
@@ -24,19 +26,30 @@ struct VolantMobileApp: App {
                     VolantMark(size: 64).frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .overlay {
+                if dictation.showingScreen { DictationScreen(service: dictation).transition(.opacity) }
+            }
+            .onOpenURL { url in if DeepLink(url) == .dictate { dictation.openedFromKeyboard() } }
             .environmentObject(mac)
             .environmentObject(breakAlerts)
             .task {
+                dictation.activate()
                 breakAlerts.refreshRegistration()
                 await start()
             }
             .onChange(of: scenePhase) { _, phase in
+                dictation.sceneIsActive = phase == .active
                 switch phase {
                 case .active:
-                    model?.store.reload()
+                    model?.store.reloadInBackground()
                     mac.refresh()
                     bridge?.importInbox()
-                case .inactive, .background: model?.store.flush()
+                case .inactive:
+                    model?.store.flush()
+                    bridge?.publishNow()
+                case .background:
+                    model?.store.flush()
+                    if !dictation.state.isActive { dictation.showingScreen = false }
                 @unknown default: break
                 }
             }
@@ -54,14 +67,20 @@ struct VolantMobileApp: App {
             return
         }
         let location = await NotesLocation.resolve()
-        let store = NotesStore(directory: location.directory)
+        let store = await Self.loadStore(location.directory)
         let model = NotesModel(store: store, location: location)
         self.model = model
         bridge = ExtensionBridge(model: model)
         bridge?.importInbox()
         if location.isICloud {
-            sync = NotesSync(directory: location.directory) { store.reload() }
+            sync = NotesCloudWatcher(folder: location.directory) { store.reloadInBackground() }
         }
+    }
+
+    /// Builds the store off the main thread: creating it reads every note once for its title and
+    /// preview, which would otherwise hold up the first frame of a cold launch.
+    private static func loadStore(_ directory: URL) async -> NotesStore {
+        await Task.detached(priority: .userInitiated) { NotesStore(directory: directory) }.value
     }
 
     /// A notes folder passed as `-notesDirectory <path>`, used to launch against fixtures.

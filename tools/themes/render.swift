@@ -170,16 +170,30 @@ for theme in ColorTheme.catalog {
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
         try capture(notesHost, name + "-notes")
         if [ColorTheme.systemID, "catppuccin-mocha"].contains(theme.id) {
+            // A list long enough to scroll under the footer: the empty launcher now shows only a few
+            // rows, so every command stands in. Rows are 42 points apart and the sampled band is 12,
+            // so a single scroll offset can land the band in the gap between two rows' text and
+            // icons; the brightest-varying of several offsets one row apart is the one measured.
             model.query = ""
+            model.sections = [ResultSection(title: "Commands", rows: CoreCommand.allCases.map(ResultRow.core))]
             model.selection = 0
             RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            var under: FooterSample?
+            var bestOffset = 120.0
+            for offset in stride(from: 120.0, to: 162.0, by: 7.0) {
+                if let scroll = scrollViews(host).max(by: { $0.frame.height < $1.frame.height }) {
+                    scroll.contentView.scroll(to: NSPoint(x: 0, y: offset))
+                    scroll.reflectScrolledClipView(scroll.contentView)
+                }
+                RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+                if let sample = sampleFooter(window), sample.stddev > (under?.stddev ?? -1) { under = sample; bestOffset = offset }
+            }
             if let scroll = scrollViews(host).max(by: { $0.frame.height < $1.frame.height }) {
-                scroll.contentView.scroll(to: NSPoint(x: 0, y: 120))
+                scroll.contentView.scroll(to: NSPoint(x: 0, y: bestOffset))
                 scroll.reflectScrolledClipView(scroll.contentView)
             }
             RunLoop.main.run(until: Date().addingTimeInterval(0.4))
             try captureWindow(window, name + "-scrolled")
-            let under = sampleFooter(window)
             model.query = "zzqx nothing matches this"
             RunLoop.main.run(until: Date().addingTimeInterval(0.4))
             try captureWindow(window, name + "-empty")
@@ -195,6 +209,7 @@ for theme in ColorTheme.catalog {
                 print("Footer \(name): window-server capture unavailable, no measurement")
             }
             model.query = ""
+            model.sections = [ResultSection(title: "Commands", rows: CoreCommand.allCases.map(ResultRow.core))]
             model.selection = 0
             RunLoop.main.run(until: Date().addingTimeInterval(0.3))
             if let scroll = scrollViews(host).max(by: { $0.frame.height < $1.frame.height }) {

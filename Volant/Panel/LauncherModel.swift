@@ -6,6 +6,7 @@ import VolantCore
 
 enum LauncherAction {
     case settings
+    case widgetSettings
     case extensionSettings
     case ai, aiSettings
     case reloadConfig
@@ -17,7 +18,7 @@ enum LauncherAction {
     case confetti
     case camera
     case systemAction(SystemAction)
-    /// Settings › General, where Search Menu Items is turned on.
+    /// Settings › Search, where Search Menu Items is turned on.
     case menuItemsSettings
     case checkForUpdates, whatsNew, about, quit
     case welcome
@@ -29,11 +30,37 @@ enum LauncherScope: Hashable {
     case source(SearchScope)
 }
 
+/// Where a query that matched nothing can go next, offered in place of a bare "No results": the
+/// sources the everyday search leaves out (notes, clipboard history), AI Chat, and the dictionary for
+/// a single word. Files and contacts are left out because the everyday search already looked there.
+/// A file search on its own that found nothing also offers `everywhere`, the everyday search.
+enum FallbackSearch: String, CaseIterable, Hashable {
+    case everywhere, notes, clipboard, aiChat, define
+
+    /// The fallbacks for `text`: Define only for a single word, AI Chat only where Tab would open it,
+    /// and Search Everywhere only after a file search on its own.
+    static func choices(for text: String, aiChat: Bool, everywhere: Bool = false) -> [FallbackSearch] {
+        let words = text.split(whereSeparator: \.isWhitespace)
+        return allCases.filter { choice in
+            switch choice {
+            case .everywhere: return everywhere
+            case .aiChat: return aiChat
+            case .define: return words.count == 1 && words[0].contains(where: \.isLetter)
+            default: return true
+            }
+        }
+    }
+}
+
 enum ResultRow: Identifiable, Hashable {
     case core(CoreCommand)
+    /// Somewhere to take a query that matched nothing, carrying the typed text.
+    case fallback(FallbackSearch, String)
     case systemAction(SystemAction)
     /// Appearance or menu bar hiding, with its current state when it could be read.
     case systemToggle(SystemToggle, on: Bool?)
+    /// A setting another app saved in its preferences, listed only when its saved state is known.
+    case appSetting(AppSettingToggle, on: Bool)
     /// The last color picked from the screen, in one format.
     case pickedColor(PickedColor, PickedColor.Format)
     /// Opens the loupe again, listed after the picked color's formats.
@@ -42,6 +69,8 @@ enum ResultRow: Identifiable, Hashable {
     case privacySettings(PrivacyPane)
     case appleShortcut(AppleShortcut)
     case server(ListeningServer)
+    /// A linked git worktree, with its label and second line worked out when the rows are built.
+    case worktree(Worktree, label: String, detail: String)
     /// A menu item of the app that was in front, for Search Menu Items.
     case menuItem(MenuItemEntry)
     /// Search Menu Items while its switch is off: opens the setting.
@@ -87,11 +116,14 @@ enum ResultRow: Identifiable, Hashable {
         switch self {
         case .appleShortcut(let shortcut): return "apple-shortcut:" + shortcut.id
         case .server(let server): return "server:" + server.id
+        case .worktree(let item, _, _): return "worktree:" + item.id
         case .menuItem(let entry): return "menu-item:" + entry.item.id
         case .menuItemsOff: return "command:menu-items-off"
         case .core(let command): return "core:" + command.rawValue
+        case .fallback(let choice, _): return "fallback:" + choice.rawValue
         case .systemAction(let action): return "system-action:" + action.rawValue
         case .systemToggle(let toggle, _): return "system-toggle:" + toggle.rawValue
+        case .appSetting(let toggle, _): return "app-setting:" + toggle.rawValue
         case .pickedColor(_, let format): return "picked-color:" + format.rawValue
         case .pickAnotherColor: return "picked-color:another"
         case .privacySettings(let pane): return "privacy:" + pane.rawValue
@@ -136,8 +168,9 @@ enum ResultRow: Identifiable, Hashable {
         case .server(let server):
             return server.exposed ? String(localized: "Network", comment: "Server row label: other machines can connect")
                 : String(localized: "Local", comment: "Server row label: only this Mac can connect")
+        case .worktree(_, let label, _): return label
         case .menuItem(let entry): return entry.item.shortcut?.display ?? String(localized: "Menu Item", comment: "Result row kind label for a menu item without a keyboard shortcut")
-        case .core, .caffeinate, .focus, .breaks, .systemAction, .systemToggle, .menuItemsOff: return String(localized: "Command", comment: "Result row kind label")
+        case .core, .caffeinate, .focus, .breaks, .systemAction, .systemToggle, .appSetting, .menuItemsOff, .fallback: return String(localized: "Command", comment: "Result row kind label")
         case .pickedColor: return String(localized: "Color", comment: "Result row kind label: a color picked from the screen")
         case .pickAnotherColor: return String(localized: "Command", comment: "Result row kind label")
         case .privacySettings: return String(localized: "System Settings", comment: "Result row kind label")
@@ -172,7 +205,7 @@ enum ResultRow: Identifiable, Hashable {
 
     var isCoreCommand: Bool {
         switch self {
-        case .core, .caffeinate, .focus, .breaks, .settings, .reloadConfig, .agents, .volume, .audioRoute, .connectivity, .systemSettings, .systemAction, .systemToggle, .pickedColor, .pickAnotherColor, .privacySettings, .menuItemsOff: return true
+        case .core, .caffeinate, .focus, .breaks, .settings, .reloadConfig, .agents, .volume, .audioRoute, .connectivity, .systemSettings, .systemAction, .systemToggle, .appSetting, .pickedColor, .pickAnotherColor, .privacySettings, .menuItemsOff: return true
         default: return false
         }
     }
@@ -182,12 +215,21 @@ enum ResultRow: Identifiable, Hashable {
         switch self {
         case .appleShortcut: return String(localized: "Run Shortcut", comment: "Footer and Actions label for Return")
         case .server: return String(localized: "Open in Browser", comment: "Footer and Actions label for Return on a server row")
+        case .worktree(let item, _, _): return item.stale ? String(localized: "Copy Path", comment: "Footer label for Return on a stale worktree row")
+            : String(localized: "Reveal in Finder", comment: "Footer label for Return on a worktree row")
         case .menuItem(let entry): return entry.item.enabled ? String(localized: "Choose Menu Item", comment: "Footer label for Return on a menu item row")
             : String(localized: "Not Available Now", comment: "Footer label for Return on a disabled menu item row")
         case .menuItemsOff: return String(localized: "Open Settings", comment: "Footer and Actions label for Return")
         case .core: return String(localized: "Open Command", comment: "Footer and Actions label for Return")
+        case .fallback(let choice, _):
+            switch choice {
+            case .everywhere, .notes, .clipboard: return String(localized: "Search", comment: "Footer label for Return on a row that searches notes or clipboard history for the typed text")
+            case .aiChat: return String(localized: "Ask AI Chat", comment: "Footer label for Return on the row that opens AI Chat with the typed text")
+            case .define: return String(localized: "Look Up", comment: "Footer label for Return on the row that looks the typed word up in the dictionary")
+            }
         case .systemAction(let action): return action.title.replacingOccurrences(of: "…", with: "")
         case .systemToggle(let toggle, let on): return toggle.actionTitle(on: on)
+        case .appSetting(let toggle, let on): return toggle.actionTitle(on: on)
         case .pickedColor(_, let format): return String(localized: "Copy as \(format.label, format: .verbatim)", comment: "Footer and Actions label for Return on a picked color; the value is a format such as HEX or RGB")
         case .pickAnotherColor: return String(localized: "Pick Color", comment: "Footer and Actions label for Return on Pick Another Color")
         case .privacySettings: return String(localized: "Open Settings", comment: "Footer and Actions label for Return")
@@ -240,6 +282,7 @@ enum ResultRow: Identifiable, Hashable {
         case .file: return String(localized: "Reveal in Finder", comment: "Footer label for Command-Return")
         case .app: return String(localized: "Reveal in Finder", comment: "Footer label for Command-Return")
         case .server: return String(localized: "Copy URL", comment: "Footer label for Command-Return on a server row")
+        case .worktree(let item, _, _): return item.stale ? nil : String(localized: "Copy Path", comment: "Footer label for Command-Return on a worktree row")
         case .contact(let c): return c.secondaryField?.copyTitle
         case .calculation: return String(localized: "Use Answer", comment: "Footer label for Command-Return: put the calculator answer in the search field")
         case .extensionItem(let item, _): return item.secondaryURL == nil ? nil : (item.secondaryTitle ?? String(localized: "Open Second Link", comment: "Footer label for Command-Return"))
@@ -251,6 +294,9 @@ enum ResultRow: Identifiable, Hashable {
 struct ResultSection: Identifiable, Equatable {
     let title: String
     let rows: [ResultRow]
+    /// Whether rows show their kind at the end. Off where the title already says what every row is,
+    /// such as Try and the places offered after a search that matched nothing.
+    var showsKinds = true
     var id: String { title }
 
     /// Titles the launcher also finds sections by, so building and finding use the same text.
@@ -266,6 +312,8 @@ struct ResultSection: Identifiable, Equatable {
 final class LauncherRowState: ObservableObject {
     @Published fileprivate(set) var selectedID: String?
     @Published fileprivate(set) var rowsByID: [String: ResultRow] = [:]
+    /// Rows in a section whose title already says what they are, so they leave out their kind label.
+    @Published fileprivate(set) var kindlessIDs: Set<String> = []
     @Published fileprivate(set) var contactImages: [String: NSImage] = [:]
     /// Image previews for list extension rows; only rows that carry an image observe it.
     let extensionImages = ExtensionRowImages()
@@ -322,7 +370,7 @@ final class LauncherRowState: ObservableObject {
 /// Routes a query. Prefixes force one source: `/` files, `@` contacts, `cal` or `today` agenda, `clip` history.
 /// Otherwise results merge: math and units first, then apps, contacts, and files once the query is long enough.
 final class LauncherModel: ObservableObject {
-    @Published var query: String = "" { didSet { if oldValue != query { showingACP = false; actionTarget = nil; showingAppMenu = false; refresh() } } }
+    @Published var query: String = "" { didSet { if oldValue != query { showingACP = false; actionTarget = nil; showingAppMenu = false; selectedWidgetID = nil; if !query.isEmpty { closeWidgetGallery() }; refresh() } } }
     private var flattenedRows: [ResultRow] = []
     @Published private var displayedSections: [ResultSection] = []
     var sections: [ResultSection] {
@@ -340,8 +388,8 @@ final class LauncherModel: ObservableObject {
                 }
                 guard !unique.isEmpty else { continue }
                 if let index = normalized.firstIndex(where: { $0.id == section.id }) {
-                    normalized[index] = ResultSection(title: section.title, rows: normalized[index].rows + unique)
-                } else { normalized.append(ResultSection(title: section.title, rows: unique)) }
+                    normalized[index] = ResultSection(title: section.title, rows: normalized[index].rows + unique, showsKinds: normalized[index].showsKinds)
+                } else { normalized.append(ResultSection(title: section.title, rows: unique, showsKinds: section.showsKinds)) }
             }
             if duplicates > 0 { Logger(subsystem: "com.mysticcoders.volant", category: "Launcher").warning("Duplicate result identities ignored: \(duplicates)") }
             guard normalized != displayedSections else { return }
@@ -349,6 +397,8 @@ final class LauncherModel: ObservableObject {
             if let target = actionTarget, !flattenedRows.contains(where: { $0.id == target.id }) { actionTarget = nil }
             displayedSections = normalized
             rowState.rowsByID = Dictionary(flattenedRows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let kindless = Set(normalized.filter { !$0.showsKinds }.flatMap { $0.rows.map(\.id) })
+            if rowState.kindlessIDs != kindless { rowState.kindlessIDs = kindless }
             publishSelection()
         }
     }
@@ -357,10 +407,31 @@ final class LauncherModel: ObservableObject {
     @Published var selection: Int = 0 { didSet { if oldValue != selection { actionTarget = nil; publishSelection() } } }
 
     private func publishSelection() {
-        let id = selectedRow?.id
+        let id = selectedWidgetID == nil ? selectedRow?.id : nil
         if rowState.selectedID != id { rowState.selectedID = id }
     }
     @Published var actionTarget: ResultRow?
+    /// Cards for the widget row above the home results (docs/launcher-widgets.md), kept current by
+    /// `widgets` while the launcher is shown; an empty list draws no row.
+    @Published var widgetCards: [WidgetCard] = []
+    /// The widget card the owner moved to with ↑, which shows its ⌘-number shortcuts. While one is
+    /// selected the results show no highlight, so only one thing looks selected.
+    @Published var selectedWidgetID: String? { didSet { if oldValue != selectedWidgetID { widgetActionsOpen = false; selectedWidgetItemID = nil; publishSelection() } } }
+    /// The row highlighted inside the selected card with ↓ and ↑; nil while the card itself is selected.
+    @Published private(set) var selectedWidgetItemID: String?
+    /// The selected widget's Actions menu (⌘K).
+    @Published var widgetActionsOpen = false
+    /// The page each widget card shows, by card identity, while the launcher is open; a card not listed
+    /// shows its first page.
+    @Published private(set) var widgetPages: [String: Int] = [:]
+    /// The selection identity of the Get Started with Widgets row, which sits in the widget row's place.
+    static let widgetIntroID = "widget-intro"
+    /// The Add Widgets gallery, shown in place of the results.
+    @Published private(set) var showingWidgetGallery = false
+    /// Previews of the widgets not yet in the row, while the gallery is open.
+    @Published private(set) var galleryCards: [WidgetCard] = []
+    /// The highlighted preview in the gallery, by position.
+    @Published var gallerySelection = 0
     /// The launcher's own menu, opened from the Volant mark in the footer.
     @Published var showingAppMenu = false
     /// Opens a link in the default browser; fixtures and tests record it instead.
@@ -407,6 +478,8 @@ final class LauncherModel: ObservableObject {
     /// States written by a toggle this session, preferred over the global preferences, which can
     /// lag a moment behind System Events.
     private var systemToggleStates: [SystemToggle: Bool] = [:]
+    /// Other apps' saved settings the launcher can flip; tests supply fake preferences.
+    var appSettings = AppSettingToggleService()
     /// A fresh read of the global preferences domain, for the toggles' row descriptions.
     var globalDefaults: () -> [String: Any]? = { UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain) }
     let appleShortcuts = AppleShortcutsModel()
@@ -416,6 +489,15 @@ final class LauncherModel: ObservableObject {
     let servers = ServersModel()
     private var serversSubscription: AnyCancellable?
     var showingServers: Bool { ListeningServers.queryTerm(routedQuery) != nil }
+    let worktrees = WorktreesModel()
+    private var worktreesSubscription: AnyCancellable?
+    var showingWorktrees: Bool { Worktrees.queryTerm(routedQuery) != nil }
+    /// The worktree whose removal the owner is being asked to confirm.
+    @Published var worktreeRemoval: Worktree?
+    /// Whether a removal or prune is running in the helper.
+    @Published private(set) var worktreeBusy = false
+    /// What the last removal or prune did, shown in place of the size total until the query changes.
+    private var worktreeOutcome: String?
     /// Search Menu Items' items for this launcher session, cleared when the launcher is dismissed.
     let menuItems = MenuItemsModel()
     private var menuItemsSubscription: AnyCancellable?
@@ -432,6 +514,17 @@ final class LauncherModel: ObservableObject {
             guard isPresented != oldValue else { return }
             prefixBranch = nil
             if !isPresented { clipboard.endSearchSession() }
+            widgetPages = [:]
+            if isPresented {
+                refreshWidgetExtensionSources()
+                connectHerdrForWidgets()
+                widgets.start()
+                if showsWidgetIntro { selectedWidgetID = Self.widgetIntroID }
+            } else {
+                closeWidgetGallery()
+                widgets.stop()
+                selectedWidgetID = nil
+            }
         }
     }
     private var agentSubscription: AnyCancellable?
@@ -596,7 +689,7 @@ final class LauncherModel: ObservableObject {
     static let defaultSearchPlaceholder = String(localized: "Search for apps, files, contacts, or calculate…", comment: "Launcher search field placeholder")
     static let emojiSearchPlaceholder = String(localized: "Search emoji…", comment: "Launcher search field placeholder while searching emoji")
     let usage: UsageStore
-    var config: Preferences { didSet { promotedHarness = config.promotedHarness; extensions.invalidateCatalog(); useFSearch() } }
+    var config: Preferences { didSet { promotedHarness = config.promotedHarness; extensions.invalidateCatalog(); useFSearch(); widgets.update(config.widgets) } }
     /// Points file search at fsearch while Use fsearch is on; Spotlight otherwise.
     private func useFSearch() { files.fsearch = config.fileSearchUsesFSearch ? fsearchClient : nil }
     var fsearchClient = FSearchClient.shared
@@ -612,6 +705,9 @@ final class LauncherModel: ObservableObject {
     @Published private(set) var awaitingFilesAlone = false
     /// Turns `searchingFiles` on once the delay passes, so fast replies never flicker it.
     private var fileSearchStatusWork: DispatchWorkItem?
+    /// True from asking for files until the reply, so a query that matched nothing else offers its
+    /// fallback rows only once files have answered and never swaps them out from under the owner.
+    private var filesPending = false
     /// How long after asking before "Searching files…" shows: the search's own 150 ms typing pause
     /// plus about 150 ms more for the reply.
     static let fileSearchStatusDelay: TimeInterval = 0.3
@@ -649,6 +745,9 @@ final class LauncherModel: ObservableObject {
     private var immediate: [ResultSection] = []
     private var contactRows: [ResultRow] = []
     private var fileRows: [ResultRow] = []
+    /// The term of a file search on its own (`/term` or the Files scope) that found nothing, so the
+    /// list offers somewhere else to take it rather than a bare line.
+    private var fileFallbackTerm: String?
     private var notesSearch: NotesSearchTask?
     /// The prefix source the last refresh routed to (`ext`, `notes`, `clip`), so a source reloads
     /// from disk when it is entered rather than on every keystroke inside it.
@@ -731,7 +830,10 @@ final class LauncherModel: ObservableObject {
             }
         }
         serversSubscription = servers.objectWillChange.sink { [weak self] _ in
-            DispatchQueue.main.async { self?.refreshServerResults() }
+            DispatchQueue.main.async { self?.refreshServerResults(); self?.refreshWorktreeResults() }
+        }
+        worktreesSubscription = worktrees.objectWillChange.sink { [weak self] _ in
+            Task { @MainActor in self?.refreshWorktreeResults() }
         }
         menuItemsSubscription = menuItems.objectWillChange.sink { [weak self] _ in
             DispatchQueue.main.async { self?.refreshMenuResults(keepingSelection: true) }
@@ -749,12 +851,22 @@ final class LauncherModel: ObservableObject {
         }
     }
 
-    /// Enables the extension the owner just approved, saving any tokens they typed first, and runs it.
-    func enablePendingExtension(secrets: [String: String] = [:]) {
+    /// Enables the extension the owner just approved, saving any tokens and server addresses they typed
+    /// first, and runs it.
+    func enablePendingExtension(secrets: [String: String] = [:], servers: [String: String] = [:], localServers: [String: ExtensionLocalServer] = [:]) {
         guard let request = pendingExtension else { return }
         pendingExtension = nil
         guard !extensionRunning else { notice = String(localized: "An extension is already running."); return }
         do {
+            if !servers.isEmpty {
+                let current = extensions.serverAddresses(request.extensionItem)
+                let typed = servers.filter { ExtensionOrigin.parse($0.value) != nil }
+                try extensions.saveServerAddresses(request.extensionItem, current.merging(typed) { $1 }, expected: current)
+            }
+            if !localServers.isEmpty {
+                let current = extensions.localServers(request.extensionItem)
+                try extensions.saveLocalServers(request.extensionItem, current.merging(localServers) { $1 }, expected: current)
+            }
             try extensions.saveSecrets(request.extensionItem, secrets)
             if request.location { try extensions.allowLocation(request.extensionItem) }
             try extensions.setEnabled(request.extensionItem, true)
@@ -963,6 +1075,8 @@ final class LauncherModel: ObservableObject {
         actionTarget = nil
         showingAppMenu = false
         wifiJoin = nil
+        if !worktreeBusy { worktreeRemoval = nil }
+        worktreeOutcome = nil
         entryForm = nil
         actionFeedback = nil
         systemToggleStates = [:]
@@ -1064,6 +1178,128 @@ final class LauncherModel: ObservableObject {
         selection = selectedID.flatMap { id in rows.firstIndex { $0.id == id } } ?? 0
     }
 
+    /// Agent working folders the launcher already has from Rex and local Herdr panes, with a label
+    /// naming who works there. Nothing is read for this; a list that isn't loaded adds nothing.
+    private var agentFolders: [(folder: String, label: String)] {
+        rex.panes.compactMap { pane in pane.cwd.map { ($0, "Rex: " + pane.label) } }
+            + agents.sessions.filter { $0.machine == nil }.compactMap { session in session.cwd.map { ($0, session.agent) } }
+    }
+
+    /// Who holds each worktree: listening servers first, then agent panes.
+    private var worktreeHolders: [(folder: String, label: String)] {
+        servers.servers.compactMap { server in
+            server.directory.map { ($0, String(localized: "\(server.displayName, format: .verbatim) on \(String(server.port), format: .verbatim)", comment: "Worktree In Use holder: a runtime name and its port number")) }
+        } + agentFolders
+    }
+
+    /// Shows the Worktrees command: In Use, then the rest largest first, then stale entries, keeping
+    /// the selected worktree by identity as sizes arrive.
+    private func refreshWorktreeResults() {
+        guard showingWorktrees, let term = Worktrees.queryTerm(routedQuery) else { return }
+        let selectedID = selectedRow?.id
+        let holders = worktreeHolders
+        let arranged = Worktrees.arrange(worktrees.worktrees, sizes: worktrees.sizes, matching: term.text, staleOnly: term.staleOnly)
+        func row(_ item: Worktree) -> ResultRow {
+            let holder = item.stale ? nil : Worktrees.holder(of: item, among: holders)
+            var detail = worktrees.detail(for: item)
+            if let holder { detail = holder + " · " + detail }
+            return .worktree(item, label: worktrees.label(for: item, holder: holder), detail: detail)
+        }
+        let inUse = arranged.filter { !$0.stale && Worktrees.holder(of: $0, among: holders) != nil }
+        let groups: [(title: String, items: [Worktree])] = [
+            (String(localized: "In Use", comment: "Worktrees section: a server or agent is working inside these"), inUse),
+            (String(localized: "Worktrees", comment: "Worktrees section: the rest, largest first"), arranged.filter { !$0.stale && !inUse.contains($0) }),
+            (String(localized: "Stale", comment: "Worktrees section: registered with git, folder gone"), arranged.filter(\.stale)),
+        ]
+        sections = groups.filter { !$0.items.isEmpty }.map { ResultSection(title: $0.title, rows: $0.items.map(row)) }
+        let total = worktrees.sizes.filter { path, _ in arranged.contains { $0.path == path } }.values.reduce(0, +)
+        notice = worktrees.loading && worktrees.worktrees.isEmpty ? String(localized: "Looking for git worktrees…") : worktrees.message
+            ?? (rows.isEmpty ? (term.staleOnly ? String(localized: "No stale worktrees.", comment: "Worktrees notice for worktrees stale with nothing stale")
+                : String(localized: "No git worktrees found.", comment: "Worktrees notice when none were found")) : nil)
+        if !rows.isEmpty {
+            actionFeedback = worktrees.message ?? worktreeOutcome ?? (total > 0 ? String(localized: "\(Worktrees.formatSize(total, complete: !worktrees.measuring), format: .verbatim) in these worktrees", comment: "Worktrees total size, such as 41 GB in these worktrees") : nil)
+        }
+        selection = selectedID.flatMap { id in rows.firstIndex { $0.id == id } } ?? 0
+    }
+
+    /// Removes the worktree the owner confirmed, after checking again that no server or agent the
+    /// launcher knows is working in it. The helper rechecks git and running processes itself.
+    func confirmWorktreeRemoval() {
+        guard let item = worktreeRemoval, !worktreeBusy else { return }
+        if let holder = Worktrees.holder(of: item, among: worktreeHolders) {
+            worktreeRemoval = nil
+            actionFeedback = String(localized: "\(holder, format: .verbatim) is working in this worktree. Stop it first.", comment: "Worktrees: removal refused; the value names a server or agent")
+            return
+        }
+        worktreeBusy = true
+        worktrees.remove(item) { [weak self] removal, error in
+            guard let self else { return }
+            self.worktreeBusy = false
+            self.worktreeRemoval = nil
+            self.searchFocusRequest = UUID()
+            if let removal {
+                self.worktreeOutcome = removal.backup == nil
+                    ? String(localized: "Removed \(item.name, format: .verbatim). Its branch is kept.", comment: "Worktrees: removal finished")
+                    : String(localized: "Removed \(item.name, format: .verbatim). Uncommitted work saved in Worktree Backups.", comment: "Worktrees: removal finished after saving uncommitted work")
+                self.actionFeedback = self.worktreeOutcome
+                self.refreshWorktrees()
+            } else {
+                self.actionFeedback = error
+            }
+        }
+    }
+
+    /// Closes the removal confirmation without doing anything.
+    func cancelWorktreeRemoval() {
+        guard !worktreeBusy else { return }
+        worktreeRemoval = nil
+        searchFocusRequest = UUID()
+    }
+
+    /// Prunes a repository's stale worktree records and lists again.
+    private func pruneWorktrees(in repository: String) {
+        guard !worktreeBusy else { return }
+        worktreeBusy = true
+        worktrees.prune(repository: repository) { [weak self] count, error in
+            guard let self else { return }
+            self.worktreeBusy = false
+            if let count {
+                self.worktreeOutcome = String(localized: "Stale worktree records pruned: \(count, specifier: "%lld").", comment: "Worktrees: prune finished; the number of git records removed")
+                self.actionFeedback = self.worktreeOutcome
+                self.refreshWorktrees()
+            } else {
+                self.actionFeedback = error
+            }
+        }
+    }
+
+    /// Lists worktrees and servers again and measures every worktree afresh, for the Refresh button.
+    func refreshWorktrees() {
+        servers.refresh(force: true)
+        worktrees.refresh(folders: agentFolders.map(\.folder), force: true)
+    }
+
+    /// Reveals a worktree in Finder, or copies a stale one's path since its folder is gone.
+    private func revealWorktree(_ item: Worktree) {
+        guard !item.stale, FileManager.default.fileExists(atPath: item.path) else {
+            copy(item.path); actionFeedback = String(localized: "Path copied."); return
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path, isDirectory: true)])
+        dismiss()
+    }
+
+    /// Opens a worktree's folder in Terminal.
+    private func openWorktreeInTerminal(_ item: Worktree) {
+        guard !item.stale, let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else {
+            actionFeedback = String(localized: "Couldn’t open Terminal."); return
+        }
+        NSWorkspace.shared.open([URL(fileURLWithPath: item.path, isDirectory: true)], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration()) { [weak self] _, error in
+            Task { @MainActor in
+                if error == nil { self?.dismiss() } else { self?.actionFeedback = String(localized: "Couldn’t open Terminal.") }
+            }
+        }
+    }
+
     /// Shows Search Menu Items: a row that opens the setting while it is off; otherwise the captured
     /// app's menu items for the typed filter, with a notice while they load, when no app was in front
     /// or when the helper refused, and a row to Privacy & Security when Accessibility is off.
@@ -1152,11 +1388,34 @@ final class LauncherModel: ObservableObject {
         return [ResultSection(title: String(localized: "Updates", comment: "Launcher section title for extension updates"), rows: [.extensionUpdates(names)])]
     }
 
+    /// Built-in commands the empty launcher offers to try, in this order, while they have never been
+    /// used: the search scopes first, since each changes what typing does.
+    static let tryOrder: [CoreCommand] = [.files, .clipboard, .contacts, .notes, .emoji, .define, .translate, .ai, .newSnippet, .newQuicklink, .caffeinate, .focus, .colorPicker, .menuItems]
+    static let tryLimit = 4
+    static let usedCommandLimit = 3
+
+    /// The empty launcher invites typing rather than browsing: updates, favorites, the apps and
+    /// commands used most, then at most `tryLimit` built-in commands not used yet. Every other
+    /// command, Settings and Reload Configuration appear once their name is typed.
     private func showSuggestions() {
         let favorites = config.favoriteApps.compactMap { id in index.apps.first { $0.id == id } }.map(ResultRow.app)
         let apps = index.suggestions(usage: usage).filter { !config.favoriteApps.contains($0.id) }.map(ResultRow.app)
-        sections = appUpdateRows + extensionUpdateRows + (favorites.isEmpty ? [] : [ResultSection(title: String(localized: "Favorites", comment: "Launcher section title for favorite apps"), rows: favorites)]) + (apps.isEmpty ? [] : [ResultSection(title: String(localized: "Suggestions", comment: "Launcher section title for suggested apps"), rows: apps)]) + [ResultSection(title: String(localized: "Commands", comment: "Launcher section title for Volant commands"), rows: CoreCommand.allCases.map(ResultRow.core) + [.settings, .reloadConfig])]
+        let commands = usage.top(prefix: "core:", limit: Self.usedCommandLimit).compactMap { CoreCommand(rawValue: String($0.dropFirst(5))) }.map(ResultRow.core)
+        let untried = Self.tryOrder.filter { usage.score("core:" + $0.rawValue) == 0 }.prefix(Self.tryLimit).map(ResultRow.core)
+        var result = appUpdateRows + extensionUpdateRows
+        if !favorites.isEmpty { result.append(ResultSection(title: String(localized: "Favorites", comment: "Launcher section title for favorite apps"), rows: favorites)) }
+        if !(apps + commands).isEmpty { result.append(ResultSection(title: String(localized: "Suggestions", comment: "Launcher section title for suggested apps"), rows: apps + commands)) }
+        if !untried.isEmpty { result.append(ResultSection(title: Self.tryTitle, rows: Array(untried), showsKinds: false)) }
+        sections = result
     }
+    /// The section title when a caffeinate command's duration wasn't understood, over the usual choices.
+    static let caffeinateChoicesTitle = String(localized: "Choose a Duration", comment: "Launcher section title when the text after caffeinate isn't a duration such as 30m or 1h; the rows below are the usual durations")
+    static let fallbackTitle = String(localized: "Search Elsewhere", comment: "Launcher section title for the rows offered when a search matched nothing")
+    /// The section title over the places offered after a file search on its own found nothing.
+    static func noFilesTitle(_ term: String) -> String {
+        String(localized: "No Files Match “\(term, format: .verbatim)”", comment: "Launcher section title over the rows offered when a file search finds nothing; the value is the typed name")
+    }
+    static let tryTitle = String(localized: "Try", comment: "Launcher section title on the empty launcher for a few built-in commands the owner has not used yet")
 
     var showingNotes: Bool {
         let q = routedQuery.trimmingCharacters(in: .whitespaces).lowercased()
@@ -1193,7 +1452,12 @@ final class LauncherModel: ObservableObject {
             fileSearchStatusWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.fileSearchStatusDelay, execute: work)
         }
-        files.search(term) { [weak self] result in self?.receiveFiles(result, term: term, generation: gen, limit: limit, alone: alone) }
+        filesPending = true
+        files.search(term) { [weak self] result in
+            guard let self else { return }
+            if gen == self.generation { self.filesPending = false }
+            self.receiveFiles(result, term: term, generation: gen, limit: limit, alone: alone)
+        }
     }
 
     /// Clears the pending file status, as a reply, a new query or leaving a scope does.
@@ -1219,8 +1483,7 @@ final class LauncherModel: ObservableObject {
             case .success(let hits):
                 model.fileRows = hits.prefix(limit).map(ResultRow.file); model.filesUnavailable = false
                 if alone && hits.isEmpty {
-                    model.notice = term.count < HomeFileSearch.minimumTermLength ? SearchScope.files.prompt
-                        : String(localized: "No files match “\(term, format: .verbatim)”.", comment: "Launcher notice when a file search finds nothing; the value is the typed name")
+                    if term.count < HomeFileSearch.minimumTermLength { model.notice = SearchScope.files.prompt } else { model.fileFallbackTerm = term }
                 }
             case .failure: model.fileRows = []; model.filesUnavailable = true
             }
@@ -1313,15 +1576,19 @@ final class LauncherModel: ObservableObject {
             if previousBranch == "clip" && prefixBranch != "clip" { clipboard.endSearchSession() }
         }
         searchesAppIndex = false
+        filesPending = false
         selection = 0
         generation += 1
         let gen = generation
         immediate = []; contactRows = []; fileRows = []
+        fileFallbackTerm = nil
         filesUnavailable = false
         endFileSearchStatus()
         notice = nil
         actionFeedback = nil
         wifiJoin = nil
+        if !worktreeBusy { worktreeRemoval = nil }
+        worktreeOutcome = nil
         entryForm = nil
         files.cancel()
         notesSearch?.cancel()
@@ -1340,6 +1607,13 @@ final class LauncherModel: ObservableObject {
             sections = []
             servers.refresh()
             refreshServerResults()
+            return
+        }
+        if showingWorktrees {
+            sections = []
+            servers.refresh()
+            worktrees.refresh(folders: agentFolders.map(\.folder))
+            refreshWorktreeResults()
             return
         }
         if showingMenuItems {
@@ -1362,18 +1636,20 @@ final class LauncherModel: ObservableObject {
             extensions.reload()
             catalog.manager = { [weak self] in self?.extensions ?? ExtensionManager() }
             catalog.openSettings = { [weak self] in self?.dismiss(); self?.onNote(.extensionSettings) }
+            catalog.checkForAppUpdates = { [weak self] in self?.dismiss(); self?.onNote(.checkForUpdates) }
             catalog.useExtension = { [weak self] name in self?.query = name + " "; self?.searchFocusRequest = UUID() }
             catalog.turnOn = { [weak self] ext in
                 guard let self else { return }
                 self.query = ""
                 self.pendingExtension = ExtensionPermissionRequest(extensionItem: ext, input: "", hosts: self.extensions.missingHosts(ext),
                                                                    secrets: self.extensions.missingSecrets(ext),
+                                                                   servers: self.extensions.missingServers(ext),
                                                                    location: self.extensions.missingLocation(ext))
             }
             catalog.input = term; sections = []; return
         }
         if showingTranslation { sections = []; return }
-        if CaffeinateCommand.matches(q) { refreshCaffeinateResults(); return }
+        if CaffeinateCommand.matches(q) { refreshCaffeinateResults(preservingSelection: false); return }
         if FocusCommand.parse(q) != nil { refreshFocusResults(); return }
         if BreakCommand.parse(q) != nil { refreshBreakResults(); return }
         if q.lowercased() == "emoji" {
@@ -1490,6 +1766,7 @@ final class LauncherModel: ObservableObject {
                 fileRows = previousFiles.filter { if case .file(let f) = $0 { return Self.file(f, matches: q) }; return false }
             }
         }
+        filesPending = searchesFiles
         compose(preservingSelection: false)
         if searchesSecondarySources && q.count >= 2 { appleShortcuts.refresh() }
 
@@ -1551,6 +1828,7 @@ final class LauncherModel: ObservableObject {
         let defaults = toggles.isEmpty ? nil : globalDefaults()
         let actions = SystemAction.search(q).map(ResultRow.systemAction)
             + toggles.map { ResultRow.systemToggle($0, on: systemToggleStates[$0] ?? $0.state(inGlobalDefaults: defaults)) }
+            + AppSettingToggle.search(q).compactMap { toggle in appSettings.state(toggle).map { ResultRow.appSetting(toggle, on: $0) } }
         if !actions.isEmpty { immediate.append(ResultSection(title: String(localized: "System", comment: "Launcher section title for system actions such as Lock Screen"), rows: actions)) }
         let panes = SystemSettingsDestination.search(q).map { ResultRow.systemSettings($0) }
         if !panes.isEmpty { immediate.append(ResultSection(title: String(localized: "System Settings", comment: "Launcher section title for System Settings panes"), rows: panes)) }
@@ -1615,6 +1893,8 @@ final class LauncherModel: ObservableObject {
     /// dictation from inside the launcher always copies, because Volant itself is in front. From
     /// the launcher, status appears in its feedback line; from the global hotkey
     /// (`surface: .indicator`) it appears in the floating indicator so the owner's app keeps focus.
+    /// Parakeet writes its text in one pass after release, so with it Volant types once at the end
+    /// even when Type while speaking is on, and the finished text can take the Apple Intelligence cleanup.
     func toggleDictation(stopHint: String = String(localized: "press Return to stop", comment: "Dictation hint, inserted into Listening… %@, or Escape to cancel."), surface: DictationSurface = .launcher) {
         if dictation.isListening { finishDictation(); return }
         dictationSurface = surface
@@ -1623,7 +1903,7 @@ final class LauncherModel: ObservableObject {
         dictationTyping?.cancel()
         dictationTyping = nil
         dictation.onFinalPhrase = nil
-        let availability = SpeechDictation.availability
+        let availability = SpeechDictation.availability(for: config.dictationEngine)
         guard availability.isReady else {
             if surface == .indicator {
                 dictationIndicator.finish(availability.reason ?? String(localized: "Dictation is unavailable."), outcome: .failed)
@@ -1632,12 +1912,17 @@ final class LauncherModel: ObservableObject {
             }
             return
         }
+        let typesWhileSpeaking = config.dictationTypesWhileSpeaking && config.dictationEngine == .apple
+        dictation.engine = config.dictationEngine
         dictation.removesFillers = config.dictationRemovesFillers
+        dictation.formatsSpokenText = config.dictationFormatsSpokenText
+        dictation.cleansUpWithAppleIntelligence = config.dictationCleansUpWithAppleIntelligence
+            && !(surface == .indicator && config.dictationOutput == .type && typesWhileSpeaking)
         dictation.vocabulary = config.dictationVocabulary
         dictation.fixesCloseMatches = config.dictationFixesCloseMatches
         if surface == .indicator, config.dictationOutput == .type, let inputHost {
             let typing = DictationTypingSession(client: inputHost,
-                                                timing: config.dictationTypesWhileSpeaking ? .whileSpeaking : .whenFinished)
+                                                timing: typesWhileSpeaking ? .whileSpeaking : .whenFinished)
             dictationTyping = typing
             dictation.onFinalPhrase = { [weak typing] phrase in typing?.phraseFinalized(phrase) }
             typing.start()
@@ -1801,6 +2086,14 @@ final class LauncherModel: ObservableObject {
         var out = immediate
         if !contactRows.isEmpty { out.append(ResultSection(title: String(localized: "Contacts", comment: "Launcher section title"), rows: contactRows)) }
         if !fileRows.isEmpty { out.append(ResultSection(title: String(localized: "Files", comment: "Launcher section title"), rows: fileRows)) }
+        let text = query.trimmingCharacters(in: .whitespaces)
+        if out.isEmpty, searchesAppIndex, heldCalculation == nil, !filesPending, !text.isEmpty {
+            let rows = FallbackSearch.choices(for: text, aiChat: canTabToAIChat).map { ResultRow.fallback($0, text) }
+            out = [ResultSection(title: Self.fallbackTitle, rows: rows, showsKinds: false)]
+        } else if out.isEmpty, let term = fileFallbackTerm {
+            let rows = FallbackSearch.choices(for: term, aiChat: true, everywhere: true).map { ResultRow.fallback($0, term) }
+            out = [ResultSection(title: Self.noFilesTitle(term), rows: rows, showsKinds: false)]
+        }
         sections = Self.promoting(usage.choice(forQuery: query.trimmingCharacters(in: .whitespaces)), in: out)
         if let selectedID, let i = rows.firstIndex(where: { $0.id == selectedID }) { selection = i }
         else { selection = 0 }
@@ -1815,7 +2108,7 @@ final class LauncherModel: ObservableObject {
         let promoted = rows.filter { $0.id == id } + rows.filter { $0.id != id }
         var result = sections
         result.remove(at: index)
-        result.insert(ResultSection(title: sections[index].title, rows: promoted), at: 0)
+        result.insert(ResultSection(title: sections[index].title, rows: promoted, showsKinds: sections[index].showsKinds), at: 0)
         return result
     }
 
@@ -2041,12 +2334,19 @@ final class LauncherModel: ObservableObject {
         return true
     }
 
-    private func refreshCaffeinateResults() {
-        let selectedID = selectedRow?.id
+    /// Lists Caffeinate's rows for the query. A new query selects the first row; a session starting or
+    /// stopping under the same query keeps the selected row by identity.
+    private func refreshCaffeinateResults(preservingSelection: Bool = true) {
+        let selectedID = preservingSelection ? selectedRow?.id : nil
         var commands = CaffeinateCommand.parse(query, keepsDisplayAwake: config.caffeinateKeepsDisplayAwake)
         if caffeinate.isActive { commands = [.off] }
-        sections = [ResultSection(title: String(localized: "Caffeinate", comment: "Launcher section title; the Caffeinate command"), rows: commands.map(ResultRow.caffeinate))]
-        notice = commands.isEmpty ? String(localized: "Try caffeinate 30m, caffeinate 1h system, or caffeinate off (up to 24 hours).", comment: "Launcher notice; caffeinate 30m, caffeinate 1h system and caffeinate off are typed commands and stay in English") : nil
+        if commands.isEmpty {
+            let choices = Array(CaffeinateCommand.parse("caffeinate", keepsDisplayAwake: config.caffeinateKeepsDisplayAwake).prefix(4))
+            sections = [ResultSection(title: Self.caffeinateChoicesTitle, rows: choices.map(ResultRow.caffeinate), showsKinds: false)]
+        } else {
+            sections = [ResultSection(title: String(localized: "Caffeinate", comment: "Launcher section title; the Caffeinate command"), rows: commands.map(ResultRow.caffeinate))]
+        }
+        notice = nil
         if let selectedID, let index = rows.firstIndex(where: { $0.id == selectedID }) { selection = index }
         else { selection = 0 }
     }
@@ -2081,17 +2381,20 @@ final class LauncherModel: ObservableObject {
     func activateSelection() {
         guard let row = selectedRow else { return }
         switch row {
-        case .appleShortcut, .server, .connectivity, .audioRoute, .volume, .extensionResult, .extensionItem, .newNote, .calculation, .pickedColor, .pickAnotherColor, .privacySettings, .menuItem, .menuItemsOff, .weather: break
+        case .appleShortcut, .server, .worktree, .connectivity, .audioRoute, .volume, .extensionResult, .extensionItem, .newNote, .calculation, .pickedColor, .pickAnotherColor, .privacySettings, .menuItem, .menuItemsOff, .weather, .fallback: break
         default: usage.record(key: row.id, query: query)
         }
         switch row {
+        case .fallback(let choice, let text): followFallback(choice, text: text); return
         case .appleShortcut(let shortcut): shortcutRunQuery = query; appleShortcuts.run(shortcut); return
         case .server(let server): openURL(server.url)
+        case .worktree(let item, _, _): revealWorktree(item); return
         case .menuItem(let entry): pressMenuItem(entry.item); return
         case .menuItemsOff: dismiss(); onNote(.menuItemsSettings); return
         case .weather: openWeatherApp(); return
         case .systemAction(let action): onNote(.systemAction(action)); return
         case .systemToggle(let toggle, _): toggleSystemSetting(toggle); return
+        case .appSetting(let toggle, _): toggleAppSetting(toggle); return
         case .pickedColor(let color, let format): copy(color.value(format))
         case .pickAnotherColor: pickColor(); return
         case .privacySettings(let pane): openURL(pane.url)
@@ -2104,6 +2407,7 @@ final class LauncherModel: ObservableObject {
             else if command == .colorPicker { pickColor() }
             else if command == .camera { openCamera() }
             else if command == .welcome { dismiss(); onNote(.welcome); return }
+            else if command == .widgets { openWidgetGallery(); return }
             else if command == .newSnippet { openEntryForm(.snippet) }
             else if command == .newQuicklink { openEntryForm(.quicklink) }
             else { query = command.query }
@@ -2192,6 +2496,7 @@ final class LauncherModel: ObservableObject {
             if !extensions.isReady(ext) {
                 pendingExtension = ExtensionPermissionRequest(extensionItem: ext, input: input, hosts: extensions.missingHosts(ext),
                                                               secrets: extensions.missingSecrets(ext),
+                                                              servers: extensions.missingServers(ext),
                                                               location: extensions.missingLocation(ext))
             } else if ext.manifest.listsItems { enterScope(ext, input: input) } else { runExtension(ext, input: input) }
             return
@@ -2295,10 +2600,25 @@ final class LauncherModel: ObservableObject {
         }
     }
 
+    /// Flips another app's saved setting and keeps the launcher open with the row showing the
+    /// new state, or explains why nothing changed.
+    func toggleAppSetting(_ toggle: AppSettingToggle) {
+        switch appSettings.toggle(toggle) {
+        case .success(let on):
+            replaceRows { row in
+                if case .appSetting(let shown, _) = row, shown == toggle { return .appSetting(toggle, on: on) }
+                return row
+            }
+            actionFeedback = toggle.confirmation(on: on)
+        case .failure(let failure):
+            actionFeedback = failure.message(for: toggle)
+        }
+    }
+
     /// Rewrites visible rows in place, keeping their identities and the selection.
     private func replaceRows(_ transform: (ResultRow) -> ResultRow) {
-        immediate = immediate.map { ResultSection(title: $0.title, rows: $0.rows.map(transform)) }
-        sections = sections.map { ResultSection(title: $0.title, rows: $0.rows.map(transform)) }
+        immediate = immediate.map { ResultSection(title: $0.title, rows: $0.rows.map(transform), showsKinds: $0.showsKinds) }
+        sections = sections.map { ResultSection(title: $0.title, rows: $0.rows.map(transform), showsKinds: $0.showsKinds) }
     }
 
     /// Replaces the results with the one row that opens the privacy pane, and says why.
@@ -2314,7 +2634,7 @@ final class LauncherModel: ObservableObject {
 
     var canTabToAIChat: Bool {
         scope == nil && !showingACP && !showingDictionary && !showingCatalog && !showingTranslation && !showingEmoji &&
-        !showingAppleShortcuts && !showingServers && !showingAgents && !showingRex && wifiJoin == nil && entryForm == nil && actionTarget == nil
+        !showingAppleShortcuts && !showingServers && !showingWorktrees && !showingAgents && !showingRex && wifiJoin == nil && worktreeRemoval == nil && entryForm == nil && actionTarget == nil
     }
 
     /// Opens the form for a new snippet or quicklink over the results, validated against the
@@ -2325,6 +2645,52 @@ final class LauncherModel: ObservableObject {
         actionFeedback = nil
         entryForm = LauncherEntryDraft(kind: kind, snapshot: LauncherEntries.Snapshot(config))
         focusEntryName()
+    }
+
+    /// Opens the form filled with a snippet or quicklink row's saved entry, to edit it, or straight
+    /// at the delete confirmation. The entry must still be in the configuration the launcher loaded.
+    func openEntryEditor(for row: ResultRow, deleting: Bool) {
+        let original: LauncherEntryOriginal
+        switch row {
+        case .snippet(let snippet) where config.snippets.contains(snippet): original = .snippet(snippet)
+        case .quicklink(let link, _) where config.quicklinks.contains(link): original = .quicklink(link)
+        default: return
+        }
+        actionTarget = nil
+        showingAppMenu = false
+        actionFeedback = nil
+        let draft = LauncherEntryDraft(kind: original.isSnippet ? .snippet : .quicklink, snapshot: LauncherEntries.Snapshot(config), original: original)
+        draft.confirmingDelete = deleting
+        entryForm = draft
+        if !deleting { focusEntryName() }
+    }
+
+    /// Removes the edit form's entry after the owner confirmed. The form closes, the search
+    /// refreshes without it, and the app reloads configuration. A stale snapshot reloads the lists
+    /// and keeps the form open with the reason.
+    func deleteEntry(_ draft: LauncherEntryDraft) {
+        guard entryForm === draft, draft.confirmingDelete, let original = draft.original else { return }
+        do {
+            switch original {
+            case .snippet(let snippet): config = try LauncherEntries.removeSnippet(snippet, expected: draft.snapshot, at: actionConfigURL)
+            case .quicklink(let link): config = try LauncherEntries.removeQuicklink(link, expected: draft.snapshot, at: actionConfigURL)
+            }
+            entryForm = nil
+            refresh()
+            actionFeedback = original.isSnippet ? String(localized: "Snippet deleted.", comment: "Launcher message after deleting a snippet")
+                : String(localized: "Quicklink deleted.", comment: "Launcher message after deleting a quicklink")
+            searchFocusRequest = UUID()
+            restoreSearchEditor()
+            onNote(.reloadConfig)
+        } catch let failure as LauncherEntries.Failure {
+            if failure.isConflict, let latest = try? JSONDecoder().decode(Preferences.self, from: Data(contentsOf: actionConfigURL)) {
+                config = latest
+                draft.snapshot = LauncherEntries.Snapshot(latest)
+            }
+            draft.error = failure.message
+        } catch {
+            draft.error = String(localized: "Couldn’t save to the configuration file. Check config.json, then try again.")
+        }
     }
 
     /// Puts keyboard focus in an opened form's name field; the panel supplies it.
@@ -2346,21 +2712,29 @@ final class LauncherModel: ObservableObject {
     /// Returns whether the entry was saved.
     @discardableResult
     func saveEntry(_ draft: LauncherEntryDraft) -> Bool {
-        guard entryForm === draft else { return false }
+        guard entryForm === draft, !draft.confirmingDelete else { return false }
         if draft.kind.isFocus { return saveFocus(draft) }
         do {
             let saved: Preferences
             let search: String
             switch draft.kind {
             case .snippet:
-                saved = try LauncherEntries.appendSnippet(Snippet(name: draft.name, keyword: draft.keyword, body: draft.text),
-                                                          expected: draft.snapshot, at: actionConfigURL)
-                let entry = saved.snippets.last
+                let snippet = Snippet(name: draft.name, keyword: draft.keyword, body: draft.text)
+                if case .snippet(let original)? = draft.original {
+                    saved = try LauncherEntries.replaceSnippet(original, with: snippet, expected: draft.snapshot, at: actionConfigURL)
+                } else {
+                    saved = try LauncherEntries.appendSnippet(snippet, expected: draft.snapshot, at: actionConfigURL)
+                }
+                let entry = saved.snippets.first { $0.name == snippet.name.trimmingCharacters(in: .whitespacesAndNewlines) }
                 search = entry.map { $0.keyword.isEmpty ? "snip " + $0.name : $0.keyword } ?? ""
             case .quicklink:
-                saved = try LauncherEntries.appendQuicklink(Quicklink(name: draft.name, url: draft.text),
-                                                            expected: draft.snapshot, at: actionConfigURL)
-                search = saved.quicklinks.last.map { String($0.name.split(separator: " ").first ?? "") } ?? ""
+                let link = Quicklink(name: draft.name, url: draft.text)
+                if case .quicklink(let original)? = draft.original {
+                    saved = try LauncherEntries.replaceQuicklink(original, with: link, expected: draft.snapshot, at: actionConfigURL)
+                } else {
+                    saved = try LauncherEntries.appendQuicklink(link, expected: draft.snapshot, at: actionConfigURL)
+                }
+                search = String(link.name.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: " ").first ?? "")
             case .focus, .focusEdit:
                 return false
             }
@@ -2382,6 +2756,26 @@ final class LauncherModel: ObservableObject {
             draft.error = String(localized: "Couldn’t save to the configuration file. Check config.json, then try again.")
         }
         return false
+    }
+
+    /// Takes a query that matched nothing to where its row points, carrying the typed text.
+    private func followFallback(_ choice: FallbackSearch, text: String) {
+        switch choice {
+        case .everywhere:
+            exitScope()
+            query = text
+        case .notes:
+            exitScope()
+            query = "note " + text
+        case .clipboard: enterSearchScope(.clipboard, input: text)
+        case .aiChat:
+            exitScope()
+            query = text
+            chatFromSearch()
+        case .define:
+            exitScope()
+            query = "define " + text
+        }
     }
 
     func chatFromSearch() {
@@ -2431,6 +2825,389 @@ final class LauncherModel: ObservableObject {
         catalog.load()
     }
     func openSettings() { dismiss(); onNote(.settings) }
+    func openWidgetSettings() { dismiss(); onNote(.widgetSettings) }
+
+    /// The widget row's producer: it builds cards from the Focus and Break controllers, the notes store,
+    /// the calendar and its own forecasts, only while the launcher is shown.
+    lazy var widgets: WidgetController = {
+        let controller = WidgetController(
+            focus: focus, breaks: breaks, notes: notes,
+            servers: servers, worktrees: worktrees, worktreeFolders: { [weak self] in self?.agentFolders.map(\.folder) ?? [] },
+            conversations: { [weak self] in
+                (self?.conversations.live ?? []).map {
+                    WidgetConversation(id: ObjectIdentifier($0), provider: $0.providerTitle, status: $0.state.status, needsPermission: !$0.state.permissions.isEmpty)
+                }
+            },
+            herdr: { [weak self] in
+                guard let agents = self?.agents else { return WidgetHerdrState(connected: false, busy: false, message: "", sessions: []) }
+                return WidgetHerdrState(connected: agents.connected, busy: agents.busy, message: agents.message, sessions: agents.sessions)
+            },
+            rex: { [weak self] in
+                guard let rex = self?.rex else { return WidgetRexState(connected: false, loading: false, problem: nil, panes: []) }
+                return WidgetRexState(connected: rex.connected, loading: rex.loading, problem: rex.problem, panes: rex.panes)
+            },
+            extensionSources: { [weak self] in self?.widgetExtensionSources ?? [] },
+            runExtension: { [weak self] source, done in
+                guard let self, ProcessInfo.processInfo.environment["VOLANT_UNIT_TESTING"] != "1",
+                      let ext = self.extensions.extensions.first(where: { $0.id == source.extensionID }) else { return false }
+                return self.extensions.runWidget(ext, query: source.widget.runQuery, completion: done)
+            },
+            agentChanges: Publishers.Merge4(
+                conversations.objectWillChange.map { _ in () },
+                agents.objectWillChange.map { _ in () },
+                rex.objectWillChange.map { _ in () },
+                conversations.$all.map { models in Publishers.MergeMany(models.map { $0.objectWillChange.map { _ in () } }) }.switchToLatest()
+            ).eraseToAnyPublisher(),
+            loadEvents: { [agenda] done in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    agenda.upcoming { outcome in
+                        let events = if case .events(let events) = outcome { events } else { [EventEntry]() }
+                        Task { @MainActor in done(events) }
+                    }
+                }
+            },
+            requestCalendar: { [agenda] done in agenda.requestAccess(completion: done) })
+        controller.onChange = { [weak self] cards in self?.receiveWidgetCards(cards) }
+        controller.onGalleryChange = { [weak self] cards in
+            guard let self else { return }
+            if self.galleryCards != cards { self.galleryCards = cards }
+            self.gallerySelection = min(self.gallerySelection, max(0, cards.count - 1))
+        }
+        controller.update(config.widgets)
+        return controller
+    }()
+
+    /// Whether the widget row is on screen: home results with an empty query and no scope or form.
+    var showsWidgetRow: Bool {
+        query.isEmpty && scope == nil && !widgetCards.isEmpty && !showingWidgetGallery && entryForm == nil && wifiJoin == nil && worktreeRemoval == nil
+    }
+
+    /// Compact launcher (`appearance.compact`): with nothing typed, no scope and nothing open over the
+    /// results, the launcher is only the search field and what sits under it (the widget row, Get
+    /// Started with Widgets, the AI Chat strip). The first character, a scope, a form or a menu brings
+    /// back the full launcher.
+    var isCollapsed: Bool {
+        config.appearance.compact && query.isEmpty && scope == nil && !showingACP && !showingWidgetGallery && entryForm == nil && wifiJoin == nil &&
+            worktreeRemoval == nil && actionTarget == nil && !showingAppMenu && !widgetActionsOpen && pendingExtension == nil
+    }
+
+    /// The panel's height: the launcher's full height, or while collapsed the height the collapsed
+    /// content measured, which the panel follows with its top edge kept in place.
+    @Published var panelHeight: CGFloat = LauncherPanel.size.height
+
+    /// ↑ while collapsed: from a whole card on its first page, back to the search field. Returns false
+    /// when it does nothing, so other handling runs.
+    func leaveCollapsedWidgetRow() -> Bool {
+        guard isCollapsed, let selected = selectedWidgetID, selectedWidgetItemID == nil,
+              selected == Self.widgetIntroID || widgetPage(selected) == 0 else { return false }
+        selectedWidgetID = nil
+        return true
+    }
+
+    /// Whether the home results start with Get Started with Widgets: before any widget is added, until
+    /// the owner dismisses it on this Mac.
+    var showsWidgetIntro: Bool {
+        query.isEmpty && scope == nil && config.widgets.offersIntro && !showingWidgetGallery && entryForm == nil && wifiJoin == nil && worktreeRemoval == nil
+    }
+
+    /// Hides Get Started with Widgets on this Mac for good; Manage Widgets still opens the gallery.
+    func dismissWidgetIntro() {
+        if saveWidgets({ widgets in var next = widgets; next.introDismissed = true; return next }), selectedWidgetID == Self.widgetIntroID {
+            selectedWidgetID = nil
+        }
+    }
+
+    /// Connects to Herdr and starts reading Rex panes for their widgets while the launcher is shown, as the footer statuses do;
+    /// hiding the launcher disconnects it. The gallery's preview connects too, since opening it is the owner's choice.
+    /// The unit-test host never connects: that would start the agent helper on the owner's desktop.
+    private func connectHerdrForWidgets(previewing: Bool = false) {
+        guard ProcessInfo.processInfo.environment["VOLANT_UNIT_TESTING"] != "1" else { return }
+        if previewing || config.widgets.contains(WidgetKind.herdr.rawValue), !agents.connected, !agents.busy { agents.connect() }
+        if previewing || config.widgets.contains(WidgetKind.rex.rawValue), !rex.connected { rex.connect() }
+    }
+
+    /// Shows the Add Widgets gallery in place of the results.
+    func openWidgetGallery() {
+        query = ""
+        selectedWidgetID = nil
+        gallerySelection = 0
+        showingWidgetGallery = true
+        connectHerdrForWidgets(previewing: true)
+        refreshWidgetExtensionSources()
+        widgets.setGallery(true)
+    }
+
+    /// Returns from the gallery to the home results.
+    func closeWidgetGallery() {
+        guard showingWidgetGallery else { return }
+        showingWidgetGallery = false
+        widgets.setGallery(false)
+        searchFocusRequest = UUID()
+    }
+
+    /// Adds a widget from the gallery at its preferred width or the largest that fits. Adding Next
+    /// Meeting asks for calendar access then, since the owner just chose it.
+    func addWidget(_ id: String) {
+        if ExtensionWidget.parse(placementID: id) != nil {
+            saveWidgets { $0.adding(placementID: id) }
+            return
+        }
+        guard let kind = WidgetKind(rawValue: id), saveWidgets({ $0.adding(kind) }) else { return }
+        if kind == .calendar { widgets.requestCalendarAccess() }
+    }
+
+    /// The extension widgets the owner may place, read when the launcher opens, the gallery opens or
+    /// settings change, so building cards never reads manifests or approvals.
+    private(set) var widgetExtensionSources: [WidgetExtensionSource] = []
+
+    /// Reads which extensions offer widgets and whether each can run now.
+    func refreshWidgetExtensionSources() {
+        widgetExtensionSources = extensions.widgetSources().map { source in
+            WidgetExtensionSource(placementID: source.widget.placementID(extensionID: source.ext.id), extensionID: source.ext.id,
+                                  extensionName: source.ext.name, widget: source.widget, ready: extensions.widgetReady(source.ext))
+        }
+    }
+
+    /// Takes a widget out of the row.
+    func removeWidget(_ id: String) {
+        saveWidgets { $0.removing(id) }
+    }
+
+    /// Arrow keys in the gallery's three-column grid.
+    func moveGallerySelection(_ delta: Int) {
+        guard !galleryCards.isEmpty else { return }
+        gallerySelection = min(max(0, gallerySelection + delta), galleryCards.count - 1)
+    }
+
+    /// Return in the gallery adds the highlighted preview.
+    func addSelectedGalleryWidget() {
+        guard galleryCards.indices.contains(gallerySelection) else { return }
+        addWidget(galleryCards[gallerySelection].id)
+    }
+
+    /// Applies `change` to the widget settings and patches `widgets` against the settings it started
+    /// from. When another window changed them first, it applies the change again to the file's latest
+    /// settings and retries once; a change that no longer applies, or a second refusal, is reported.
+    @discardableResult
+    private func saveWidgets(_ change: (WidgetPreferences) -> WidgetPreferences?) -> Bool {
+        if let next = change(config.widgets), (try? Preferences.updateWidgets(next, expected: config.widgets, at: actionConfigURL)) != nil {
+            config.widgets = next
+            return true
+        }
+        if let latest = try? JSONDecoder().decode(Preferences.self, from: Data(contentsOf: actionConfigURL)).widgets,
+           let next = change(latest), (try? Preferences.updateWidgets(next, expected: latest, at: actionConfigURL)) != nil {
+            config.widgets = next
+            return true
+        }
+        actionFeedback = String(localized: "Couldn’t save widgets. Check config.json.", comment: "Launcher message when the widget row can't be saved")
+        return false
+    }
+
+    private func receiveWidgetCards(_ cards: [WidgetCard]) {
+        if widgetCards != cards { widgetCards = cards }
+        if let selected = selectedWidgetID, !cards.contains(where: { $0.id == selected }) { selectedWidgetID = nil }
+    }
+
+    /// ↑ from the first result, or ↓ or ↑ while collapsed: moves to the widget row's first card. Returns
+    /// false when the row isn't shown.
+    func selectWidgetRow() -> Bool {
+        guard selectedWidgetID == nil, isCollapsed || selection == 0 || rows.isEmpty else { return false }
+        if showsWidgetIntro {
+            selectedWidgetID = Self.widgetIntroID
+            return true
+        }
+        guard showsWidgetRow else { return false }
+        selectedWidgetID = widgetCards.first?.id
+        return selectedWidgetID != nil
+    }
+
+    /// ← and → between widget cards, stopping at the ends.
+    func moveWidgetSelection(_ delta: Int) {
+        guard let selected = selectedWidgetID, selected != Self.widgetIntroID,
+              let index = widgetCards.firstIndex(where: { $0.id == selected }) else { return }
+        let next = min(max(0, index + delta), widgetCards.count - 1)
+        selectedWidgetID = widgetCards[next].id
+        selectedWidgetItemID = nil
+    }
+
+    /// Opens a card (Return or a click) or one of its items (⌘-number or a click).
+    func activateWidget(_ activation: WidgetActivation) {
+        if activation.cardID == Self.widgetIntroID { return openWidgetGallery() }
+        guard let command = widgets.command(for: activation) else { return }
+        perform(command)
+    }
+
+    /// ⌘K on a selected widget: opens or closes its Actions menu. Get Started with Widgets has none.
+    func toggleWidgetActions() {
+        guard let selected = selectedWidgetID, selected != Self.widgetIntroID, widgetCards.contains(where: { $0.id == selected }) else { return }
+        widgetActionsOpen.toggle()
+    }
+
+    /// The selected widget's Actions, from the card and the row as they stand: open, what its items
+    /// let the owner copy, moves and sizes that fit, then Configure and Remove.
+    func widgetMenu(for cardID: String) -> [WidgetMenuAction] {
+        let placements = config.widgets.placements
+        guard let index = placements.firstIndex(where: { $0.id == cardID }) else { return [] }
+        let width = placements[index].width
+        let allowed = WidgetLayout.allowedWidths(at: index, in: placements.map(\.width))
+        var menu: [WidgetMenuAction] = [.open]
+        menu += widgets.copies(for: cardID, page: widgetPage(cardID)).map { WidgetMenuAction.copy(itemID: $0.itemID, item: $0.item, text: $0.text, link: $0.link) }
+        if index > 0 { menu.append(.moveLeft) }
+        if index < placements.count - 1 { menu.append(.moveRight) }
+        if let smaller = allowed.filter({ $0 < width }).max() { menu.append(.resize(smaller, larger: false)) }
+        if let larger = allowed.filter({ $0 > width }).min() { menu.append(.resize(larger, larger: true)) }
+        return menu + [.configure, .remove]
+    }
+
+    /// Runs one widget action, refusing it if the menu no longer offers it for that card.
+    func performWidgetAction(_ action: WidgetMenuAction, cardID: String) {
+        guard widgetMenu(for: cardID).contains(action) else { widgetActionsOpen = false; return }
+        widgetActionsOpen = false
+        switch action {
+        case .open:
+            activateWidget(WidgetActivation(cardID: cardID, itemID: nil))
+        case .copy(_, _, let text, let link):
+            copyText(text)
+            actionFeedback = link ? String(localized: "Link copied.", comment: "Launcher feedback after copying a meeting's join link")
+                                  : String(localized: "URL copied.")
+        case .moveLeft:
+            saveWidgets { $0.moving(cardID, by: -1) }
+        case .moveRight:
+            saveWidgets { $0.moving(cardID, by: 1) }
+        case .resize(let width, _):
+            saveWidgets { $0.resizing(cardID, to: width) }
+        case .configure:
+            openWidgetSettings()
+        case .remove:
+            selectedWidgetID = nil
+            removeWidget(cardID)
+        }
+    }
+
+    /// The page a widget card shows, kept within its pages as its items change.
+    func widgetPage(_ cardID: String) -> Int {
+        guard let card = widgetCards.first(where: { $0.id == cardID }) else { return 0 }
+        return card.clampedPage(widgetPages[cardID] ?? 0)
+    }
+
+    /// Shows another page of a card: a click on its page dots, or ⌘⇧↓ and ⌘⇧↑ on the selected card.
+    func showWidgetPage(_ cardID: String, _ page: Int) {
+        guard let card = widgetCards.first(where: { $0.id == cardID }) else { return }
+        widgetPages[cardID] = card.clampedPage(page)
+        if cardID == selectedWidgetID { selectedWidgetItemID = nil }
+    }
+
+    /// ↓ and ↑ while a widget is selected. ↓ highlights the card's first row, then moves down its rows,
+    /// turning to the next page at the bottom of one and leaving for the results past the last row; ↑
+    /// moves up, turning back a page at the top of one, and from the first row returns to the whole card.
+    /// With no row highlighted on a later page, such as after turning pages with ⌘⇧↓ or after the row
+    /// moved to another page when the card refreshed, ↑ goes back a page to its last row.
+    /// A card without rows (a timer, forecast or figures) leaves for the results on ↓. Returns false when
+    /// no widget is selected.
+    func moveWidgetItem(_ delta: Int) -> Bool {
+        guard let selected = selectedWidgetID, selected != Self.widgetIntroID,
+              let card = widgetCards.first(where: { $0.id == selected }) else { return false }
+        let page = widgetPage(selected)
+        let rows = card.listItems(page: page)
+        guard !rows.isEmpty else {
+            if delta > 0 { selectedWidgetID = nil }
+            return true
+        }
+        guard let current = selectedWidgetItemID, let index = rows.firstIndex(where: { $0.id == current }) else {
+            if delta > 0 {
+                selectedWidgetItemID = rows[0].id
+            } else if page > 0 {
+                widgetPages[selected] = page - 1
+                selectedWidgetItemID = card.listItems(page: page - 1).last?.id
+            }
+            return true
+        }
+        let next = index + delta
+        if rows.indices.contains(next) {
+            selectedWidgetItemID = rows[next].id
+        } else if delta > 0 {
+            if page + 1 < card.pageCount {
+                widgetPages[selected] = page + 1
+                selectedWidgetItemID = card.listItems(page: page + 1).first?.id
+            } else {
+                selectedWidgetID = nil
+            }
+        } else if page > 0 {
+            widgetPages[selected] = page - 1
+            selectedWidgetItemID = card.listItems(page: page - 1).last?.id
+        } else {
+            selectedWidgetItemID = nil
+        }
+        return true
+    }
+
+    /// Return while a widget is selected: the highlighted row, or the card itself when none is.
+    func activateSelectedWidget() {
+        guard let selected = selectedWidgetID else { return }
+        activateWidget(WidgetActivation(cardID: selected, itemID: selectedWidgetItemID))
+    }
+
+    /// ⌘⇧↓ and ⌘⇧↑ on the selected card: its next or previous page. Returns false when nothing is selected.
+    func turnWidgetPage(_ delta: Int) -> Bool {
+        guard let selected = selectedWidgetID, selected != Self.widgetIntroID, widgetCards.contains(where: { $0.id == selected }) else { return false }
+        showWidgetPage(selected, widgetPage(selected) + delta)
+        return true
+    }
+
+    /// ⌘1–⌘9 on the selected card: opens the item showing that number. Returns false when nothing has it.
+    func activateWidgetItem(number: Int) -> Bool {
+        guard let selected = selectedWidgetID, let card = widgetCards.first(where: { $0.id == selected }),
+              let item = card.numberShortcuts(page: widgetPage(selected)).first(where: { $0.value == number })?.key else { return false }
+        activateWidget(WidgetActivation(cardID: selected, itemID: item))
+        return true
+    }
+
+    private func perform(_ command: WidgetCommand) {
+        selectedWidgetID = nil
+        switch command {
+        case .query(let text):
+            query = text
+            searchFocusRequest = UUID()
+        case .openEvent(let event):
+            dismiss()
+            CalendarAgenda.open(event)
+        case .openCalendar:
+            dismiss()
+            Task { @MainActor in try? await DefaultHandler.openCalendar(workspace: NSWorkspace.shared) }
+        case .requestCalendarAccess:
+            widgets.requestCalendarAccess()
+        case .openCalendarPrivacy:
+            dismiss()
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars") { openURL(url) }
+        case .useLocation:
+            widgets.useLocation()
+        case .openNote(let id):
+            dismiss()
+            onNote(.open(id))
+        case .openSettings:
+            dismiss()
+            onNote(.widgetSettings)
+        case .openURL(let url):
+            dismiss()
+            openURL(url)
+        case .openConversation(let id):
+            if let conversation = conversations.live.first(where: { ObjectIdentifier($0) == id }) { selectConversation(conversation) }
+        case .openAIChat:
+            presentAIChat()
+        case .focusPane(let session):
+            agents.focus(session)
+        case .openExtension(let id, let query):
+            if let ext = extensions.extensions.first(where: { $0.id == id }) { enterScope(ext, input: query) }
+        case .openExtensionSettings:
+            dismiss()
+            onNote(.extensionSettings)
+        case .focusRexPane(let pane):
+            rex.focus(pane) { [weak self] error in
+                guard let self else { return }
+                if let error { self.actionFeedback = error } else { self.dismiss() }
+            }
+        }
+    }
     func openAISettings() { dismiss(); onNote(.aiSettings) }
 
     func toggleActions() {
@@ -2530,13 +3307,20 @@ final class LauncherModel: ObservableObject {
 
     func performAction(_ action: LauncherItemAction, target snapshot: ResultRow) {
         // A menu snapshot never authorizes a different or removed result.
-        guard let target = selectedRow, target.id == snapshot.id, rows.contains(where: { $0.id == target.id }),
-              let url = target.actionURL else { actionTarget = nil; return }
+        guard let target = selectedRow, target.id == snapshot.id, rows.contains(where: { $0.id == target.id }) else { actionTarget = nil; return }
+        switch action {
+        case .editEntry: openEntryEditor(for: target, deleting: false); return
+        case .deleteEntry: openEntryEditor(for: target, deleting: true); return
+        case .open where target.actionURL == nil: actionTarget = nil; activate(rowID: target.id); searchFocusRequest = UUID(); return
+        default: break
+        }
+        guard let url = target.actionURL else { actionTarget = nil; return }
         if case .app(let app) = target, !index.apps.contains(where: { $0.id == app.id }) { actionTarget = nil; return }
         actionTarget = nil
         switch action {
         case .open: activate(rowID: target.id)
         case .reveal:
+            if case .worktree(let item, _, _) = target { revealWorktree(item); return }
             guard case .server(let server) = target else { activateSecondary(); return }
             guard let executable = server.executable else { actionFeedback = String(localized: "The executable’s location is unavailable."); return }
             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: executable)])
@@ -2548,6 +3332,22 @@ final class LauncherModel: ObservableObject {
         case .copyPID:
             guard case .server(let server) = target else { return }
             copyText(String(server.pid)); actionFeedback = String(localized: "Process ID copied.")
+        case .openInTerminal:
+            guard case .worktree(let item, _, _) = target else { return }
+            openWorktreeInTerminal(item)
+        case .copyBranch:
+            guard case .worktree(let item, _, _) = target, let branch = item.branch else { return }
+            copyText(branch); actionFeedback = String(localized: "Branch copied.")
+        case .removeWorktree:
+            guard case .worktree(let item, _, _) = target, !item.stale, !item.locked else { return }
+            if let holder = Worktrees.holder(of: item, among: worktreeHolders) {
+                actionFeedback = String(localized: "\(holder, format: .verbatim) is working in this worktree. Stop it first.", comment: "Worktrees: removal refused; the value names a server or agent")
+                return
+            }
+            worktreeRemoval = item
+        case .pruneWorktrees:
+            guard case .worktree(let item, _, _) = target, item.stale else { return }
+            pruneWorktrees(in: item.repository)
         case .contents:
             guard case .app = target else { return }
             if NSWorkspace.shared.open(url.appendingPathComponent("Contents", isDirectory: true)) { dismiss() }
@@ -2569,6 +3369,7 @@ final class LauncherModel: ObservableObject {
         case .resetRanking:
             if usage.resetRanking(for: target.id) { refresh(); actionFeedback = String(localized: "Learned ranking reset.") }
             else { actionFeedback = String(localized: "Could not reset ranking. Try again.") }
+        case .editEntry, .deleteEntry: return
         }
         searchFocusRequest = UUID()
     }
@@ -2598,6 +3399,7 @@ final class LauncherModel: ObservableObject {
         case .file(let file): FileSearch.reveal(file)
         case .app(let app): NSWorkspace.shared.activateFileViewerSelecting([app.url])
         case .server(let server): copy(server.url.absoluteString)
+        case .worktree(let item, _, _): copy(item.path); actionFeedback = String(localized: "Path copied.")
         case .contact(let contact): if let field = contact.secondaryField { copy(field.value) }
         case .extensionItem(let item, _):
             guard let link = item.secondaryURL, let url = URL(string: link) else { activateSelection(); return }

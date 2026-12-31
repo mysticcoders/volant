@@ -7,10 +7,13 @@ options:
 packages:
   VolantCore:
     path: ../Core
+  FluidAudio:
+    url: https://github.com/FluidInference/FluidAudio.git
+    exactVersion: 0.18.4
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.1"
     CURRENT_PROJECT_VERSION: "2"
     DEVELOPMENT_TEAM: REMBT6JY4N
     CODE_SIGN_STYLE: Automatic
@@ -24,11 +27,18 @@ targets:
           - App/Info.plist
           - App/VolantMobile.entitlements
       - path: Shared
+      - path: ../Volant/Resources/Licenses/Hex-LICENSE.txt
+        buildPhase: resources
+      - path: ../Volant/Resources/Licenses/ColorThemes-LICENSES.txt
+        buildPhase: resources
     dependencies:
       - package: VolantCore
+      - package: FluidAudio
       - target: VolantWidgets
         embed: true
       - target: VolantShare
+        embed: true
+      - target: VolantKeyboard
         embed: true
     settings:
       base:
@@ -46,6 +56,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Volant
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Volant listens when you dictate with the Volant keyboard. Speech is transcribed on device and never sent anywhere.
         INFOPLIST_KEY_UIFileSharingEnabled: YES
         INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
@@ -59,6 +70,12 @@ targets:
           - Info.plist
           - VolantWidgets.entitlements
       - path: Shared
+        excludes:
+          - KeyboardBridge.swift
+          - KeyboardPanel.swift
+          - SpeechTranscription.swift
+          - DictationAppleIntelligenceCleanup.swift
+          - ParakeetEngine.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.mobile.widgets
@@ -81,6 +98,11 @@ targets:
       - path: Shared
         excludes:
           - WidgetViews.swift
+          - KeyboardBridge.swift
+          - KeyboardPanel.swift
+          - SpeechTranscription.swift
+          - DictationAppleIntelligenceCleanup.swift
+          - ParakeetEngine.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.mobile.share
@@ -91,4 +113,30 @@ targets:
         INFOPLIST_FILE: VolantShare/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Volant
         CODE_SIGN_ENTITLEMENTS: VolantShare/VolantShare.entitlements
+        SKIP_INSTALL: YES
+  VolantKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: VolantKeyboard
+        excludes:
+          - Info.plist
+          - VolantKeyboard.entitlements
+      - path: Shared
+        excludes:
+          - WidgetViews.swift
+    dependencies:
+      - package: VolantCore
+      - package: FluidAudio
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.mobile.keyboard
+        PROVISIONING_PROFILE_SPECIFIER: $(VOLANT_KEYBOARD_PROFILE)
+        PRODUCT_NAME: VolantKeyboard
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: VolantKeyboard/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Volant
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Volant listens when you dictate with the Volant keyboard. Speech is transcribed on device and never sent anywhere.
+        CODE_SIGN_ENTITLEMENTS: VolantKeyboard/VolantKeyboard.entitlements
         SKIP_INSTALL: YES

@@ -47,6 +47,10 @@ struct RootView: View {
     var body: some View {
         if UserDefaults.standard.bool(forKey: "fixtureWidgets") {
             WidgetGallery()
+        } else if UserDefaults.standard.bool(forKey: "fixtureAcknowledgements") {
+            NavigationStack { AcknowledgementsView() }
+        } else if UserDefaults.standard.bool(forKey: "fixtureKeyboardSetup") {
+            NavigationStack { KeyboardSetupView() }
         } else {
             tabs
         }
@@ -58,7 +62,7 @@ struct RootView: View {
                 HomeView()
             }
             Tab("Notes", systemImage: "note.text", value: AppRouter.TabID.notes) {
-                NotesView(model: model, themes: themes)
+                NotesView(model: model)
             }
             Tab("More", systemImage: "square.grid.2x2", value: AppRouter.TabID.more) {
                 MoreView()

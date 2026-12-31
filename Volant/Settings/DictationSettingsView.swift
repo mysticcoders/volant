@@ -2,18 +2,93 @@ import SwiftUI
 import UniformTypeIdentifiers
 import VolantCore
 
-/// Settings → Dictation: where dictation's text goes, when typing happens, the Accessibility state
-/// while typing is chosen, the cleanup, sound and volume options, and the owner's vocabulary.
+/// Settings → Dictation: the speech engine and its downloaded model, where dictation's text goes,
+/// when typing happens, the Accessibility state while typing is chosen, the cleanup, sound and
+/// volume options, and the owner's vocabulary.
 struct DictationSettingsView: View {
     let config: Preferences
     @ObservedObject var access: DictationTypingAccess
+    @ObservedObject private var model = ParakeetModelStore.shared
+    @State private var modelError: String?
     let apply: (() throws -> Void) -> Void
     let configURL: URL
     @State private var editing: VocabularyEdit?
     @State private var importNotice: String?
 
+    /// The engine picker, and for Parakeet its model: download with progress, cancel, or remove.
+    private var engineSection: some View {
+        Section {
+            LabeledContent {
+                Picker("Speech engine", selection: Binding(get: { config.dictationEngine }, set: { engine in
+                    apply { try Preferences.updateDictationEngine(engine, at: configURL) }
+                    if engine == .apple { ParakeetTranscriber.shared.unload() }
+                })) {
+                    Text(verbatim: "Apple").tag(DictationEngine.apple)
+                    Text(verbatim: "Parakeet").tag(DictationEngine.parakeet)
+                }.labelsHidden().fixedSize()
+            } label: {
+                Text("Speech engine")
+                Text(config.dictationEngine == .parakeet
+                     ? String(localized: "Shows words about half a second after you say them and writes the finished text from the whole recording. Runs on this Mac.")
+                     : SpeechDictation.availability(for: .apple).reason ?? String(localized: "Apple’s on-device speech recognition. Nothing to download."))
+            }
+            .settingAnchor(.speechEngine)
+            if config.dictationEngine == .parakeet || model.state != .notDownloaded {
+                LabeledContent {
+                    modelControl
+                } label: {
+                    Text("Parakeet model")
+                    Text(modelDetail).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } header: {
+            Text("Speech Engine")
+        } footer: {
+            SettingsFooter(String(localized: "Parakeet is downloaded once from Hugging Face by Volant’s model helper, the only part of Volant that downloads it. Audio and text never leave this Mac. The model is not synced or backed up.",
+                                  comment: "Dictation settings footer; Parakeet and Hugging Face are names"))
+        }
+    }
+
+    @ViewBuilder private var modelControl: some View {
+        switch model.state {
+        case .notDownloaded, .failed:
+            Button("Download") { model.download() }
+        case .downloading(let status):
+            HStack {
+                ProgressView(value: status.phase == .downloading ? status.fraction : nil).frame(width: 120)
+                Button("Cancel") { model.cancel() }
+            }
+        case .ready:
+            Button("Remove", role: .destructive) {
+                do { try model.delete() } catch { modelError = error.localizedDescription }
+            }
+        }
+    }
+
+    private var modelDetail: String {
+        if let modelError { return modelError }
+        switch model.state {
+        case .notDownloaded:
+            return String(localized: "Parakeet Ultra, about \(ParakeetModelLocation.approximateSize, format: .verbatim). Download it to dictate with Parakeet.",
+                          comment: "The value is a size such as 595 MB")
+        case .downloading(let status):
+            switch status.phase {
+            case .downloading:
+                return String(localized: "Downloading file \(status.completedFiles, specifier: "%lld") of \(status.totalFiles, specifier: "%lld")…",
+                              comment: "Parakeet model download progress")
+            default:
+                return String(localized: "Starting the download…")
+            }
+        case .ready:
+            return String(localized: "Downloaded. The first dictation after launch loads it, which takes a few seconds.")
+        case .failed(let reason):
+            return reason
+        }
+    }
+
     var body: some View {
         Form {
+            engineSection
             Section {
                 LabeledContent {
                     Picker("Dictation output", selection: Binding(get: { config.dictationOutput }, set: choose)) {
@@ -24,6 +99,7 @@ struct DictationSettingsView: View {
                     Text("Dictation output")
                     Text(config.dictationOutput == .type ? "Types into the app you’re using." : "Copies what you said; press ⌘V to paste it.")
                 }
+                .settingAnchor(.dictationOutput)
                 if config.dictationOutput == .type {
                     LabeledContent("Type") {
                         Picker("Type", selection: Binding(get: { config.dictationTypesWhileSpeaking }, set: { value in
@@ -33,10 +109,15 @@ struct DictationSettingsView: View {
                             Text("When finished").tag(false)
                         }.labelsHidden().fixedSize()
                     }
+                    if config.dictationEngine == .parakeet && config.dictationTypesWhileSpeaking {
+                        Text("Parakeet types when you finish, so its text is written from the whole recording.")
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
                     LabeledContent("Accessibility") { DictationAccessStatus(access: access) }
                 } else if access.stoppedHelper {
                     LabeledContent {
                         Button("Open Accessibility Settings") { access.openAccessibilitySettings() }
+                            .fixedSize()
                     } label: {
                         Text("Volant no longer uses Accessibility. To remove its access, turn off Volant in Privacy & Security → Accessibility.")
                             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -52,15 +133,34 @@ struct DictationSettingsView: View {
                     Text("Remove filler words")
                     Text("Takes um, uh, er and hmm out of English dictation; words like “like” stay.")
                 }
+                .settingAnchor(.removeFillers)
+                Toggle(isOn: Binding(get: { config.dictationFormatsSpokenText }, set: { value in
+                    apply { try Preferences.updateBoolean("dictationFormatsSpokenText", value: value, at: configURL) }
+                })) {
+                    Text("Format numbers, punctuation and lists")
+                    Text("Writes “twenty five” as 25 and “comma” as a comma, and turns “first… second…” or “new line” into lines.")
+                }
+                .settingAnchor(.formatNumbers)
+                Toggle(isOn: Binding(get: { config.dictationCleansUpWithAppleIntelligence }, set: { value in
+                    apply { try Preferences.updateBoolean("dictationCleansUpWithAppleIntelligence", value: value, at: configURL) }
+                })) {
+                    Text("Clean up with Apple Intelligence")
+                    Text(AppleFoundationModel.availability.reason
+                         ?? String(localized: "Resolves spoken corrections such as “seven, no, eight” and drops repeated words, on this Mac. Applies when copying or typing once finished, and adds up to two seconds."))
+                }
+                .disabled(!AppleFoundationModel.availability.isReady && !config.dictationCleansUpWithAppleIntelligence)
+                .settingAnchor(.cleanUp)
                 Toggle("Play sounds when dictation starts and stops", isOn: Binding(get: { config.dictationPlaysSounds }, set: { value in
                     apply { try Preferences.updateBoolean("dictationPlaysSounds", value: value, at: configURL) }
                 }))
+                .settingAnchor(.dictationSounds)
                 Toggle(isOn: Binding(get: { config.dictationLowersVolume }, set: { value in
                     apply { try Preferences.updateBoolean("dictationLowersVolume", value: value, at: configURL) }
                 })) {
                     Text("Lower volume while dictating")
                     Text("Plays audio at a fifth of its volume while listening, then restores it unless you changed it.")
                 }
+                .settingAnchor(.lowerVolume)
             } header: {
                 Text("While Dictating")
             }
@@ -90,6 +190,7 @@ struct DictationSettingsView: View {
                 Text("Also fix close matches")
                 Text("Replaces a word the spell checker doesn’t know when it sounds like one of yours, such as Kubernitz for Kubernetes. Real words, such as herder for Herdr, still need Also heard as.")
             }.accessibilityIdentifier("dictation-vocabulary-close-matches")
+            .settingAnchor(.closeMatches)
             if config.dictationVocabulary.isEmpty {
                 Text("No words yet. Add names and technical terms dictation gets wrong, such as Kubernetes.")
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -113,7 +214,7 @@ struct DictationSettingsView: View {
             if let importNotice { Text(importNotice).font(.callout).foregroundStyle(.secondary) }
         } header: {
             HStack {
-                Text("Vocabulary")
+                Text("Vocabulary").settingAnchor(.vocabulary)
                 Spacer()
                 Button("Import…") { importVocabulary() }.controlSize(.small).font(.callout)
                     .accessibilityIdentifier("dictation-vocabulary-import")
@@ -122,7 +223,7 @@ struct DictationSettingsView: View {
                     .accessibilityIdentifier("dictation-vocabulary-add")
             }
         } footer: {
-            SettingsFooter(String(localized: "Dictation writes each word as you typed it here, replacing what you list as also heard and any other capitalization of the word. When a word comes out wrong, add what you saw as also heard. Import a text file with one word per line, or a CSV of heard and written pairs. Your list stays in Volant’s settings and syncs with iCloud when settings sync is on."))
+            SettingsFooter(String(localized: "Dictation writes each word as you typed it here. When one comes out wrong, add what you saw as also heard. Import takes a text file with one word per line, or a CSV of heard and written pairs.", comment: "Settings › Dictation › Vocabulary footer"))
         }
     }
 
@@ -196,8 +297,11 @@ struct DictationAccessStatus: View {
             case .allowed:
                 Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
             case .notAllowed:
-                Text("Not allowed").foregroundStyle(.secondary)
-                Button("Open Accessibility Settings") { access.openAccessibilitySettings() }
+                VStack(alignment: .trailing, spacing: 6) {
+                    Text("Not allowed").foregroundStyle(.secondary)
+                    Button("Open Accessibility Settings") { access.openAccessibilitySettings() }
+                        .fixedSize()
+                }
             case .unavailable:
                 Text("Input helper unavailable").foregroundStyle(.secondary)
                 Button("Check Again") { access.refresh(.type) }

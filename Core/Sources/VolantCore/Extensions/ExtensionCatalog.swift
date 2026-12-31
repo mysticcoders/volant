@@ -93,6 +93,13 @@ public struct ExtensionCatalog: Codable, Equatable {
         public var iconFile: File?
         /// Whether the extension keeps saved data on this Mac; must match the manifest.
         public var storage: Bool?
+        /// The oldest Volant that runs it; must match the manifest. Older Volant versions ignore it.
+        public var minimumVolant: String?
+
+        /// Whether this Volant can install and run it.
+        public func isSupported(appVersion: String = ExtensionCompatibility.appVersion) -> Bool {
+            ExtensionCompatibility.isSupported(minimum: minimumVolant, appVersion: appVersion)
+        }
 
         public init(id: String, name: String, version: String, module: String, summary: String, publisher: String, license: String,
                     notes: String? = nil, abiVersion: Int = 1, capabilities: [String] = [], hosts: [String] = [], source: String,
@@ -114,6 +121,7 @@ public struct ExtensionCatalog: Codable, Equatable {
             guard ExtensionCatalog.isSafeID(id), ExtensionCatalog.isSafeVersion(version), ExtensionCatalog.isSafeModule(module),
                   (1...128).contains(name.count), (1...300).contains(summary.count), (1...80).contains(publisher.count),
                   (1...64).contains(license.count), (notes?.count ?? 0) <= 600, [1, 2].contains(abiVersion),
+                  minimumVolant.map(ExtensionCompatibility.isValidVersion) ?? true,
                   abiVersion != 2 || capabilities.isEmpty,
                   Set(capabilities).isSubset(of: ExtensionManifest.knownCapabilities), Set(capabilities).count == capabilities.count,
                   hosts.count <= ExtensionNetwork.maximumHosts, Set(hosts).count == hosts.count, hosts.allSatisfy(ExtensionNetwork.isValidHost),
@@ -143,7 +151,7 @@ public struct ExtensionCatalog: Codable, Equatable {
             guard decoded.id == id, decoded.name == name, decoded.version == version, decoded.module == module,
                   (decoded.abiVersion ?? 1) == abiVersion, decoded.capabilities == capabilities, decoded.declaredHosts == hosts,
                   decoded.sha256?.lowercased() == moduleFile.sha256, decoded.icon == icon, decoded.iconSha256 == iconFile?.sha256,
-                  decoded.usesStorage == (storage == true) else {
+                  decoded.usesStorage == (storage == true), decoded.minimumVolant == minimumVolant else {
                 throw ExtensionCatalogError.mismatch("\(name)’s manifest does not agree with its catalog listing.")
             }
             if let iconFile {

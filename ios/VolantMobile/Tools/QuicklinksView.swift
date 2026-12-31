@@ -12,17 +12,18 @@ struct QuicklinksView: View {
     @State private var editing: EditTarget?
     @State private var toast: String?
 
-    /// The quicklink being edited, by position, or a new one.
+    /// The quicklink being edited, or a new one.
     struct EditTarget: Identifiable {
-        let index: Int?
-        var id: Int { index ?? -1 }
+        let link: Quicklink?
+        var id: String { link?.id ?? "" }
     }
 
+    /// The quicklinks to list. `index` only tells rows apart; every action names the link itself.
     private var filtered: [(index: Int, link: Quicklink)] {
         let all = Array(mac.quicklinks.enumerated()).map { (index: $0.offset, link: $0.element) }
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return all }
-        return all.filter { $0.link.name.localizedCaseInsensitiveContains(q) || $0.link.url.localizedCaseInsensitiveContains(q) }
+        return all.filter { $0.link.matches(q, inURL: true) }
     }
 
     var body: some View {
@@ -31,19 +32,19 @@ struct QuicklinksView: View {
                 QuicklinkButton(link: item.link, asking: $asking)
                     .listRowBackground(theme.hasPalette ? theme.raisedSurface : nil)
                     .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { mac.deleteQuicklink(at: item.index) } label: { Label("Delete", systemImage: "trash") }
-                        Button { editing = EditTarget(index: item.index) } label: { Label("Edit", systemImage: "pencil") }
+                        Button(role: .destructive) { mac.delete(item.link) } label: { Label("Delete", systemImage: "trash") }
+                        Button { editing = EditTarget(link: item.link) } label: { Label("Edit", systemImage: "pencil") }
                             .tint(Tool.quicklinks.colors[1])
                     }
                     .contextMenu {
-                        Button("Edit", systemImage: "pencil") { editing = EditTarget(index: item.index) }
+                        Button("Edit", systemImage: "pencil") { editing = EditTarget(link: item.link) }
                             .disabled(!mac.canEdit)
                         Button("Copy Link", systemImage: "link") {
                             UIPasteboard.general.string = item.link.url
                             toast = String(localized: "Copied link")
                         }
                         Divider()
-                        Button("Delete", systemImage: "trash", role: .destructive) { mac.deleteQuicklink(at: item.index) }
+                        Button("Delete", systemImage: "trash", role: .destructive) { mac.delete(item.link) }
                     }
             }
         }
@@ -55,13 +56,13 @@ struct QuicklinksView: View {
         .refreshable { mac.refresh() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { editing = EditTarget(index: nil) } label: { Image(systemName: "plus") }
+                Button { editing = EditTarget(link: nil) } label: { Image(systemName: "plus") }
                     .accessibilityLabel("New Quicklink")
                     .disabled(!mac.canEdit)
             }
         }
         .sheet(item: $asking) { QuicklinkQuerySheet(link: $0) }
-        .sheet(item: $editing) { QuicklinkEditor(index: $0.index) }
+        .sheet(item: $editing) { QuicklinkEditor(original: $0.link) }
         .toast($toast)
     }
 }
@@ -70,6 +71,11 @@ extension Quicklink: @retroactive Identifiable {
     public var id: String { name + "\u{0}" + url }
 
     var takesQuery: Bool { url.contains("{query}") }
+
+    /// Whether the name contains the term, or the URL as well with `inURL`.
+    func matches(_ term: String, inURL: Bool = false) -> Bool {
+        name.localizedCaseInsensitiveContains(term) || (inURL && url.localizedCaseInsensitiveContains(term))
+    }
 
     /// The host shown under a link's name, or the raw template when it has none.
     var displayHost: String {
@@ -109,7 +115,8 @@ struct QuicklinkButton: View {
 
 /// Adds or edits a quicklink: a name and a URL, where `{query}` marks where search text goes.
 struct QuicklinkEditor: View {
-    let index: Int?
+    /// The quicklink being edited, or nil for a new one.
+    let original: Quicklink?
     @EnvironmentObject private var mac: MacSettings
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -138,13 +145,13 @@ struct QuicklinkEditor: View {
                     }
                 }
             }
-            .navigationTitle(index == nil ? "New Quicklink" : "Edit Quicklink")
+            .navigationTitle(original == nil ? "New Quicklink" : "Edit Quicklink")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        mac.save(draft, at: index)
+                        mac.save(draft, replacing: original)
                         dismiss()
                     }
                     .disabled(draft.name.isEmpty || !draft.isOpenable)
@@ -153,9 +160,9 @@ struct QuicklinkEditor: View {
             .onAppear {
                 guard !loaded else { return }
                 loaded = true
-                if let index, let link = mac.quicklinks[safe: index] {
-                    name = link.name
-                    url = link.url
+                if let original {
+                    name = original.name
+                    url = original.url
                 }
             }
         }

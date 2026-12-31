@@ -192,8 +192,8 @@ private struct WelcomeAccessPage: View {
             }
             Divider()
             WelcomeAccessRow(symbol: "filemenu.and.selection", title: String(localized: "Search menu items", comment: "Welcome window access row"),
-                             detail: String(localized: "Optional. Needs Accessibility, set up in Settings › General.", comment: "Welcome window access row detail for Search Menu Items")) {
-                Button(String(localized: "Set Up…", comment: "Welcome window button opening Settings › General for Search Menu Items"), action: model.actions.openGeneralSettings)
+                             detail: String(localized: "Optional. Needs Accessibility, set up in Settings › Search.", comment: "Welcome window access row detail for Search Menu Items")) {
+                Button(String(localized: "Set Up…", comment: "Welcome window button opening Settings › Search for Search Menu Items"), action: model.actions.openSearchSettings)
             }
             Divider()
             WelcomeAccessRow(symbol: "location", title: String(localized: "Location and Bluetooth", comment: "Welcome window access row"),

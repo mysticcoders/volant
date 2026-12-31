@@ -1,4 +1,5 @@
 import SwiftUI
+import VolantCore
 
 /// One note: a Markdown source editor or its rendered preview, with the Mac footer's save state and
 /// word count. Edits go to the store as they are typed; the store debounces and serializes writes.

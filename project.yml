@@ -22,8 +22,8 @@ settings:
     DEVELOPMENT_TEAM: REMBT6JY4N
     CODE_SIGN_STYLE: Automatic
     ENABLE_HARDENED_RUNTIME: YES
-    MARKETING_VERSION: "0.4.4"
-    CURRENT_PROJECT_VERSION: "58"
+    MARKETING_VERSION: "0.4.17"
+    CURRENT_PROJECT_VERSION: "71"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
 packages:
   VolantCore:
@@ -31,6 +31,11 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.0
+  # Parakeet dictation (docs/dictation-parakeet.md): linked only into VolantSpeechHost, which runs
+  # the model with no network access. Same version as Volant for iPhone.
+  FluidAudio:
+    url: https://github.com/FluidInference/FluidAudio.git
+    exactVersion: 0.18.4
 targets:
   Volant:
     type: application
@@ -80,6 +85,7 @@ targets:
         NSCalendarsFullAccessUsageDescription: "Volant shows today's events and their meeting links. Read-only."
         NSMicrophoneUsageDescription: "Volant transcribes dictation on this Mac. Audio is never sent anywhere and is not saved."
         NSAppleEventsUsageDescription: "Volant asks macOS to show its restart, shut down and log out confirmations and asks System Events to switch appearance or menu bar hiding, only when you choose those commands. During a Focus session that blocks websites, it asks the browser in front for its current tab’s address."
+        NSLocalNetworkUsageDescription: "Volant connects to a server on your network, such as Home Assistant, only for extensions you gave its local address, and only while this Mac is on a home Wi-Fi network you chose."
         NSCameraUsageDescription: "Volant shows a live preview from your camera only while the Open Camera window is open. Nothing is recorded, saved or sent."
     dependencies:
       - package: VolantCore
@@ -95,6 +101,10 @@ targets:
       - target: VolantWeatherHost
         embed: true
       - target: VolantFetchHost
+        embed: true
+      - target: VolantModelHost
+        embed: true
+      - target: VolantSpeechHost
         embed: true
       - target: VolantInputHost
         embed: true
@@ -182,6 +192,56 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.AIHost
         GENERATE_INFOPLIST_FILE: NO
+  VolantModelHost:
+    type: xpc-service
+    platform: macOS
+    sources:
+      - path: VolantModelHost
+    dependencies:
+      - package: VolantCore
+    entitlements:
+      path: VolantModelHost/VolantModelHost.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.application-groups:
+          - REMBT6JY4N.com.mysticcoders.volant
+    info:
+      path: VolantModelHost/Info.plist
+      properties:
+        CFBundleIdentifier: com.mysticcoders.volant.ModelHost
+        CFBundleName: VolantModelHost
+        XPCService:
+          ServiceType: Application
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.ModelHost
+        GENERATE_INFOPLIST_FILE: NO
+  VolantSpeechHost:
+    type: xpc-service
+    platform: macOS
+    sources:
+      - path: VolantSpeechHost
+    dependencies:
+      - package: VolantCore
+      - package: FluidAudio
+    entitlements:
+      path: VolantSpeechHost/VolantSpeechHost.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - REMBT6JY4N.com.mysticcoders.volant
+    info:
+      path: VolantSpeechHost/Info.plist
+      properties:
+        CFBundleIdentifier: com.mysticcoders.volant.SpeechHost
+        CFBundleName: VolantSpeechHost
+        XPCService:
+          ServiceType: Application
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mysticcoders.volant.SpeechHost
+        GENERATE_INFOPLIST_FILE: NO
   VolantRatesHost:
     type: xpc-service
     platform: macOS
@@ -255,6 +315,15 @@ targets:
       properties:
         CFBundleIdentifier: com.mysticcoders.volant.FetchHost
         CFBundleName: VolantFetchHost
+        # Plain http only to an extension server's local address (.local names, private IPv4 and
+        # home.arpa), which FetchHost checks again with ExtensionOrigin.parseLocal.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            home.arpa:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+        NSLocalNetworkUsageDescription: "Volant connects to a server on your network, such as Home Assistant, only for extensions you gave its local address, and only while this Mac is on a home Wi-Fi network you chose."
         XPCService:
           ServiceType: Application
     settings:

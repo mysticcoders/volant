@@ -20,7 +20,10 @@ let dark = CommandLine.arguments.contains("dark")
 /// renders carry the language as a suffix for layout review.
 let language = CommandLine.arguments.first { $0.hasPrefix("language=") }.map { String($0.dropFirst("language=".count)) }
 app.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+/// The scenarios test the results and their Actions, so Get Started with Widgets starts dismissed
+/// instead of leading the home results.
 var preferences = Preferences()
+preferences.widgets.introDismissed = true
 if CommandLine.arguments.contains("compact") { preferences.appearance.scale = 0.8 }
 if CommandLine.arguments.contains("large") { preferences.appearance.scale = 1.4 }
 /// Only the launcher panel follows the scale setting. At compact and large sizes the fixture runs only
@@ -678,6 +681,26 @@ func extensionRowsScenario() throws {
     try render("extension-row-symbols")
     panel.orderOut(nil)
 
+    symbolManager.invokeOverride = { _, _, completion in
+        completion(.success(#"{"items":[{"title":"2026","subtitle":"17 days left","url":"https://progress.example.com/year","progress":0.954,"badges":[{"text":"95%"}]},{"title":"Q4","subtitle":"Fourth quarter","url":"https://progress.example.com/quarter","progress":0.815,"badges":[{"text":"82%"}]},{"title":"December","url":"https://progress.example.com/month","progress":0.452,"badges":[{"text":"45%"}]},{"title":"This week","url":"https://progress.example.com/week","progress":0.143,"tone":"info","badges":[{"text":"14%"}]},{"title":"Today","url":"https://progress.example.com/day","progress":2.5}]}"#))
+    }
+    panel.toggle(); panel.model.query = "Fixture Weather"; settle()
+    key("\r", 36); settle()
+    let progressRows = panel.model.rows.compactMap { row -> ExtensionItem? in if case .extensionItem(let item, _) = row { return item }; return nil }
+    verify(progressRows.map(\.progress) == [0.954, 0.815, 0.452, 0.143, 1], "Rows keep their progress, clamped to 1")
+    try render("extension-row-progress")
+    panel.orderOut(nil)
+
+    symbolManager.invokeOverride = { _, _, completion in
+        completion(.success(#"{"items":[{"title":"2026","subtitle":"Day 349 of 365","url":"https://progress.example.com/year","progress":0.954,"badges":[{"text":"95%"}],"boxes":{"total":365,"filled":348,"rows":7,"leading":4}},{"title":"Q4","subtitle":"Day 76 of 92","url":"https://progress.example.com/quarter","progress":0.815,"badges":[{"text":"82%"}],"boxes":{"total":92,"filled":75,"rows":7,"leading":3}},{"title":"December","url":"https://progress.example.com/month","progress":0.452,"badges":[{"text":"45%"}],"boxes":{"total":31,"filled":14,"columns":7,"leading":2}},{"title":"This week","url":"https://progress.example.com/week","progress":0.286,"badges":[{"text":"28%"}],"boxes":{"total":7,"filled":2}},{"title":"Today","url":"https://progress.example.com/day","progress":0.916,"badges":[{"text":"91%"}],"boxes":{"total":24,"filled":22}}]}"#))
+    }
+    panel.toggle(); panel.model.query = "Fixture Weather"; settle()
+    key("\r", 36); settle()
+    let boxRows = panel.model.rows.compactMap { row -> ExtensionItem? in if case .extensionItem(let item, _) = row { return item }; return nil }
+    verify(boxRows.map { $0.boxes?.total } == [365, 92, 31, 7, 24], "Rows keep their boxes")
+    try render("extension-row-boxes")
+    panel.orderOut(nil)
+
     let hours = [(9, 13.0, "cloud"), (10, 15.0, "cloud-sun"), (11, 16.0, "sun"), (12, 18.0, "sun"), (13, 19.0, "sun"), (14, 19.0, "sun"),
                  (15, 19.0, "cloud-sun"), (16, 18.0, "cloud"), (17, 16.0, "rain")]
         .map { #"{"time":"2026-11-14T\#(String(format: "%02d", $0.0)):00","temperature":\#($0.1),"symbol":"\#($0.2)"}"# }.joined(separator: ",")
@@ -971,6 +994,26 @@ func extensionSettingsScenario() throws {
     preferenceSheet.frame = NSRect(x: 0, y: 0, width: 460, height: 440); preferenceSheet.layoutSubtreeIfNeeded(); settle()
     try render("extension-preferences-sheet", view: preferenceSheet)
 
+    let activity = ExtensionActivityRecorder(capacity: 6)
+    let activityExtension = preferenceManager.extensions.first!
+    let activityStart = Date(timeIntervalSince1970: 1_800_000_000)
+    let activitySteps: [(ExtensionActivity.Operation, ExtensionActivity.Outcome, String?, TimeInterval?)] = [
+        (.clipboardRead, .completed, nil, nil), (.module, .completed, "plan", 0.012), (.fetch, .completed, "news.example.com", 0.184),
+        (.module, .completed, "render", 0.021), (.fetch, .denied, "tracker.example.net", nil), (.storageSave, .completed, nil, nil),
+        (.fetch, .timedOut, "slow.example.org", 5.0)
+    ]
+    for (index, step) in activitySteps.enumerated() {
+        activity.record(ExtensionActivity(extensionID: activityExtension.id, version: activityExtension.manifest.version, codeHash: "fixture",
+                                          invocation: index < 6 ? 1 : 2, time: activityStart.addingTimeInterval(Double(index)),
+                                          operation: step.0, outcome: step.1, detail: step.2, duration: step.3))
+    }
+    let activitySheet = NSHostingView(rootView: ExtensionActivityView(extensions: preferenceManager.extensions, recorder: activity,
+                                                                      turnOff: { _ in }, done: {}))
+    activitySheet.frame = NSRect(x: 0, y: 0, width: 580, height: 560); activitySheet.layoutSubtreeIfNeeded(); settle()
+    try render("extension-activity-sheet", view: activitySheet)
+    verify(activity.log.dropped == 1 && activity.log.visible(extensionID: nil, problemsOnly: true).count == 2,
+           "The fixture's activity sheet shows a dropped-events warning and two problems")
+
     let (hackerNewsDirectory, _) = try copyExtension("hacker-news-preferences") { manifest in
         manifest.id = "community.volant.hn"; manifest.name = "Hacker News"; manifest.output = "items"
         manifest.preferences = [
@@ -1018,8 +1061,42 @@ func extensionSettingsScenario() throws {
     tokenSettings.layoutSubtreeIfNeeded(); settle()
     try render("extension-token-settings", view: tokenSettings)
     tokenWindow.orderOut(nil)
+    let (homeDirectory, homeManifest) = try copyExtension("home-server") { manifest in
+        manifest.id = "fixture.home"; manifest.name = "Fixture Home"; manifest.output = "items"; manifest.hosts = nil
+        manifest.servers = [ExtensionServer(id: "home", title: "Fictional Home address", help: "The https address you open Fictional Home at.",
+                                            placeholder: "https://home.example.com", readPaths: ["/api/template"], local: true)]
+        manifest.secrets = [ExtensionSecret(id: "token", title: "Fictional Home token", server: "home", header: "Authorization", prefix: "Bearer ")]
+    }
+    let homeManager = ExtensionManager(configURL: panel.model.actionConfigURL, roots: [homeDirectory], dataDirectory: storageData)
+    homeManager.secretStore = .memory(); homeManager.reload()
+    let homeItem = homeManager.extensions.first!
+    verify(homeManager.missingServers(homeItem).map(\.id) == ["home"], "The server fixture asks for its address")
+    let serverPrompt = NSHostingView(rootView: ExtensionPermissionView(
+        request: ExtensionPermissionRequest(extensionItem: homeItem, input: "", secrets: homeManifest.secrets ?? [],
+                                            servers: homeManager.missingServers(homeItem)), enable: { _ in }, cancel: {}))
+    serverPrompt.frame = NSRect(x: 0, y: 0, width: 390, height: 760); serverPrompt.layoutSubtreeIfNeeded(); settle()
+    try render("extension-server-prompt", view: serverPrompt)
+    try homeManager.setEnabled(homeItem, true)
+    try homeManager.saveServerAddresses(homeManager.extensions.first!, ["home": "https://home.example.com:8123"], expected: [:])
+    try homeManager.saveLocalServers(homeManager.extensions.first!, ["home": ExtensionLocalServer(address: "http://homeassistant.local:8123", networks: ["Fictional Home"])],
+                                     expected: [:])
+    let serverEditor = NSHostingView(rootView: ExtensionServerEditor(target: .init(ext: homeManager.extensions.first!, server: homeManifest.servers![0]),
+                                                                     configURL: panel.model.actionConfigURL, done: {}))
+    serverEditor.frame = NSRect(x: 0, y: 0, width: 440, height: 560); serverEditor.layoutSubtreeIfNeeded(); settle()
+    try render("extension-server-editor", view: serverEditor)
+    let homeDetail = NSHostingView(rootView: ExtensionDetailView(ext: homeManager.extensions.first!, manager: homeManager, changed: {},
+                                                                 clearData: {}, uninstall: {}, done: {}))
+    homeDetail.frame = NSRect(x: 0, y: 0, width: 560, height: 640); homeDetail.layoutSubtreeIfNeeded(); settle()
+    try render("extension-detail", view: homeDetail)
+    let (homeWindow, homeSettings) = hostWindow(ExtensionSettingsView(configURL: panel.model.actionConfigURL, onChange: {}, roots: [homeDirectory],
+                                                                      dataDirectory: storageData, catalogClient: ExtensionCatalogClient(fetchFile: { _, _, _ in }),
+                                                                      secretStore: .memory()),
+                                                width: 680, height: 1100)
+    homeSettings.layoutSubtreeIfNeeded(); settle()
+    try render("extension-server-settings", view: homeSettings)
+    homeWindow.orderOut(nil)
     try storageManager.setCommunityAllowed(false, expected: true)
-    print("PASS: extension Settings show Clear Data, a saved token and a location grant")
+    print("PASS: extension Settings show Clear Data, a saved token, a location grant and a server address")
 }
 
 /// The launcher's Extension Catalog: typing never fetches; Check Catalog loads a signed fictional
@@ -1744,6 +1821,64 @@ func serversScenario() throws {
     verify(copied == ["http://localhost:3000"], "Command-Return in the menu copies the URL: \(copied)")
 }
 
+/// Git worktrees from a scripted helper: a fictional dev server holds one (In Use), the rest by
+/// size with change counts, a stale entry last, and a worktree's Actions. Every path is fictional.
+func worktreesScenario() throws {
+    let repo = "/Users/fictional/workspace/orbit"
+    panel.model.servers.loadOverride = { $0([
+        ListeningServer(pid: 4101, port: 5173, process: "node", executable: "/opt/fictional/bin/node", directory: repo + "/.claude/worktrees/checkout-flow", exposed: false),
+    ], nil) }
+    panel.model.worktrees.loadOverride = { _, finish in finish([
+        Worktree(repository: repo, path: repo + "/.claude/worktrees/checkout-flow", branch: "feat/checkout-flow", head: "a1b2c3d4e5"),
+        Worktree(repository: repo, path: repo + "/dist-release.ship-2.1.0.Qx7a/worktree", branch: nil, head: "9f8e7d6c5b"),
+        Worktree(repository: repo, path: repo + "/.claude/worktrees/search-index", branch: "fix/search-index", head: "1029384756"),
+        Worktree(repository: "/Users/fictional/workspace/atlas", path: "/Users/fictional/workspace/atlas-docs", branch: "docs/api", head: "5647382910"),
+        Worktree(repository: repo, path: repo + "/.claude/worktrees/old-spike", branch: "spike/old", head: "0011223344", stale: true),
+    ], nil) }
+    let sizes: [String: Int64] = [repo + "/.claude/worktrees/checkout-flow": 3_100_000_000, repo + "/dist-release.ship-2.1.0.Qx7a/worktree": 2_300_000_000,
+                                  repo + "/.claude/worktrees/search-index": 1_800_000_000, "/Users/fictional/workspace/atlas-docs": 412_000_000]
+    let ages: [String: Double] = [repo + "/.claude/worktrees/checkout-flow": 3600, repo + "/dist-release.ship-2.1.0.Qx7a/worktree": 86400 * 12,
+                                  repo + "/.claude/worktrees/search-index": 86400 * 3, "/Users/fictional/workspace/atlas-docs": 86400 * 30]
+    panel.model.worktrees.detailsOverride = { paths, finish in
+        finish(Dictionary(uniqueKeysWithValues: paths.map { ($0, WorktreeDetails(size: sizes[$0], lastCommit: Date().addingTimeInterval(-(ages[$0] ?? 0)))) }))
+    }
+    panel.model.worktrees.changesOverride = { paths, finish in
+        finish(Dictionary(uniqueKeysWithValues: paths.map { ($0, RepositoryState(changed: $0.hasSuffix("search-index") ? 4 : 0)) }))
+    }
+    summon()
+    panel.model.query = "worktrees"; settle()
+    verify(waitUntil { panel.model.rows.count == 5 && panel.model.rows.allSatisfy { $0.kind != "" } }, "Worktrees shows the fictional worktrees with labels: \(panel.model.rows.map(\.kind))")
+    verify(panel.model.sections.map(\.title) == ["In Use", "Worktrees", "Stale"], "Worktrees groups In Use, the rest and Stale: \(panel.model.sections.map(\.title))")
+    try render("worktrees")
+    key("k", 40, .command)
+    verify(waitUntil { panel.model.actionTarget != nil }, "Command K opens a worktree's Actions")
+    verify(panel.model.actionTarget?.menuEntries == [.item(.reveal), .item(.openInTerminal), .item(.copyPath), .item(.copyBranch), .item(.removeWorktree)],
+           "A worktree offers Reveal, Open in Terminal, the copies and Remove: \(String(describing: panel.model.actionTarget?.menuEntries))")
+    verify(panel.model.actionTarget?.commandReturnEntry == .item(.copyPath), "Command-Return in a worktree's Actions copies the path")
+    try render("worktrees-actions")
+    copied = []
+    focusActionSearch(); key("\r", 36, .command)
+    verify(copied == [repo + "/.claude/worktrees/checkout-flow"], "Command-Return in the menu copies the worktree's path: \(copied)")
+    var removals: [WorktreeRemovalRequest] = []
+    panel.model.worktrees.removeOverride = { request, finish in removals.append(request); finish(WorktreeRemoval(path: request.path, backup: "/fictional/backup"), nil) }
+    guard let dirty = panel.model.rows.firstIndex(where: { $0.id.hasSuffix("/search-index") }) else { verify(false, "The search-index row is listed"); return }
+    panel.model.selection = dirty; settle()
+    key("k", 40, .command)
+    verify(waitUntil { panel.model.actionTarget != nil }, "Command K opens the uncommitted worktree's Actions")
+    verify(panel.model.actionTarget?.menuEntries.last == .item(.removeWorktree), "Remove Worktree is the last action")
+    try render("worktrees-remove-menu")
+    if let target = panel.model.actionTarget { panel.model.performAction(.removeWorktree, target: target) }
+    verify(waitUntil { panel.model.worktreeRemoval != nil && panel.model.actionTarget == nil }, "Remove Worktree asks first")
+    settle()
+    try render("worktrees-remove")
+    key("\r", 36)
+    settle()
+    verify(removals.isEmpty && panel.model.worktreeRemoval != nil, "Return doesn't confirm a removal")
+    key("\u{1b}", 53)
+    verify(waitUntil { panel.model.worktreeRemoval == nil }, "Escape cancels the removal")
+    verify(removals.isEmpty, "Cancel removes nothing: \(removals)")
+}
+
 /// Search Menu Items' helper calls, answered with fictional menus so no input helper runs and no
 /// real app is read or pressed.
 final class FixtureMenuClient: MenuItemsClient {
@@ -1846,7 +1981,8 @@ func searchScopesScenario() throws {
     try render("scope-files-searching")
     fixtureFilesHeld = false
     panel.model.query = "zzqx"; settle()
-    verify(waitUntil { panel.model.emptyStateMessage.contains("zzqx") } && !panel.model.searchingFiles, "A file search that finds nothing says so: \(panel.model.emptyStateMessage)")
+    verify(waitUntil { panel.model.sections.first?.title == LauncherModel.noFilesTitle("zzqx") } && !panel.model.searchingFiles, "A file search that finds nothing says so over where to go next: \(panel.model.sections.map(\.title))")
+    verify(panel.model.rows.first?.id == "fallback:everywhere", "Search Everything leads: \(panel.model.rows.map(\.id))")
     try render("scope-files-none")
     key("\u{1b}", 53); key("\u{1b}", 53)
     verify(waitUntil { panel.model.scope == nil } && panel.isVisible, "Escape twice leaves the Files scope without closing Volant")
@@ -1892,6 +2028,7 @@ let scenarios: [Scenario] = [
     Scenario(name: "herdr", sizeSensitive: true, run: herdrScenario),
     Scenario(name: "rex", sizeSensitive: true, run: rexScenario),
     Scenario(name: "servers", sizeSensitive: true, run: serversScenario),
+    Scenario(name: "worktrees", sizeSensitive: true, run: worktreesScenario),
     Scenario(name: "menu-items", sizeSensitive: true, run: menuItemsScenario),
     Scenario(name: "search-scopes", sizeSensitive: true, run: searchScopesScenario),
     Scenario(name: "rex-overview", sizeSensitive: false, run: rexOverviewScenario),

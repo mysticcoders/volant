@@ -3,6 +3,7 @@
 [![Latest release](https://img.shields.io/github/v/release/mysticcoders/volant?label=release)](https://github.com/mysticcoders/volant/releases/latest)
 [![MIT license](https://img.shields.io/github/license/mysticcoders/volant)](LICENSE)
 [![macOS 15+](https://img.shields.io/badge/macOS-15%2B-lightgrey)](https://usevolant.com)
+[![Signed catalog extensions](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmysticcoders.github.io%2Fvolant-extensions%2Fcatalog.json&query=%24.extensions.length&label=catalog%20extensions)](https://github.com/mysticcoders/volant-extensions)
 
 **A private, open-source launcher for macOS.** Find apps and files, do math and conversions, keep notes and clipboard history, and keep your coding agents moving, all from one shortcut. A free, MIT-licensed alternative to Raycast, Alfred and Spotlight.
 
@@ -50,7 +51,7 @@ Everything else, from hotkeys to Raycast import, is in [using Volant](docs/usage
 
 ## Extensions
 
-The [extension catalog](https://github.com/mysticcoders/volant-extensions) has more than 25 extensions, including Hacker News, GitHub, Weather, Todoist, npm, PyPI and Stack Overflow. Install them from Settings → Extensions. Each one runs only after you approve it and the hosts it reads.
+The [extension catalog](https://github.com/mysticcoders/volant-extensions) includes Hacker News, GitHub, Weather, Todoist, npm, PyPI and Stack Overflow. Install them from Settings → Extensions. Each one runs only after you approve it and the hosts it reads.
 
 Extensions can be written in Rust, TypeScript or Python from a template. See [contributing](CONTRIBUTING.md#write-an-extension) and the [extension docs](docs/extensions.md).
 

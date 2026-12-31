@@ -269,6 +269,54 @@ for _ in 0..<3 {
 }
 print("PASS: search/Return/dismiss/idle/reopen lifecycle with isolated launch callback")
 
+// Compact launcher: the real panel collapses to the search field and widget row, ↓ and ↑ move into and
+// out of the row, Return does nothing while collapsed, and typing grows it with the top edge in place.
+var compactConfig = Preferences()
+compactConfig.appearance.compact = true
+compactConfig.widgets.introDismissed = true
+let compactPanel = LauncherPanel(index: appIndex, clipboard: clipboard, notes: notes, config: compactConfig, usage: usage, positionStore: positionDefaults, onNote: { _ in })
+compactPanel.model.searchesSecondarySources = false
+compactPanel.toggle()
+compactPanel.model.widgetCards = [WidgetCard(id: "notes", title: "Recent Notes", symbol: "note.text", width: .half, content: .list([
+    WidgetListItem(id: "n1", title: "Trip checklist", symbol: "doc.text", accessory: "2m"), WidgetListItem(id: "n2", title: "Standup", symbol: "doc.text", accessory: "1h"),
+]), color: .yellow)]
+func sendCompactKey(_ characters: String, code: UInt16) {
+    let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: compactPanel.windowNumber,
+                                 context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)!
+    compactPanel.sendEvent(event)
+    RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+}
+func renderCompact(_ name: String) throws {
+    RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+    let view = compactPanel.contentView!
+    view.layoutSubtreeIfNeeded()
+    let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+    view.cacheDisplay(in: view.bounds, to: bitmap)
+    try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "/tmp/volant-core-compact-\(name)-\(dark ? "dark" : "light").png"))
+}
+RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+let fullHeight = LauncherPanel.size.height
+verify(compactPanel.model.isCollapsed && compactPanel.frame.height < fullHeight - 150, "Compact launcher collapses to the search field and widgets")
+let compactTop = compactPanel.frame.maxY
+try renderCompact("collapsed")
+let launchesBeforeReturn = launched.count
+sendCompactKey("\r", code: 36)
+verify(launched.count == launchesBeforeReturn && compactPanel.isVisible, "Return while collapsed opens no hidden result")
+sendCompactKey("\u{F701}", code: 125)
+verify(compactPanel.model.selectedWidgetID == "notes", "Down moves into the widget row")
+try renderCompact("selected")
+sendCompactKey("\u{F700}", code: 126)
+verify(compactPanel.model.selectedWidgetID == nil, "Up from the whole card returns to the search field")
+sendCompactKey("s", code: UInt16(KeyCombo.keyCodes["s"]!))
+RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+verify(abs(compactPanel.frame.height - fullHeight) < 1 && abs(compactPanel.frame.maxY - compactTop) < 1, "Typing grows the launcher to full height with its top edge in place")
+try renderCompact("typing")
+compactPanel.model.query = ""
+RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+verify(compactPanel.frame.height < fullHeight - 150 && abs(compactPanel.frame.maxY - compactTop) < 1, "Clearing the field collapses it again under the same top edge")
+compactPanel.orderOut(nil)
+print("PASS: compact launcher collapses, enters its widgets with Down and grows on typing")
+
 // A new query must select its own first result, not the prior suggestion's identity.
 let home = AppEntry(id: "fixture-home", name: "Home", url: URL(fileURLWithPath: "/System/Applications/Home.app"), lastUsed: Date(timeIntervalSince1970: 1))
 let assistant = AppEntry(id: "fixture-assistant", name: "Home Assistant", url: URL(fileURLWithPath: "/Applications/Home Assistant.app"), lastUsed: Date())
@@ -591,9 +639,31 @@ try captureEntry("quicklink-error")
 linkDraft.text = "https://docs.example.com/?q={query}"
 sendHomeKey("\r", code: 36)
 verify(homePanel.model.entryForm == nil && homePanel.model.query == "docs" && homePanel.model.selectedRow?.id == "ql:docs:", "The new quicklink is searchable and selected at once")
+let quicklinkRow = homePanel.model.selectedRow!
+verify(quicklinkRow.supportsActions && quicklinkRow.menuEntries.contains(.item(.editEntry)) && quicklinkRow.menuEntries.contains(.item(.deleteEntry)),
+       "A quicklink row offers Edit and Delete in Actions")
+homePanel.model.performAction(.editEntry, target: quicklinkRow)
+verify(homePanel.model.entryForm?.original == .quicklink(Quicklink(name: "docs", url: "https://docs.example.com/?q={query}")) && waitUntil { entryFieldFocused() },
+       "Edit Quicklink opens the form filled in, with the name field focused")
+try captureEntry("quicklink-edit")
+homePanel.model.entryForm!.text = "https://docs.example.com/search?q={query}"
+sendHomeKey("\r", code: 36)
+verify(homePanel.model.entryForm == nil && homePanel.model.config.quicklinks.last == Quicklink(name: "docs", url: "https://docs.example.com/search?q={query}"),
+       "Return saves the edited quicklink in place")
+verify(waitUntil { homePanel.model.selectedRow?.id == "ql:docs:" }, "The edited quicklink is selected again")
+homePanel.model.performAction(.deleteEntry, target: homePanel.model.selectedRow!)
+verify(homePanel.model.entryForm?.confirmingDelete == true, "Delete Quicklink opens straight at the confirmation")
+try captureEntry("quicklink-delete")
+let beforeDeleteReturn = try Data(contentsOf: entryConfig)
+sendHomeKey("\r", code: 36)
+verify((try? Data(contentsOf: entryConfig)) == beforeDeleteReturn && homePanel.model.entryForm?.confirmingDelete == true, "Return never deletes")
+homePanel.model.deleteEntry(homePanel.model.entryForm!)
+verify(homePanel.model.entryForm == nil && !homePanel.model.config.quicklinks.contains { $0.name == "docs" }, "Confirming Delete removes only that quicklink")
+let afterDelete = try JSONSerialization.jsonObject(with: Data(contentsOf: entryConfig)) as? [String: Any] ?? [:]
+verify((afterDelete["futureSetting"] as? [String: Bool])?["keep"] == true, "Deleting keeps unknown fields")
 homePanel.orderOut(nil)
 homePanel.model.config = Preferences()
-print("PASS: create snippet and quicklink forms, native typing, Return saves, Escape cancels from fields and text, focus returns to search, validation errors, unknown fields kept")
+print("PASS: create, edit and delete snippet and quicklink forms, native typing, Return saves but never deletes, Escape cancels from fields and text, focus returns to search, validation errors, unknown fields kept")
 
 
 
@@ -939,8 +1009,12 @@ let fixtureEmoji = zip(
 ).map { EmojiEntry(symbol: $0.0, name: $0.1) }
 corePanel.model.emojiSearch = { term in term == "missing" ? [] : fixtureEmoji }
 corePanel.toggle()
-verify(corePanel.model.rows.contains { $0.id == "core:caffeinate" })
-verify(corePanel.model.rows.contains { $0.id == "core:emoji" })
+// The empty launcher no longer lists every command: suggestions, then a few untried commands.
+verify(!corePanel.model.rows.contains { $0.id == "command:settings" || $0.id == "command:reload" }, "Settings and Reload appear once typed")
+verify(corePanel.model.rows.filter { if case .core = $0 { return true }; return false }.count <= LauncherModel.tryLimit + LauncherModel.usedCommandLimit, "The empty launcher offers only a few commands: \(corePanel.model.rows.map(\.id))")
+corePanel.model.query = "camera"
+verify(corePanel.model.rows.contains { $0.id == "core:camera" }, "Typing a command's name lists it: \(corePanel.model.rows.map(\.id))")
+corePanel.model.query = ""
 verify(ResultRow.core(.emoji).isCoreCommand && !ResultRow.emoji(fixtureEmoji[0]).isCoreCommand)
 func sendCoreKey(_ characters: String, code: UInt16) {
     let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
@@ -1055,6 +1129,12 @@ final class FixtureCamera: CameraAccess {
     var requests = 0
     func requestAccess(_ completion: @escaping (Bool) -> Void) { requests += 1; completion(false) }
 }
+/// Fictional saved preferences for app setting toggles, so the fixture never reads or writes a real app's settings.
+final class FixtureAppPreferences: AppPreferencesAccessing {
+    var values: [String: Any] = ["com.sandbar.dock/connectionEnabled": true]
+    func value(forKey key: String, domain: String) -> Any? { values[domain + "/" + key] }
+    func setValue(_ value: Bool, forKey key: String, domain: String) -> Bool { values[domain + "/" + key] = value; return true }
+}
 final class FixtureSystemEvents: SystemEventsRunning {
     var values = ["aprp/thme": false, "dpas/dahm": false]
     var refuses = false
@@ -1121,9 +1201,19 @@ fixtureEvents.refuses = true
 corePanel.model.activate(rowID: "system-toggle:menuBar")
 verify(corePanel.model.selectedRow?.id == "privacy:automation" && fixtureEvents.values["dpas/dahm"] == false, "Refused Automation offers its privacy pane")
 try renderCore("automation-denied")
+let fixturePreferences = FixtureAppPreferences()
+corePanel.model.appSettings = AppSettingToggleService(access: fixturePreferences)
+corePanel.model.query = "toggle stream"
+verify(waitUntil { corePanel.model.selectedRow?.id == "app-setting:streamConnection" }, "Toggle stream selects the Stream connection row")
+try renderCore("stream-connection")
+verify(corePanel.makeFirstResponder(coreSearchField(in: corePanel.contentView!)!))
+sendCoreKey("\r", code: 36)
+verify(fixturePreferences.values["com.sandbar.dock/connectionEnabled"] as? Bool == false && corePanel.isVisible, "Return turns the Stream connection off and keeps the launcher open")
+verify(corePanel.model.selectedRow?.primaryAction == AppSettingToggle.streamConnection.actionTitle(on: false), "The row offers turning the connection back on")
+try renderCore("stream-connection-off")
 corePanel.model.query = ""
 corePanel.model.copyText = { copiedEmoji.append($0) }
-print("PASS: Pick Color, Open Camera and System Events toggles, including denied permissions")
+print("PASS: Pick Color, Open Camera, System Events toggles and app setting toggles, including denied permissions")
 // Fictional Apple Shortcuts: native Return uses stable IDs and late catalogs keep selection.
 let recipe = AppleShortcut(id: "11111111-1111-4111-8111-111111111111", name: "Leftover Recipes")
 let volumeShortcut = AppleShortcut(id: "22222222-2222-4222-8222-222222222222", name: "Set Volume to 50%")
@@ -1208,7 +1298,9 @@ try renderCore("active")
 sendCoreKey("\r", code: 36)
 verify(!awake.isActive && power.released == 1, "Return stops a Caffeinate session")
 corePanel.model.query = "caffeinate nonsense"
-verify(corePanel.model.rows.isEmpty && corePanel.model.notice != nil)
+verify(corePanel.model.rows.count == 4 && corePanel.model.rows.allSatisfy { $0.id.hasPrefix("caffeinate:") } && corePanel.model.sections.first?.title == LauncherModel.caffeinateChoicesTitle, "An unknown duration offers the usual ones as rows: \(corePanel.model.rows.map(\.id))")
+verify(corePanel.model.rows.allSatisfy { corePanel.model.rowState.kindlessIDs.contains($0.id) }, "Every duration row, the selected one included, leaves out its kind label")
+verify(corePanel.model.selection == 0, "The new query selects its first duration, 15 minutes: \(String(describing: corePanel.model.selectedRow?.id))")
 try renderCore("invalid")
 // Focus: idle rows, the setup form, running controls, the floating bar and a blocked-app reminder,
 // all with a fictional session that is never saved and an app that is never really hidden.
@@ -1494,7 +1586,7 @@ func controlFrame(_ name: String, in window: NSWindow, reportMissing: Bool = tru
     return nil
 }
 
-/// The topmost visible switch, which in the Status Bar pane is the Herdr source.
+/// The topmost visible switch, which in the Agent Activity pane is the Herdr source.
 func topSwitchFrame(in window: NSWindow) -> NSRect? {
     func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
     return views(window.contentView!).compactMap { $0 as? NSSwitch }.filter { !$0.isHiddenOrHasHiddenAncestor }
@@ -1551,7 +1643,7 @@ func clickSettings(_ name: String) {
     clickSettings(NSPoint(x: frame.midX, y: frame.midY))
 }
 func clickHerdrSwitch() {
-    guard let frame = topSwitchFrame(in: settingsWindow) else { verify(false, "Status Bar shows the Herdr switch"); return }
+    guard let frame = topSwitchFrame(in: settingsWindow) else { verify(false, "Agent Activity shows the Herdr switch"); return }
     clickSettings(NSPoint(x: frame.midX, y: frame.midY))
 }
 /// SwiftUI draws sidebar text without a readable field, and the Features heading takes a row, so each
@@ -1593,8 +1685,8 @@ func clickSidebarRow(_ section: SettingsSection) {
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
     }
 }
-clickSidebarRow(.statusBar)
-verify(settingsController.state.section == .statusBar, "Status Bar sidebar row selects its section")
+clickSidebarRow(.agentActivity)
+verify(settingsController.state.section == .agentActivity, "Agent Activity sidebar row selects its section")
 clickSidebarRow(.ai)
 verify(settingsController.state.section == .ai, "AI sidebar row selects its section")
 for section in SettingsSection.allCases {
@@ -1639,11 +1731,11 @@ print("CHECK: Cancel project sheet")
 settingsWindow.endSheet(settingsWindow.attachedSheet!, returnCode: .cancel)
 RunLoop.main.run(until: Date().addingTimeInterval(0.3))
 verify(settingsWindow.attachedSheet == nil, "Project selection can be cancelled")
-settingsController.state.section = .statusBar
+settingsController.state.section = .agentActivity
 RunLoop.main.run(until: Date().addingTimeInterval(0.2))
 clickHerdrSwitch()
 verify(settingsController.state.config.promotedHarness == nil, "Disabling Herdr hides its status source")
 clickHerdrSwitch()
 verify(settingsController.state.config.promotedHarness == "claude", "Re-enabling Herdr preserves the chosen filter")
 settingsWindow.cancelOperation(nil)
-print("PASS: Status Bar and AI Settings native navigation, minimum size and dismissal")
+print("PASS: Agent Activity and AI Settings native navigation, minimum size and dismissal")

@@ -1,7 +1,7 @@
 import SwiftUI
 import VolantCore
 
-/// Break settings in General: on or off, how work is counted, how often and how long breaks are,
+/// Settings › Breaks: on or off, how work is counted, how often and how long breaks are,
 /// how firmly they ask, and the heads-up. Each change is a narrow patch of `breaks` in config.json
 /// against the settings this view shows, so a stale copy is refused.
 struct BreakSettingsSection: View {
@@ -17,6 +17,7 @@ struct BreakSettingsSection: View {
                 Text("Volant covers the screen for a short break after a stretch of work.", comment: "Breaks setting description")
             }
             .accessibilityIdentifier("settings-breaks-enabled")
+            .settingAnchor(.remindBreaks)
             Picker(selection: binding(\.mode)) {
                 ForEach(BreakMode.allCases) { mode in Text(mode.title).tag(mode) }
             } label: {
@@ -41,16 +42,18 @@ struct BreakSettingsSection: View {
                 Text(description(breaks.strictness))
             }
             .accessibilityIdentifier("settings-breaks-strictness")
+            .settingAnchor(.strictness)
             Toggle(isOn: binding(\.headsUp)) {
                 Text("Heads-up a minute before", comment: "Breaks setting: show a notice a minute before each break")
                 Text("A small notice with Postpone and Skip.", comment: "Breaks setting description for the heads-up")
             }
             .accessibilityIdentifier("settings-breaks-heads-up")
+            .settingAnchor(.headsUp)
             BreakPhoneAlertsToggle(isOn: binding(\.phoneAlerts))
-        } header: {
-            Text("Breaks", comment: "Settings section header")
+                .settingAnchor(.phoneAlerts)
         } footer: {
-            SettingsFooter(String(localized: "Breaks wait while a camera or microphone is in use, and a running Focus session pauses during a break. Type break in the launcher to take one now, skip or pause.", comment: "Breaks settings footer; break is a typed command and stays in English"))
+            SettingsFooter(String(localized: "Breaks wait while a camera or microphone is in use, and pause a running Focus session.", comment: "Settings › Breaks footer"),
+                           learnMore: VolantDocs.focusAndBreaks)
         }
     }
 

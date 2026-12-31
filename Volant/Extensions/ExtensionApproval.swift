@@ -23,6 +23,8 @@ enum ExtensionApproval {
         approved.placeholder = nil
         approved.filters = nil
         approved.preferences = nil
+        approved.widgets = nil
+        approved.minimumVolant = nil
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
         return Integrity.sha256(try encoder.encode(approved))
     }

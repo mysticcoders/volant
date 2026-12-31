@@ -63,6 +63,8 @@ public struct WelcomeTip: Identifiable, Equatable, Sendable {
     /// The typed forms, each with the word form beside its one-character shortcut where both exist.
     /// Typed text is English launcher syntax and is never translated.
     public static let all: [WelcomeTip] = [
+        WelcomeTip(id: "widgets", typed: "widgets", symbol: "rectangle.3.group", tryQuery: "widgets",
+                   detailResource: LocalizedStringResource("Put your next meeting and the weather above your results", table: "Core", comment: "Welcome window: what typing widgets does")),
         WelcomeTip(id: "contacts", typed: "@jane · contacts", symbol: "person.crop.circle", tryQuery: "contacts",
                    detailResource: LocalizedStringResource("Search your contacts", table: "Core", comment: "Welcome window: what typing @ or contacts does")),
         WelcomeTip(id: "files", typed: "/report · files", symbol: "doc.text.magnifyingglass", tryQuery: "files",

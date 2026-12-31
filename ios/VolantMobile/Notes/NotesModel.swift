@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import UIKit
+import VolantCore
 
 /// Selection, pins and the browse filter for the notes list, following the Mac NotesModel: pins
 /// and the last selection are kept in UserDefaults scoped to the notes folder, and the filter

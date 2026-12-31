@@ -97,9 +97,14 @@ def show():
     """Print the app, its editable version and what the listing holds now."""
     client = Client()
     record = app(client)
-    print("app:", record["id"], record["attributes"]["name"], record["attributes"]["primaryLocale"])
+    print("app:", record["id"], record["attributes"]["name"], record["attributes"]["primaryLocale"],
+          "| content rights:", record["attributes"].get("contentRightsDeclaration"))
     version = editable_version(client, record["id"])
     print("version:", version["id"], version["attributes"]["versionString"], version["attributes"]["appStoreState"])
+    attached = client.get(f"/appStoreVersions/{version['id']}/build")["data"]
+    print("  attached build:", attached["attributes"]["version"] if attached else None)
+    review = client.get(f"/appStoreVersions/{version['id']}/appStoreReviewDetail")["data"]
+    print("  review notes:", bool(review and review["attributes"].get("notes")))
     for loc in client.get(f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"]:
         a = loc["attributes"]
         print("  locale:", a["locale"], "| description:", bool(a.get("description")), "| keywords:", a.get("keywords"))
@@ -115,8 +120,10 @@ def show():
 
 
 def push_text(client: Client, app_id: str, meta: dict):
-    """App-level info (subtitle, privacy URL, categories) and version-level text."""
+    """App-level info (subtitle, privacy URL, categories, content rights), version-level text and
+    the notes for App Review."""
     info = editable_info(client, app_id)
+    client.patch("apps", app_id, {"contentRightsDeclaration": meta["contentRights"]})
     client.patch("appInfos", info["id"], {}, {
         "primaryCategory": {"data": {"type": "appCategories", "id": meta["primaryCategory"]}},
         "secondaryCategory": {"data": {"type": "appCategories", "id": meta["secondaryCategory"]}},
@@ -132,7 +139,12 @@ def push_text(client: Client, app_id: str, meta: dict):
                 "description": "\n".join(meta["description"]), "keywords": meta["keywords"],
                 "promotionalText": meta["promotionalText"], "marketingUrl": meta["marketingUrl"], "supportUrl": meta["supportUrl"],
             })
-    print("text, categories and URLs set")
+    review = client.get(f"/appStoreVersions/{version['id']}/appStoreReviewDetail")["data"]
+    if review:
+        client.patch("appStoreReviewDetails", review["id"], {"notes": "\n".join(meta["reviewNotes"])})
+    else:
+        print("no App Review contact yet; add one in App Store Connect, then push again for the review notes")
+    print("text, categories, URLs, content rights and review notes set")
 
 
 def push_age_rating(client: Client, app_id: str):

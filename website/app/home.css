@@ -50,14 +50,6 @@
 .home-refresh .skip {
   color: var(--primary-foreground);
 }
-.home-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.6px;
-  line-height: 1.6;
-  color: var(--primary);
-  margin: 0 0 20px;
-}
 .home-hero {
   display: grid;
   grid-template-columns: 1fr 1.08fr;
@@ -76,8 +68,8 @@
 .home-wasm h2 {
   margin-bottom: 14px;
 }
-.home-wasm p:not(.home-kicker) {
-  max-width: 680px;
+.home-wasm p {
+  max-width: 62ch;
   font-size: 16px;
   line-height: 1.65;
   color: var(--muted-foreground);
@@ -89,6 +81,7 @@
   gap: 22px;
 }
 .home-wasm-links a {
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -106,17 +99,32 @@
   display: inline-flex;
 }
 
-/* The hero with the in-browser launcher: copy above, the card across the full hero width. */
+/* The hero with the in-browser launcher: copy beside the card, which keeps about the width of the
+   native launcher panel; on narrower screens the card sits under the copy at the same width. */
 .home-hero-try {
-  grid-template-columns: 1fr;
-  gap: 36px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
 }
 .home-hero-try .home-intro {
-  max-width: 620px;
+  max-width: 520px;
+}
+.home-hero-try .hero-launcher {
+  width: 100%;
+  max-width: 680px;
+  justify-self: end;
+}
+@media (max-width: 1100px) {
+  .home-hero-try {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .home-hero-try .hero-launcher {
+    justify-self: start;
+  }
 }
 .home-hero h1 {
-  font-size: clamp(54px, 5.4vw, 78px);
-  letter-spacing: -4px;
+  font-size: clamp(44px, 4vw, 58px);
+  letter-spacing: -3px;
   line-height: 1.02;
   font-weight: 600;
   margin: 0 0 25px;
@@ -139,50 +147,54 @@
   gap: 20px;
 }
 .home-secondary {
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
 }
+/* On a phone, which can't run the Mac app, trying it in the browser is the primary action and the
+   download becomes the text link. */
+@media (max-width: 760px) {
+  .home-actions .home-secondary {
+    order: -1;
+    padding: 15px 20px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 14px;
+    transition:
+      background 0.2s,
+      transform 0.2s;
+  }
+  .home-refresh .home-actions .home-secondary:hover {
+    background: var(--primary-hover);
+    text-decoration: none;
+    transform: translateY(-2px);
+  }
+  .home-refresh .home-actions .button {
+    padding: 0;
+    gap: 6px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--primary);
+    font-size: 13px;
+  }
+  .home-refresh .home-actions .button:hover {
+    background: transparent;
+    color: var(--primary-hover);
+    transform: none;
+  }
+}
 .home-requirements {
   font-size: 12px;
   margin: 19px 0 0;
   color: var(--muted-foreground);
 }
-.home-product {
-  margin: 0;
-  padding: 26px 18px 17px;
-  background: var(--product-surface);
-  border: 1px solid var(--product-border);
-  border-radius: 12px;
-  transform: rotate(-1deg);
-}
-.home-product-label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  color: var(--muted-foreground);
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  font-weight: 650;
-  padding-left: 10px;
-  margin-bottom: 16px;
-}
-.home-product-label span {
-  width: 6px;
-  height: 6px;
-  background: var(--primary);
-  border-radius: 50%;
-}
-.home-product img {
-  width: 100%;
-  height: auto;
-  border-radius: 7px;
-}
 .home-refresh figcaption {
   text-align: center;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   margin-top: 12px;
 }
@@ -208,9 +220,6 @@
 .home-benefits {
   padding-block: 56px;
 }
-.home-section-heading .home-kicker {
-  margin-bottom: 10px;
-}
 .home-refresh h2 {
   font-size: 36px;
   line-height: 1.15;
@@ -220,7 +229,7 @@
 }
 .home-benefit-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 35px;
   margin-top: 35px;
 }
@@ -273,11 +282,6 @@
   gap: 36px;
   align-items: center;
 }
-.home-agents .home-kicker {
-  font-size: 10px;
-  margin-bottom: 15px;
-  color: var(--primary);
-}
 .home-agents h2 {
   font-size: 34px;
 }
@@ -290,36 +294,9 @@
   border-radius: 7px;
 }
 .home-agents .home-fineprint {
-  font-size: 11px;
+  font-size: 12px;
   margin: 18px 0 0;
   line-height: 1.6;
-}
-.home-more {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  padding-block: 25px;
-  border-bottom: 1px solid var(--border);
-}
-.home-more a {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.home-more a > svg {
-  color: var(--primary);
-  flex-shrink: 0;
-}
-.home-more strong {
-  display: block;
-  color: var(--foreground);
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-.home-more a > svg:last-child {
-  margin-left: auto;
 }
 .home-bottom {
   display: grid;
@@ -334,8 +311,10 @@
 .home-privacy p {
   max-width: 335px;
 }
-.home-faq .home-kicker {
-  margin-bottom: 12px;
+.home-faq .home-faq-title {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  margin: 0 0 6px;
 }
 .home-faq [data-slot='accordion-item'] {
   border-color: var(--border);
@@ -359,14 +338,11 @@
   flex-wrap: wrap;
   gap: 15px;
 }
-.home-download .home-kicker {
-  margin-bottom: 10px;
-}
 .home-download h2 {
   font-size: 30px;
   margin-bottom: 10px;
 }
-.home-download p:not(.home-kicker) {
+.home-download p {
   font-size: 12px;
   color: var(--muted-foreground);
   margin: 0;
@@ -382,6 +358,7 @@
 }
 .home-refresh footer {
   padding-block: 26px;
+  font-size: 12px;
   color: var(--muted-foreground);
   border-top: 1px solid var(--border);
 }
@@ -399,8 +376,8 @@
     gap: 24px;
   }
   .home-hero h1 {
-    font-size: 58px;
-    letter-spacing: -3px;
+    font-size: 54px;
+    letter-spacing: -2.5px;
   }
   .home-intro {
     font-size: 16px;
@@ -427,10 +404,19 @@
   .home-refresh .nav nav {
     order: 3;
     width: 100%;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12px;
+    justify-content: flex-start;
+    gap: 24px;
+    font-size: 15px;
     display: flex;
+  }
+  .home-refresh .nav nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .home-refresh footer > span {
+    font-size: 12px;
   }
   .home-refresh .nav-actions {
     display: flex;
@@ -447,19 +433,16 @@
     padding-block: 38px 30px;
   }
   .home-hero h1 {
-    font-size: 62px;
+    font-size: 44px;
+    letter-spacing: -2px;
   }
   .home-intro {
     max-width: 520px;
   }
-  .home-product {
-    transform: none;
-    padding: 18px 12px 13px;
-  }
   .home-proof {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    font-size: 10px;
+    font-size: 12px;
     gap: 15px 8px;
   }
   .home-benefits {
@@ -491,10 +474,6 @@
   .home-agents {
     grid-template-columns: 1fr;
     padding: 25px 20px;
-  }
-  .home-more {
-    grid-template-columns: 1fr;
-    gap: 22px;
   }
   .home-bottom {
     grid-template-columns: 1fr;
@@ -565,25 +544,6 @@
     transition: none;
   }
 }
-.home-demo-control {
-  font: inherit;
-  font-size: 12px;
-  color: var(--foreground);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px;
-}
-.home-demo-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.home-demo-control {
-  cursor: pointer;
-  flex-shrink: 0;
-}
 .home-refresh[data-theme='dark'] .social-icon {
   filter: invert(1);
 }
@@ -616,4 +576,31 @@
 .home-announce:hover,
 .home-announce:focus-visible {
   border-color: var(--primary);
+}
+
+/* Paragraphs wrap to avoid a lone last word. */
+.home-refresh main p {
+  text-wrap: pretty;
+}
+/* The version, notarization and release notes under each Download button. */
+.home-download-facts {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 6px 0 0;
+}
+.home-refresh .home-download-facts a {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.home-privacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+/* Headings break into lines of near-even length. */
+.home-refresh h1,
+.home-refresh h2,
+.home-refresh h3 {
+  text-wrap: balance;
 }

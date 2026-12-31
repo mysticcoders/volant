@@ -116,6 +116,18 @@ never turns on an extension the owner had off. Code changed any other way, such 
 hand, still needs enabling again. Hosts only the old version declared are pruned as for an uninstall.
 A run of that extension in progress is ended.
 
+## Minimum Volant version
+
+A manifest may declare `"minimumVolant": "0.4.16"`, the oldest Volant that runs it, when it uses something older versions refuse or ignore (such as extension servers). `tools/catalog.py` in volant-extensions repeats it in the signed listing, and `Listing.verify` requires the two to agree. Volant compares it with its own version (`ExtensionCompatibility`):
+
+- **Catalog:** a listing needing a newer Volant shows "Needs Volant 0.4.16 or later" instead of Install, in Settings and the launcher, where Return opens Volant's update check. An update that needs a newer Volant is never offered or counted.
+- **Install:** refused, before anything is written.
+- **Extensions folder:** a manifest needing a newer Volant isn't loaded; Settings lists "Home Assistant needs Volant 0.4.16 or later" among load problems.
+- **Fingerprint:** not part of it, since it grants nothing.
+- **Website:** the /extensions card shows "Needs Volant 0.4.16 or later".
+
+Versions before this field existed ignore it, so it protects owners from the version that introduced it onward. Run `swift test --package-path Core --filter ExtensionCompatibility` and `ExtensionCatalogInstallTests`.
+
 ## Revocation
 
 The index may carry `"revoked": [{"id": "…", "sha256": "<module hash>", "reason": "…"}]`, at most 256
@@ -164,7 +176,42 @@ extension.
   formatting, after reviewing source, license and maintenance. Native and adapted upstream
   extensions should be identified as such.
 - Catalog hosting is GitHub Pages for now; moving it to usevolant.com would be a separate change to
-  `ExtensionCatalog.baseURL` and the helper's check.
+  `ExtensionCatalog.baseURL` and the helper's check. The website's mirror (below) is for showing the
+  catalog only; Volant never installs from it.
+
+## Website mirror (/extensions)
+
+usevolant.com/extensions shows the catalog without a visitor's browser contacting github.io
+(`website/lib/catalog-feed.ts`):
+
+- **Refresh.** An hourly Cron Trigger (`17 * * * *`, `website/worker/index.ts`) fetches
+  `catalog.json` and `catalog.json.sig` from the fixed GitHub Pages URL, with no redirects and
+  Volant's size caps. It verifies the Ed25519 signature over the exact bytes with Volant's public key
+  (a test checks the key against `ExtensionCatalogKey.publicKey`), checks the shape as
+  `ExtensionCatalog.decode` does, and refuses a sequence older than the stored one. Failures keep
+  the stored copy.
+- **Manifests.** The page describes what each extension may do, which the listing's `capabilities`
+  doesn't cover (permissions live in the manifest). The refresh reads each listing's
+  `manifest.json` once, keeps it only if its size and SHA-256 match the signed index, and stores the
+  declared permissions, storage and token use. At most 40 upstream requests per run.
+- **Icons.** The refresh also fetches each listing's icon once, keeps it only if its size and SHA-256
+  match `iconFile` and it is WebP, and stores it by hash (`catalog:icon:<sha256>`); icons the index
+  no longer lists are deleted. `/extensions/icons/<sha256>.webp` serves them with a year-long cache,
+  so img-src stays 'self'. A card shows the first letter when an icon is missing or fails to load.
+  Many icons are other companies' logos: they appear only on this page, with a trademark notice
+  (`docs/marketing-claims.md`). A first fill of manifests and icons takes two hourly runs.
+- **Storage.** KV, in the namespace the /try rates use (`TRY_RATES`), under `catalog:index`,
+  `catalog:summary` and `catalog:icon:*`. A copy older than seven days is treated as missing.
+- **Reading.** `/extensions` and `/docs/extensions` read KV on the server; `/extensions/catalog.json`
+  serves the stored signed bytes and `/extensions/count.json` the count the homepage fetches. With no
+  fresh copy, counts fall back to the build-time count (`scripts/catalog-count.mjs`) and the page
+  links to GitHub. Search and filters run in the browser on the rendered list.
+- **Checks.** `npm run test:catalog` (a throwaway key: tampered, wrong-key, rollback, redirect,
+  mismatched-manifest, tampered and non-WebP icon and stale cases, and the /try ID list). The browser security smoke covers
+  `/extensions` and fails on any request off the site's origin.
+
+Not verified on Cloudflare: the hourly trigger firing and Ed25519 in the deployed runtime (local
+`wrangler dev` verified the real catalog, sequence 64).
 
 ## Separate runtime follow-up
 

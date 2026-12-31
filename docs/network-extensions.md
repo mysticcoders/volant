@@ -34,6 +34,16 @@ Kingdom's mixed system reads as metric).
    its time limit; its reply is dropped, storage included, and the new query runs after it. A row
    action is never cancelled, since its POST may already have reached the server.
 
+## Servers the owner names
+
+A list extension may also declare up to two `servers` whose address the owner types, such as their
+Home Assistant: https, a host name and an optional port, reachable by that extension only and kept per
+Mac in `extensionServers`. A secret may bind to a server instead of a host, and a server may declare
+exact `readPaths` that plan and render may POST JSON to. Requests carry the addresses as `servers`. A
+server declaring `"local": true` may also have a local address (plain http allowed, local names and
+private IPv4 only), used only on the home Wi-Fi networks the owner names. See
+[extension servers](extension-servers.md) and [ADR 0019](adr/0019-extension-owner-servers.md).
+
 ## Tokens, changes and confirmations
 
 - **Tokens.** A manifest may declare up to four `secrets`, one per host it also declares:
@@ -42,8 +52,8 @@ Kingdom's mixed system reads as metric).
   with a secure field. Volant keeps it in the Keychain (service `com.mysticcoders.volant.extensions`,
   account `<extension id>/<secret id>`, this device only), never in config.json, backups, iCloud
   sync, logs or any request to the module. The fetch helper adds it as that header only to requests
-  for that exact host. Secrets are part of the approval fingerprint. Settings → Extensions → Remove
-  Tokens deletes them, and so does uninstalling.
+  for that exact host. Secrets are part of the approval fingerprint. An extension's Settings… page in
+  Settings → Extensions shows whether each is saved and can replace or remove it; uninstalling deletes them.
 - **Changes.** Only the `action` phase, which the owner starts by choosing a row or an action, may
   reply `{"fetch":[{"url","method":"POST","json":{…}}],"state":"…"}`. Each URL must be https on a
   declared, approved host, at most 4 requests, each JSON body at most 64 KiB. Volant checks approval,

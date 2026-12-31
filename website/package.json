@@ -12,9 +12,10 @@
     "start": "wrangler dev --config dist/server/wrangler.json",
     "lint": "oxlint",
     "format": "oxfmt",
+    "test:catalog": "node --test --experimental-strip-types --no-warnings lib/catalog-feed.test.ts",
     "test:security": "node scripts/security-smoke.mjs",
     "test:security:production": "VOLANT_WEBSITE_TARGET=production node scripts/security-smoke.mjs",
-    "prebuild": "node scripts/security-headers.mjs && node scripts/sitemap.mjs && node scripts/stars.mjs && node scripts/try-hero-capture.mjs"
+    "prebuild": "node scripts/security-headers.mjs && node scripts/sitemap.mjs && node scripts/stars.mjs && node scripts/catalog-count.mjs && node scripts/try-hero-capture.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.7.0",
@@ -51,7 +52,7 @@
     "playwright": "1.64.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "vite": "8.3.5",
+    "vite": "8.4.4",
     "wrangler": "4.154.0"
   },
   "type": "module",
@@ -59,6 +60,7 @@
     "miniflare": {
       "undici": "7.30.1"
     },
-    "fflate": "0.7.5"
+    "fflate": "0.7.5",
+    "ws": "8.23.4"
   }
 }

@@ -65,7 +65,7 @@ final class LauncherFileSearchStatusTests: XCTestCase {
         let model = model(files)
         model.query = "/zzqx"
         XCTAssertFalse(model.awaitingFilesAlone)
-        XCTAssertTrue(model.emptyStateMessage.contains("zzqx"), model.emptyStateMessage)
+        XCTAssertEqual(model.sections.first?.title, LauncherModel.noFilesTitle("zzqx"))
         await waitForStatus()
         XCTAssertFalse(model.searchingFiles, "The status never shows after the search already answered")
     }
@@ -77,8 +77,8 @@ final class LauncherFileSearchStatusTests: XCTestCase {
         await waitForStatus()
         files.answer(.success([]))
         XCTAssertFalse(model.searchingFiles)
-        XCTAssertTrue(model.sections.isEmpty)
-        XCTAssertEqual(model.emptyStateMessage, String(localized: "No files match “\("zzqx", format: .verbatim)”.", comment: "Launcher notice when a file search finds nothing; the value is the typed name"))
+        XCTAssertEqual(model.sections.map(\.title), [LauncherModel.noFilesTitle("zzqx")], "Nothing found says so as the title over where to go next")
+        XCTAssertEqual(model.rows.first?.id, "fallback:everywhere", "Search Everything leads and is selected")
         model.query = "/ab"
         files.answer(.success([]))
         XCTAssertEqual(model.emptyStateMessage, SearchScope.files.prompt, "A term too short to search asks for more, not \"No files match\"")

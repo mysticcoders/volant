@@ -13,7 +13,7 @@ UI_PATTERNS = (
     "Volant/Notes/LiveMarkdown*.swift", "Volant/Agents/*Model.swift", "Volant/Agents/HerdrFooterStatus.swift", "Volant/Agents/RexFooterStatus.swift", "Volant/Agents/HerdrQueryHeader.swift", "Volant/Agents/ChatContextPicker.swift", "Volant/Agents/ACPConversations.swift",
     "Volant/App/main.swift", "Volant/App/AppDelegate.swift", "Volant/Resources/*", "Volant/Appearance/*",
     "Volant/Settings/AIModelDiscovery.swift", "Volant/Settings/ACPAgentDetection.swift", "Volant/Settings/AICredentials.swift", "Core/Sources/VolantCore/Clipboard/*", "Core/Sources/VolantCore/Emoji/*", "Core/Sources/VolantCore/Launcher/*", "Core/Sources/VolantCore/Agents/*", "Core/Sources/VolantCore/Herdr/*", "Core/Sources/VolantCore/Rex/*", "Shared/HerdrQuestion.swift", "Shared/HerdrClaudeQuestion.swift", "Shared/HerdrResponseController.swift", "Shared/ExtensionImageDecoding.swift", "Volant/SystemControl/SystemSettingsDestination.swift",
-    "tools/launcher/*", "Volant/Settings/SettingsSection.swift",
+    "tools/launcher/*", "Volant/Settings/SettingsSection.swift", "Volant/Settings/SettingAnchor.swift",
     # Search Menu Items: the launcher fixture drives its model; Settings shows its switch.
     "Volant/MenuItems/*", "Core/Sources/VolantCore/MenuItems/*", "Volant/Settings/MenuItemsSettingsSection.swift",
     # Focus: the launcher rows and form, the focus bar, reminder and menu bar item, and its Settings section.
@@ -28,13 +28,15 @@ UI_PATTERNS = (
     # The Actions fixture draws SVG row previews with the extension helper's code.
     "Shared/ExtensionSVGRasterizer.swift",
 )
-NATIVE_PATTERNS = ("Volant/*", "VolantTests/*", "VolantAgentHost/*", "VolantExtensionHost/*", "VolantAIHost/*", "VolantInputHost/*", "VolantFetchHost/*", "VolantRatesHost/*", "VolantWeatherHost/*", "VolantMCPBridge/*", "Integrations/*",
-                   "Shared/*", "Core/*", "extensions/*", "docs/releases/*", "Scripts/*", "tools/*", "project.yml", ".swiftlint.yml", ".github/workflows/*")
+NATIVE_PATTERNS = ("Volant/*", "VolantTests/*", "VolantAgentHost/*", "VolantExtensionHost/*", "VolantAIHost/*", "VolantInputHost/*", "VolantFetchHost/*", "VolantRatesHost/*", "VolantModelHost/*", "VolantSpeechHost/*", "VolantWeatherHost/*", "VolantMCPBridge/*", "Integrations/*",
+                   "Shared/*", "Core/*", "extensions/*", "docs/releases/*", "Scripts/*", "tools/*", "project.yml", ".swiftlint.yml", ".github/workflows/*",
+                   # PublishedManifestTests (Core) validates the example manifests the website shows.
+                   "website/lib/extension-manifests.json")
 
 # Paths known to need no macOS job: documentation, the website (its own job always runs), the iOS app
 # (not built in CI yet) and repository housekeeping. Anything in neither list is unrecognized.
-OTHER_PATTERNS = ("docs/*", "website/*", "ios/*", ".github/*", "AGENTS.md", "README.md", "CONTRIBUTING.md", "LICENSE",
-                  "justfile", ".gitignore", ".gitleaksignore")
+OTHER_PATTERNS = ("docs/*", "website/*", "ios/*", ".github/*", "AGENTS.md", "README.md", "PRODUCT.md", "DESIGN.md", ".impeccable/*","CONTRIBUTING.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
+                  "justfile", ".gitignore", ".gitleaksignore", ".claude/settings.json")
 
 
 def matches(path, patterns):

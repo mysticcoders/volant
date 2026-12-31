@@ -75,7 +75,7 @@
   letter-spacing: -0.02em;
   margin: 10px 0 14px;
 }
-.iphone-duo-copy p:not(.home-kicker) {
+.iphone-duo-copy p {
   color: var(--muted-foreground);
   line-height: 1.6;
   font-size: 17px;

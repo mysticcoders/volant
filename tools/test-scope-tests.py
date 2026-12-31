@@ -37,7 +37,7 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(scope.classify(["docs/releases/0.3.3.md"]), {"native": True, "ui": False})
 
     def test_every_helper_requires_native_checks(self):
-        for path in ["VolantMCPBridge/main.swift", "VolantRatesHost/main.swift", "VolantFetchHost/main.swift", "VolantAgentHost/main.swift", "Integrations/acp/package.json"]:
+        for path in ["VolantMCPBridge/main.swift", "VolantRatesHost/main.swift", "VolantModelHost/main.swift", "VolantSpeechHost/main.swift", "VolantFetchHost/main.swift", "VolantAgentHost/main.swift", "Integrations/acp/package.json"]:
             self.assertTrue(scope.classify([path])["native"], path)
 
     def test_tools_the_ui_job_never_runs_do_not_trigger_it(self):
@@ -74,7 +74,7 @@ class ScopeTests(unittest.TestCase):
 
     def test_known_other_paths_select_no_macos_job(self):
         for path in ["docs/roadmap.md", "website/app/page.tsx", "ios/README.md", "AGENTS.md", "README.md", "justfile",
-                     ".gitignore", ".github/dependabot.yml"]:
+                     ".gitignore", ".github/dependabot.yml", ".claude/settings.json"]:
             self.assertEqual(scope.unclassified([path]), [], path)
             self.assertEqual(scope.classify([path]), {"native": False, "ui": False}, path)
 

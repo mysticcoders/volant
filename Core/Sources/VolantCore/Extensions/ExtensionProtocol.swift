@@ -24,6 +24,9 @@ public struct ExtensionManifest: Codable, Hashable {
     /// Tokens the owner gives once for some of the declared hosts (see `ExtensionSecret`). Part of the
     /// approval fingerprint when present.
     public var secrets: [ExtensionSecret]?
+    /// Servers the owner names an address for, such as their Home Assistant (see `ExtensionServer`). List
+    /// extensions only; part of the approval fingerprint when present.
+    public var servers: [ExtensionServer]?
     /// URL schemes of apps a row may open, such as `todoist`, so Return can open a task in its app. Part of
     /// the approval fingerprint when present; system and file schemes are never allowed.
     public var appLinks: [String]?
@@ -31,8 +34,9 @@ public struct ExtensionManifest: Codable, Hashable {
     /// `ExtensionLocation`), `"clipboard"` for any extension that receives JSON requests (see
     /// `ExtensionClipboard`), `"clipboard-write"` for list extensions whose rows copy text or images
     /// when the owner chooses them (see `ExtensionItemCopy`), and `"row-images"` for list extensions whose
-    /// rows show pictures from their hosts (see `ExtensionItemImage`). Part of the approval fingerprint
-    /// when present.
+    /// rows show pictures from their hosts (see `ExtensionItemImage`), and `"local-time"` for any
+    /// extension that receives JSON requests and needs the owner's UTC offset and first weekday (see
+    /// `ExtensionLocalTime`). Part of the approval fingerprint when present.
     public var permissions: [String]?
     /// How a text extension reads its input: `"text"` (the default), the typed text as it is, or `"json"`,
     /// the same JSON request a list extension gets, so it can use preferences, storage and the clipboard
@@ -51,15 +55,25 @@ public struct ExtensionManifest: Codable, Hashable {
     /// (see `ExtensionPreference`). The owner's own choices, giving no new access, so not part of the
     /// fingerprint.
     public var preferences: [ExtensionPreference]?
+    /// Widgets a list extension offers for the launcher's widget row (see `ExtensionWidget`). Presentation
+    /// only, the same list under the same approvals, so not part of the fingerprint.
+    public var widgets: [ExtensionWidget]?
+    /// The oldest Volant that runs this extension, such as `"0.4.16"` (see `ExtensionCompatibility`).
+    /// Grants nothing, so not part of the fingerprint.
+    public var minimumVolant: String?
 
+    public var declaredWidgets: [ExtensionWidget] { widgets ?? [] }
     public var declaredSecrets: [ExtensionSecret] { secrets ?? [] }
+    public var declaredServers: [ExtensionServer] { servers ?? [] }
+    /// Whether the extension reaches the network at all: declared hosts or servers.
+    public var usesNetwork: Bool { !declaredHosts.isEmpty || !declaredServers.isEmpty }
     public var declaredAppLinks: [String] { appLinks ?? [] }
     public var declaredPermissions: [String] { permissions ?? [] }
     public var wantsLocation: Bool { declaredPermissions.contains(ExtensionLocation.permission) }
     public var wantsClipboard: Bool { declaredPermissions.contains(ExtensionClipboard.permission) }
     public var wantsClipboardWrite: Bool { declaredPermissions.contains(ExtensionItemCopy.permission) }
     public static let knownPermissions: Set<String> = [ExtensionLocation.permission, ExtensionClipboard.permission, ExtensionItemCopy.permission,
-                                                       ExtensionItemImage.permission]
+                                                       ExtensionItemImage.permission, ExtensionLocalTime.permission]
     public var declaredHosts: [String] { hosts ?? [] }
     public var listsItems: Bool { output == "items" }
     public var takesJSON: Bool { input == "json" }
@@ -83,7 +97,10 @@ public struct ExtensionManifest: Codable, Hashable {
               declaredHosts.isEmpty || listsItems, Self.isValidIcon(icon, sha256: iconSha256), !usesStorage || receivesRequests,
               [nil, "text", "json"].contains(input), input == nil || !listsItems,
               declaredSecrets.count <= ExtensionSecret.maximumPerExtension, Set(declaredSecrets.map(\.id)).count == declaredSecrets.count,
-              Set(declaredSecrets.map(\.host)).count == declaredSecrets.count, declaredSecrets.allSatisfy({ $0.isValid(hosts: declaredHosts) }),
+              Set(declaredSecrets.map(\.binding)).count == declaredSecrets.count,
+              declaredSecrets.allSatisfy({ $0.isValid(hosts: declaredHosts, servers: declaredServers.map(\.id)) }),
+              declaredServers.count <= ExtensionServer.maximumPerExtension, declaredServers.isEmpty || listsItems,
+              Set(declaredServers.map(\.id)).count == declaredServers.count, declaredServers.allSatisfy({ $0.isValid() }),
               declaredAppLinks.count <= Self.maximumAppLinks, Set(declaredAppLinks).count == declaredAppLinks.count,
               declaredAppLinks.allSatisfy(Self.isAllowedAppLink), declaredAppLinks.isEmpty || listsItems,
               Set(declaredPermissions).isSubset(of: Self.knownPermissions), Set(declaredPermissions).count == declaredPermissions.count,
@@ -92,7 +109,10 @@ public struct ExtensionManifest: Codable, Hashable {
               placeholder.map({ (1...Self.maximumPlaceholderLength).contains($0.count) && listsItems }) ?? true,
               filters == nil || (listsItems && (2...ExtensionFilter.maximumCount).contains(declaredFilters.count)),
               declaredFilters.allSatisfy(\.isValid), Set(declaredFilters.map(\.id)).count == declaredFilters.count,
-              ExtensionPreferences.isValid(declaredPreferences, receivesRequests: receivesRequests) else {
+              ExtensionPreferences.isValid(declaredPreferences, receivesRequests: receivesRequests),
+              widgets == nil || (listsItems && (1...ExtensionWidget.maximumPerExtension).contains(declaredWidgets.count)),
+              declaredWidgets.allSatisfy(\.isValid), Set(declaredWidgets.map(\.name)).count == declaredWidgets.count,
+              minimumVolant.map(ExtensionCompatibility.isValidVersion) ?? true else {
             throw ExtensionValidationError.invalidManifest
         }
     }
@@ -132,9 +152,11 @@ public struct ExtensionManifest: Codable, Hashable {
 
     public init(abiVersion: Int? = 1, id: String, name: String, version: String, module: String, capabilities: [String], timeoutSeconds: Double? = nil, sha256: String? = nil,
                 hosts: [String]? = nil, output: String? = nil, icon: String? = nil, iconSha256: String? = nil, storage: Bool? = nil,
-                secrets: [ExtensionSecret]? = nil, appLinks: [String]? = nil, permissions: [String]? = nil,
+                secrets: [ExtensionSecret]? = nil, servers: [ExtensionServer]? = nil, appLinks: [String]? = nil, permissions: [String]? = nil,
                 mode: String? = nil, placeholder: String? = nil, filters: [ExtensionFilter]? = nil, preferences: [ExtensionPreference]? = nil,
-                input: String? = nil) {
+                input: String? = nil, widgets: [ExtensionWidget]? = nil, minimumVolant: String? = nil) {
+        self.widgets = widgets
+        self.minimumVolant = minimumVolant
         self.preferences = preferences
         self.input = input
         self.abiVersion = abiVersion
@@ -151,6 +173,7 @@ public struct ExtensionManifest: Codable, Hashable {
         self.iconSha256 = iconSha256
         self.storage = storage
         self.secrets = secrets
+        self.servers = servers
         self.appLinks = appLinks
         self.permissions = permissions
         self.mode = mode

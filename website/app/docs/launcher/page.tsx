@@ -8,7 +8,7 @@ import { DocFooterNav } from '@/components/doc-footer-nav';
 export const metadata: Metadata = {
   title: 'The launcher — Volant docs',
   description:
-    'Search apps, files, and contacts, calculate, convert units, check today’s agenda, and use prefixes to force a single source.',
+    'Search apps, files, and contacts, calculate, convert units, check today’s agenda, see widgets above your results, and use prefixes to force a single source.',
   alternates: { canonical: 'https://usevolant.com/docs/launcher' },
 };
 
@@ -136,6 +136,43 @@ export default function Launcher() {
         calculator</a> for everything it understands.
       </p>
 
+      <h2>Widgets</h2>
+      <p>
+        While the search field is empty, up to four widgets sit in one row
+        above your results. Choose from Next Meeting, Weather, Focus and Breaks,
+        Recent Notes, Servers, Worktrees, AI Chat, Herdr and Rex, each in its own
+        color. The Rex widget shows each Rex session with the terminals waiting
+        for you underneath, by their own titles. Press <kbd>↑</kbd> to select
+        one, <kbd>←</kbd> and <kbd>→</kbd> to move between them, Return to open
+        it, and <kbd>⌘1</kbd>–<kbd>⌘9</kbd> to open its items, such as joining
+        a meeting or opening a server in your browser. Press <kbd>↓</kbd> to
+        move through a widget&rsquo;s items and Return to open
+        one, and when a widget has more items than fit, page through them with{' '}
+        <kbd>⌘⇧↓</kbd> and <kbd>⌘⇧↑</kbd> or the dots in its corner. <kbd>⌘K</kbd> on a
+        selected widget moves, resizes or removes it, or copies a
+        meeting&rsquo;s join link or a server&rsquo;s address.
+      </p>
+      <p>
+        Get Started with Widgets leads the results until you add one or
+        dismiss it with <kbd>⌃X</kbd>. It opens Add Widgets, a gallery of
+        previews you add with a click or Return; type <code>widgets</code> to
+        open it again, or arrange the row in Settings &rsaquo; Widgets.
+      </p>
+      <p>
+        Extensions can offer widgets too. Install or update
+        Service Status from the Extension Catalog to see Claude, OpenAI, GitHub
+        and Cloudflare at a glance, each with a green, orange or red dot, then
+        add it from Add Widgets. An extension widget runs the extension under
+        the same approvals as the launcher, refreshes every few minutes while
+        the launcher is open, and keeps its rows in memory.
+      </p>
+      <p>
+        Widgets read only while the launcher is open and keep what they show
+        in memory, never on disk. Next Meeting asks for calendar access when
+        you add it, and Weather asks for your location only when you press
+        Return on its card.
+      </p>
+
       <h2>Weather</h2>
       <p>
         <code>weather</code> shows a forecast card for where you are, and{' '}
@@ -175,6 +212,12 @@ export default function Launcher() {
         built-in command, and the URL must use one of the schemes above. The
         quicklink is appended to <code>quicklinks</code> in config.json and
         works at once.
+      </p>
+      <p>
+        To change or remove a quicklink, select it and press
+        Command-K. <strong>Edit Quicklink&hellip;</strong> opens the same form
+        filled in, and <strong>Delete Quicklink&hellip;</strong> asks first;
+        Return never deletes. Only that quicklink changes in config.json.
       </p>
 
       <h2>Searching the menus of the app you were using</h2>

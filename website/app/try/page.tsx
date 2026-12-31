@@ -21,7 +21,6 @@ export default async function TryPage({ searchParams }: { searchParams: Promise<
   const initialQuery = (Array.isArray(q) ? q[0] : q ?? '').slice(0, 200);
   return (
     <SiteShell mainClassName="wrap try-page">
-      <p className="home-kicker">RUNS IN YOUR BROWSER</p>
       <h1>Try Volant now.</h1>
       <p className="try-lede">
         Real Volant extensions and Volant’s own calculator, compiled to WebAssembly. Nothing you type leaves this page.

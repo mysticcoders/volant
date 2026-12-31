@@ -29,6 +29,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }, showWelcome: { [weak self] in
         self?.settingsPanel.window?.orderOut(nil)
         self?.showWelcome()
+    }, clearClipboard: { [weak self] in self?.clipboardStore.clear() }, editFocus: { [weak self] in
+        self?.settingsPanel.window?.orderOut(nil)
+        self?.panel.showFocusForm(editing: false)
     }, onChange: { [weak self] in self?.reloadConfig(); self?.notesStore.reload() })
     private func showAISettings() {
         panel.orderOut(nil)
@@ -150,6 +153,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var panel: LauncherPanel = LauncherPanel(index: index, clipboard: clipboardStore, notes: notesStore, config: config, focus: focus, breaks: breaks) { [weak self] action in
         switch action {
         case .settings: self?.showSettings()
+        case .widgetSettings:
+            self?.showSettings()
+            self?.settingsPanel.state.section = .widgets
         case .extensionSettings:
             self?.showSettings()
             self?.settingsPanel.state.section = .extensions
@@ -174,7 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.settingsPanel.state.section = .whatsNew
         case .menuItemsSettings:
             self?.showSettings()
-            self?.settingsPanel.state.section = .general
+            self?.settingsPanel.state.section = .search
         case .about:
             NSApp.activate(ignoringOtherApps: true)
             NSApp.orderFrontStandardAboutPanel(nil)
@@ -318,6 +324,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.async { [weak self] in self?.showWelcome() }
         case .show, .skip: break
         }
+        applyCaffeinateSetting()
         if config.showOnLaunch && !showingWelcome && !launchedForTask {
             // AppKit is ready on the next main turn; Spotlight results refresh independently.
             DispatchQueue.main.async { [weak self] in
@@ -499,6 +506,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         focus.start(setup)
     }
 
+    /// An app setting toggle's shortcut flips the setting without showing Volant; the app shows
+    /// its own state, as Stream's indicator does, and a failed change beeps.
+    private func toggleAppSetting(_ toggle: AppSettingToggle) {
+        if case .failure = AppSettingToggleService().toggle(toggle) { NSSound.beep() }
+    }
+
     private func registerHotKeys() {
         updateDictationEscape(listening: false)
         HotKeyCenter.shared.unregisterAll()
@@ -532,6 +545,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let combo = KeyCombo(parsing: config.focusHotKey) {
             if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.toggleFocus() }) == nil {
                 failures.append(String(localized: "Toggle Focus Session shortcut unavailable: \(KeyCombo.display(config.focusHotKey))", comment: "Settings error when a global shortcut can't be registered; the value is the key combination"))
+            }
+        }
+        if let combo = KeyCombo(parsing: config.streamConnectionHotKey) {
+            let toggle = AppSettingToggle.streamConnection
+            if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.toggleAppSetting(toggle) }) == nil {
+                failures.append(String(localized: "\(toggle.title) shortcut unavailable: \(KeyCombo.display(config.streamConnectionHotKey))", comment: "Settings error when a global shortcut can't be registered; the values are the command name and the key combination"))
             }
         }
         for (value, action) in [(config.lockScreenHotKey, SystemAction.lockScreen), (config.sleepDisplaysHotKey, .sleepDisplays)] {
@@ -616,7 +635,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             browseCatalog: { [weak self] in self?.overWelcome { $0.showLauncher { $0.panel.model.openExtensionCatalog() } } },
             openDictationSettings: { [weak self] in self?.overWelcome { $0.showSettings(); $0.settingsPanel.state.section = .dictation } },
             openAISettings: { [weak self] in self?.overWelcome { $0.showAISettings() } },
-            openGeneralSettings: { [weak self] in self?.overWelcome { $0.showSettings(); $0.settingsPanel.state.section = .general } },
+            openSearchSettings: { [weak self] in self?.overWelcome { $0.showSettings(); $0.settingsPanel.state.section = .search } },
             configChanged: { [weak self] in self?.reloadConfig() })
         let model = WelcomeModel(config: config, summonRegistered: summonRegistered, actions: actions)
         let controller = WelcomeWindowController(model: model) { [weak self] in
@@ -700,6 +719,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated { ThemeStore.shared.apply(appearance) }
     }
 
+    /// Starts or ends the Caffeinate session the "while Volant runs" setting keeps, in the owner's
+    /// display mode. Quitting releases it through `applicationWillTerminate`.
+    private func applyCaffeinateSetting() {
+        panel.model.caffeinate.keepAwakeWhileRunning(config.caffeinateWhileRunning, display: config.caffeinateKeepsDisplayAwake)
+    }
+
     @objc private func reloadConfig() {
         let loaded = Preferences.load()
         if let error = Preferences.loadError {
@@ -712,6 +737,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         config = loaded
         breaks.apply(config.breaks)
         mcp.apply(config.mcpServer)
+        applyCaffeinateSetting()
         if config.dictationOutput == .copy, !config.searchMenuItems, !panel.model.dictationTypesAtCursor { inputHost.disconnect() }
         NSApp.setActivationPolicy(config.showInDock ? .regular : .accessory)
         applyTheme()

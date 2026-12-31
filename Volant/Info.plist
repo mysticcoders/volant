@@ -38,6 +38,8 @@
 	<string>Volant searches your contacts so you can copy an email address or phone number. Read-only.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright 2026 Mystic Coders, LLC</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Volant connects to a server on your network, such as Home Assistant, only for extensions you gave its local address, and only while this Mac is on a home Wi-Fi network you chose.</string>
 	<key>NSLocationUsageDescription</key>
 	<string>macOS requires Location access to show Wi-Fi network names. Volant also uses your approximate location (about 11 km) only for extensions you allow, which share it with the sites they read; it is never saved.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

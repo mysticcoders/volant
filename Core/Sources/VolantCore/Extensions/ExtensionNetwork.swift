@@ -35,12 +35,18 @@ public enum ExtensionNetwork {
 
     /// The URL a plan asked for, if Volant may fetch it for an extension allowed to reach `hosts`.
     public static func permittedURL(_ string: String, hosts: Set<String>) -> URL? {
+        permittedURL(string, reach: ExtensionReach(hosts: hosts))
+    }
+
+    /// The URL, if it has no credentials or fragment and is either https on the default port to an
+    /// approved host, or on the scheme, host and port of one of the owner's servers for this extension.
+    /// Plain http is possible only to a server's local address on a home network.
+    public static func permittedURL(_ string: String, reach: ExtensionReach) -> URL? {
         guard string.count <= maximumURLLength, let components = URLComponents(string: string),
-              components.scheme == "https", components.user == nil, components.password == nil,
-              components.port == nil || components.port == 443, components.fragment == nil,
-              let host = components.host?.lowercased(), hosts.contains(host),
-              let url = components.url else { return nil }
-        return url
+              components.user == nil, components.password == nil, components.fragment == nil,
+              let host = components.host?.lowercased(), let url = components.url else { return nil }
+        if components.scheme == "https" && (components.port == nil || components.port == 443) && reach.hosts.contains(host) { return url }
+        return reach.server(for: components) == nil ? nil : url
     }
 
     /// The URLs from a plan's output, in order. Throws when the plan is malformed, asks for too many
@@ -49,25 +55,49 @@ public enum ExtensionNetwork {
         try plannedFetch(from: output, hosts: hosts).urls
     }
 
-    /// One round of fetching: the permitted URLs and the state to hand the render that follows.
+    /// One round of fetching: the permitted requests and the state to hand the render that follows.
+    /// Requests are GETs, apart from POSTs to a server's declared read paths.
     public struct Fetch: Equatable {
-        public let urls: [URL]
+        public let requests: [ExtensionRequest]
         public let state: String?
+        public var urls: [URL] { requests.map(\.url) }
     }
 
     /// The URLs and state from a plan, or from a render that asks for another round. A state longer
     /// than `maximumStateBytes` makes the whole plan malformed.
     public static func plannedFetch(from output: String, hosts: Set<String>) throws -> Fetch {
+        try plannedFetch(from: output, reach: ExtensionReach(hosts: hosts))
+    }
+
+    /// A plan's requests for an extension's reach. Each entry is a URL to GET, or an object
+    /// `{"url", "method", "json"}`: GET anywhere permitted, or POST with a JSON body of at most 64 KiB
+    /// only to one of a server's `readPaths` with no query. Any other entry makes the whole plan malformed.
+    public static func plannedFetch(from output: String, reach: ExtensionReach) throws -> Fetch {
         guard let data = output.data(using: .utf8), let plan = try? JSONDecoder().decode(Plan.self, from: data),
               (plan.state?.utf8.count ?? 0) <= maximumStateBytes else {
             throw ExtensionNetworkError.malformedPlan
         }
         guard plan.fetch.count <= maximumFetches else { throw ExtensionNetworkError.tooManyFetches }
-        let urls = try plan.fetch.map { requested in
-            guard let url = permittedURL(requested, hosts: hosts) else { throw ExtensionNetworkError.hostNotAllowed(requested) }
-            return url
+        let requests = try plan.fetch.map { entry -> ExtensionRequest in
+            guard let url = permittedURL(entry.url, reach: reach) else { throw ExtensionNetworkError.hostNotAllowed(entry.url) }
+            switch entry.method {
+            case "GET":
+                guard entry.json == nil else { throw ExtensionNetworkError.malformedPlan }
+                return ExtensionRequest(url: url)
+            case "POST":
+                guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false), components.query == nil,
+                      let server = reach.server(for: components), server.readPaths.contains(components.percentEncodedPath) else {
+                    throw ExtensionNetworkError.malformedPlan
+                }
+                let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
+                let body = try entry.json.map { try encoder.encode($0) }
+                guard (body?.count ?? 0) <= ExtensionRequest.maximumBodyBytes else { throw ExtensionNetworkError.malformedPlan }
+                return ExtensionRequest(url: url, method: "POST", body: body)
+            default:
+                throw ExtensionNetworkError.malformedPlan
+            }
         }
-        return Fetch(urls: urls, state: plan.state)
+        return Fetch(requests: requests, state: plan.state)
     }
 
     /// "us" when the owner's system uses US customary units, otherwise "metric". The United Kingdom's
@@ -79,15 +109,18 @@ public enum ExtensionNetwork {
     /// The JSON a module receives. `responses` is absent in the plan phase. Extensions that use
     /// storage also get their saved object, and the `action` and `opened` phases name the row and action.
     /// An extension with `filters` gets the one chosen in the launcher's dropdown as `filter`, and one
-    /// allowed the clipboard gets its text as `clipboard`. A text extension's single request is `run`.
+    /// allowed the clipboard gets its text as `clipboard`, and one allowed `local-time` its UTC offset and
+    /// first weekday as `localTime`. A text extension's single request is `run`.
     public static func request(phase: String, query: String, now: Date, responses: [Response]? = nil,
                                storage: JSONValue? = nil, action: String? = nil, item: ExtensionItem? = nil,
                                state: String? = nil, units: String = units(), location: ExtensionLocation? = nil,
-                               filter: String? = nil, preferences: [String: JSONValue]? = nil, clipboard: String? = nil) throws -> String {
+                               filter: String? = nil, preferences: [String: JSONValue]? = nil, clipboard: String? = nil,
+                               servers: [String: String]? = nil, localTime: ExtensionLocalTime? = nil) throws -> String {
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
         let body = Request(phase: phase, query: query, now: Int(now.timeIntervalSince1970), responses: responses,
                            storage: storage, action: action, item: item, state: state, units: units, location: location, filter: filter,
-                           preferences: preferences.flatMap { $0.isEmpty ? nil : $0 }, clipboard: clipboard)
+                           preferences: preferences.flatMap { $0.isEmpty ? nil : $0 }, clipboard: clipboard,
+                           servers: servers.flatMap { $0.isEmpty ? nil : $0 }, localTime: localTime)
         return String(decoding: try encoder.encode(body), as: UTF8.self)
     }
 
@@ -132,7 +165,27 @@ public enum ExtensionNetwork {
         return list.items.prefix(maximumItems).compactMap { $0.sanitized(appLinks: appLinks, copyHosts: copyHosts, imageHosts: imageHosts) }
     }
 
-    private struct Plan: Decodable { let fetch: [String]; let state: String? }
+    private struct Plan: Decodable { let fetch: [PlanEntry]; let state: String? }
+
+    /// A plan's fetch entry: a bare URL string, which is a GET, or an object with a method and JSON body.
+    private struct PlanEntry: Decodable {
+        let url: String
+        let method: String
+        let json: JSONValue?
+
+        init(from decoder: Decoder) throws {
+            if let url = try? decoder.singleValueContainer().decode(String.self) {
+                self.url = url; method = "GET"; json = nil
+                return
+            }
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            url = try container.decode(String.self, forKey: .url)
+            method = try container.decodeIfPresent(String.self, forKey: .method) ?? "GET"
+            json = try container.decodeIfPresent(JSONValue.self, forKey: .json)
+        }
+
+        private enum CodingKeys: String, CodingKey { case url, method, json }
+    }
     private struct ItemList: Decodable { let items: [ExtensionItem] }
     private struct RawReply: Decodable { let items: [ExtensionItem]?; let storage: JSONValue?; let notice: String?; let text: String? }
     private struct Request: Encodable {
@@ -149,6 +202,8 @@ public enum ExtensionNetwork {
         let filter: String?
         let preferences: [String: JSONValue]?
         let clipboard: String?
+        let servers: [String: String]?
+        let localTime: ExtensionLocalTime?
     }
 
     /// One fetched URL as the module sees it. A failed fetch has status 0 and an empty body.
@@ -187,11 +242,23 @@ public struct ExtensionItem: Codable, Hashable {
     public var image: ExtensionItemImage?
     /// A weather forecast the launcher draws as a card in place of the row (see `ExtensionItemForecast`).
     public var forecast: ExtensionItemForecast?
+    /// How the row reads at a glance (see `ExtensionItemTone`), such as `positive` for a service that's up;
+    /// an unknown tone is dropped.
+    public var tone: String?
+    /// How far along something is, from 0 to 1, such as how much of the year has passed. The launcher draws
+    /// it as a short bar before the row's badges and a stats widget as a ring; values outside 0...1 are clamped.
+    public var progress: Double?
+    /// Progress as boxes, one per unit, such as the days of the year (see `ProgressBoxes`), drawn in place
+    /// of the bar and, in a widget whose template is `boxes`, as the figure's grid.
+    public var boxes: ProgressBoxes?
 
     public init(title: String, subtitle: String? = nil, url: String? = nil, secondaryURL: String? = nil, secondaryTitle: String? = nil,
                 actions: [ExtensionItemAction]? = nil, onOpen: Bool? = nil, primaryAction: String? = nil, symbol: String? = nil,
                 badges: [ExtensionItemBadge]? = nil, copy: ExtensionItemCopy? = nil, image: ExtensionItemImage? = nil,
-                forecast: ExtensionItemForecast? = nil) {
+                forecast: ExtensionItemForecast? = nil, tone: String? = nil, progress: Double? = nil, boxes: ProgressBoxes? = nil) {
+        self.boxes = boxes
+        self.tone = tone
+        self.progress = progress
         self.title = title; self.subtitle = subtitle; self.url = url; self.secondaryURL = secondaryURL; self.secondaryTitle = secondaryTitle
         self.actions = actions; self.onOpen = onOpen; self.primaryAction = primaryAction; self.symbol = symbol; self.badges = badges
         self.copy = copy; self.image = image; self.forecast = forecast
@@ -222,7 +289,8 @@ public struct ExtensionItem: Codable, Hashable {
                              badges: badges.isEmpty ? nil : Array(badges),
                              copy: copyHosts.flatMap { hosts in copy?.sanitized(hosts: hosts) },
                              image: imageHosts.flatMap { hosts in image?.sanitized(hosts: hosts) },
-                             forecast: forecast?.sanitized())
+                             forecast: forecast?.sanitized(), tone: tone.flatMap(ExtensionItemTone.init(rawValue:))?.rawValue,
+                             progress: progress.flatMap { $0.isFinite ? min(1, max(0, $0)) : nil }, boxes: boxes?.sanitized())
     }
 }
 

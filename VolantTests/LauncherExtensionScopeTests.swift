@@ -142,7 +142,7 @@ final class LauncherExtensionScopeTests: XCTestCase {
         XCTAssertNil(model.scopedExtension)
         XCTAssertFalse(model.backOutOfScope(), "Outside an extension Escape is the launcher's own")
         XCTAssertEqual(model.searchPlaceholder, "Search for apps, files, contacts, or calculate…")
-        XCTAssertTrue(model.sections.contains { $0.title == "Commands" }, "Back shows the launcher's suggestions")
+        XCTAssertTrue(model.sections.contains { $0.title == LauncherModel.tryTitle }, "Back shows the empty launcher's suggestions")
         await wait(LauncherModel.scopeDelay + 0.1)
         XCTAssertTrue(titles(model).isEmpty, "A run scheduled before leaving never shows its rows")
     }

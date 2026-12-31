@@ -89,6 +89,10 @@
 .try-row[aria-current='true'] {
   background: var(--try-select);
 }
+.try-row[aria-current='true'] .try-subtitle,
+.try-row[aria-current='true'] .try-kind {
+  color: var(--try-fg);
+}
 .try-row img,
 .try-icon-blank {
   width: 22px;
@@ -302,14 +306,50 @@
   box-sizing: border-box;
   height: 60px;
 }
-.hero-static {
-  display: none;
+/* Between examples the card lists them as rows to open in /try. */
+.hero-idle-row {
+  color: inherit;
+  text-decoration: none;
 }
-.hero-static-caption {
-  margin: 0;
-  padding: 0 18px 12px;
-  font-size: 13px;
+.home-refresh .hero-idle-row:hover {
+  background: var(--try-chip);
+  text-decoration: none;
+}
+.hero-idle-row:focus-visible {
+  outline: 2px solid var(--try-accent);
+  outline-offset: -2px;
+}
+.hero-idle-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--try-chip);
   color: var(--try-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-idle {
+    animation: hero-idle-in 300ms ease-out;
+  }
+}
+@keyframes hero-idle-in {
+  from {
+    opacity: 0;
+  }
+}
+/* While a recorded frame shows no results, the example rows stay behind it, dimmed. */
+.hero-idle {
+  transition: opacity 200ms ease-out;
+}
+.hero-idle-quiet {
+  opacity: 0.4;
+}
+/* The field shows no ring of its own, so the whole card takes the focus ring. */
+.hero-launcher:has(.try-bar input:focus-visible) {
+  outline: 2px solid var(--try-accent);
+  outline-offset: 3px;
 }
 /* A finished example fades before the card clears for the next one. */
 @media (prefers-reduced-motion: no-preference) {
@@ -320,13 +360,13 @@
     opacity: 0;
   }
 }
-/* Under reduced motion nothing is typed: one recorded example's final frame shows instead. */
+/* Under reduced motion nothing is typed and the example rows stay put. */
 @media (prefers-reduced-motion: reduce) {
   .hero-live {
     display: none;
   }
-  .hero-static {
-    display: block;
+  .hero-idle {
+    transition: none;
   }
 }
 .hero-try-link {

@@ -24,7 +24,7 @@ For an owner-requested website publication without a new app release, run `Scrip
 
 This path was added for the November 6 homepage redesign: the previous script offered only app releases, so publishing presentation changes would otherwise require an unrelated app rebuild. `tools/ship-site-tests.py`, run by `Scripts/test.sh`, uses fictional distributions and fake commands to check successful publication and refusal on dirty source, pending checks and changed production feeds. These tests do not deploy anything; live publication still supplies the real delivery evidence.
 
-Every step stops on failure and states what is and is not published; the new feed is never served before its download is verified. Each script run uses its own `dist-release.ship-*` folder and a temporary worktree, leaving the main checkout untouched.
+Every step stops on failure and states what is and is not published; the new feed is never served before its download is verified. Each script run uses its own `dist-release.ship-*` folder and a temporary worktree, leaving the main checkout untouched. The worktree is removed whenever the script exits, including failures and interruptions (`--publish` adds it again). After a full publish the folder keeps only logs, the report and the `.xcarchive` with its debug symbols; the DMG copies are deleted, since the merged commit and the site hold them. A failed run keeps everything except the worktree.
 
 **One-time setup.** Notarization uses the App Store Connect API key in `~/.appstoreconnect`: `private_keys/AuthKey_SCV5964PL2.p8` and the `issuer_id` file. `Scripts/release.sh` uses it whenever those files are present and falls back to the `volant` Keychain profile only without them: for 0.3.24 the profile was missing, and for 0.3.26 it passed the pre-build check but failed at submission. Storing the key as that profile (`xcrun notarytool store-credentials volant --key ~/.appstoreconnect/private_keys/AuthKey_SCV5964PL2.p8 --key-id SCV5964PL2 --issuer <issuer-ID>`) is optional. Explicit `VOLANT_NOTARY_KEY`, `VOLANT_NOTARY_KEY_ID` and `VOLANT_NOTARY_ISSUER` still take precedence, and `VOLANT_NOTARY_KEY_ID` also picks a different key from the folder. Allow Keychain access for the Developer ID key and the Sparkle key (account `volant`) when first prompted so later runs are unattended. `gh` and `wrangler` must be signed in.
 
@@ -247,7 +247,7 @@ Final publication: the signed build-10 feed was activated in Cloudflare Worker d
 - **DMG SHA-256:** `7d6e45cc58beeedad3dd2b442a8ec7312352fc20836182b499b797825977015d` (12463165 bytes).
 - **Feed:** the signed build-11 appcast generated with this DMG passes `sign_update --verify`.
 
-**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+**Not published.** After the owner merged this release, `Scripts/ship.sh` stopped at the first deploy: Cloudflare Workers refuses assets over 25 MiB, and this zlib (UDZO) DMG was 25.6 MiB, mostly from the new `VolantSpeechHost`. Nothing was deployed; the public download and feed stayed on 0.4.7, and no GitHub release or cask update was made. The DMG, its checksum line and the build-62 feed were removed from `website/public/updates` so later deploys can run. `Scripts/release.sh` now builds an LZMA (ULMO) DMG, which held this build in 17.98 MiB, and fails before notarizing when a DMG exceeds 25 MiB. The same changes ship as 0.4.9.
 
 ## 0.2.4 build 12 — October 9, 2026
 
@@ -866,5 +866,176 @@ Later the same day the owner installed a reader from Settings → Catalog in the
 - **Mounted DMG:** `Volant.app` 0.4.4, build 58, `arm64`, valid deep strict signature, stapled, Applications link present.
 - **DMG SHA-256:** `9a772482b695fe0e737a9d68886b222b063e5080750dd246616ca68b7b5f7088` (12747382 bytes).
 - **Feed:** the signed build-58 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.5 build 59 — November 18, 2026
+
+**What's in it.** See the [release notes](releases/0.4.5.md).
+
+**Build.** Built from `59eaa1a` on `release/0.4.5` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `991a2644-9e97-4f1b-b303-d01ce217ea3e` and DMG submission `bf1096b4-60a8-4057-b8f1-7e920bffdd14`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.5, build 59, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `7614c81a2d9a9a89b53b2dabbfb2daffb11f13ccd63669d4a018185b8b08c0aa` (12105382 bytes).
+- **Feed:** the signed build-59 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.6 build 60 — November 23, 2026
+
+**What's in it.** See the [release notes](releases/0.4.6.md).
+
+**Build.** Built from `3f0c40b` on `release/0.4.6` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `fe585915-bf13-43b7-be88-4e0e790fc041` and DMG submission `ff44d0e8-8b9e-441e-9696-b56c8ebeed92`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.6, build 60, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `77b5f6e73c4c98e845f070dd6553f3a24d20b1c1d070f06ef847d2e7b9b0a188` (13063080 bytes).
+- **Feed:** the signed build-60 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.7 build 61 — November 30, 2026
+
+**What's in it.** See the [release notes](releases/0.4.7.md).
+
+**Build.** Built from `1d5eba0` on `release/0.4.7` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `47536b84-d7f4-4ff1-892c-afff59ca3e82` and DMG submission `8a085938-8f80-413f-b61a-e01540298e80`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.7, build 61, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `0478bbed818f8fce2da6b0a4a86cb44a7b76bc937023645d0a470dd972a3e117` (13730638 bytes).
+- **Feed:** the signed build-61 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.8 build 62 — December 2, 2026
+
+**What's in it.** See the [release notes](releases/0.4.8.md).
+
+**Build.** Built from `aa47bec` on `release/0.4.8` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `5cf36c0e-28a6-4bff-ab6b-25b25da3935c` and DMG submission `7a5e223e-e338-451f-8af1-3e1b6a465869`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.8, build 62, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `5eab7bada81e67ac6987adbf4ba0f77a5fc15aa3a2dc7025fe6d1e2e7f471829` (26830342 bytes).
+- **Feed:** the signed build-62 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.9 build 63 — December 2, 2026
+
+**What's in it.** See the [release notes](releases/0.4.9.md).
+
+**Build.** Built from `cab3ef0` on `release/0.4.9` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `e8a91c9d-3779-4151-b07c-099eb4f73d33` and DMG submission `be1ab5ec-5ebf-4dc1-b32f-575f5062bfea`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.9, build 63, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `8b1db2552acff0634061542b0a421e8cd9167e2a7e60442fbb859d271fccdfda` (20937409 bytes).
+- **Feed:** the signed build-63 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.10 build 64 — December 8, 2026
+
+**What's in it.** See the [release notes](releases/0.4.10.md).
+
+**Build.** Built from `ca46cd8` on `release/0.4.10` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `b53f52ea-e92e-4745-b217-f3d26acb5b9c` and DMG submission `5e167d56-3a70-4e6e-9b72-367030b75ddc`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.10, build 64, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `2eb205946d5f31f5aa5239e612c3d9527c0aa0f34add225f8c44a0d6e7311ed7` (20936644 bytes).
+- **Feed:** the signed build-64 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.11 build 65 — December 8, 2026
+
+**What's in it.** See the [release notes](releases/0.4.11.md).
+
+**Build.** Built from `9f074cb` on `release/0.4.11` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `1b00c6c8-f604-49e3-a405-fef0969311a1` and DMG submission `718246c8-9a0a-488a-bfc0-40814c1df242`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.11, build 65, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `33da75cfc67e3141ebeb316d30b396a060ff4df69f3692829321dc378f806afe` (20938709 bytes).
+- **Feed:** the signed build-65 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.12 build 66 — December 11, 2026
+
+**What's in it.** See the [release notes](releases/0.4.12.md).
+
+**Build.** Built from `81bfb71` on `release/0.4.12` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `0db87136-a049-4349-bf3d-a4621b9b9c72` and DMG submission `e041ca6d-adb9-4aa3-a97e-0d16a28fa766`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.12, build 66, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `e29b9b419ba826993a95da83d8018e5e8e436b3aae3f276d97c7fce58e2e4324` (21177971 bytes).
+- **Feed:** the signed build-66 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.13 build 67 — December 11, 2026
+
+**What's in it.** See the [release notes](releases/0.4.13.md).
+
+**Build.** Built from `e2baa5e` on `release/0.4.13` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `bb037839-f7c3-4e47-bbb0-b84523e72ece` and DMG submission `aed1e903-bd38-467a-af46-c01481bcd2ee`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.13, build 67, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `36f05e6da22a4af2494433ded5ec3771985507a9fc3b012e281f86c73522042d` (21211272 bytes).
+- **Feed:** the signed build-67 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.14 build 68 — December 11, 2026
+
+**What's in it.** See the [release notes](releases/0.4.14.md).
+
+**Build.** Built from `58d5b16` on `release/0.4.14` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `87324fd6-55e6-48aa-86ea-a76e5371e079` and DMG submission `1b069505-9297-4eb8-b8da-df1643bdfdb0`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.14, build 68, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `981dcb7f693c4c211ec453ff16a0b4ce2440e5252d762308aecd291fdc88af3b` (22100433 bytes).
+- **Feed:** the signed build-68 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.15 build 69 — December 11, 2026
+
+**Not published.** Its release PR merged on December 14 after main had gained app changes (#515–#518), so `Scripts/ship.sh` stopped before deploying: the DMG no longer matched main. Its notes and website labels moved to 0.4.16, and its DMG and checksum line were removed.
+
+**What's in it.** See the [release notes](releases/0.4.15.md).
+
+**Build.** Built from `9ae00d2` on `release/0.4.15` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `b0328e2a-54d9-44d6-9eb5-f45c1880268e` and DMG submission `06e2110d-21fc-4184-a256-754c505254d0`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.15, build 69, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `f6564917c150ac96345988be8263540772aa1ff6599396b12a268a27196d292a` (22163453 bytes).
+- **Feed:** the signed build-69 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.16 build 70 — December 14, 2026
+
+**What's in it.** See the [release notes](releases/0.4.16.md).
+
+**Build.** Built from `05b4a6f` on `release/0.4.16` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `c082a85b-4dc0-4f89-9538-6f0c0c484de1` and DMG submission `5a89df7d-8168-42ee-8102-c07299fcb9a7`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.16, build 70, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `b4febf03fea635ad907ff70df87d81b649fdf47fe3f3cea9285ce374f8dc8b0a` (21315808 bytes).
+- **Feed:** the signed build-70 appcast generated with this DMG passes `sign_update --verify`.
+
+**Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.
+
+## 0.4.17 build 71 — December 14, 2026
+
+**What's in it.** See the [release notes](releases/0.4.17.md).
+
+**Build.** Built from `e887149` on `release/0.4.17` by `Scripts/ship.sh`.
+
+- **Notarization:** Apple accepted app submission `bd57243b-59f7-4484-9740-b7c430e8ff94` and DMG submission `62734c30-c78f-4285-b620-ba56bcc2875f`. Both were stapled and passed Gatekeeper as Notarized Developer ID.
+- **Mounted DMG:** `Volant.app` 0.4.17, build 71, `arm64`, valid deep strict signature, stapled, Applications link present.
+- **DMG SHA-256:** `b4dc7cf7e4662d434b04439226d04ed85ec7801a09ee1a33d7cf2cf1a13395e5` (21333604 bytes).
+- **Feed:** the signed build-71 appcast generated with this DMG passes `sign_update --verify`.
 
 **Publishing.** After the owner merged this release, `Scripts/ship.sh` deployed the download while the previous feed stayed live, verified the public DMG, then deployed the feed and compared it byte for byte. Its results are posted on the release pull request.

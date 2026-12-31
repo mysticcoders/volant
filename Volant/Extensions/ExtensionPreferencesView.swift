@@ -7,18 +7,23 @@ import VolantCore
 struct ExtensionPreferencesView: View {
     let ext: InstalledExtension
     let manager: ExtensionManager
+    /// Shown inside an extension's settings page: no title or Cancel, and Save stays on the page.
+    var embedded = false
     let done: () -> Void
     @State private var values: [String: JSONValue] = [:]
     @State private var opened: [String: JSONValue] = [:]
     @State private var error: String?
     @State private var cardHeight: CGFloat = 0
+    @State private var saved = false
     @Environment(\.volantTheme) private var theme
 
     private var declared: [ExtensionPreference] { ext.manifest.declaredPreferences }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("\(ext.name) Preferences", comment: "Title of an extension's preferences sheet; the value is the extension's name").font(.title2.bold())
+        let content = VStack(alignment: .leading, spacing: 12) {
+            if !embedded {
+                Text("\(ext.name) Preferences", comment: "Title of an extension's preferences sheet; the value is the extension's name").font(.title2.bold())
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(declared, id: \.id) { preference in
@@ -38,17 +43,25 @@ struct ExtensionPreferencesView: View {
             }
             HStack {
                 Button(String(localized: "Restore Defaults", comment: "Resets an extension's preferences to their defaults")) {
-                    values = ExtensionPreferences.resolve(declared, stored: [:])
+                    values = ExtensionPreferences.resolve(declared, stored: [:]); saved = false
                 }
                 Spacer()
-                Button(String(localized: "Cancel", comment: "Closes a sheet without saving")) { done() }.keyboardShortcut(.cancelAction)
-                Button(String(localized: "Save", comment: "Saves an extension's preferences")) { save() }.keyboardShortcut(.defaultAction)
+                if saved { Label("Saved", systemImage: "checkmark").foregroundStyle(.secondary) }
+                if !embedded { Button(String(localized: "Cancel", comment: "Closes a sheet without saving")) { done() }.keyboardShortcut(.cancelAction) }
+                Button(embedded ? String(localized: "Save Preferences", comment: "Saves an extension's preferences in its settings page")
+                       : String(localized: "Save", comment: "Saves an extension's preferences")) { save() }
+                    .keyboardShortcut(embedded ? nil : .defaultAction).accessibilityIdentifier("extension-preferences-save")
             }
         }
-        .padding(24).frame(width: 460).background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
             opened = ExtensionPreferenceStore.values(for: ext.id, at: manager.configURL)
             values = manager.preferenceValues(ext)
+        }
+        .onChange(of: values) { _, _ in saved = false }
+        if embedded {
+            content
+        } else {
+            content.padding(24).frame(width: 460).background(Color(nsColor: .windowBackgroundColor))
         }
     }
 
@@ -97,7 +110,10 @@ struct ExtensionPreferencesView: View {
     private func save() {
         do {
             try manager.savePreferences(values, for: ext, expected: opened)
+            opened = ExtensionPreferenceStore.values(for: ext.id, at: manager.configURL)
+            error = nil
             done()
+            saved = embedded
         } catch {
             self.error = String(localized: "These preferences changed elsewhere. Close this sheet and open it again to see the current values.",
                                 comment: "Extension preferences save error")

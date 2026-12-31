@@ -45,3 +45,4 @@ tsconfig.tsbuildinfo
 /public/sitemap.xml
 /public/robots.txt
 /lib/github-stars.json
+/lib/catalog-count.json

@@ -23,14 +23,19 @@ struct AISettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Connection", selection: $config.connection) {
+                Picker(selection: $config.connection) {
                     ForEach(AIConnectionKind.allCases) { Text($0.title).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden().disabled(!loaded)
-                    .onChange(of: config.connection) { _, kind in
-                        keyDraft = ""; discovery.cancel(); persist()
-                        if kind == .local { discovery.discover() }
-                        if kind == .acp { agentDetection.detect() } else { agentDetection.cancel() }
-                    }
+                } label: {
+                    Text("Chat with", comment: "Settings › AI: the menu choosing how AI Chat connects")
+                    Text(summary(config.connection))
+                }
+                .disabled(!loaded)
+                .accessibilityIdentifier("settings-ai-connection")
+                .onChange(of: config.connection) { _, kind in
+                    keyDraft = ""; discovery.cancel(); persist()
+                    if kind == .local { discovery.discover() }
+                    if kind == .acp { agentDetection.detect() } else { agentDetection.cancel() }
+                }
             }
             if config.connection == .acp { detectedAgents; acpControls; accountControls }
             else if config.connection == .apple { appleControls }
@@ -60,6 +65,18 @@ struct AISettingsView: View {
     }
     private var appleAvailability: AppleFoundationModel.Availability { AppleFoundationModel.availability }
 
+    /// One line under the connection menu saying what the chosen kind is. The choice is a menu, not
+    /// segments: four segments wide enough for their names don't fit Settings' narrowest window and
+    /// pushed the whole page past its edge.
+    private func summary(_ kind: AIConnectionKind) -> String {
+        switch kind {
+        case .acp: String(localized: "A coding agent you already use, such as Claude Code or Codex, with its own sign-in and tools.", comment: "Settings › AI: description of the Coding Agent connection")
+        case .byok: String(localized: "OpenAI, Anthropic or a compatible service, with your own key and billing.", comment: "Settings › AI: description of the Your API Key connection")
+        case .local: String(localized: "A model server already running on this Mac, such as Ollama.", comment: "Settings › AI: description of the Local Models connection")
+        case .apple: String(localized: "Apple’s on-device model. The conversation stays on this Mac.", comment: "Settings › AI: description of the Apple Intelligence connection")
+        }
+    }
+
     /// Its button acts on the conversation AI Chat shows: it opens that conversation while it runs
     /// and connects it once it has ended.
     @ViewBuilder private var conversationRow: some View {
@@ -69,7 +86,7 @@ struct AISettingsView: View {
             }
         } else {
             LabeledContent(conversationTitle) {
-                Button(config.connection == .acp ? "Connect ACP" : "Open AI Chat") {
+                Button(config.connection == .acp ? String(localized: "Connect Agent", comment: "Settings › AI button that starts a coding-agent conversation") : String(localized: "Open AI Chat")) {
                     if persist() { openConversation(config) }
                 }.disabled(!config.isConfigured || !loaded || (config.connection == .apple && !appleAvailability.isReady))
                     .background(ControlAnchor("settings.connect"))
@@ -127,13 +144,14 @@ struct AISettingsView: View {
             }
         } header: {
             HStack {
-                Text("Agents on This Mac")
+                Text("Agents on This Mac").settingAnchor(.agentsOnThisMac)
                 Spacer()
                 if agentDetection.checking { ProgressView().controlSize(.small) }
                 Button("Check Again") { agentDetection.detect() }.controlSize(.small).font(.callout).disabled(agentDetection.checking)
             }
         } footer: {
-            SettingsFooter(String(localized: "Detection only looks for installed programs; your first conversation confirms you are signed in. Claude Code and Codex also need Volant’s ACP adapters and Node.js 22 or newer."))
+            SettingsFooter(String(localized: "Ready means installed; your first conversation confirms you’re signed in. Claude Code and Codex also need Volant’s ACP adapters and Node.js 22 or newer.",
+                                  comment: "Settings › AI › Agents on This Mac footer"), learnMore: VolantDocs.agents)
         }
     }
 
@@ -152,8 +170,9 @@ struct AISettingsView: View {
                 Button("Choose Folder…") { chooseProject { url in if let url { config.project = url.path; persist() } } }.disabled(!loaded)
                     .background(ControlAnchor("settings.choose-folder"))
             }
+            .settingAnchor(.workingFolder)
         } header: {
-            Text("ACP")
+            Text("Coding Agent", comment: "Settings › AI section header for the coding agent (ACP) connection")
         } footer: {
             SettingsFooter(acpFooter)
         }
@@ -195,6 +214,7 @@ struct AISettingsView: View {
             LabeledContent("Model ID") {
                 TextField("Model ID", text: httpBinding.model, prompt: Text("Model name")).labelsHidden().frame(maxWidth: 280).onSubmit { persist() }
             }
+            .settingAnchor(.modelID)
             if !discovery.models.isEmpty {
                 LabeledContent("Available models") {
                     Picker("Available models", selection: httpBinding.model) {
