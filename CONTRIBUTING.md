@@ -49,10 +49,10 @@ The **PR gate** check must pass before merging. UI tests only run when your chan
 
 ## Write an extension
 
-Extensions live in [volant-extensions](https://github.com/mysticcoders/volant-extensions). Each one is a folder with a `manifest.json` and a WebAssembly module. There are templates for Rust, TypeScript and Python:
+Extensions live in [volant-extensions](https://github.com/mysticcoders/volant-extensions). Each one is a folder with a `manifest.json` and a WebAssembly module. There are templates for Rust, TypeScript, Python, Swift and Blood. The website's Developers docs (`website/app/docs/first-extension` and the pages beside it) walk through the whole path:
 
-1. Start one with `tools/new-extension.py rust|typescript|python <folder> --name "Your Name"`. See [Start a new extension](https://github.com/mysticcoders/volant-extensions#start-a-new-extension).
-2. Run `./build.sh` to test it, build it and pin its hash in the manifest.
+1. Start one with `tools/new-extension.py rust|typescript|python|swift|blood <folder> --name "Your Name"`. See [Start a new extension](https://github.com/mysticcoders/volant-extensions#start-a-new-extension).
+2. Run `./build.sh <folder>` to test it, build it and pin its hash in the manifest.
 3. Copy the folder into Volant's Extensions folder (Settings › Extensions › Open Folder) and type its keyword.
 4. Open a pull request in volant-extensions. Once it's merged with a `listing.json`, the extension appears in the signed catalog.
 

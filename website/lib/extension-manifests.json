@@ -5,8 +5,167 @@
     "name": "Hello",
     "version": "0.1.0",
     "module": "hello.wasm",
-    "capabilities": ["log", "clipboard.write"],
+    "capabilities": [
+      "log",
+      "clipboard.write"
+    ],
     "timeoutSeconds": 2,
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "list": {
+    "abiVersion": 1,
+    "id": "com.example.stories",
+    "name": "Top Stories",
+    "version": "0.1.0",
+    "module": "stories.wasm",
+    "capabilities": [],
+    "output": "items",
+    "mode": "list",
+    "placeholder": "Filter stories",
+    "hosts": [
+      "lobste.rs"
+    ],
+    "timeoutSeconds": 2,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "features": {
+    "abiVersion": 1,
+    "id": "com.example.reader",
+    "name": "Example Reader",
+    "version": "1.2.0",
+    "module": "reader.wasm",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "icon": "icon.webp",
+    "iconSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "capabilities": [],
+    "output": "items",
+    "timeoutSeconds": 2,
+    "hosts": [
+      "api.example.com",
+      "images.example.com"
+    ],
+    "permissions": [
+      "row-images",
+      "clipboard-write"
+    ],
+    "storage": true,
+    "appLinks": [
+      "examplereader"
+    ],
+    "secrets": [
+      {
+        "id": "token",
+        "title": "Example API token",
+        "help": "Create one in your Example account settings.",
+        "host": "api.example.com",
+        "header": "Authorization",
+        "prefix": "Bearer "
+      }
+    ],
+    "mode": "list",
+    "placeholder": "Search Example",
+    "filters": [
+      {
+        "id": "top",
+        "title": "Top"
+      },
+      {
+        "id": "new",
+        "title": "New"
+      }
+    ],
+    "preferences": [
+      {
+        "id": "limit",
+        "type": "number",
+        "title": "Stories to show",
+        "default": 30,
+        "min": 5,
+        "max": 50
+      },
+      {
+        "id": "hideSites",
+        "type": "text",
+        "title": "Hidden sites",
+        "placeholder": "example.org",
+        "maxLength": 200
+      },
+      {
+        "id": "sort",
+        "type": "dropdown",
+        "title": "Sort by",
+        "choices": [
+          {
+            "id": "score",
+            "title": "Score"
+          },
+          {
+            "id": "date",
+            "title": "Date"
+          }
+        ]
+      },
+      {
+        "id": "showScores",
+        "type": "toggle",
+        "title": "Show scores",
+        "default": true
+      }
+    ],
+    "widgets": [
+      {
+        "name": "top",
+        "title": "Top Stories",
+        "query": "",
+        "intervalMinutes": 15,
+        "color": "orange"
+      }
+    ],
+    "minimumVolant": "0.4.16"
+  },
+  "server": {
+    "abiVersion": 1,
+    "id": "com.example.home",
+    "name": "Example Home",
+    "version": "0.1.0",
+    "module": "home.wasm",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "capabilities": [],
+    "output": "items",
+    "servers": [
+      {
+        "id": "home",
+        "title": "Home server address",
+        "help": "The https address you open your home server at.",
+        "placeholder": "https://home.example.com",
+        "readPaths": [
+          "/api/template"
+        ],
+        "local": true
+      }
+    ],
+    "secrets": [
+      {
+        "id": "token",
+        "title": "Access token",
+        "server": "home",
+        "header": "Authorization",
+        "prefix": "Bearer "
+      }
+    ],
+    "minimumVolant": "0.4.16"
+  },
+  "command": {
+    "abiVersion": 2,
+    "id": "com.example.reformat",
+    "name": "Reformat",
+    "version": "0.1.0",
+    "module": "reformat.wasm",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "capabilities": [],
+    "input": "json",
+    "permissions": [
+      "clipboard"
+    ]
   }
 }
