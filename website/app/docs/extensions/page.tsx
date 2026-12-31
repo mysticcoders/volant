@@ -9,64 +9,9 @@ import { liveExtensionCount } from '@/lib/catalog-store';
 export const metadata: Metadata = {
   title: 'Extensions — Volant docs',
   description:
-    'A working spike: WebAssembly extensions running in a separate sandboxed process with manifest-declared capabilities.',
+    'Install Volant extensions, choose what each one may reach, and see what it did. Extensions run in a sandbox with only the access you approve.',
   alternates: { canonical: 'https://usevolant.com/docs/extensions' },
 };
-
-const manifest = `{
-  "id": "com.mysticcoders.volant.hello-rust",
-  "name": "Hello (Rust)",
-  "version": "0.1.0",
-  "module": "hello.wasm",
-  "capabilities": ["log", "clipboard.write"],
-  "timeoutSeconds": 2,
-  "sha256": "…"
-}`;
-
-const jsonCommandManifest = `"input": "json",
-"permissions": ["clipboard"]`;
-
-const copyRow = `"permissions": ["clipboard-write"]
-
-{"title": "Fictional logo", "url": "https://example.com/brand",
- "copy": {"url": "https://cdn.example.com/logo.svg", "type": "svg",
-          "title": "Copy SVG"}}`;
-
-const imageRow = `"permissions": ["row-images", "clipboard-write"]
-
-{"title": "example.com", "url": "https://example.com",
- "image": {"url": "https://icons.duckduckgo.com/ip3/example.com.ico"},
- "copy": {"url": "https://icons.duckduckgo.com/ip3/example.com.ico",
-          "type": "image", "title": "Copy Favicon"}}`;
-
-const serversManifest = `"servers": [
-  {
-    "id": "home",
-    "title": "Home Assistant address",
-    "placeholder": "https://abcd1234.ui.nabu.casa",
-    "readPaths": ["/api/template"],
-    "local": true
-  }
-],
-"secrets": [
-  {
-    "id": "token",
-    "title": "Long-lived access token",
-    "server": "home",
-    "header": "Authorization",
-    "prefix": "Bearer "
-  }
-]`;
-
-const preferencesManifest = `"preferences": [
-  {"id": "hideDomains", "type": "text", "title": "Hidden sites",
-   "placeholder": "example.com", "maxLength": 200},
-  {"id": "limit", "type": "number", "title": "Stories to show",
-   "default": 30, "min": 5, "max": 50},
-  {"id": "sort", "type": "dropdown", "title": "Sort by",
-   "choices": [{"id": "top", "title": "Top"}, {"id": "new", "title": "Newest"}]},
-  {"id": "showScores", "type": "toggle", "title": "Show scores", "default": true}
-]`;
 
 export default async function Extensions() {
   const catalogExtensionCount = await liveExtensionCount();
@@ -76,30 +21,14 @@ export default async function Extensions() {
         <a href="/docs">Docs</a> / Extensions
       </p>
       <h1>Extensions</h1>
-      <div className="docs-note">
-        <p>
-          <strong>Status: a working spike, not a stable API.</strong> It runs
-          end to end, but the ABI, the capability list, and the install flow
-          will all change. Build against it only if you are willing to follow
-          those changes.
-        </p>
-      </div>
       <p className="docs-lede">
-        An extension is a folder holding a manifest and a WebAssembly module.
-        The manifest pins the module&rsquo;s hash and lists the capabilities it
-        may use — and that list is the complete set of host functions the module
-        can call. Nothing else exists from its point of view.
+        Extensions add commands to the launcher, such as Hacker News, GitHub or
+        a jq filter. Each one starts off, and can use only what you approve
+        when you turn it on.
       </p>
-
-      <h2>The manifest</h2>
-      <pre>
-        <code>{manifest}</code>
-      </pre>
       <p>
-        Extensions can be written in any language that compiles to{' '}
-        <code>wasm32-unknown-unknown</code>. The sample is Rust; C, Zig, Go via
-        TinyGo, Swift via SwiftWasm, and AssemblyScript all produce the same
-        kind of module.
+        Want to make one?{' '}
+        <a href="/docs/first-extension">Build your first extension</a>.
       </p>
 
       <h2>Where it runs</h2>
@@ -114,7 +43,7 @@ export default async function Extensions() {
         The service uses JavaScriptCore&rsquo;s built-in WebAssembly engine,
         which Apple maintains and ships with macOS, so Volant adds no
         third-party runtime. JavaScript is glue, not a runtime for extensions:
-        the module never sees JavaScript globals, because a WebAssembly instance
+        the extension never sees JavaScript globals, because a WebAssembly instance
         can only call the imports it is handed.
       </p>
 
@@ -142,17 +71,6 @@ export default async function Extensions() {
           restarts it for the next call.
         </li>
       </ul>
-
-      <h2>The ABI</h2>
-      <p>
-        The module exports <code>memory</code>, <code>alloc(len) -&gt; ptr</code>,
-        and <code>run(ptr, len) -&gt; ptr</code>. The host writes UTF-8 input
-        into allocated memory, calls <code>run</code>, and reads a record at the
-        returned pointer: a little-endian <code>u32</code> length followed by
-        UTF-8 bytes. Host imports live in a module namespace named{' '}
-        <code>volant</code>, offering <code>log(ptr, len)</code> and{' '}
-        <code>clipboard_write(ptr, len)</code>.
-      </p>
 
       <h2>Running one</h2>
       <p>
@@ -189,7 +107,7 @@ export default async function Extensions() {
           Hacker News and Lobsters readers
         </a>
         . Its manifest adds <code>&quot;output&quot;: &quot;items&quot;</code>{' '}
-        and the exact <code>hosts</code> it reads, such as{' '}
+        and the exact sites it reads, such as{' '}
         <code>[&quot;lobste.rs&quot;]</code>. The extension still has no
         network access. Volant runs it in rounds: first it returns the URLs it
         wants, then it receives the pages and returns rows, or asks for more
@@ -276,15 +194,6 @@ export default async function Extensions() {
           an action you choose.
         </li>
       </ul>
-      <p>
-        For extension authors, declare the server in{' '}
-        <code>manifest.json</code> and bind a token to it; every request then
-        carries the addresses as <code>servers</code>:
-      </p>
-      <pre>
-        <code>{serversManifest}</code>
-      </pre>
-
       <h2>Install from the catalog</h2>
       <p>
         The <a href="/extensions">extension catalog</a> lists{' '}
@@ -395,15 +304,6 @@ export default async function Extensions() {
           uninstalling removes them.
         </li>
       </ul>
-      <p>
-        For extension authors, declare them in <code>manifest.json</code>; each
-        list request then carries a <code>preferences</code> object with every
-        value, using the default until the owner picks one:
-      </p>
-      <pre>
-        <code>{preferencesManifest}</code>
-      </pre>
-
       <h2>Reading the clipboard</h2>
       <p>
         An extension can ask to read your clipboard, for example to decode or
@@ -467,25 +367,6 @@ export default async function Extensions() {
           its list loads.
         </li>
       </ul>
-      <p>
-        For extension authors: declare the permission, and give a row a{' '}
-        <code>copy</code> with either <code>text</code> or a <code>url</code>{' '}
-        and <code>type</code>. Older Volant versions ignore it, so keep a link
-        or a useful title on the row.
-      </p>
-      <pre>
-        <code>{copyRow}</code>
-      </pre>
-      <p>
-        <code>&quot;type&quot;: &quot;image&quot;</code>{' '}
-        copies whatever image a site returns (PNG, JPEG, GIF, WebP, ICO, BMP,
-        TIFF, AVIF or HEIC), useful when a favicon service answers with ICO
-        one time and PNG the next, and SVG markup is copied as text. GIF, BMP
-        and AVIF are explicit types too. Volant 0.3.35 ignores copies of
-        these new types, so an extension that supports it should keep the
-        explicit types it already knows.
-      </p>
-
       <h2>Images in rows</h2>
       <p>
         A list extension can show a picture in
@@ -507,8 +388,7 @@ export default async function Extensions() {
         <li>
           <strong>Decoded outside Volant.</strong> Volant&rsquo;s sandboxed
           network helper downloads the image and hands Volant a small PNG it
-          drew itself. In this release an SVG image shows the
-          extension&rsquo;s icon instead.
+          drew itself.
         </li>
         <li>
           <strong>SVG, checked first.</strong> SVG logos show too. Volant checks each file and refuses anything
@@ -530,28 +410,6 @@ export default async function Extensions() {
           doesn&rsquo;t, so you decide.
         </li>
       </ul>
-      <p>
-        For extension authors: declare <code>row-images</code> and give a row
-        an <code>image</code> with a <code>url</code> on one of your hosts.
-        Older Volant versions ignore the field, but Volant 0.3.35 won&rsquo;t
-        load an extension that declares this permission.
-      </p>
-      <pre>
-        <code>{imageRow}</code>
-      </pre>
-
-      <h2>Text commands with JSON input</h2>
-      <p>
-        A text command normally receives just the text you type. With{' '}
-        <code>&quot;input&quot;: &quot;json&quot;</code> it receives the same kind
-        of request a list extension gets, with its preferences, its saved data
-        and, when allowed, the clipboard, and replies with{' '}
-        <code>{'{"text": "…"}'}</code>. Return copies the text, as before.
-      </p>
-      <pre>
-        <code>{jsonCommandManifest}</code>
-      </pre>
-
       <h2>Not yet</h2>
       <p>
         Background update checks, async or streaming results, and a stable ABI.

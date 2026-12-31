@@ -100,6 +100,19 @@
   padding-left: 22px;
   margin-top: 10px;
 }
+.docs-main ol {
+  margin: 20px 0 0;
+  padding-left: 24px;
+  max-width: 640px;
+  list-style: decimal;
+}
+.docs-main ol li {
+  font-size: 15px;
+  color: var(--muted-foreground);
+  line-height: 1.8;
+  margin-top: 10px;
+  padding-left: 4px;
+}
 .docs-main ul li::before {
   content: '';
   position: absolute;
