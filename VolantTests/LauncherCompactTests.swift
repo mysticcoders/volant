@@ -18,10 +18,10 @@ final class LauncherCompactTests: XCTestCase {
 
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root) }
 
-    private func model(compact: Bool) -> LauncherModel {
+    private func model(compact: Bool, introDismissed: Bool = true) -> LauncherModel {
         var config = Preferences()
         config.appearance.compact = compact
-        config.widgets.introDismissed = true
+        config.widgets.introDismissed = introDismissed
         let model = LauncherModel(index: AppIndex(entries: []),
                                   clipboard: ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clips-\(UUID().uuidString).sqlite"),
                                                             encryptionKey: SymmetricKey(size: .bits256)),
@@ -36,6 +36,22 @@ final class LauncherCompactTests: XCTestCase {
         model.widgetCards = [WidgetCard(id: "notes", title: "Recent Notes", symbol: "note.text", width: .half,
                                         content: .list([WidgetListItem(id: "n1", title: "Trip checklist"), WidgetListItem(id: "n2", title: "Standup")]))]
         return model
+    }
+
+    func testDownLeavesGetStartedWithWidgetsForTheFirstResult() {
+        let model = model(compact: false, introDismissed: false)
+        model.widgetCards = []
+        model.reset()
+        XCTAssertTrue(model.selectWidgetRow())
+        XCTAssertEqual(model.selectedWidgetID, LauncherModel.widgetIntroID)
+        XCTAssertFalse(model.moveWidgetItem(-1), "↑ has nowhere to go")
+        XCTAssertTrue(model.moveWidgetItem(1))
+        XCTAssertNil(model.selectedWidgetID)
+        XCTAssertEqual(model.selection, 0)
+        XCTAssertNotNil(model.selectedRow)
+        XCTAssertEqual(model.rowState.selectedID, model.selectedRow?.id, "the first result is highlighted")
+        XCTAssertFalse(model.moveWidgetItem(1), "the next ↓ moves through the results")
+        XCTAssertTrue(model.selectWidgetRow(), "↑ from the first result goes back")
     }
 
     func testCollapsesOnlyWhileCompactAndNothingIsTypedOrOpen() {

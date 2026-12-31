@@ -31,7 +31,7 @@ These collide. Use the preferred term in new code and prose, and qualify the wor
 - **Command**: a typed word that names a built-in feature (`weather`, `volume`, `servers`, `menus`).
 - **Launcher Actions**: the action list opened with ⌘K on a row; it stays inside the panel.
 - **Favorite**: a result the owner pinned; edited by narrow configuration patches.
-- **Learned ranking**: per-query choice scores in a local SQLite file, with a seven-day half-life.
+- **Learned ranking**: use scores (seven-day half-life) and per-query choice scores (`LearnedChoices`, thirty-day half-life) in a local SQLite file.
 - **Alias**: a word mapped to an app name; it ranks first.
 - **Quicklink**: a saved URL with an optional `{query}` slot.
 - **Snippet**: saved text with a keyword, copied (never pasted) with placeholders expanded.
