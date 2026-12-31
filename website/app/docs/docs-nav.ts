@@ -110,13 +110,66 @@ export const docGroups: DocGroup[] = [
         slug: 'extensions',
         title: 'Extensions',
         summary:
-          'A sandboxed WebAssembly spike with a deliberately unstable API.',
+          'Install extensions, choose what each may reach, and turn them off.',
       },
       {
         slug: 'privacy-and-security',
         title: 'Privacy and security',
         summary:
           'Sandboxing, permissions, encryption, and what never leaves your Mac.',
+      },
+    ],
+  },
+  {
+    group: 'DEVELOPERS',
+    links: [
+      {
+        slug: 'build-extensions',
+        title: 'Build an extension',
+        summary:
+          'What extensions can do, how they work, and which languages you can use.',
+      },
+      {
+        slug: 'first-extension',
+        title: 'Your first extension',
+        summary:
+          'From an empty folder to live stories in the launcher.',
+      },
+      {
+        slug: 'test-extensions',
+        title: 'Test and debug',
+        summary:
+          'Run a module from the command line and understand each error.',
+      },
+      {
+        slug: 'extension-manifest',
+        title: 'Manifest reference',
+        summary:
+          'Every field in manifest.json, with its limits.',
+      },
+      {
+        slug: 'extension-requests',
+        title: 'Requests and rows',
+        summary:
+          'The JSON an extension receives and returns.',
+      },
+      {
+        slug: 'extension-permissions',
+        title: 'Permissions',
+        summary:
+          'Websites, tokens, the clipboard, location and saved data.',
+      },
+      {
+        slug: 'extension-examples',
+        title: 'Examples',
+        summary:
+          'Open-source extensions to learn from.',
+      },
+      {
+        slug: 'publish-extensions',
+        title: 'Publish',
+        summary:
+          'Share an extension or submit it to the catalog.',
       },
     ],
   },

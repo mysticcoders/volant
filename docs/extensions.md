@@ -6,6 +6,8 @@ Settings → Extensions now has **Allow Community Extensions**, off by default, 
 
 Turning the master gate off preserves individual approvals but revokes the pending/active community invocation, discards its result and blocks callbacks and new runs. A helper already executing code may finish or reach its watchdog timeout; cancellation does not promise immediate process termination. Restoring the master gate restores still-valid individual approvals, but never runs commands automatically. Changed code/manifest still requires approval again. The persisted top-level `communityExtensionsAllowed` Boolean is edited narrowly alongside the existing per-ID `extensions` map.
 
+Writing an extension? Start with the Developers section of the website's docs (`website/app/docs/build-extensions` and the pages it links). Its complete manifest examples live in `website/lib/extension-manifests.json`, which `PublishedManifestTests` validates; keep both current when the contract changes.
+
 ## Try it
 
 1. Type `ext hello Andrew` in Volant. Extensions that are off, as Hello World is at first, stay out of everyday search.
