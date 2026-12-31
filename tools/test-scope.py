@@ -29,7 +29,9 @@ UI_PATTERNS = (
     "Shared/ExtensionSVGRasterizer.swift",
 )
 NATIVE_PATTERNS = ("Volant/*", "VolantTests/*", "VolantAgentHost/*", "VolantExtensionHost/*", "VolantAIHost/*", "VolantInputHost/*", "VolantFetchHost/*", "VolantRatesHost/*", "VolantModelHost/*", "VolantSpeechHost/*", "VolantWeatherHost/*", "VolantMCPBridge/*", "Integrations/*",
-                   "Shared/*", "Core/*", "extensions/*", "docs/releases/*", "Scripts/*", "tools/*", "project.yml", ".swiftlint.yml", ".github/workflows/*")
+                   "Shared/*", "Core/*", "extensions/*", "docs/releases/*", "Scripts/*", "tools/*", "project.yml", ".swiftlint.yml", ".github/workflows/*",
+                   # PublishedManifestTests (Core) validates the example manifests the website shows.
+                   "website/lib/extension-manifests.json")
 
 # Paths known to need no macOS job: documentation, the website (its own job always runs), the iOS app
 # (not built in CI yet) and repository housekeeping. Anything in neither list is unrecognized.
