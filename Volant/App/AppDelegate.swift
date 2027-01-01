@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }, showWelcome: { [weak self] in
         self?.settingsPanel.window?.orderOut(nil)
         self?.showWelcome()
-    }, clearClipboard: { [weak self] in self?.clipboardStore.clear() }, editFocus: { [weak self] in
+    }, clearClipboard: { [weak self] in self?.clipboardStore.clear(); self?.panel.model.clearPasteQueue() }, editFocus: { [weak self] in
         self?.settingsPanel.window?.orderOut(nil)
         self?.panel.showFocusForm(editing: false)
     }, onChange: { [weak self] in self?.reloadConfig(); self?.notesStore.reload() })
@@ -57,6 +57,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let currencyRates = CurrencyRatesStore()
     /// The floating indicator for hotkey dictation, created on first use.
     private lazy var dictationIndicator = DictationIndicatorPanel(model: panel.model.dictationIndicator)
+    private let pasteQueueStatus = DictationIndicatorModel()
+    /// The same floating indicator, saying what the Copy Next shortcut put on the clipboard.
+    private lazy var pasteQueueIndicator = DictationIndicatorPanel(model: pasteQueueStatus)
     private let dictationEscape = DictationEscapeKey(register: { HotKeyCenter.shared.register($0, handler: $1) },
                                                      unregister: { HotKeyCenter.shared.unregister($0) })
     private var dictationIndicatorObserver: AnyCancellable?
@@ -512,6 +515,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if case .failure = AppSettingToggleService().toggle(toggle) { NSSound.beep() }
     }
 
+    /// The Copy Next shortcut: the next Paste Queue item goes on the clipboard and the app in front stays in front.
+    private func copyNextFromPasteQueue() {
+        let result = panel.model.copyNextFromPasteQueue()
+        _ = pasteQueueIndicator
+        pasteQueueStatus.finish(result.message, outcome: result.copied ? .copied : .failed)
+    }
+
     private func registerHotKeys() {
         updateDictationEscape(listening: false)
         HotKeyCenter.shared.unregisterAll()
@@ -545,6 +555,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let combo = KeyCombo(parsing: config.focusHotKey) {
             if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.toggleFocus() }) == nil {
                 failures.append(String(localized: "Toggle Focus Session shortcut unavailable: \(KeyCombo.display(config.focusHotKey))", comment: "Settings error when a global shortcut can't be registered; the value is the key combination"))
+            }
+        }
+        if let combo = KeyCombo(parsing: config.pasteQueueHotKey) {
+            if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.copyNextFromPasteQueue() }) == nil {
+                failures.append(String(localized: "\(SettingAnchor.copyNextQueued.title) shortcut unavailable: \(KeyCombo.display(config.pasteQueueHotKey))", comment: "Settings error when a global shortcut can't be registered; the values are the command name and the key combination"))
             }
         }
         if let combo = KeyCombo(parsing: config.streamConnectionHotKey) {

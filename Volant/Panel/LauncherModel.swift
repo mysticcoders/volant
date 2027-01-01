@@ -110,7 +110,7 @@ enum ResultRow: Identifiable, Hashable {
     case file(FileEntry)
     case contact(ContactEntry)
     case event(EventEntry)
-    case clip(ClipEntry)
+    case clip(ClipEntry), queuedClip(ClipEntry, position: Int), pasteQueue(PasteQueueAction)
 
     var id: String {
         switch self {
@@ -149,6 +149,8 @@ enum ResultRow: Identifiable, Hashable {
         case .contact(let c): return "contact:\(c.id)"
         case .event(let e): return "event:\(e.id)"
         case .clip(let c): return "clip:\(c.id)"
+        case .queuedClip(let c, _): return "queued:\(c.id)"
+        case .pasteQueue(let action): return "paste-queue:" + action.rawValue
         case .note(let n): return "note:\(n.id)"
         case .newNote(let t): return "newnote:\(t)"
         case .extensionRun(let e, let i): return "ext:\(e.id):\(i)"
@@ -205,7 +207,8 @@ enum ResultRow: Identifiable, Hashable {
         case .file: return String(localized: "File", comment: "Result row kind label")
         case .contact: return String(localized: "Contact", comment: "Result row kind label")
         case .event: return String(localized: "Event", comment: "Result row kind label")
-        case .clip: return String(localized: "Clipboard", comment: "Result row kind label")
+        case .clip, .queuedClip: return String(localized: "Clipboard", comment: "Result row kind label")
+        case .pasteQueue: return String(localized: "Command", comment: "Result row kind label")
         case .note, .newNote: return String(localized: "Note", comment: "Result row kind label")
         case .extensionRun: return String(localized: "Extension", comment: "Result row kind label")
         case .extensionResult: return String(localized: "Result", comment: "Result row kind label")
@@ -274,7 +277,8 @@ enum ResultRow: Identifiable, Hashable {
         case .file: return String(localized: "Open File", comment: "Footer and Actions label for Return")
         case .contact(let c): return c.primaryField?.copyTitle ?? String(localized: "Open Contact", comment: "Footer and Actions label for Return")
         case .event(let e): return e.joinURL != nil ? String(localized: "Join Meeting", comment: "Footer and Actions label for Return") : String(localized: "Open Calendar", comment: "Footer and Actions label for Return")
-        case .clip: return String(localized: "Copy to Clipboard", comment: "Footer and Actions label for Return")
+        case .clip, .queuedClip: return String(localized: "Copy to Clipboard", comment: "Footer and Actions label for Return")
+        case .pasteQueue(let action): return action.title
         case .note: return String(localized: "Open Note", comment: "Footer and Actions label for Return")
         case .newNote: return String(localized: "Create Note", comment: "Footer and Actions label for Return")
         case .extensionRun(let ext, _): return ext.communityBlocked ? String(localized: "Open Extension Settings", comment: "Footer and Actions label for Return") : (ext.enabled ? String(localized: "Run Extension", comment: "Footer and Actions label for Return") : String(localized: "Enable and Run…", comment: "Footer and Actions label for Return"))
@@ -298,6 +302,8 @@ enum ResultRow: Identifiable, Hashable {
         case .server: return String(localized: "Copy URL", comment: "Footer label for Command-Return on a server row")
         case .worktree(let item, _, _): return item.stale ? nil : String(localized: "Copy Path", comment: "Footer label for Command-Return on a worktree row")
         case .contact(let c): return c.secondaryField?.copyTitle
+        case .clip: return LauncherItemAction.queueClip.title
+        case .queuedClip: return LauncherItemAction.removeQueued.title
         case .calculation: return String(localized: "Use Answer", comment: "Footer label for Command-Return: put the calculator answer in the search field")
         case .extensionItem(let item, _): return item.secondaryURL == nil ? nil : (item.secondaryTitle ?? String(localized: "Open Second Link", comment: "Footer label for Command-Return"))
         default: return nil
@@ -656,6 +662,8 @@ final class LauncherModel: ObservableObject {
     private var clipboardSubscription: AnyCancellable?
     private let clipboard: ClipboardStore
     private let notes: NotesStore
+    /// Clipboard items waiting to be pasted in order (see `LauncherPasteQueue.swift`); memory only.
+    var pasteQueue = PasteQueue<ClipEntry>()
     private let onNote: (LauncherAction) -> Void
     var extensions = ExtensionManager()
     @Published var pendingExtension: ExtensionPermissionRequest?
@@ -1625,6 +1633,11 @@ final class LauncherModel: ObservableObject {
             refreshServerResults()
             return
         }
+        if showingPasteQueue {
+            sections = []
+            refreshPasteQueueResults()
+            return
+        }
         if showingWorktrees {
             sections = []
             servers.refresh()
@@ -2402,6 +2415,12 @@ final class LauncherModel: ObservableObject {
         pb.setString(text, forType: .string)
     }
 
+    var copyImage: (Data) -> Void = { png in
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setData(png, forType: .png)
+    }
+
     private func copy(_ text: String) { copyText(text) }
 
     /// Clicks resolve the visible row's stable identity against the current results.
@@ -2415,7 +2434,7 @@ final class LauncherModel: ObservableObject {
     func activateSelection() {
         guard let row = selectedRow else { return }
         switch row {
-        case .appleShortcut, .server, .worktree, .connectivity, .audioRoute, .volume, .extensionResult, .extensionItem, .newNote, .calculation, .pickedColor, .pickAnotherColor, .privacySettings, .menuItem, .menuItemsOff, .weather, .fallback: break
+        case .appleShortcut, .server, .worktree, .connectivity, .audioRoute, .volume, .extensionResult, .extensionItem, .newNote, .calculation, .pickedColor, .pickAnotherColor, .privacySettings, .menuItem, .menuItemsOff, .weather, .fallback, .queuedClip, .pasteQueue: break
         default: usage.record(key: row.id, query: query)
         }
         switch row {
@@ -2509,9 +2528,11 @@ final class LauncherModel: ObservableObject {
         case .rexOverview: dismiss(); onNote(.rexOverview); return
         case .calculation(let answer, _): copy(answer.copyText)
         case .clip(let clip):
-            if clip.kind == .image, let data = clip.imageData {
-                let pb = NSPasteboard.general; pb.clearContents(); pb.setData(data, forType: .png)
-            } else { copy(clip.text) }
+            copyClip(clip)
+        case .queuedClip(let clip, _):
+            copyClip(clip)
+            removeFromPasteQueue(clip)
+        case .pasteQueue(let action): guard performPasteQueue(action) else { return }
         case .app(let app): index.launch(app)
         case .file(let file):
             FileSearch.open(file)
@@ -3349,6 +3370,12 @@ final class LauncherModel: ObservableObject {
         switch action {
         case .editEntry: openEntryEditor(for: target, deleting: false); return
         case .deleteEntry: openEntryEditor(for: target, deleting: true); return
+        case .queueClip, .removeQueued: actionTarget = nil; activateSecondary(); searchFocusRequest = UUID(); return
+        case .moveUp, .moveDown:
+            actionTarget = nil
+            if case .queuedClip(let clip, _) = target { moveInPasteQueue(clip, by: action == .moveUp ? -1 : 1) }
+            searchFocusRequest = UUID()
+            return
         case .open where target.actionURL == nil: actionTarget = nil; activate(rowID: target.id); searchFocusRequest = UUID(); return
         default: break
         }
@@ -3407,7 +3434,7 @@ final class LauncherModel: ObservableObject {
         case .resetRanking:
             if usage.resetRanking(for: target.id) { refresh(); actionFeedback = String(localized: "Learned ranking reset.") }
             else { actionFeedback = String(localized: "Could not reset ranking. Try again.") }
-        case .editEntry, .deleteEntry: return
+        case .editEntry, .deleteEntry, .queueClip, .moveUp, .moveDown, .removeQueued: return
         }
         searchFocusRequest = UUID()
     }
@@ -3438,6 +3465,8 @@ final class LauncherModel: ObservableObject {
         case .app(let app): NSWorkspace.shared.activateFileViewerSelecting([app.url])
         case .server(let server): copy(server.url.absoluteString)
         case .worktree(let item, _, _): copy(item.path); actionFeedback = String(localized: "Path copied.")
+        case .clip(let clip): addToPasteQueue(clip); return
+        case .queuedClip(let clip, _): removeFromPasteQueue(clip); return
         case .contact(let contact): if let field = contact.secondaryField { copy(field.value) }
         case .extensionItem(let item, _):
             guard let link = item.secondaryURL, let url = URL(string: link) else { activateSelection(); return }
