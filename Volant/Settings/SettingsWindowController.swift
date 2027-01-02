@@ -331,6 +331,8 @@ private struct SettingsView: View {
                     .settingAnchor(.toggleFocus)
                 GlobalShortcutRow(title: SettingAnchor.copyNextQueued.title, key: "pasteQueueHotKey", value: state.config.pasteQueueHotKey, configURL: configURL, onChange: onChange)
                     .settingAnchor(.copyNextQueued)
+                GlobalShortcutRow(title: SettingAnchor.showFileShelf.title, key: "fileShelfHotKey", value: state.config.fileShelfHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.showFileShelf)
                 if !state.config.streamConnectionHotKey.isEmpty || NSWorkspace.shared.urlForApplication(withBundleIdentifier: AppSettingToggle.streamConnection.domain) != nil {
                     GlobalShortcutRow(title: AppSettingToggle.streamConnection.title, key: AppSettingToggle.streamConnection.hotKeyConfigurationKey, value: state.config.streamConnectionHotKey, configURL: configURL, onChange: onChange)
                 }

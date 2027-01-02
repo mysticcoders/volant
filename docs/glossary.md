@@ -37,6 +37,7 @@ These collide. Use the preferred term in new code and prose, and qualify the wor
 - **Snippet**: saved text with a keyword, copied (never pasted) with placeholders expanded.
 - **Clipboard history**: encrypted captures of copied text and images, under `clip`. Its key lives in this Mac's Keychain, so it is excluded from backups.
 - **Paste Queue**: clipboard items set aside to paste in order, under `queue`. Decrypted copies in memory only; taking one (Return, or the **Copy Next** shortcut) removes it. Volant only copies; the owner presses ⌘V.
+- **File Shelf** / **shelf**: a small floating window holding references to files and folders between apps, kept until the owner removes them. Never copies or moves the files. See docs/file-shelf.md.
 - **Widget**: a card in the **widget row** above the home results, showing one source at a glance (next meeting, weather, a Focus timer). Built-in or provided by an extension, always as **template** data (list, stats, timer, forecast, status) that Volant draws; stats figures may be rings or **boxes**, one box per unit such as the days of a year. Its **width** is 3–12 of the row's 12 **units**, chosen by the owner. Not a macOS or iPhone WidgetKit widget; say **iPhone widget** for those. See docs/launcher-widgets.md.
 - **Widget placement**: one entry in the per-Mac `widgets` list: which widget, in what order, at what width.
 - **Try group**: the empty launcher's last section, at most four built-in commands the owner has never used, search scopes first. Every other command appears once typed. See docs/launcher-actions.md.

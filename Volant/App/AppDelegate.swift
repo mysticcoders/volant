@@ -89,6 +89,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self?.reloadConfig()
     }))
     private var rexOverviewCreated = false
+    /// Created on first use, which is also when its saved files are looked up.
+    private lazy var fileShelf = FileShelfPanel(store: FileShelfStore())
     private lazy var notesPanel: NotesPanel = {
         let notes = NotesPanel(store: notesStore)
         notes.floatingPeer = panel
@@ -189,6 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.orderFrontStandardAboutPanel(nil)
         case .quit: NSApp.terminate(nil)
         case .welcome: self?.showWelcome()
+        case .fileShelf: self?.fileShelf.toggle(dragging: false)
         }
     }
 
@@ -560,6 +563,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let combo = KeyCombo(parsing: config.pasteQueueHotKey) {
             if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.copyNextFromPasteQueue() }) == nil {
                 failures.append(String(localized: "\(SettingAnchor.copyNextQueued.title) shortcut unavailable: \(KeyCombo.display(config.pasteQueueHotKey))", comment: "Settings error when a global shortcut can't be registered; the values are the command name and the key combination"))
+            }
+        }
+        if let combo = KeyCombo(parsing: config.fileShelfHotKey) {
+            if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.fileShelf.toggle() }) == nil {
+                failures.append(String(localized: "\(SettingAnchor.showFileShelf.title) shortcut unavailable: \(KeyCombo.display(config.fileShelfHotKey))", comment: "Settings error when a global shortcut can't be registered; the values are the command name and the key combination"))
             }
         }
         if let combo = KeyCombo(parsing: config.streamConnectionHotKey) {

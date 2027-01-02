@@ -10,7 +10,7 @@ enum GlobalShortcutStore {
         ["summonHotKey": config.summonHotKey, "notesHotKey": config.notesHotKey,
          "emojiHotKey": config.emojiHotKey, "talkHotKey": config.talkHotKey,
          "lockScreenHotKey": config.lockScreenHotKey, "sleepDisplaysHotKey": config.sleepDisplaysHotKey,
-         "focusHotKey": config.focusHotKey, "pasteQueueHotKey": config.pasteQueueHotKey,
+         "focusHotKey": config.focusHotKey, "pasteQueueHotKey": config.pasteQueueHotKey, "fileShelfHotKey": config.fileShelfHotKey,
          "streamConnectionHotKey": config.streamConnectionHotKey]
     }
 
