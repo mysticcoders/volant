@@ -450,9 +450,12 @@ Added in 0.4.18:
 | Story | In 0.4.18 | Evidence and limits | Website treatment |
 | --- | --- | --- | --- |
 | Settings reorganized: Focus, Breaks, Clipboard and Search have their own sections, Status Bar is Agent Activity, features sit under four headings, and the sidebar search opens a section at the setting it found | Yes | #529, #531; Settings preview renders in light, dark and en-XA in the headless macOS 27 VM; the installed app, physical typing in the sidebar search and Clear Clipboard History against a real store are unverified | Docs paths updated with the release (Focus and Breaks, privacy, launcher, agents) |
+| File Shelf: a floating window holding references to dropped files, kept across restarts; dragging out offers a copy or alias, never a move; no new entitlement | Yes | #547; FileShelfTests, FileShelfStoreTests, signed sandboxed probes of access after a relaunch and from a second app; the owner dragged files in and out in a Debug build, which can read any file, so the release app itself is unverified | Own docs page; no home page claim |
+| Paste Queue: clipboard items pasted in order or copied together; Volant only copies, memory only | Yes | #545; PasteQueueTests, LauncherPasteQueueTests, launcher simulation; the owner used it in a Debug build | Clipboard docs section; no home page claim |
+| Letters typed before the summon shortcut is released are kept | Yes | #546; SummonTypingTests, launcher fixture on the real panel in the VM; the owner confirmed it in a Debug build | Release notes only |
 | Compact launcher, off by default | Yes | #525; LauncherCompactTests and native renders; the installed app is unverified | Release notes only |
 | Quieter empty launcher, Search Elsewhere and scoped no-match choices | Yes | #527, #530; launcher fixtures | Release notes only |
-| Learned ranking: per-query scores, use counts across kinds | Yes | #536; LearnedChoicesTests, LearnedRankingTests, migration test; not tried with real history in an installed build | Release notes only |
+| Learned ranking: per-query scores, use counts across kinds | Yes | #536; LearnedChoicesTests, LearnedRankingTests, migration test; the owner tried it in a Debug build with that build's own history | Launcher docs |
 | Widget cards without headings, with motion | Yes | #524; native renders | Release notes only |
 | Extension `local-time`, `progress`, `boxes`, and `stats` and `boxes` widget templates | Yes | #523, #526; ExtensionLocalTimeTests, ProgressBoxesTests, ExtensionWidgetRunTests; the Year Progress extension that uses them ships separately | Developers pages, marked 0.4.18 and later |
 | MCP Focus and Breaks controls report success | Yes | #429; MCPToolboxPhaseTwoTests; not exercised live through the signed bridge | Release notes only |

@@ -78,7 +78,7 @@ export default function ClipboardAndSnippets() {
         together, instead of going back and forth for each one.
       </p>
       <div className="docs-note">
-        <p>Paste Queue needs a version of Volant later than 0.4.17.</p>
+        <p>New in 0.4.18.</p>
       </div>
 
       <h3>Fill the queue</h3>

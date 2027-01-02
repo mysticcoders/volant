@@ -42,7 +42,7 @@ export default function Launcher() {
         pick.
       </p>
       <p>
-        In versions later than 0.4.17, a favorite also survives a slip: once you
+        From 0.4.18, a favorite also survives a slip: once you
         have picked something three or four times for a query, one different pick
         no longer replaces it, but two in a row do. A command, system action or
         settings page you use often can lead your apps too, when its name
@@ -166,7 +166,7 @@ export default function Launcher() {
       </p>
       <p>
         Get Started with Widgets leads the results until you add one or
-        dismiss it with <kbd>⌃X</kbd>. It opens Add Widgets, a gallery of
+        dismiss it with <kbd>⌘⌫</kbd>. It opens Add Widgets, a gallery of
         previews you add with a click or Return; type <code>widgets</code> to
         open it again, or arrange the row in Settings &rsaquo; Widgets.
       </p>
