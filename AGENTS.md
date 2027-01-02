@@ -1,6 +1,7 @@
 # Delivery workflow
 
 - Make changes on a focused branch, not directly on `main`. Commit, push the branch, and open a pull request with the problem, resulting behavior, validation, and remaining limitations.
+- End commits written with AI with a line naming the tool, such as `Generated with Claude Code`, so its work can be traced later.
 - Wait for GitHub workflow checks on the latest PR commit to finish successfully before merging. Fix failures on the branch; do not bypass failed or pending checks. Merge the PR, then return to `main` and fast-forward it from the remote. Repository work is authorized through this cycle; publishing the website or distributing a release remains separately scoped.
 - `PR gate` is the stable aggregate check. Native build/logic tests run for native or test-infrastructure changes; UI jobs run only when the shared change classifier identifies UI-affecting files. A skipped UI job is not visual verification.
 - CI jobs check out without `website/public/updates/*.dmg` (about 770 MB; a shallow fetch that includes them takes 60 to 90 seconds). Keep the `sparse-checkout` block on new jobs; only the secrets history scan fetches everything. A check that needs a DMG must fetch it explicitly.
