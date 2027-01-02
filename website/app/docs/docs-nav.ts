@@ -52,7 +52,13 @@ export const docGroups: DocGroup[] = [
         slug: 'clipboard-and-snippets',
         title: 'Clipboard and snippets',
         summary:
-          'Encrypted clipboard history, reusable snippets, and the placeholders they expand.',
+          'Encrypted clipboard history, a queue for pasting in order, and reusable snippets.',
+      },
+      {
+        slug: 'file-shelf',
+        title: 'File Shelf',
+        summary:
+          'Hold files in a floating window, then drag them into another app.',
       },
       {
         slug: 'system-control',

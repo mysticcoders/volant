@@ -37,9 +37,17 @@ export default function Launcher() {
         Every choice is recorded locally, along with the exact query that led to
         it. A use adds a point to a score with a seven-day half-life, so what
         you pick daily outranks an old binge. Among matched apps that score acts
-        as a bonus, and the app you last chose for the <em>exact</em> query you
-        typed is pinned first — which is why <code>sa</code> learns Safari after
-        a single pick.
+        as a bonus, and what you favor for the <em>exact</em> query you typed is
+        pinned first — which is why <code>sa</code> learns Safari after a single
+        pick.
+      </p>
+      <p>
+        In versions later than 0.4.17, a favorite also survives a slip: once you
+        have picked something three or four times for a query, one different pick
+        no longer replaces it, but two in a row do. A command, system action or
+        settings page you use often can lead your apps too, when its name
+        matches what you typed. Restart, Shut Down and Log Out never move up
+        this way.
       </p>
       <p>
         On an empty query you get your most-chosen apps, filled out with
@@ -78,6 +86,10 @@ export default function Launcher() {
             <tr>
               <td><code>clip</code></td>
               <td>Clipboard history.</td>
+            </tr>
+            <tr>
+              <td><code>queue</code></td>
+              <td>Copied items waiting to be pasted in order. See <a href="/docs/clipboard-and-snippets#paste-queue">Paste Queue</a>.</td>
             </tr>
             <tr>
               <td><code>note</code></td>
