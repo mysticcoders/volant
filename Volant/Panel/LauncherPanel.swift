@@ -18,6 +18,10 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
     private var presentationGeneration = 0
     private var outsideClickMonitor: Any?
     private var activationObserver: NSObjectProtocol?
+    /// Set by a summon from the shortcut until its modifiers come up (see `SummonTyping`).
+    private var summonTyping: SummonTyping?
+    /// The modifier keys down right now. Fixtures replace it, since they press no real keys.
+    var heldModifiers: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
     let snapGuides = LauncherSnapGuides()
     /// The notes panel, when it exists; a fronted launcher is ordered above it.
     weak var floatingPeer: NSWindow?
@@ -148,6 +152,7 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
             }
             return
         }
+        summonTyping = source == .hotkey ? SummonTyping(held: heldModifiers(), at: started) : nil
         let trace = LauncherOpeningTrace(source: source, started: started)
         let openingID = OSSignpostID(log: Self.openingLog)
         os_signpost(.begin, log: Self.openingLog, name: "Prepare launcher", signpostID: openingID)
@@ -390,7 +395,17 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
         model.objectWillChange.send()
     }
 
+    /// Types a key pressed before the summon shortcut was fully released. True when it did.
+    private func typeDuringSummon(_ event: NSEvent) -> Bool {
+        guard let typing = summonTyping else { return false }
+        guard typing.stillHeld(event.modifierFlags) else { summonTyping = nil; return false }
+        guard firstResponder is NSTextView, model.entryForm == nil, model.actionTarget == nil, let plain = typing.typed(event) else { return false }
+        super.sendEvent(plain)
+        return true
+    }
+
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown || event.type == .flagsChanged, typeDuringSummon(event) { return }
         if event.type == .keyDown, event.keyCode == 43,
            event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command {
             model.openSettings()
@@ -432,6 +447,7 @@ final class LauncherPanel: NSPanel, NSWindowDelegate {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if typeDuringSummon(event) { return true }
         let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
         if modifiers == .command, event.keyCode == 43 {
             model.openSettings()
