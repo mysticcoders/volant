@@ -217,8 +217,7 @@ export default async function Extensions() {
           signed catalog lists before anything is installed.
         </li>
         <li>
-          <strong>Needs a newer Volant?</strong> New in 0.4.17: an extension
-          can say which Volant it needs. The catalog then shows &ldquo;Needs
+          <strong>Needs a newer Volant?</strong> An extension can say which Volant it needs. The catalog then shows &ldquo;Needs
           Volant 0.4.16 or later&rdquo; instead of Install, never offers that
           update, and Return in the launcher&rsquo;s catalog opens Check for
           Updates.

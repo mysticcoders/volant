@@ -75,11 +75,11 @@ export default function Configuration() {
             </tr>
             <tr>
               <td><code>pasteQueueHotKey</code></td>
-              <td>Copies the next item from the <a href="/docs/clipboard-and-snippets#paste-queue">Paste Queue</a>. Unset by default. Needs a version later than 0.4.17.</td>
+              <td>Copies the next item from the <a href="/docs/clipboard-and-snippets#paste-queue">Paste Queue</a>. Unset by default. Volant 0.4.18 and later.</td>
             </tr>
             <tr>
               <td><code>fileShelfHotKey</code></td>
-              <td>Shows or hides the <a href="/docs/file-shelf">File Shelf</a>. Unset by default. Needs a version later than 0.4.17.</td>
+              <td>Shows or hides the <a href="/docs/file-shelf">File Shelf</a>. Unset by default. Volant 0.4.18 and later.</td>
             </tr>
             <tr>
               <td><code>showOnLaunch</code></td>

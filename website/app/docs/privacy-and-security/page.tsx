@@ -332,7 +332,7 @@ export default function PrivacyAndSecurity() {
       </p>
       <p>
         <strong>Search Menu Items</strong> is in
-        Settings → General, off until you turn it on. Type{' '}
+        Settings → Search, off until you turn it on. Type{' '}
         <code>menus</code> in the launcher to search the menu bar of the app
         you were using, and press Return to choose an item. The same helper
         does the work, with the same single Volant entry in Privacy &amp;

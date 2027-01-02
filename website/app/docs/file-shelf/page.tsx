@@ -25,7 +25,7 @@ export default function FileShelf() {
         where they are.
       </p>
       <div className="docs-note">
-        <p>File Shelf needs a version of Volant later than 0.4.17.</p>
+        <p>New in 0.4.18.</p>
       </div>
 
       <h2>Use the shelf</h2>
