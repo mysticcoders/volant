@@ -22,6 +22,7 @@ enum LauncherAction {
     case menuItemsSettings
     case checkForUpdates, whatsNew, about, quit
     case welcome
+    case fileShelf
 }
 
 /// What the launcher's search field is inside of: a list extension, or one of Volant's own sources.
@@ -2440,6 +2441,7 @@ final class LauncherModel: ObservableObject {
             else if command == .confetti { onNote(.confetti); dismiss(); return }
             else if command == .colorPicker { pickColor() }
             else if command == .camera { openCamera() }
+            else if command == .fileShelf { dismiss(); onNote(.fileShelf); return }
             else if command == .welcome { dismiss(); onNote(.welcome); return }
             else if command == .widgets { openWidgetGallery(); return }
             else if command == .newSnippet { openEntryForm(.snippet) }

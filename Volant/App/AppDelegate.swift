@@ -86,6 +86,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self?.reloadConfig()
     }))
     private var rexOverviewCreated = false
+    /// Created on first use, which is also when its saved files are looked up.
+    private lazy var fileShelf = FileShelfPanel(store: FileShelfStore())
     private lazy var notesPanel: NotesPanel = {
         let notes = NotesPanel(store: notesStore)
         notes.floatingPeer = panel
@@ -186,6 +188,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.orderFrontStandardAboutPanel(nil)
         case .quit: NSApp.terminate(nil)
         case .welcome: self?.showWelcome()
+        case .fileShelf: self?.fileShelf.toggle(dragging: false)
         }
     }
 
@@ -545,6 +548,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let combo = KeyCombo(parsing: config.focusHotKey) {
             if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.toggleFocus() }) == nil {
                 failures.append(String(localized: "Toggle Focus Session shortcut unavailable: \(KeyCombo.display(config.focusHotKey))", comment: "Settings error when a global shortcut can't be registered; the value is the key combination"))
+            }
+        }
+        if let combo = KeyCombo(parsing: config.fileShelfHotKey) {
+            if HotKeyCenter.shared.register(combo, handler: { [weak self] in self?.fileShelf.toggle() }) == nil {
+                failures.append(String(localized: "\(SettingAnchor.showFileShelf.title) shortcut unavailable: \(KeyCombo.display(config.fileShelfHotKey))", comment: "Settings error when a global shortcut can't be registered; the values are the command name and the key combination"))
             }
         }
         if let combo = KeyCombo(parsing: config.streamConnectionHotKey) {

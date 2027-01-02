@@ -5,7 +5,7 @@ import SwiftUI
 enum SettingAnchor: String, Hashable {
     case launchAtLogin, showInDock, showOnLaunch, language, keepAwake, keepDisplayOn
     case mode, colorTheme, size, opacity, compact, raycastThemes
-    case showVolant, openNotes, searchEmoji, dictateText, lockScreen, sleepDisplays, toggleFocus
+    case showVolant, openNotes, searchEmoji, dictateText, lockScreen, sleepDisplays, toggleFocus, showFileShelf
     case reloadConfiguration, iCloudSync, importRaycast, cryptoPrices, coinGeckoKey
     case herdrActivity, rexActivity, rexPreviews, aiChatActivity
     case agentsOnThisMac, workingFolder, modelID, letAIApps, connectedApps
@@ -39,6 +39,7 @@ enum SettingAnchor: String, Hashable {
         case .sleepDisplays: String(localized: "Sleep Displays", comment: "Keyboard Shortcuts settings row")
         case .toggleFocus:
             String(localized: "Toggle Focus Session", comment: "Keyboard Shortcuts settings row: start a Focus session with the last setup, or end the running one")
+        case .showFileShelf: String(localized: "Show File Shelf", comment: "Keyboard Shortcuts settings row: shows or hides the File Shelf window")
         case .reloadConfiguration: String(localized: "Reload Configuration")
         case .iCloudSync: String(localized: "Sync settings and notes with iCloud")
         case .importRaycast: String(localized: "Import from Raycast…")

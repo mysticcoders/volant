@@ -673,7 +673,7 @@ private extension CoreCommand {
     /// AI in purple, and wellbeing in green.
     var tint: Color {
         switch self {
-        case .files, .clipboard, .contacts, .emoji, .menuItems, .define, .translate, .shortcuts, .catalog: return LauncherTint.find
+        case .files, .fileShelf, .clipboard, .contacts, .emoji, .menuItems, .define, .translate, .shortcuts, .catalog: return LauncherTint.find
         case .notes, .newSnippet, .newQuicklink, .widgets, .welcome, .colorPicker, .confetti: return LauncherTint.make
         case .caffeinate, .wifi, .bluetooth, .audio, .camera: return LauncherTint.mac
         case .ai, .talk, .agents, .servers, .worktrees: return LauncherTint.agents
