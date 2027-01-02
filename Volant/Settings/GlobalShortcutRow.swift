@@ -10,7 +10,8 @@ enum GlobalShortcutStore {
         ["summonHotKey": config.summonHotKey, "notesHotKey": config.notesHotKey,
          "emojiHotKey": config.emojiHotKey, "talkHotKey": config.talkHotKey,
          "lockScreenHotKey": config.lockScreenHotKey, "sleepDisplaysHotKey": config.sleepDisplaysHotKey,
-         "focusHotKey": config.focusHotKey, "streamConnectionHotKey": config.streamConnectionHotKey]
+         "focusHotKey": config.focusHotKey, "pasteQueueHotKey": config.pasteQueueHotKey,
+         "streamConnectionHotKey": config.streamConnectionHotKey]
     }
 
     static func save(key: String, value: String, expectedValue: String, at url: URL,

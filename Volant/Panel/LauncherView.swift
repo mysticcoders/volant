@@ -673,7 +673,7 @@ private extension CoreCommand {
     /// AI in purple, and wellbeing in green.
     var tint: Color {
         switch self {
-        case .files, .clipboard, .contacts, .emoji, .menuItems, .define, .translate, .shortcuts, .catalog: return LauncherTint.find
+        case .files, .clipboard, .pasteQueue, .contacts, .emoji, .menuItems, .define, .translate, .shortcuts, .catalog: return LauncherTint.find
         case .notes, .newSnippet, .newQuicklink, .widgets, .welcome, .colorPicker, .confetti: return LauncherTint.make
         case .caffeinate, .wifi, .bluetooth, .audio, .camera: return LauncherTint.mac
         case .ai, .talk, .agents, .servers, .worktrees: return LauncherTint.agents
@@ -803,6 +803,8 @@ private struct RowView: View {
         case .contact(let c): return c.name
         case .event(let e): return e.title
         case .clip(let c): return c.text.replacingOccurrences(of: "\n", with: " ")
+        case .queuedClip(let c, let position): return "\(position). " + c.text.replacingOccurrences(of: "\n", with: " ")
+        case .pasteQueue(let action): return action.title
         case .note(let n): return n.title
         case .newNote(let t): return String(localized: "New note “\(t)”", comment: "Launcher row title; the value is the typed note text")
         case .extensionRun(let e, let i): return i.isEmpty ? e.name : "\(e.name) — \(i)"
@@ -854,7 +856,8 @@ private struct RowView: View {
         case .contact(let c): return c.email ?? c.phone ?? (c.organization.isEmpty ? nil : c.organization)
         case .event(let e):
             return e.isAllDay ? String(localized: "All day", comment: "Calendar event row subtitle") : "\(e.start.formatted(date: .omitted, time: .shortened)) – \(e.end.formatted(date: .omitted, time: .shortened))"
-        case .clip(let c): return c.copiedAt.formatted(date: .abbreviated, time: .shortened)
+        case .clip(let c), .queuedClip(let c, _): return c.copiedAt.formatted(date: .abbreviated, time: .shortened)
+        case .pasteQueue: return nil
         case .note(let n): return n.preview.isEmpty ? n.modified.formatted(date: .abbreviated, time: .shortened) : n.preview
         case .newNote: return nil
         case .extensionRun(let e, _):
@@ -962,7 +965,8 @@ private struct RowView: View {
                 ItemTile(symbol: "person.fill")
             }
         case .event: ItemTile(symbol: "calendar")
-        case .clip(let c):
+        case .pasteQueue(let action): ItemTile(symbol: action.symbol)
+        case .clip(let c), .queuedClip(let c, _):
             if c.kind == .image, let img = state.image(for: c) { Image(nsImage: img).resizable().aspectRatio(contentMode: .fit) }
             else { ItemTile(symbol: "doc.on.clipboard") }
         case .note: ItemTile(symbol: "note.text")
