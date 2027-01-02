@@ -36,6 +36,10 @@ doctor:
 build:
     Scripts/build.sh
 
+# Build Volant Dev from this checkout, or the one at PATH, install it in /Applications and open it.
+install-dev *args:
+    Scripts/install-dev.sh {{args}}
+
 # Run the checks for what this branch changed, against BASE.
 test base="origin/main":
     Scripts/test.sh --base {{base}}
