@@ -17,6 +17,7 @@ You need macOS 15 or later, Xcode 26, xcodegen, swiftlint and uv (`brew install 
 `Scripts/build.sh` also runs `tools/python-env.sh`. That script uses uv to make `.venv` hold the hash-locked Python packages in `tools/security/requirements.txt`, the same ones CI uses. `Scripts/test.sh` runs its Python checks with `.venv` when it exists. To use another Python, set `VOLANT_TEST_PYTHON`.
 
     Scripts/build.sh                     # regenerate the project and build Volant Dev
+    Scripts/install-dev.sh               # build Volant Dev, put it in /Applications and open it
     swift test --package-path Core       # VolantCore tests: calculator, units, time zones and more
     Scripts/test.sh --base origin/main   # the checks for what your branch changed
 
