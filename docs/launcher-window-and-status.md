@@ -16,6 +16,8 @@
   launcher puts it back in front. Neither panel activates the app, and ordering
   does not hide the other panel, end the conversation or change Escape: Escape
   in notes closes only notes.
+- For half a second after the summon shortcut, letters and digits typed with its modifiers still held are typed
+  (`SummonTyping`); before this, a quick ⌘Space then `s` arrived as ⌘S and was dropped. ⌘V still pastes.
 - The top edge has a full-width native drag target and a small visible grip.
   The wing remains draggable. Existing edge/center guides provide nine placement
   combinations; Option bypasses snapping. Positions remain persistent and are
