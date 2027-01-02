@@ -3,7 +3,7 @@ import VolantCore
 
 /// Only everyday actions belong here; app termination and uninstall are deliberately separate work.
 enum LauncherItemAction: String, CaseIterable, Identifiable {
-    case open, reveal, openInTerminal, contents, favorite, copyPath, copyName, copyBundleID, copyURL, copyPort, copyPID, copyBranch, configure, resetRanking, removeWorktree, pruneWorktrees, editEntry, deleteEntry
+    case open, reveal, openInTerminal, contents, favorite, copyPath, copyName, copyBundleID, copyURL, copyPort, copyPID, copyBranch, configure, resetRanking, removeWorktree, pruneWorktrees, editEntry, deleteEntry, queueClip, moveUp, moveDown, removeQueued
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -25,6 +25,10 @@ enum LauncherItemAction: String, CaseIterable, Identifiable {
         case .pruneWorktrees: return String(localized: "Prune Stale Worktrees", comment: "Actions menu item: runs git worktree prune for this repository")
         case .editEntry: return String(localized: "Edit…")
         case .deleteEntry: return String(localized: "Delete…", comment: "Actions menu item: asks before deleting a snippet or quicklink")
+        case .queueClip: return String(localized: "Add to Paste Queue", comment: "Actions menu item and footer label for Command-Return on a clipboard item")
+        case .moveUp: return String(localized: "Move Up", comment: "Actions menu item: moves an item earlier in the Paste Queue")
+        case .moveDown: return String(localized: "Move Down", comment: "Actions menu item: moves an item later in the Paste Queue")
+        case .removeQueued: return String(localized: "Remove from Queue", comment: "Actions menu item and footer label for Command-Return on a Paste Queue item; clipboard history keeps it")
         }
     }
     var symbol: String {
@@ -40,14 +44,18 @@ enum LauncherItemAction: String, CaseIterable, Identifiable {
         case .pruneWorktrees: return "scissors"
         case .editEntry: return "pencil"
         case .deleteEntry: return "trash"
+        case .queueClip: return "text.badge.plus"
+        case .moveUp: return "arrow.up"
+        case .moveDown: return "arrow.down"
+        case .removeQueued: return "minus.circle"
         }
     }
     var group: Int {
         switch self {
         case .open, .reveal, .openInTerminal, .contents: return 0
-        case .favorite: return 1
+        case .favorite, .queueClip, .moveUp, .moveDown: return 1
         case .copyPath, .copyName, .copyBundleID, .copyURL, .copyPort, .copyPID, .copyBranch: return 2
-        case .configure, .resetRanking, .removeWorktree, .pruneWorktrees, .editEntry, .deleteEntry: return 3
+        case .configure, .resetRanking, .removeWorktree, .pruneWorktrees, .editEntry, .deleteEntry, .removeQueued: return 3
         }
     }
 }
@@ -95,6 +103,8 @@ extension ResultRow {
         if case .extensionItem(let item, _) = self { return !(item.actions ?? []).isEmpty || item.url != nil || item.secondaryURL != nil || item.copy != nil }
         if case .snippet = self { return true }
         if case .quicklink = self { return true }
+        if case .clip = self { return true }
+        if case .queuedClip = self { return true }
         return actionURL != nil
     }
     var actionTitle: String {
@@ -106,6 +116,7 @@ extension ResultRow {
         case .extensionItem(let item, _): return item.title
         case .snippet(let snippet): return snippet.name
         case .quicklink(let link, _): return link.name
+        case .clip(let clip), .queuedClip(let clip, _): return String(clip.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)).replacingOccurrences(of: "\n", with: " ")
         default: return ""
         }
     }
@@ -123,6 +134,8 @@ extension ResultRow {
     var commandReturnEntry: LauncherMenuEntry {
         if case .server = self { return .item(.copyURL) }
         if case .worktree = self { return .item(.copyPath) }
+        if case .clip = self { return .item(.queueClip) }
+        if case .queuedClip = self { return .item(.removeQueued) }
         return .item(.reveal)
     }
     var itemActions: [LauncherItemAction] {
@@ -134,6 +147,8 @@ extension ResultRow {
             if item.stale { return [.copyPath, .pruneWorktrees] }
             return [.reveal, .openInTerminal, .copyPath] + (item.branch == nil ? [] : [.copyBranch]) + (item.locked ? [] : [.removeWorktree])
         case .snippet, .quicklink: return [.open, .editEntry, .deleteEntry]
+        case .clip: return [.open, .queueClip]
+        case .queuedClip: return [.open, .moveUp, .moveDown, .removeQueued]
         default: return []
         }
     }

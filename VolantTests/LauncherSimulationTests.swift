@@ -11,6 +11,11 @@ final class LauncherSimulationTests: XCTestCase {
     /// Each scope entered, searched, left by Escape and by Delete, and left with a reply still due.
     private static let scopeTraces = ["Crtr", "Frtt.e.e", "Frtabbb.", "Prtp.r", "Prtee.p", "Frteet.f"]
 
+    /// Three items queued, reordered and copied one by one, by shortcut and together.
+    private static let queueTraces = ["VwdwdwQNMr", "VwdwQxxx", "VwdwdwQdddr", "VwdwQddddrQ", "VwQkwwQ", "VwwQwQ."]
+
+    func testPasteQueue() throws { try simulate(LauncherSimulation.queueAlphabet, directed: Self.queueTraces) }
+
     func testSearching() throws { try simulate(LauncherSimulation.searchAlphabet, directed: Self.searchTraces) }
 
     func testScopes() throws { try simulate(LauncherSimulation.scopeAlphabet, directed: Self.scopeTraces) }

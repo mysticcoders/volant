@@ -25,6 +25,9 @@ final class LauncherSimulation {
     /// Entering and leaving the Contacts, Files and Clipboard scopes around the same typing.
     static let scopeAlphabet = "CCFFPP" + "tttabb" + "rrrr" + "eee" + "ddu" + "k" + "ffgpqq" + ".."
 
+    /// Queuing clipboard items, reordering the Paste Queue and copying from it, between other searches.
+    static let queueAlphabet = "VVVQQQQ" + "wwwwww" + "MNN" + "dddu" + "rr" + "x" + "ek" + "tb" + "."
+
     /// A file or contact search waiting for its answer, and the search it belongs to.
     private struct Request {
         let search: Int
@@ -52,6 +55,8 @@ final class LauncherSimulation {
     private var people: [Request] = []
     private var effects: [String] = []
     private var dismissals = 0
+    /// The clipboard items that should be queued, in order.
+    private var queued: [Int64] = []
     /// Counts searches, so a held request knows whether the launcher has moved on.
     private var search = 0
 
@@ -64,10 +69,12 @@ final class LauncherSimulation {
         model = makeModel { [weak self] request in self?.files.append(request) } person: { [weak self] request in self?.people.append(request) }
     }
 
-    /// Two fictional clipboard items that the typing step `t` matches.
+    /// Four fictional clipboard items that the typing step `t` matches.
     static func fixtures(in root: URL) -> (clipboard: ClipboardStore, notes: NotesStore) {
         let clipboard = ClipboardStore(retention: 10, storageURL: root.appendingPathComponent("clips.sqlite"), encryptionKey: SymmetricKey(size: .bits256))
         clipboard.record("fictional total")
+        clipboard.record("fictional address")
+        clipboard.record("tentative date")
         clipboard.record("tan fictional invoice")
         return (clipboard, NotesStore(directory: root.appendingPathComponent("Notes")))
     }
@@ -119,6 +126,12 @@ final class LauncherSimulation {
         case "P": return type("people")
         case "S": return type("sleep")
         case "L": return type("lock screen")
+        case "V": return type("clip")
+        case "Q": return type("queue")
+        case "w": return pressCommandReturn()
+        case "M": return moveQueued(-1)
+        case "N": return moveQueued(1)
+        case "x": return copyNext()
         case "b": return deleteBackward()
         case "c": return type("")
         case "d": move(1); return nil
@@ -184,6 +197,10 @@ final class LauncherSimulation {
         switch row {
         case .app(let app): expected = "launch \(app.id)"
         case .clip(let clip): expected = "copy \(clip.text)"
+        case .queuedClip(let clip, _): expected = "copy \(clip.text)"; queued.removeAll { $0 == clip.id }
+        case .pasteQueue(let action) where action.format != nil:
+            expected = "copy \(action.format?.combine(model.pasteQueue.items.map(\.text)) ?? "")"
+            queued = []
         case .contact(let contact): expected = "copy \(contact.primaryField?.value ?? "")"
         case .calculation(let answer, _): expected = "copy \(answer.copyText)"
         case .systemAction(let action): expected = "command \(LauncherAction.systemAction(action))"; closes = false
@@ -197,6 +214,36 @@ final class LauncherSimulation {
             return SimulationFailure(rule: "Return runs the selected row once", detail: "expected \(expected), saw \(effects) and \(dismissals) dismissals")
         }
         reopen()
+        return nil
+    }
+
+    /// Command-Return, for the rows it queues or takes off the queue; other rows would reach the real Mac.
+    private func pressCommandReturn() -> SimulationFailure? {
+        guard model.actionTarget == nil else { return nil }
+        switch model.selectedRow {
+        case .clip(let clip)?: if !queued.contains(clip.id) { queued.append(clip.id) }
+        case .queuedClip(let clip, _)?: queued.removeAll { $0 == clip.id }
+        default: return nil
+        }
+        model.activateSecondary()
+        return nil
+    }
+
+    private func moveQueued(_ offset: Int) -> SimulationFailure? {
+        guard case .queuedClip(let clip, _)? = model.selectedRow, let row = model.selectedRow, let index = queued.firstIndex(of: clip.id) else { return nil }
+        if queued.indices.contains(index + offset) { queued.swapAt(index, index + offset) }
+        model.performAction(offset < 0 ? .moveUp : .moveDown, target: row)
+        guard model.selectedRow?.id == row.id else { return SimulationFailure(rule: "a moved item stays selected", detail: "\(row.id) became \(model.selectedRow?.id ?? "nothing")") }
+        return nil
+    }
+
+    private func copyNext() -> SimulationFailure? {
+        effects = []
+        let result = model.copyNextFromPasteQueue()
+        guard result.copied == !queued.isEmpty, effects.count == (queued.isEmpty ? 0 : 1) else {
+            return SimulationFailure(rule: "Copy Next copies one item when any are queued", detail: "\(queued.count) queued, copied \(effects.count)")
+        }
+        queued = Array(queued.dropFirst())
         return nil
     }
 
@@ -232,7 +279,7 @@ final class LauncherSimulation {
     private func settle() -> SimulationFailure? {
         while !files.isEmpty { if let failure = answer(&files, newest: false) { return failure } }
         while !people.isEmpty { if let failure = answer(&people, newest: false) { return failure } }
-        guard model.heldCalculation == nil else { return nil }
+        guard model.heldCalculation == nil, !model.showingPasteQueue else { return nil }
         var waiting: [Request] = []
         let fresh = makeModel { waiting.append($0) } person: { waiting.append($0) }
         if let scope = model.searchScope { fresh.enterSearchScope(scope, input: model.query) } else { fresh.query = model.query }
@@ -250,10 +297,15 @@ final class LauncherSimulation {
             return SimulationFailure(rule: "the selection is a visible row", detail: "row \(model.selection) of \(rows.count)")
         }
         if Set(rows).count != rows.count { return SimulationFailure(rule: "each result appears once", detail: "\(rows)") }
+        let waiting = model.pasteQueue.items.map(\.id)
+        let listed = model.rows.compactMap { row -> Int64? in if case .queuedClip(let clip, _) = row { return clip.id }; return nil }
+        if waiting != queued || listed != (model.showingPasteQueue ? queued : []) {
+            return SimulationFailure(rule: "the Paste Queue keeps its order", detail: "expected \(queued), holds \(waiting), lists \(listed)")
+        }
         if let target = model.actionTarget, target.id != model.selectedRow?.id {
             return SimulationFailure(rule: "open Actions belong to the selected row", detail: "\(target.id), with \(model.selectedRow?.id ?? "nothing") selected")
         }
-        if model.scope == nil, let chosen = usage.choice(forQuery: model.query), rows.contains(chosen), rows.first != chosen {
+        if model.scope == nil, !model.showingClipboard, let chosen = usage.choice(forQuery: model.query), rows.contains(chosen), rows.first != chosen {
             return SimulationFailure(rule: "the learned choice comes first", detail: "\(chosen) in \(rows)")
         }
         return nil

@@ -8,7 +8,7 @@ import { DocFooterNav } from '@/components/doc-footer-nav';
 export const metadata: Metadata = {
   title: 'Clipboard and snippets — Volant docs',
   description:
-    'Locally encrypted clipboard history for text and images, plus reusable snippets with date and clipboard placeholders.',
+    'Locally encrypted clipboard history for text and images, a queue for pasting several items in order, and reusable snippets with placeholders.',
   alternates: {
     canonical: 'https://usevolant.com/docs/clipboard-and-snippets',
   },
@@ -69,6 +69,62 @@ export default function ClipboardAndSnippets() {
           Because the key belongs to this Mac&rsquo;s Keychain, clipboard
           history is deliberately excluded from backup and import — it would not
           decrypt anywhere else.
+        </p>
+      </div>
+
+      <h2 id="paste-queue">Paste Queue</h2>
+      <p>
+        Collect several things you have copied, then paste them in order or all
+        together, instead of going back and forth for each one.
+      </p>
+      <div className="docs-note">
+        <p>Paste Queue needs a version of Volant later than 0.4.17.</p>
+      </div>
+
+      <h3>Fill the queue</h3>
+      <p>
+        Type <code>clip</code>, select an item, and press Command-Return. It
+        joins the end of the queue and the launcher stays open, so you can add
+        the next one. The queue holds up to 20 items.
+      </p>
+
+      <h3>Paste everything at once</h3>
+      <p>
+        Type <code>queue</code> and choose one of these, then press Command-V
+        where you want the text. Both empty the queue.
+      </p>
+      <ul>
+        <li>
+          <strong>Copy All as Lines</strong> puts each item on its own line.
+        </li>
+        <li>
+          <strong>Copy All as List</strong> makes a Markdown bullet list.
+        </li>
+      </ul>
+      <p>
+        They appear once two or more items are queued. Images can&rsquo;t be
+        joined with text, so copy those one at a time.
+      </p>
+
+      <h3>Paste one after another</h3>
+      <p>
+        Set <strong>Copy Next from Paste Queue</strong> in Settings &rsaquo;
+        Keyboard Shortcuts. In any app, press it to put the next item on the
+        clipboard, then press Command-V. A small message tells you how many are
+        left. Pressing Return on an item in <code>queue</code> copies that one
+        and takes it off.
+      </p>
+
+      <h3>Change the order</h3>
+      <p>
+        In <code>queue</code>, press Command-K on an item to move it up or down.
+        Command-Return removes it; it stays in your clipboard history.
+      </p>
+      <div className="docs-note">
+        <p>
+          The queue is kept in memory only. It empties when you quit Volant or
+          clear your clipboard history. As with everything else here, Volant
+          copies and you paste.
         </p>
       </div>
 

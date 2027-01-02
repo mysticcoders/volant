@@ -226,6 +226,30 @@ for previous in ["", "screen", ":", "define test"] {
     RunLoop.main.run(until: Date().addingTimeInterval(0.1))
     verify(panel.model.query == "s", "Deferred SwiftUI updates do not overwrite first key")
 }
+// The summon shortcut's modifiers are often still down for the first letters typed after it.
+func pressHeld(_ value: String, _ flags: NSEvent.ModifierFlags) {
+    app.sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil, characters: value, charactersIgnoringModifiers: value, isARepeat: false, keyCode: UInt16(KeyCombo.keyCodes[value]!))!)
+}
+for modifiers: NSEvent.ModifierFlags in [.command, .option, [.command, .shift]] {
+    for held in 1...2 {
+        panel.orderOut(nil)
+        panel.heldModifiers = { modifiers }
+        panel.toggle(source: .hotkey)
+        for (index, letter) in "screen".enumerated() { pressHeld(String(letter), index < held ? modifiers : []) }
+        verify(panel.model.query == "screen", "Letters typed before the shortcut is released are kept, \(modifiers.rawValue) held for \(held): " + panel.model.query)
+    }
+}
+panel.orderOut(nil)
+panel.heldModifiers = { .command }
+panel.toggle(source: .hotkey)
+pressHeld("s", [])
+pressHeld("z", .command)
+verify(panel.model.query != "sz", "Once the shortcut is released, its modifier makes shortcuts again")
+panel.orderOut(nil)
+panel.toggle(source: .menu)
+pressHeld("s", .command)
+verify(panel.model.query.isEmpty, "A summon without the shortcut leaves ⌘ combinations alone")
+panel.heldModifiers = { [] }
 panel.model.query = "screen"
 panel.orderOut(nil)
 let keyWindowBeforePreparation = app.keyWindow
