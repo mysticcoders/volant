@@ -2,7 +2,7 @@ import Foundation
 
 /// Discoverable entry points. Data rows keep their own identity and aren't branded as apps.
 public enum CoreCommand: String, CaseIterable, Hashable {
-    case define, translate, caffeinate, emoji, notes, clipboard, contacts, files, fileShelf, shortcuts, agents, servers, worktrees, ai, talk, confetti, wifi, bluetooth, audio, colorPicker, camera, newSnippet, newQuicklink, catalog, welcome, menuItems, focus, breaks, widgets
+    case define, translate, caffeinate, emoji, notes, clipboard, pasteQueue, contacts, files, fileShelf, shortcuts, agents, servers, worktrees, ai, talk, confetti, wifi, bluetooth, audio, colorPicker, camera, newSnippet, newQuicklink, catalog, welcome, menuItems, focus, breaks, widgets
     /// The command's name in the launcher, translated in the Core table.
     public var titleResource: LocalizedStringResource {
         switch self {
@@ -16,6 +16,7 @@ public enum CoreCommand: String, CaseIterable, Hashable {
         case .emoji: return LocalizedStringResource("Search Emoji", table: "Core", comment: "Launcher command name")
         case .notes: return LocalizedStringResource("Open Notes", table: "Core", comment: "Launcher command name")
         case .clipboard: return LocalizedStringResource("Search Clipboard", table: "Core", comment: "Launcher command name")
+        case .pasteQueue: return LocalizedStringResource("Paste Queue", table: "Core", comment: "Launcher command name: clipboard items set aside to paste in order")
         case .contacts: return LocalizedStringResource("Search Contacts", table: "Core", comment: "Launcher command name")
         case .files: return LocalizedStringResource("Search Files", table: "Core", comment: "Launcher command name")
         case .fileShelf: return LocalizedStringResource("File Shelf", table: "Core", comment: "Launcher command name and window title: a small window that holds files between apps")
@@ -41,6 +42,7 @@ public enum CoreCommand: String, CaseIterable, Hashable {
         switch self {
         case .emoji: return ":"
         case .clipboard: return "clip"
+        case .pasteQueue: return "paste queue"
         case .contacts: return "@"
         case .files: return "/"
         case .fileShelf: return "file shelf"
@@ -62,6 +64,7 @@ public enum CoreCommand: String, CaseIterable, Hashable {
         case .emoji: return "face.smiling"
         case .notes: return "note.text"
         case .clipboard: return "doc.on.clipboard"
+        case .pasteQueue: return "square.stack"
         case .contacts: return "person.crop.circle"
         case .files: return "doc.text.magnifyingglass"
         case .fileShelf: return "tray.full"
@@ -99,6 +102,7 @@ public enum CoreCommand: String, CaseIterable, Hashable {
         case .newQuicklink: return LocalizedStringResource("Save a link to open by name", table: "Core", comment: "Launcher command description, shown under its name")
         case .catalog: return LocalizedStringResource("Browse and install reviewed extensions", table: "Core", comment: "Launcher command description, shown under its name")
         case .clipboard: return LocalizedStringResource("Find something you copied", table: "Core", comment: "Launcher command description, shown under its name")
+        case .pasteQueue: return LocalizedStringResource("Line up copied items and paste them in order", table: "Core", comment: "Launcher command description, shown under its name")
         case .contacts: return LocalizedStringResource("Find people in your Contacts", table: "Core", comment: "Launcher command description, shown under its name")
         case .files: return LocalizedStringResource("Find files on your Mac", table: "Core", comment: "Launcher command description, shown under its name")
         case .fileShelf: return LocalizedStringResource("Hold files here, then drag them into another app", table: "Core", comment: "Launcher command description, shown under its name")
@@ -131,6 +135,7 @@ public enum CoreCommand: String, CaseIterable, Hashable {
         case .ai: return "acp"
         case .catalog: return "extensions | store | marketplace | install"
         case .clipboard: return "clipboard history | clip | copied | paste"
+        case .pasteQueue: return "clipboard queue | paste deck | paste stack | multi paste | combine"
         case .contacts: return "people | person | address book"
         case .files: return "file | documents | finder"
         case .fileShelf: return "shelf | drop files | drag files | hold files | dropzone | staging"

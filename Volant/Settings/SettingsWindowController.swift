@@ -329,6 +329,8 @@ private struct SettingsView: View {
                     .settingAnchor(.sleepDisplays)
                 GlobalShortcutRow(title: String(localized: "Toggle Focus Session", comment: "Keyboard Shortcuts settings row: start a Focus session with the last setup, or end the running one"), key: "focusHotKey", value: state.config.focusHotKey, configURL: configURL, onChange: onChange)
                     .settingAnchor(.toggleFocus)
+                GlobalShortcutRow(title: SettingAnchor.copyNextQueued.title, key: "pasteQueueHotKey", value: state.config.pasteQueueHotKey, configURL: configURL, onChange: onChange)
+                    .settingAnchor(.copyNextQueued)
                 GlobalShortcutRow(title: SettingAnchor.showFileShelf.title, key: "fileShelfHotKey", value: state.config.fileShelfHotKey, configURL: configURL, onChange: onChange)
                     .settingAnchor(.showFileShelf)
                 if !state.config.streamConnectionHotKey.isEmpty || NSWorkspace.shared.urlForApplication(withBundleIdentifier: AppSettingToggle.streamConnection.domain) != nil {

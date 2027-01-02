@@ -145,7 +145,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: [.launchAtLogin, .showInDock, .showOnLaunch, .language, .keepAwake, .keepDisplayOn]
         case .appearance: [.mode, .colorTheme, .size, .opacity, .compact, .raycastThemes]
-        case .keyboardShortcuts: [.showVolant, .openNotes, .searchEmoji, .dictateText, .lockScreen, .sleepDisplays, .toggleFocus, .showFileShelf]
+        case .keyboardShortcuts: [.showVolant, .openNotes, .searchEmoji, .dictateText, .lockScreen, .sleepDisplays, .toggleFocus, .copyNextQueued, .showFileShelf]
         case .appShortcuts: []
         case .data: [.reloadConfiguration, .iCloudSync, .importRaycast, .cryptoPrices, .coinGeckoKey]
         case .agentActivity: [.herdrActivity, .rexActivity, .rexPreviews, .aiChatActivity]
